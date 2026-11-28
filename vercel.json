@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "public": false,
+  "functions": {
+    "api/*.js": {
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    { "source": "/api/test", "destination": "/api/test" },
+    { "source": "/api/catalog", "destination": "/api/catalog" },
+    { "source": "/api/img", "destination": "/api/img" },
+    { "source": "/(.*)", "destination": "/public/$1" }
+  ]
+}

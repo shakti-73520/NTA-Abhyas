@@ -1,0 +1,13 @@
+# Homebrew se
+brew install node
+# ya nvm se (recommended)
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
+nvm install 20
+
+cd ~/nta-viewer
+npm init -y
+npm install express
+mkdir -p public
+# server.js aur public/index.html upar se save karo
+export NTA_TOKEN='"eyJhbGciOiJIUzUxMiIsInR5cCI6IkpXVCJ9..."'
+node server.js  

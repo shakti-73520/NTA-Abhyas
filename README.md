@@ -16,6 +16,7 @@ A premium dark-themed web viewer for the NTA Abhyas test catalog, featuring a Re
 - 🖼 **Rich Media** — Images, MathJax formulas, and HTML formatting preserved
 - ⚡ **Serverless** — Hosted on Vercel, zero server maintenance required
 - 🎨 **Premium UI** — Dark mode with glassmorphism, live previews, and smooth animations
+- 📱 **Mobile Optimized** — Fully responsive tablet and phone layout
 
 ---
 
@@ -52,34 +53,34 @@ nta-viewer-vercel/
 
 ---
 
-🚀 Setup & Deployment Guide
+🚀 Setup & Deployment Guide (No Terminal Required)
 
-Step 1: Prerequisites
+You can deploy this project entirely through your browser, without needing a command line or local Node.js installation.
 
-· Vercel Account
-· GitHub Account (Private Repo recommended)
-· NTA Abhyas account (logged in on your browser)
+Step 1: Generate ECDH Key (Browser Console)
 
-Step 2: Clone & Push
+We use a JSON-based ECDH key to avoid formatting issues.
 
-```bash
-git clone <this-repo-url> nta-viewer
-cd nta-viewer
-git remote set-url origin https://github.com/YOUR_USERNAME/nta-viewer.git
-git push -u origin main
+1. Open a new blank tab (e.g., about:blank or example.com).
+2. Press F12 → Console.
+3. Paste and run this exact script:
+
+```javascript
+(async () => {
+  const keyPair = await crypto.subtle.generateKey(
+    { name: "ECDH", namedCurve: "P-256" },
+    true,
+    ["deriveBits"]
+  );
+  const privateKey = await crypto.subtle.exportKey("jwk", keyPair.privateKey);
+  console.log(JSON.stringify(privateKey));
+})();
 ```
 
-Step 3: Generate ECDH Key
+4. Copy the printed JSON string. It will look like: {"crv":"P-256","d":"Z7rtb...","x":"DEE8n...","y":"H4Igj..."}.
+5. Save this securely. You only need to generate this once.
 
-Run this in your terminal to generate a P-256 private key:
-
-```bash
-node -e "const c=require('crypto');const {privateKey}=c.generateKeyPairSync('ec',{namedCurve:'prime256v1',publicKeyEncoding:{type:'spki',format:'pem'},privateKeyEncoding:{type:'pkcs8',format:'pem'}});console.log(privateKey);"
-```
-
-Copy the output (it will start with -----BEGIN PRIVATE KEY-----). Do not share this key.
-
-Step 4: Get NTA Token
+Step 2: Get NTA Token
 
 1. Open https://abhyas.nta.gov.in and log in.
 2. Open DevTools (F12) → Console.
@@ -89,25 +90,38 @@ Step 4: Get NTA Token
 localStorage.getItem("accessToken@nta")
 ```
 
-4. Copy the output (including the quotes).
+4. Copy the output. (You can keep or remove the quotes; the code handles both).
 
-Step 5: Vercel Environment Variables
+Step 3: Push Files to GitHub
+
+1. Create a Private repository on GitHub (do not make it public).
+2. Upload your project files. Ensure your repo looks exactly like this:
+
+```text
+├── .gitignore
+├── .env.example
+├── README.md
+├── package.json
+├── vercel.json
+├── api/
+│   ├── catalog.js
+│   ├── test.js
+│   └── img.js
+└── public/
+    └── index.html
+```
+
+Step 4: Vercel Environment Variables
 
 Go to Vercel Dashboard → Project → Settings → Environment Variables.
 
 Name Value Type
-NTA_TOKEN eyJhbGci... (remove quotes) Secret
-ECDH_KEY_PEM PEM (replace newlines with \n) Secret
+NTA_TOKEN eyJhbGci... (Your actual token) Secret
+ECDH_KEY_JWK {"crv":"P-256","d":"..."} (The JSON key) Secret
 
-How to escape PEM newlines:
+Important: Set the type to Secret for both.
 
-```bash
-node -e "console.log(require('fs').readFileSync('key.pem','utf8').replace(/\n/g,'\\n'))"
-```
-
-Copy the output and paste it into the ECDH_KEY_PEM value.
-
-Step 6: Deploy
+Step 5: Deploy
 
 1. In Vercel, click Add New Project → Import your GitHub repo.
 2. Framework Preset: Other.
@@ -123,7 +137,7 @@ Tokens expire every 1–7 days. When expired, the site will show Bundle failed: 
 
 Steps to update:
 
-1. Log in to NTA again and copy the new token (Step 4).
+1. Log in to NTA again and copy the new token (Step 2).
 2. Vercel Dashboard → Settings → Environment Variables.
 3. Edit NTA_TOKEN → paste new token → Save.
 4. Go to Deployments tab → click ⋯ on the latest → Redeploy.
@@ -175,9 +189,9 @@ Time estimate: ~40-60 min for all 461 tests.
 
 ---
 
-🛠️ Local Development
+🛠️ Local Development (Optional)
 
-To run the project locally:
+If you want to run the project locally instead of Vercel:
 
 ```bash
 npm install -g vercel
@@ -188,7 +202,7 @@ Create a .env.local file in the root directory (this file is git-ignored):
 
 ```bash
 NTA_TOKEN=eyJhbGci...
-ECDH_KEY_PEM=-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----
+ECDH_KEY_JWK={"crv":"P-256","d":"...","x":"...","y":"..."}
 ```
 
 ---
@@ -196,10 +210,12 @@ ECDH_KEY_PEM=-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----
 📋 Troubleshooting
 
 Error Fix
+Invalid request: should NOT have additional property public Remove "public": true from vercel.json.
+404 NOT_FOUND Ensure public/index.html exists in your repo.
 NTA_TOKEN not set Set the Vercel env var and redeploy.
-ECDH_KEY_PEM not set Set the PEM env var (ensure newlines are escaped).
+ECDH_KEY_JWK not set Set the JSON key env var and redeploy.
+ECDH_KEY_JWK is not valid JSON Ensure you pasted the exact string starting with { and ending with }.
 Bundle failed: 401 Token expired. Get a new token, update env var, and redeploy.
-Bundle failed: 422 Public key format issue. Regenerate the PEM.
 Decrypt failed ECDH key is incorrect or xpath mismatch.
 Images not loading Check Vercel function logs for /api/img.
 Vercel timeout Free plan has a 10s limit. Large tests might time out.
@@ -236,6 +252,7 @@ Violating these terms may result in:
 📝 Changelog
 
 · v1.0.0 — Initial release: Retro PDF, ZIP export, Vercel deploy support.
+· v1.1.0 — Added mobile-optimized tablet UI, updated to JSON ECDH key generation, removed terminal dependency, fixed Vercel config errors.
 
 ---
 

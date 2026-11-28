@@ -351,26 +351,110 @@ function renderQuestions(){
   setTimeout(()=>{try{MathJax.typesetPromise([el]);}catch(e){}},200);
 }
 
-/* ============ PRINT HTML — FULL-BLEED, NO PAGE MARGINS ============ */
+/* ============ PDF THEMES ============ */
+// Retro Manuscript (default, edge-to-edge)
 const PC={bg:"#FCF6E8",headerBg:"#6B1D1D",headerText:"#F2E2B9",badgeBg:"#D4B578",borderCol:"#A6844B",textCol:"#2B1A10",correctCol:"#15803d",fontFam:"'Georgia','Times New Roman',serif"};
-const BLK_GAP=14; // px gap between blocks (used by PDF paginator too)
+// Web Dark UI (same look as the web screen)
+const WEB={bg:"#0b1220"};
+const GAP={retro:14,web:16};   // px gap between blocks (also used by the PDF paginator)
+const PAD={retro:{x:0,y:0},web:{x:20,y:20}};
+const themeOf=s=>s&&s.theme==="web"?"web":"retro";
+const themeBg=s=>themeOf(s)==="web"?WEB.bg:PC.bg;
 
 function printCSS(settings){
+  if(themeOf(settings)==="web"){
+    return `
+    .pg{box-sizing:border-box;margin:0;width:100%;padding:20px;background:#0b1220;color:#e2e8f0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.4;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .pg *{box-sizing:border-box;}
+    .pg .blk{margin:0 0 16px;break-inside:avoid;page-break-inside:avoid;}
+    .pg .blk img{max-width:100%;height:auto;}
+    .pg table{max-width:100%;border-collapse:collapse;}
+    .pg .wh{padding:4px 2px 0;}
+    .pg .wh .brand{display:flex;align-items:center;gap:10px;font-weight:800;color:#fff;margin-bottom:12px;}
+    .pg .wh .dot{width:24px;height:24px;border-radius:6px;background:conic-gradient(from 180deg,#3b82f6,#8b5cf6,#10b981,#3b82f6);}
+    .pg .wh h2{font-size:1.25em;font-weight:800;color:#fff;margin:0 0 6px;}
+    .pg .wh p{color:#94a3b8;font-size:.85em;}
+    .pg .q{padding:20px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);overflow:hidden;}
+    .pg .qhead{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px;}
+    .pg .qnum{font-weight:800;color:#3b82f6;font-size:1.05em;margin-right:4px;}
+    .pg .badge{font-size:.68em;font-weight:700;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,.07);color:#e2e8f0;border:1px solid rgba(255,255,255,.08);white-space:nowrap;}
+    .pg .badge.bio{background:rgba(16,185,129,.12);color:#10b981;border-color:rgba(16,185,129,.25);}
+    .pg .badge.phy{background:rgba(59,130,246,.12);color:#3b82f6;border-color:rgba(59,130,246,.25);}
+    .pg .badge.chem{background:rgba(245,158,11,.12);color:#f59e0b;border-color:rgba(245,158,11,.25);}
+    .pg .badge.pos{background:rgba(16,185,129,.12);color:#10b981;}
+    .pg .badge.neg{background:rgba(239,68,68,.12);color:#ef4444;}
+    .pg .badge.code{font-family:'SF Mono',Menlo,monospace;color:#94a3b8;margin-left:auto;}
+    .pg .qbody{font-size:.98em;line-height:1.6;margin-bottom:16px;overflow-wrap:break-word;word-break:break-word;}
+    .pg .qbody img{max-width:100%;height:auto;border-radius:8px;margin:8px 0;display:block;}
+    .pg .opts{display:flex;flex-direction:column;gap:10px;}
+    .pg .opt{padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.02);border-left:3px solid rgba(255,255,255,.15);line-height:1.5;font-size:.95em;overflow-wrap:break-word;word-break:break-word;}
+    .pg .opt .lab{color:#3b82f6;font-weight:700;margin-right:6px;}
+    .pg .opt img{max-width:100%;border-radius:6px;margin:6px 0;display:block;}
+    .pg .opt.correct{background:rgba(16,185,129,.12);border-left-color:#10b981;color:#a7f3d0;font-weight:600;}
+    .pg .opt.correct::after{content:"✓";color:#10b981;margin-left:8px;font-weight:800;}
+    .pg .exp{margin-top:16px;padding:14px;border-radius:12px;background:rgba(59,130,246,.08);border-left:3px solid #3b82f6;overflow-wrap:break-word;word-break:break-word;}
+    .pg .exp h4{color:#93c5fd;font-size:.8em;margin-bottom:6px;font-weight:800;letter-spacing:.03em;}
+    .pg .exp img{max-width:100%;border-radius:6px;margin:6px 0;display:block;}
+    `;
+  }
   const fs={small:"12px",medium:"14px",large:"16px"}[settings.fontSize]||"14px";
   return `
-  .pg{margin:0;padding:0;width:100%;background:${PC.bg};color:${PC.textCol};font-family:${PC.fontFam};font-size:${fs};line-height:1.4;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .pg{box-sizing:border-box;margin:0;padding:0;width:100%;background:${PC.bg};color:${PC.textCol};font-family:${PC.fontFam};font-size:${fs};line-height:1.4;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   .pg *{box-sizing:border-box;}
   .pg .header-box{border:0;border-bottom:3px solid ${PC.headerBg};border-radius:0;overflow:hidden;background:${PC.bg};}
   .pg .header-top{background:${PC.headerBg};color:${PC.headerText};text-align:center;padding:16px;font-size:2em;font-weight:bold;letter-spacing:1px;}
   .pg .header-sub{background:${PC.badgeBg};color:${PC.textCol};text-align:center;padding:8px;font-size:.9em;font-weight:bold;border-top:2px solid ${PC.headerBg};}
   .pg .pixel-art{display:flex;justify-content:space-between;padding:4px 10px;background:${PC.badgeBg};border-bottom:2px solid ${PC.headerBg};}
-  .pg .blk{margin:0 0 ${BLK_GAP}px;padding:0;break-inside:avoid;page-break-inside:avoid;}
+  .pg .blk{margin:0 0 ${GAP.retro}px;padding:0;break-inside:avoid;page-break-inside:avoid;}
   .pg .blk img{max-width:100%;height:auto;}
   .pg table{max-width:100%;border-collapse:collapse;}
   `;
 }
 
-function buildBody(merged,test,settings){
+/* ---- Web Dark UI body ---- */
+function buildBodyWeb(merged,test,settings){
+  const noImg=h=>(h||"").replace(/<img[^>]*>/gi,"[image]");
+  const body=h=>settings.showImages?inlineImgs(h):noImg(h);
+  const secCounts={};merged.forEach(q=>secCounts[q.section||"Other"]=(secCounts[q.section||"Other"]||0)+1);
+  const summary=Object.entries(secCounts).map(([s,c])=>`${s} ${c}`).join(" · ");
+
+  const qHTML=merged.map((q,i)=>{
+    const answers=q.answers||[];
+    const correct=answers.find(a=>a.correct);
+    const cls=subClass(q.section);
+    const opts=answers.map(a=>{
+      const lab=a.code?a.code.split("-").pop().toUpperCase():"";
+      return `<div class="opt ${a.correct?'correct':''}"><span class="lab">(${esc(lab)})</span>${body(a.body)}</div>`;
+    }).join("");
+    const exp=settings.showExp&&correct?.explanation?`<div class="exp"><h4>💡 EXPLANATION</h4>${body(correct.explanation)}</div>`:"";
+    const meta=settings.showMeta?`
+        ${q.section?`<span class="badge ${cls}">${esc(q.section)}</span>`:''}
+        ${q.category?`<span class="badge">${esc(q.category)}</span>`:''}
+        ${q.chapter?`<span class="badge">📖 ${esc(q.chapter)}</span>`:''}
+        <span class="badge pos">+${esc(q.pmarks||0)}</span>
+        <span class="badge neg">${esc(q.nmarks||0)}</span>
+        <span class="badge code">${esc(q.question_code||"")}</span>`:"";
+    return `<div class="q blk">
+      <div class="qhead"><span class="qnum">Q${i+1}.</span>${meta}</div>
+      <div class="qbody">${body(q.body)}</div>
+      <div class="opts">${opts}</div>
+      ${exp}
+    </div>`;
+  }).join("");
+
+  return `<style>${printCSS(settings)}</style>
+  <div class="pg web">
+    <div class="wh blk">
+      <div class="brand"><div class="dot"></div><span>Abhyas Premium</span></div>
+      <h2>${esc(test.testName)}</h2>
+      <p>${merged.length} Qs · ${test.maxMarks} marks · ${fmtMin(test.durationMinutes)} · ${summary}</p>
+    </div>
+    ${qHTML}
+  </div>`;
+}
+
+/* ---- Retro Manuscript body (unchanged look) ---- */
+function buildBodyRetro(merged,test,settings){
   const {bg,headerBg,headerText,badgeBg,borderCol,textCol,correctCol,fontFam}=PC;
   const iconsSvg=`
     <svg width="100%" height="60" viewBox="0 0 1000 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -390,7 +474,6 @@ function buildBody(merged,test,settings){
     const answers=q.answers||[];
     const correctAns=answers.find(a=>a.correct);
 
-    // Full-width bar: no side borders, no radius
     const metaBadges=`
       <div style="background:${headerBg};color:${headerText};padding:6px 12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-family:${fontFam};font-size:.9em;font-weight:bold;margin:0 0 8px;border:0;border-top:2px solid ${borderCol};border-bottom:2px solid ${borderCol};">
         <span style="font-size:1.2em;background:${badgeBg};color:${textCol};padding:2px 8px;border-radius:4px;border:1px solid ${borderCol};">Q${i+1}.</span>
@@ -414,7 +497,6 @@ function buildBody(merged,test,settings){
         </div>`;
     }).join("");
 
-    // Full-width explanation: top/bottom borders only
     const exp=settings.showExp&&correctAns?.explanation?`
       <div style="margin:16px 0 0;border:0;border-top:2px solid ${borderCol};border-bottom:2px solid ${borderCol};border-radius:0;overflow:hidden;background:#FFFDF5;">
         <div style="background:${headerBg};color:${headerText};padding:4px 12px;font-family:${fontFam};font-size:.85em;font-weight:bold;">📖 EXPLANATION</div>
@@ -449,13 +531,18 @@ function buildBody(merged,test,settings){
   </div>`;
 }
 
+function buildBody(merged,test,settings){
+  return themeOf(settings)==="web"?buildBodyWeb(merged,test,settings):buildBodyRetro(merged,test,settings);
+}
+
 function buildPrintHTML(merged,test,settings){
+  const bg=themeBg(settings);
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(test.testName)}</title>
     <script>MathJax={tex:{inlineMath:[['$','$'],['\\\\(','\\\\)']],displayMath:[['$$','$$']]}};<\/script>
     <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"><\/script>
     <style>
       @page { size: ${settings.paper}; margin: 0; }
-      html,body{margin:0;padding:0;width:100%;background:${PC.bg};-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+      html,body{margin:0;padding:0;width:100%;background:${bg};-webkit-print-color-adjust:exact;print-color-adjust:exact;}
     </style></head><body>${buildBody(merged,test,settings)}</body></html>`;
 }
 
@@ -477,19 +564,10 @@ function openPdfPreview(){
       <div class="modal-body">
         <div class="form-row">
           <div class="form-group">
-            <label>Paper Size</label>
-            <select id="optPaper">
-              <option value="a4">A4 (210×297mm)</option>
-              <option value="letter">Letter (8.5×11in)</option>
-              <option value="a5">A5 (compact)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Font Size</label>
-            <select id="optFont">
-              <option value="small">Small</option>
-              <option value="medium">Medium</option>
-              <option value="large">Large</option>
+            <label>PDF Theme</label>
+            <select id="optTheme">
+              <option value="retro">Retro Manuscript (default)</option>
+              <option value="web">Web Dark UI (same as app)</option>
             </select>
           </div>
         </div>
@@ -509,14 +587,13 @@ function openPdfPreview(){
     </div>`;
   document.body.appendChild(overlay);
 
-  const paperSel=overlay.querySelector("#optPaper");
-  const fontSel=overlay.querySelector("#optFont");
-  paperSel.value=settings.paper;fontSel.value=settings.fontSize;
+  const themeSel=overlay.querySelector("#optTheme");
+  themeSel.value=settings.theme;
 
   const updatePreview=()=>{
-    settings.paper=paperSel.value;
-    settings.fontSize=fontSel.value;
+    settings.theme=themeSel.value;
     const frame=overlay.querySelector("#previewFrame");
+    frame.style.background=themeBg(settings);
     frame.innerHTML=buildBody(merged.slice(0,2),test,settings);
     setTimeout(()=>{try{MathJax.typesetPromise([frame]);}catch(e){}},200);
   };
@@ -529,7 +606,7 @@ function openPdfPreview(){
       updatePreview();
     };
   });
-  [paperSel,fontSel].forEach(s=>s.onchange=updatePreview);
+  themeSel.onchange=updatePreview;
   updatePreview();
 
   const close=()=>overlay.remove();
@@ -560,15 +637,19 @@ function openPdfPreview(){
   };
 }
 
-/* ============ PDF GENERATION (page-by-page, cards never split, edge to edge) ============ */
+/* ============ PDF GENERATION (page-by-page, cards never split) ============ */
 async function generatePdfBlob(merged,test,settings,download,onProgress){
+  const th=themeOf(settings);
+  const bgc=themeBg(settings);
+  const padX=PAD[th].x, padY=PAD[th].y, gap=GAP[th];
   const W={a4:794,letter:816,a5:559}[settings.paper]||794;
   const paperMm={a4:[210,297],letter:[215.9,279.4],a5:[148,210]}[settings.paper]||[210,297];
   const PH=Math.round(W*paperMm[1]/paperMm[0]);   // page height in CSS px
+  const AVAIL=PH-2*padY;                          // usable height per page
   const SCALE=2;
 
   const container=document.createElement("div");
-  container.style.cssText=`position:fixed;left:-10000px;top:0;width:${W}px;background:${PC.bg};`;
+  container.style.cssText=`position:fixed;left:-10000px;top:0;width:${W}px;background:${bgc};`;
   container.innerHTML=buildBody(merged,test,settings);
   document.body.appendChild(container);
 
@@ -581,14 +662,14 @@ async function generatePdfBlob(merged,test,settings,download,onProgress){
 
     const root=container.querySelector(".pg");
     const blocks=[...root.children].filter(e=>e.classList&&e.classList.contains("blk"));
-    const heights=blocks.map(b=>b.getBoundingClientRect().height+BLK_GAP);
+    const heights=blocks.map(b=>b.getBoundingClientRect().height+gap);
 
     // Greedy pagination by whole blocks
     const pages=[];let cur=[],used=0;
     blocks.forEach((b,i)=>{
       const h=heights[i];
-      if(h>PH){ if(cur.length){pages.push({blocks:cur});cur=[];used=0;} pages.push({tall:b}); return; }
-      if(used+h>PH && cur.length){pages.push({blocks:cur});cur=[];used=0;}
+      if(h>AVAIL){ if(cur.length){pages.push({blocks:cur});cur=[];used=0;} pages.push({tall:b}); return; }
+      if(used+h>AVAIL && cur.length){pages.push({blocks:cur});cur=[];used=0;}
       cur.push(b);used+=h;
     });
     if(cur.length)pages.push({blocks:cur});
@@ -605,7 +686,7 @@ async function generatePdfBlob(merged,test,settings,download,onProgress){
     const pageCanvas=()=>{
       const c=document.createElement("canvas");
       c.width=W*SCALE;c.height=PH*SCALE;
-      const g=c.getContext("2d");g.fillStyle=PC.bg;g.fillRect(0,0,c.width,c.height);
+      const g=c.getContext("2d");g.fillStyle=bgc;g.fillRect(0,0,c.width,c.height);
       return c;
     };
 
@@ -614,20 +695,21 @@ async function generatePdfBlob(merged,test,settings,download,onProgress){
       const pg=pages[i];
       if(pg.tall){
         // block taller than one page: render alone, slice across pages
-        const cv=await html2canvas(pg.tall,{scale:SCALE,useCORS:true,backgroundColor:PC.bg,logging:false,windowWidth:W});
-        const sliceH=PH*SCALE;
+        const cv=await html2canvas(pg.tall,{scale:SCALE,useCORS:true,backgroundColor:bgc,logging:false,windowWidth:W});
+        const sliceH=AVAIL*SCALE;
         for(let y=0;y<cv.height;y+=sliceH){
+          const hh=Math.min(sliceH,cv.height-y);
           const pc=pageCanvas();
-          pc.getContext("2d").drawImage(cv,0,y,cv.width,Math.min(sliceH,cv.height-y),0,0,cv.width,Math.min(sliceH,cv.height-y));
+          pc.getContext("2d").drawImage(cv,0,y,cv.width,hh,padX*SCALE,padY*SCALE,cv.width,hh);
           addCanvas(pc);
         }
       }else{
         const pageDiv=document.createElement("div");
-        pageDiv.className="pg";
-        pageDiv.style.cssText=`position:fixed;left:-10000px;top:0;width:${W}px;height:${PH}px;overflow:hidden;background:${PC.bg};`;
+        pageDiv.className="pg"+(th==="web"?" web":"");
+        pageDiv.style.cssText=`position:fixed;left:-10000px;top:0;width:${W}px;height:${PH}px;padding:${padY}px ${padX}px;overflow:hidden;background:${bgc};`;
         document.body.appendChild(pageDiv);
         pg.blocks.forEach(b=>pageDiv.appendChild(b));
-        const cv=await html2canvas(pageDiv,{scale:SCALE,useCORS:true,backgroundColor:PC.bg,logging:false,windowWidth:W,width:W,height:PH});
+        const cv=await html2canvas(pageDiv,{scale:SCALE,useCORS:true,backgroundColor:bgc,logging:false,windowWidth:W,width:W,height:PH});
         pageDiv.remove();
         addCanvas(cv);
       }
@@ -659,6 +741,10 @@ function openZipModal(){
       </div>
       <div class="modal-body">
         <div class="form-row">
+          <div class="form-group">
+            <label>PDF Theme</label>
+            <select id="zipTheme"><option value="retro">Retro Manuscript (default)</option><option value="web">Web Dark UI (same as app)</option></select>
+          </div>
           <div class="form-group">
             <label>Paper Size</label>
             <select id="zipPaper"><option value="a4">A4</option><option value="letter">Letter</option><option value="a5">A5</option></select>
@@ -696,9 +782,10 @@ function openZipModal(){
   document.body.appendChild(overlay);
 
   const zipSettings={...state.pdfSettings};
+  const themeSel=overlay.querySelector("#zipTheme");
   const paperSel=overlay.querySelector("#zipPaper");
   const fontSel=overlay.querySelector("#zipFont");
-  paperSel.value=zipSettings.paper;fontSel.value=zipSettings.fontSize;
+  themeSel.value=zipSettings.theme;paperSel.value=zipSettings.paper;fontSel.value=zipSettings.fontSize;
 
   overlay.querySelectorAll("[data-zip-toggle]").forEach(row=>{
     row.onclick=()=>{
@@ -707,7 +794,8 @@ function openZipModal(){
       row.querySelector(".switch").classList.toggle("on",zipSettings[key]);
     };
   });
-  [paperSel,fontSel].forEach(s=>s.onchange=()=>{
+  [themeSel,paperSel,fontSel].forEach(s=>s.onchange=()=>{
+    zipSettings.theme=themeSel.value;
     zipSettings.paper=paperSel.value;
     zipSettings.fontSize=fontSel.value;
   });

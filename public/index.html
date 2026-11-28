@@ -639,9 +639,14 @@ function openPdfPreview(){
 async function generatePdfBlob(merged,test,settings,download){
   const html=buildPrintHTML(merged,test,settings);
   const container=document.createElement("div");
-  // FIX: Place it exactly under the viewport but technically visible for html2canvas
-  container.style.cssText=`position:absolute;left:0;top:0;z-index:-9999;opacity:0;pointer-events:none;width:${settings.paper==="a4"?"794px":settings.paper==="letter"?"816px":"559px"};`;
+  
+  // FIX: The container is made visible but hidden via opacity and z-index. 
+  // A specific padding is added to simulate the page margins properly.
+  container.style.cssText=`position:absolute;left:0;top:0;z-index:-9999;opacity:0;pointer-events:none;width:${settings.paper==="a4"?"794px":settings.paper==="letter"?"816px":"559px"};padding:20mm 15mm;background:#FCF6E8;`;
+  
+  // We strip out the <body> wrapper and apply the generated CSS variables locally.
   container.innerHTML=html.replace(/^<!DOCTYPE[^>]+>/,"").replace(/<\/?html[^>]*>/g,"").replace(/<\/?head[^>]*>/g,"").replace(/<\/?body[^>]*>/g,"").replace(/<title>.*?<\/title>/,"").replace(/<script[\s\S]*?<\/script>/gi,"").replace(/<style[\s\S]*?<\/style>/gi,"");
+  
   document.body.appendChild(container);
   
   await new Promise(r=>setTimeout(r,800));
@@ -654,7 +659,7 @@ async function generatePdfBlob(merged,test,settings,download){
   const paperSize={a4:[210,297],letter:[215.9,279.4],a5:[148,210]}[settings.paper];
   const pdf=new jsPDF({orientation:"portrait",unit:"mm",format:paperSize});
   const pageWidthMm=paperSize[0], pageHeightMm=paperSize[1];
-  const marginMm=0; // Handled by CSS inside container
+  const marginMm=0; // Handled by CSS padding inside container
 
   const canvas=await html2canvas(container,{scale:2,useCORS:true,backgroundColor:"#FCF6E8",logging:false});
   document.body.removeChild(container);

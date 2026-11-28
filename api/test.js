@@ -2,6 +2,7 @@ import crypto from "crypto";
 
 const API = "https://abhyas-be.nta.gov.in/nta-core";
 
+// Helper to decode Base64URL strings from the NTA API
 function b64uDecode(s) {
   s = s.replace(/-/g, "+").replace(/_/g, "/");
   while (s.length % 4) s += "=";
@@ -9,18 +10,27 @@ function b64uDecode(s) {
 }
 
 export default async function handler(req, res) {
+  // 1. Get Environment Variables
   const token = (process.env.NTA_TOKEN || "").replace(/^["']|["']$/g, "").trim();
-  const ecdhPem = (process.env.ECDH_KEY_PEM || "").replace(/\\n/g, "\n").trim();
+  const ecdhJwkStr = process.env.ECDH_KEY_JWK || "";
 
-  if (!token) return res.status(500).json({ error: "NTA_TOKEN not set" });
-  if (!ecdhPem) return res.status(500).json({ error: "ECDH_KEY_PEM not set" });
+  if (!token) return res.status(500).json({ error: "NTA_TOKEN not set in Vercel" });
+  if (!ecdhJwkStr) return res.status(500).json({ error: "ECDH_KEY_JWK not set in Vercel" });
 
   const xpath = req.query.xpath;
-  if (!xpath) return res.status(400).json({ error: "missing xpath" });
+  if (!xpath) return res.status(400).json({ error: "missing xpath parameter" });
 
   try {
-    // Build public JWK from private key
-    const priv = crypto.createPrivateKey(ecdhPem);
+    // 2. Parse ECDH JWK Key
+    let ecdhJwk;
+    try {
+      ecdhJwk = JSON.parse(ecdhJwkStr);
+    } catch (e) {
+      return res.status(500).json({ error: "ECDH_KEY_JWK is not valid JSON" });
+    }
+
+    // 3. Create Private Key and Public JWK
+    const priv = crypto.createPrivateKey({ key: ecdhJwk, format: "jwk" });
     const pubJwk = crypto.createPublicKey(priv).export({ format: "jwk" });
     const clientPublicKey = {
       crv: "P-256",
@@ -31,7 +41,7 @@ export default async function handler(req, res) {
       y: pubJwk.y
     };
 
-    // Fetch encrypted bundle
+    // 4. Fetch Encrypted Bundle from NTA
     const bundleRes = await fetch(`${API}/v2/test-catalog/question-bundle`, {
       method: "POST",
       headers: {
@@ -52,7 +62,7 @@ export default async function handler(req, res) {
 
     const bundle = await bundleRes.json();
 
-    // Decrypt
+    // 5. Decrypt the Bundle
     const enc = b64uDecode(bundle.encrypted_data);
     const iv = enc.subarray(0, 12);
     const ct = enc.subarray(12);
@@ -67,7 +77,10 @@ export default async function handler(req, res) {
       format: "jwk"
     });
 
+    // ECDH shared secret
     const shared = crypto.diffieHellman({ privateKey: priv, publicKey: serverPubKey });
+    
+    // HKDF Derivation
     const derived = Buffer.from(
       crypto.hkdfSync(
         "sha256",
@@ -78,6 +91,7 @@ export default async function handler(req, res) {
       )
     );
 
+    // AES-GCM Decryption
     const decipher = crypto.createDecipheriv("aes-256-gcm", derived, iv);
     decipher.setAAD(Buffer.from(xpath));
     decipher.setAuthTag(ct.subarray(ct.length - 16));
@@ -87,7 +101,9 @@ export default async function handler(req, res) {
       decipher.final()
     ]);
 
+    // 6. Return Decrypted JSON
     res.json(JSON.parse(plaintext.toString("utf8")));
+    
   } catch (e) {
     console.error("Decrypt error:", e);
     res.status(500).json({ error: "Decrypt failed", detail: String(e.message || e) });

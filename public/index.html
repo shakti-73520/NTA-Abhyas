@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NTA Abhyas — Premium Viewer</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$']]},svg:{fontCache:'global'}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<style>
+:root{--bg:#0b1220;--panel:rgba(255,255,255,.03);--panel2:rgba(255,255,255,.06);--border:rgba(255,255,255,.08);--text:#e2e8f0;--muted:#94a3b8;--blue:#3b82f6;--green:#10b981;--amber:#f59e0b;--violet:#8b5cf6;--red:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:radial-gradient(1200px 800px at 10% -10%,#1e3a8a33,transparent 60%),radial-gradient(1000px 600px at 100% 0%,#7c3aed22,transparent 60%),var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:14px 24px;background:rgba(15,23,42,.7);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em}
+.brand .dot{width:28px;height:28px;border-radius:8px;background:conic-gradient(from 180deg,var(--blue),var(--violet),var(--green),var(--blue));box-shadow:0 0 20px #3b82f688}
+.brand h1{font-size:1.05em;color:#fff}
+.brand .tag{font-size:.7em;color:var(--muted);margin-left:8px;padding:2px 8px;background:var(--panel);border-radius:999px}
+.searchbar{margin-left:auto;display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--panel);border:1px solid var(--border);border-radius:12px;min-width:280px}
+.searchbar input{flex:1;background:transparent;border:0;outline:0;color:var(--text);font-size:.9em}
+.searchbar svg{width:16px;height:16px;color:var(--muted)}
+.btn{padding:8px 14px;border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:10px;font-weight:600;cursor:pointer;font-size:.85em;transition:all .15s}
+.btn:hover{background:var(--panel2)}
+.btn.green{background:linear-gradient(135deg,var(--green),#059669);border-color:transparent;box-shadow:0 6px 20px #10b98155;color:#fff}
+.btn.violet{background:linear-gradient(135deg,var(--violet),#6d28d9);border-color:transparent;box-shadow:0 6px 20px #8b5cf655;color:#fff}
+.btn.ghost{background:transparent}
+.wrap{max-width:1200px;margin:0 auto;padding:22px 24px 80px}
+.tabs{display:inline-flex;gap:6px;padding:6px;background:var(--panel);border:1px solid var(--border);border-radius:14px;margin-bottom:22px}
+.tab{padding:9px 18px;border:0;background:transparent;color:var(--muted);font-weight:700;border-radius:10px;cursor:pointer;font-size:.88em}
+.tab.active{background:linear-gradient(135deg,var(--blue),#1d4ed8);color:#fff;box-shadow:0 6px 16px #3b82f644}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:26px}
+.stat{padding:18px;background:var(--panel);border:1px solid var(--border);border-radius:14px}
+.stat .k{font-size:.75em;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.stat .v{font-size:1.5em;font-weight:800;color:#fff;margin-top:4px}
+.subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.subject{position:relative;padding:24px;border-radius:18px;cursor:pointer;background:var(--panel);border:1px solid var(--border);overflow:hidden;transition:transform .2s}
+.subject:hover{transform:translateY(-3px)}
+.subject h3{font-size:1.4em;font-weight:800;margin-bottom:6px}
+.subject p{color:var(--muted);font-size:.85em}
+.subject .arrow{margin-top:16px;font-weight:700;font-size:.85em}
+.testlist{display:flex;flex-direction:column;gap:10px}
+.tcard{display:flex;align-items:center;gap:16px;padding:16px 18px;background:var(--panel);border:1px solid var(--border);border-radius:14px;cursor:pointer;transition:all .15s}
+.tcard:hover{background:var(--panel2);border-color:rgba(255,255,255,.14)}
+.tcard .icon{width:52px;height:52px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.78em;background:rgba(139,92,246,.15);color:var(--violet);border:1px solid rgba(139,92,246,.3)}
+.tcard .icon.bio{background:rgba(16,185,129,.15);color:var(--green);border-color:rgba(16,185,129,.3)}
+.tcard .icon.phy{background:rgba(59,130,246,.15);color:var(--blue);border-color:rgba(59,130,246,.3)}
+.tcard .icon.chem{background:rgba(245,158,11,.15);color:var(--amber);border-color:rgba(245,158,11,.3)}
+.tcard .info{flex:1;min-width:0}
+.tcard .name{font-weight:700;color:#fff;font-size:.96em}
+.tcard .meta{font-size:.78em;color:var(--muted);margin-top:4px;display:flex;flex-wrap:wrap;gap:12px}
+.tcard .go{color:var(--blue);font-size:1.4em;font-weight:300}
+.backbar{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.backbar h2{font-size:1.15em;font-weight:800;color:#fff}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{padding:6px 14px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted);font-weight:600;cursor:pointer;font-size:.82em}
+.chip.active{background:var(--blue);color:#fff;border-color:transparent}
+.qlist{display:flex;flex-direction:column;gap:16px}
+.q{padding:22px;border-radius:16px;background:var(--panel);border:1px solid var(--border);animation:fade .3s ease-out both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.qhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.qnum{font-weight:800;color:var(--blue);font-size:1.05em}
+.badge{font-size:.72em;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+.badge.bio{background:rgba(16,185,129,.12);color:var(--green);border-color:rgba(16,185,129,.25)}
+.badge.phy{background:rgba(59,130,246,.12);color:var(--blue);border-color:rgba(59,130,246,.25)}
+.badge.chem{background:rgba(245,158,11,.12);color:var(--amber);border-color:rgba(245,158,11,.25)}
+.badge.pos{background:rgba(16,185,129,.12);color:var(--green)}
+.badge.neg{background:rgba(239,68,68,.12);color:var(--red)}
+.badge.code{font-family:'SF Mono',Menlo,monospace;color:var(--muted);margin-left:auto}
+.qbody{font-size:1.02em;line-height:1.65;margin-bottom:14px}
+.qbody img{max-width:100%;height:auto;border-radius:8px;margin:8px 0;display:block}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{padding:12px 16px;border-radius:10px;background:rgba(255,255,255,.02);border-left:3px solid rgba(255,255,255,.15);line-height:1.55}
+.opt .lab{color:var(--blue);font-weight:700;margin-right:6px}
+.opt img{max-width:100%;border-radius:6px;margin:6px 0;display:block}
+.opt.correct{background:rgba(16,185,129,.1);border-left-color:var(--green);color:#a7f3d0;font-weight:600}
+.opt.correct::after{content:"✓";color:var(--green);margin-left:8px;font-weight:800}
+.exp{margin-top:14px;padding:14px 16px;border-radius:12px;background:rgba(59,130,246,.08);border-left:3px solid var(--blue)}
+.exp h4{color:#93c5fd;font-size:.85em;margin-bottom:8px;font-weight:800;letter-spacing:.03em}
+.exp img{max-width:100%;border-radius:6px;margin:6px 0;display:block}
+.loading{text-align:center;padding:60px;color:var(--muted)}
+.loading .spinner{width:34px;height:34px;border:3px solid var(--border);border-top-color:var(--blue);border-radius:50%;margin:0 auto 14px;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Modal & UI Utils */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .2s}
+.modal{background:linear-gradient(160deg,#0f172a,#1e293b);border:1px solid var(--border);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.7);width:min(900px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.modal-head{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.modal-head h2{font-size:1.2em;font-weight:800;color:#fff}
+.modal-head .sub{font-size:.8em;color:var(--muted);margin-top:2px}
+.modal-body{flex:1;overflow-y:auto;padding:20px 24px}
+.modal-foot{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end}
+.close-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:1.1em;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:16px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group label{font-size:.78em;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.form-group select,.form-group input[type=text]{padding:10px 14px;background:var(--panel);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:.9em;outline:none}
+.form-group select:focus,.form-group input:focus{border-color:var(--blue)}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--panel);border:1px solid var(--border);border-radius:10px;margin-bottom:10px;cursor:pointer}
+.toggle-row .lbl{font-size:.9em;font-weight:600}
+.switch{position:relative;width:42px;height:24px;border-radius:999px;background:rgba(255,255,255,.15);transition:background .15s;flex-shrink:0}
+.switch.on{background:var(--blue)}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch.on::after{transform:translateX(18px)}
+.preview-frame{border-radius:12px;padding:20px;max-height:360px;overflow-y:auto;font-size:.82em;border:1px solid var(--border);box-shadow:inset 0 0 20px rgba(0,0,0,.5);}
+.progress-bar{height:6px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden;margin:8px 0}
+.progress-bar .fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--violet));transition:width .25s}
+.progress-log{font-family:'SF Mono',monospace;font-size:.75em;color:var(--muted);max-height:180px;overflow-y:auto;padding:10px;background:rgba(0,0,0,.3);border-radius:8px;border:1px solid var(--border)}
+.progress-log .line{padding:2px 0}
+.progress-log .ok{color:var(--green)}
+.progress-log .err{color:var(--red)}
+.progress-log .info{color:var(--blue)}
+@media(max-width:600px){.wrap{padding:16px}.searchbar{min-width:0;flex:1}.brand .tag{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><div class="dot"></div><h1>Abhyas Premium</h1><span class="tag">personal</span></div>
+  <div class="searchbar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <input id="searchInput" placeholder="Search tests…" autocomplete="off">
+  </div>
+</div>
+<div class="wrap" id="app"><div class="loading"><div class="spinner"></div>Loading catalog…</div></div>
+
+<script>
+const state={catalog:[],tab:"full",subject:null,test:null,filter:"all",search:"",pdfSettings:{paper:"a4",theme:"retro",fontSize:"medium",showExp:true,showImages:true,showMeta:true,showCode:true,watermark:false,pageNumbers:true,marginNotes:false}};
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const subClass=s=>s==="Biology"?"bio":s==="Physics"?"phy":s==="Chemistry"?"chem":"";
+const subColor=s=>s==="Biology"?"var(--green)":s==="Physics"?"var(--blue)":s==="Chemistry"?"var(--amber)":"var(--violet)";
+const fmtMin=m=>m>=60?`${Math.floor(m/60)}h ${m%60}m`:`${m}m`;
+
+const THEMES={
+  retro:{name:"Retro Manuscript (default)",bg:"#FCF6E8",text:"#2B1A10",accent:"#6B1D1D",border:"#A6844B",correct:"#15803d",expBg:"#FFFDF5",font:"Georgia, serif"},
+  classic:{name:"Classic White",bg:"#ffffff",text:"#1a1a1a",accent:"#1a237e",border:"#cccccc",correct:"#2e7d32",expBg:"#e3f2fd",font:"Arial, sans-serif"},
+  modern:{name:"Modern Dark",bg:"#1a1a1a",text:"#e0e0e0",accent:"#64b5f6",border:"#333",correct:"#81c784",expBg:"#263238",font:"Arial, sans-serif"}
+};
+
+function inlineImgs(html){
+  if(!html)return"";
+  let h=html.replace(/(<img[^>]*?src=["'])([^"']+)(["'])/gi,(m,p,u,q)=>{
+    let path=u;
+    if(!/^data:/i.test(u)){
+      if(/^https?:/i.test(u))path=u;
+      else if(u.startsWith("/"))path=u;
+      else path="/"+u;
+    }
+    return p+"/api/img?u="+encodeURIComponent(path)+q;
+  });
+  h=h.replace(/<img([^>]*?)>/gi,(m,attrs)=>{
+    let a=attrs;
+    if(!/style=/i.test(a))a+=' style="max-width:100%;height:auto;border-radius:8px;margin:8px 0;display:block;"';
+    return `<img${a}>`;
+  });
+  return h;
+}
+
+async function loadCatalog(){
+  try{
+    const r=await fetch("/api/catalog");
+    const d=await r.json();
+    if(d.error||!d.tests)throw new Error(d.error||d.detail||"catalog failed");
+    state.catalog=d.tests;
+    renderCatalog();
+  }catch(e){
+    $("#app").innerHTML=`<div class="loading" style="color:var(--red)">❌ ${esc(e.message)}</div>`;
+  }
+}
+
+function renderCatalog(){
+  const full=state.catalog.filter(t=>t.category==="full-test");
+  const cw=state.catalog.filter(t=>/chapterwise/i.test(t.category||""));
+  const q=state.search.toLowerCase();
+  let html=`<div class="stats">
+    <div class="stat"><div class="k">Total tests</div><div class="v">${state.catalog.length}</div></div>
+    <div class="stat"><div class="k">Full tests</div><div class="v">${full.length}</div></div>
+    <div class="stat"><div class="k">Chapterwise</div><div class="v">${cw.length}</div></div>
+    <div class="stat"><div class="k">Exam</div><div class="v">NEET (UG)</div></div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px;">
+    <div class="tabs" style="margin-bottom:0;">
+      <button class="tab ${state.tab==='full'?'active':''}" data-tab="full">Full Tests <span style="opacity:.6">(${full.length})</span></button>
+      <button class="tab ${state.tab==='chapterwise'?'active':''}" data-tab="chapterwise">Chapterwise <span style="opacity:.6">(${cw.length})</span></button>
+    </div>
+    <button class="btn violet" id="zipBtn" style="margin-left:auto;padding:10px 18px;">📦 Download All as ZIP</button>
+  </div>`;
+  if(state.tab==="full"){
+    const list=full.filter(t=>!q||t.testName.toLowerCase().includes(q));
+    html+=`<div class="testlist">`+list.map(testCardHtml).join("")+`</div>`;
+    if(!list.length)html+=`<div class="loading">No tests match "${esc(state.search)}"</div>`;
+  }else{
+    if(!state.subject){
+      html+=`<div class="subjects">`+["Biology","Physics","Chemistry"].map(sub=>{
+        const list=cw.filter(t=>t.subject===sub);
+        const c=subColor(sub);
+        return `<div class="subject" data-sub="${sub}" style="--c1:${c}">
+          <h3 style="color:${c}">${sub}</h3>
+          <p>${list.length} chapterwise tests</p>
+          <div class="arrow" style="color:${c}">Browse chapters →</div>
+        </div>`;
+      }).join("")+`</div>`;
+    }else{
+      const list=cw.filter(t=>t.subject===state.subject&&(!q||t.testName.toLowerCase().includes(q)));
+      const c=subColor(state.subject);
+      html+=`<div class="backbar"><button class="btn ghost" id="backSubjects">← All subjects</button><h2 style="color:${c}">${state.subject} Chapters</h2></div>`;
+      html+=`<div class="testlist">`+list.map(testCardHtml).join("")+`</div>`;
+    }
+  }
+  $("#app").innerHTML=html;
+  bindCatalog();
+}
+
+function testCardHtml(t){
+  const isFull=t.category==="full-test";
+  const cls=isFull?"":subClass(t.subject);
+  const chapter=t.chapter?`📖 ${esc(t.chapter)}`:(isFull?"All subjects":"");
+  return `<div class="tcard" data-xpath="${esc(t.xpath)}">
+    <div class="icon ${cls}">${isFull?"FULL":"CH"}</div>
+    <div class="info">
+      <div class="name">${esc(t.testName)}</div>
+      <div class="meta"><span>${chapter}</span><span>${t.questions} questions</span><span>${t.maxMarks} marks</span><span>${fmtMin(t.durationMinutes)}</span></div>
+    </div>
+    <div class="go">›</div>
+  </div>`;
+}
+
+function bindCatalog(){
+  $$(".tab").forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;state.subject=null;renderCatalog();});
+  $$(".subject").forEach(c=>c.onclick=()=>{state.subject=c.dataset.sub;renderCatalog();});
+  const bs=$("#backSubjects");if(bs)bs.onclick=()=>{state.subject=null;renderCatalog();};
+  $$(".tcard").forEach(c=>c.onclick=()=>openTest(c.dataset.xpath));
+  const zb=$("#zipBtn");if(zb)zb.onclick=()=>openZipModal();
+}
+
+async function openTest(xpath){
+  $("#app").innerHTML=`<div class="loading"><div class="spinner"></div>🔐 Decrypting test…</div>`;
+  try{
+    const r=await fetch("/api/test?xpath="+encodeURIComponent(xpath));
+    const data=await r.json();
+    if(data.error)throw new Error(data.error+(data.detail?": "+data.detail:""));
+    renderTest(xpath,data);
+  }catch(e){
+    $("#app").innerHTML=`<div class="loading" style="color:var(--red)">❌ ${esc(e.message)}</div>
+      <div style="text-align:center;margin-top:16px;"><button class="btn ghost" onclick="renderCatalog()">← Back</button></div>`;
+  }
+}
+
+function mergeTest(data){
+  const qs=data["questions.json"]||[];
+  const set=data["questionset.json"]||[];
+  const byCode={};set.forEach(s=>byCode[s.questionCode]=s);
+  return qs.map((q,i)=>{const s=byCode[q.question_code]||{};return{...q,section:s.section||"",seq:s.sequenceNumber??(i+1)};}).sort((a,b)=>(a.seq||0)-(b.seq||0));
+}
+
+function renderTest(xpath,data){
+  const test=state.catalog.find(t=>t.xpath===xpath);
+  const merged=mergeTest(data);
+  state.test={test,merged,filter:"all"};
+  const secs=[...new Set(merged.map(q=>q.section).filter(Boolean))];
+  const secCounts={};merged.forEach(q=>secCounts[q.section||"Other"]=(secCounts[q.section||"Other"]||0)+1);
+  const summary=Object.entries(secCounts).map(([s,c])=>`${s} ${c}`).join(" · ");
+  let html=`<div class="backbar">
+    <button class="btn ghost" onclick="renderCatalog()">← Back</button>
+    <h2>${esc(test.testName)}</h2>
+    <button class="btn green" style="margin-left:auto" onclick="openPdfPreview()">🖨 Print / PDF</button>
+  </div>
+  <p style="color:var(--muted);font-size:.85em;margin-bottom:18px;">${merged.length} questions · ${test.maxMarks} marks · ${fmtMin(test.durationMinutes)} · ${summary}</p>
+  <div class="filters" id="filters">
+    <button class="chip active" data-f="all">All (${merged.length})</button>
+    ${secs.map(s=>`<button class="chip" data-f="${esc(s)}">${esc(s)} (${secCounts[s]})</button>`).join("")}
+  </div>
+  <div class="qlist" id="qlist"></div>`;
+  $("#app").innerHTML=html;
+  renderQuestions();
+  $$("#filters .chip").forEach(b=>b.onclick=()=>{
+    state.test.filter=b.dataset.f;
+    $$("#filters .chip").forEach(x=>x.classList.toggle("active",x===b));
+    renderQuestions();
+  });
+  setTimeout(()=>{try{MathJax.typesetPromise([$("#qlist")]);}catch(e){}},300);
+}
+
+function renderQuestions(){
+  const {merged,filter}=state.test;
+  const list=filter==="all"?merged:merged.filter(q=>q.section===filter);
+  const el=$("#qlist");
+  el.innerHTML=list.map(q=>{
+    const idx=merged.indexOf(q)+1;
+    const answers=q.answers||[];
+    const correct=answers.find(a=>a.correct);
+    const cls=subClass(q.section);
+    const opts=answers.map(a=>{
+      const lab=a.code?a.code.split("-").pop().toUpperCase():"";
+      return `<div class="opt ${a.correct?'correct':''}"><span class="lab">(${esc(lab)})</span>${inlineImgs(a.body)}</div>`;
+    }).join("");
+    const exp=correct?.explanation?`<div class="exp"><h4>💡 EXPLANATION</h4>${inlineImgs(correct.explanation)}</div>`:"";
+    return `<div class="q" data-sec="${esc(q.section)}">
+      <div class="qhead">
+        <span class="qnum">Q${idx}.</span>
+        ${q.section?`<span class="badge ${cls}">${esc(q.section)}</span>`:''}
+        ${q.category?`<span class="badge">${esc(q.category)}</span>`:''}
+        ${q.chapter?`<span class="badge">📖 ${esc(q.chapter)}</span>`:''}
+        <span class="badge pos">+${esc(q.pmarks||0)}</span>
+        <span class="badge neg">${esc(q.nmarks||0)}</span>
+        <span class="badge code">${esc(q.question_code||"")}</span>
+      </div>
+      <div class="qbody">${inlineImgs(q.body)}</div>
+      <div class="opts">${opts}</div>
+      ${exp}
+    </div>`;
+  }).join("");
+  setTimeout(()=>{try{MathJax.typesetPromise([el]);}catch(e){}},200);
+}
+
+/* ============ PRINT HTML (VINTAGE MANUSCRIPT DEFAULT) ============ */
+function buildPrintHTML(merged,test,settings){
+  const fs={small:"12px",medium:"14px",large:"16px"}[settings.fontSize]||"14px";
+  
+  // Retro parchment style variables (Exact Match)
+  const bg="#FCF6E8"; 
+  const headerBg="#6B1D1D"; 
+  const headerText="#F2E2B9";
+  const badgeBg="#D4B578";
+  const borderCol="#A6844B";
+  const textCol="#2B1A10";
+  const correctCol="#15803d";
+  const fontFam="'Georgia', 'Times New Roman', serif";
+
+  // SVG Icons
+  const iconsSvg = `
+    <svg width="100%" height="100%" viewBox="0 0 1000 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M50,10 Q70,30 50,50 Q30,30 50,10" stroke="#6B1D1D" stroke-width="4" fill="none"/>
+      <path d="M40,15 L60,15 M40,25 L60,25 M40,35 L60,35 M40,45 L60,45" stroke="#6B1D1D" stroke-width="3" fill="none"/>
+      <path d="M250,50 Q250,30 270,20 Q290,30 290,50" fill="#4B7F3D" stroke="#2B1A10" stroke-width="3"/>
+      <path d="M270,50 L270,25" stroke="#2B1A10" stroke-width="3"/>
+      <path d="M330,20 L350,20 L360,50 L320,50 Z" fill="#D4B578" stroke="#2B1A10" stroke-width="3"/>
+      <path d="M850,15 L880,15 L880,50 L850,50 Z" fill="#D4B578" stroke="#2B1A10" stroke-width="3"/>
+      <path d="M865,15 L865,50" stroke="#2B1A10" stroke-width="3"/>
+      <path d="M950,50 L970,50 M960,50 L960,30 L950,15 L940,15 L940,30 Z" fill="#D4B578" stroke="#2B1A10" stroke-width="3"/>
+    </svg>
+  `;
+
+  const qHTML = merged.map((q,i)=>{
+    const answers = q.answers || [];
+    const correctAns = answers.find(a => a.correct);
+    
+    const metaBadges = `
+      <div style="background:${headerBg}; color:${headerText}; padding:6px 12px; border-radius:6px; display:flex; align-items:center; gap:12px; font-family:${fontFam}; font-size:0.9em; font-weight:bold; margin-bottom:12px; border:2px solid ${borderCol};">
+        <span style="font-size:1.2em; background:${badgeBg}; color:${textCol}; padding:2px 8px; border-radius:4px; border:1px solid ${borderCol};">Q${i+1}.</span>
+        ${settings.showMeta && q.section ? `<span style="background:${badgeBg}; color:${textCol}; padding:2px 10px; border-radius:4px; border:1px solid ${borderCol};">${esc(q.section)}</span>` : ""}
+        ${settings.showMeta && q.category ? `<span style="font-weight:normal;">${esc(q.category)}</span><span style="opacity:0.5;">|</span>` : ""}
+        ${settings.showMeta && q.chapter ? `<span>${esc(q.chapter)}</span>` : ""}
+        <div style="flex:1"></div>
+        ${settings.showMeta ? `<span>+${esc(q.pmarks||0)}</span><span style="opacity:0.5;">|</span><span>${esc(q.nmarks||0)}</span>` : ""}
+      </div>
+    `;
+
+    const opts = answers.map(a => {
+      const label = a.code ? a.code.split("-").pop().toUpperCase() : "";
+      const optBody = settings.showImages ? inlineImgs(a.body) : (a.body||"").replace(/<img[^>]*>/gi,"[image]");
+      
+      // Premium Green Card appearance for correct option
+      const cardStyle = a.correct 
+        ? `background-color:#e8f5e9; border:2px solid #2e7d32; border-radius:6px; padding:8px 12px; margin:6px 0 6px 20px; font-family:${fontFam}; font-size:1em; display:flex; gap:8px; align-items:baseline; color:#1b5e20; font-weight:600; box-shadow:0 2px 4px rgba(0,0,0,0.05);`
+        : `margin:6px 0 6px 20px; font-family:${fontFam}; font-size:1em; display:flex; gap:8px; align-items:baseline;`;
+
+      return `
+        <div style="${cardStyle}">
+          <span style="color:${a.correct?'#1b5e20':headerBg}; font-weight:bold;">(${esc(label)})</span>
+          <span>${optBody}</span>
+          ${a.correct ? `<span style="color:${correctCol}; font-weight:bold; margin-left:auto;">✔</span>` : ""}
+        </div>
+      `;
+    }).join("");
+
+    const exp = settings.showExp && correctAns?.explanation ? `
+      <div style="margin-top:16px; border:2px solid ${borderCol}; border-radius:8px; overflow:hidden; background:#FFFDF5;">
+        <div style="background:${headerBg}; color:${headerText}; padding:4px 12px; font-family:${fontFam}; font-size:0.85em; font-weight:bold; display:flex; align-items:center; gap:6px;">
+          📖 EXPLANATION
+        </div>
+        <div style="padding:12px; font-family:${fontFam}; font-size:0.95em; color:${textCol}; line-height:1.6;">
+          ${settings.showImages ? inlineImgs(correctAns.explanation) : (correctAns.explanation||"").replace(/<img[^>]*>/gi,"[image]")}
+        </div>
+      </div>
+    ` : "";
+
+    return `
+      <div style="margin-bottom:30px;">
+        ${metaBadges}
+        <div style="font-family:${fontFam}; font-size:1.05em; font-weight:bold; color:${textCol}; margin-bottom:12px; padding-left:4px;">
+          ${settings.showImages ? inlineImgs(q.body) : (q.body||"").replace(/<img[^>]*>/gi,"[image]")}
+        </div>
+        <div>${opts}</div>
+        ${exp}
+      </div>
+    `;
+  }).join("");
+
+  const footerDecor = `
+    <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-top:30px; color:${headerBg};">
+      <div style="height:2px; flex:1; background:${borderCol};"></div>
+      <div style="font-size:1.5em;">❖</div>
+      <div style="height:2px; flex:1; background:${borderCol};"></div>
+    </div>
+  `;
+
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(test.testName)}</title>
+    <script>MathJax={tex:{inlineMath:[['$','$'],['\\\\(','\\\\)']],displayMath:[['$$','$$']]}};<\/script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"><\/script>
+    <style>
+      @page { size: ${settings.paper}; margin: 0; }
+      body { 
+        background: ${bg}; 
+        color: ${textCol}; 
+        margin: 0; 
+        padding: 20mm 15mm; 
+        font-family: ${fontFam};
+        -webkit-print-color-adjust: exact; 
+        print-color-adjust: exact;
+      }
+      .header-box {
+        border: 3px solid ${headerBg};
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 30px;
+        background: ${bg};
+      }
+      .header-top {
+        background: ${headerBg};
+        color: ${headerText};
+        text-align: center;
+        padding: 16px;
+        font-size: 2em;
+        font-weight: bold;
+        letter-spacing: 1px;
+      }
+      .header-sub {
+        background: ${badgeBg};
+        color: ${textCol};
+        text-align: center;
+        padding: 8px;
+        font-size: 0.9em;
+        font-weight: bold;
+        border-top: 2px solid ${headerBg};
+      }
+      .pixel-art {
+        display: flex;
+        justify-content: space-between;
+        padding: 4px 10px;
+        background: ${badgeBg};
+        border-bottom: 2px solid ${headerBg};
+      }
+    </style></head><body>
+    
+    <div class="header-box">
+      <div class="pixel-art">${iconsSvg}</div>
+      <div class="header-top">${esc(test.testName)}</div>
+      <div class="header-sub">${merged.length} questions · ${test.maxMarks} marks · Generated ${new Date().toLocaleString()}</div>
+    </div>
+
+    ${qHTML}
+    
+    ${footerDecor}
+    </body></html>`;
+}
+
+/* ============ PDF PREVIEW MODAL ============ */
+function openPdfPreview(){
+  const {merged,test}=state.test;
+  const settings={...state.pdfSettings};
+  const overlay=document.createElement("div");
+  overlay.className="modal-overlay";
+  overlay.innerHTML=`
+    <div class="modal">
+      <div class="modal-head">
+        <div style="flex:1;">
+          <h2>🖨 Print Preview &amp; Customize</h2>
+          <div class="sub">${esc(test.testName)} · ${merged.length} questions</div>
+        </div>
+        <button class="close-btn" data-act="close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Paper Size</label>
+            <select id="optPaper">
+              <option value="a4">A4 (210×297mm)</option>
+              <option value="letter">Letter (8.5×11in)</option>
+              <option value="a5">A5 (compact)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Font Size</label>
+            <select id="optFont">
+              <option value="small">Small</option>
+              <option value="medium">Medium</option>
+              <option value="large">Large</option>
+            </select>
+          </div>
+        </div>
+        <div class="toggle-row" data-toggle="showExp"><span class="lbl">💡 Show Explanations</span><div class="switch on"></div></div>
+        <div class="toggle-row" data-toggle="showImages"><span class="lbl">🖼 Show Images</span><div class="switch on"></div></div>
+        <div class="toggle-row" data-toggle="showMeta"><span class="lbl">🏷 Show Section / Marks / Chapter</span><div class="switch on"></div></div>
+        <div style="margin-top:16px;">
+          <label style="font-size:.78em;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:8px;">Live Preview</label>
+          <div class="preview-frame" id="previewFrame"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn ghost" data-act="close">Cancel</button>
+        <button class="btn" id="dlPdfBtn">⬇ Download as PDF</button>
+        <button class="btn green" id="printBtn">🖨 Print</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+
+  const paperSel=overlay.querySelector("#optPaper");
+  const fontSel=overlay.querySelector("#optFont");
+  paperSel.value=settings.paper;fontSel.value=settings.fontSize;
+
+  const updatePreview=()=>{
+    settings.paper=paperSel.value;
+    settings.fontSize=fontSel.value;
+    const frame=overlay.querySelector("#previewFrame");
+    
+    // Build tiny HTML preview from first 2 questions
+    const dummyHtml = buildPrintHTML(merged.slice(0,2), test, settings);
+    // Extract just the body content and inject
+    const bodyMatch = dummyHtml.match(/<body[^>]*>([\s\S]*)<\/body>/);
+    frame.style.background = "#FCF6E8"; // Retro bg
+    frame.innerHTML = bodyMatch ? bodyMatch[1] : dummyHtml;
+    
+    // Inject MathJax typesetting for preview
+    setTimeout(()=>{try{MathJax.typesetPromise([frame]);}catch(e){}},200);
+  };
+
+  overlay.querySelectorAll(".toggle-row").forEach(row=>{
+    row.onclick=()=>{
+      const key=row.dataset.toggle;
+      settings[key]=!settings[key];
+      row.querySelector(".switch").classList.toggle("on",settings[key]);
+      updatePreview();
+    };
+  });
+  [paperSel,fontSel].forEach(s=>s.onchange=updatePreview);
+  updatePreview();
+
+  const close=()=>overlay.remove();
+  overlay.querySelectorAll('[data-act="close"]').forEach(b=>b.onclick=close);
+  overlay.onclick=(e)=>{if(e.target===overlay)close();};
+
+  overlay.querySelector("#printBtn").onclick=()=>{
+    const html=buildPrintHTML(merged,test,settings);
+    const iframe=document.createElement("iframe");
+    iframe.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
+    document.body.appendChild(iframe);
+    const idoc=iframe.contentWindow.document;
+    idoc.open();idoc.write(html);idoc.close();
+    setTimeout(()=>{
+      try{iframe.contentWindow.focus();iframe.contentWindow.print();}
+      catch(e){alert("Print failed: "+e.message);}
+      setTimeout(()=>iframe.remove(),60000);
+    },2500);
+  };
+
+  overlay.querySelector("#dlPdfBtn").onclick=async()=>{
+    try{
+      await generatePdfBlob(merged,test,settings,true);
+    }catch(e){alert("PDF generation failed: "+e.message);}
+  };
+}
+
+/* ============ PDF GENERATION ============ */
+async function generatePdfBlob(merged,test,settings,download){
+  const html=buildPrintHTML(merged,test,settings);
+  const container=document.createElement("div");
+  // Force exact A4 width for accurate pixel rendering in html2canvas
+  container.style.cssText=`position:fixed;left:-9999px;top:0;width:${settings.paper==="a4"?"794px":settings.paper==="letter"?"816px":"559px"};`;
+  container.innerHTML=html.replace(/^<!DOCTYPE[^>]+>/,"").replace(/<\/?html[^>]*>/g,"").replace(/<\/?head[^>]*>/g,"").replace(/<\/?body[^>]*>/g,"").replace(/<title>.*?<\/title>/,"").replace(/<script[\s\S]*?<\/script>/gi,"").replace(/<style[\s\S]*?<\/style>/gi,"");
+  document.body.appendChild(container);
+  
+  await new Promise(r=>setTimeout(r,800));
+  try{await MathJax.typesetPromise([container]);}catch(e){}
+  const images=container.querySelectorAll("img");
+  await Promise.all([...images].map(img=>img.complete?Promise.resolve():new Promise(r=>{img.onload=img.onerror=r;})));
+  await new Promise(r=>setTimeout(r,300));
+
+  const {jsPDF}=window.jspdf;
+  const paperSize={a4:[210,297],letter:[215.9,279.4],a5:[148,210]}[settings.paper];
+  const pdf=new jsPDF({orientation:"portrait",unit:"mm",format:paperSize});
+  const pageWidthMm=paperSize[0], pageHeightMm=paperSize[1];
+  const marginMm=0; // Using internal body padding instead of PDF margins
+
+  const canvas=await html2canvas(container,{scale:2,useCORS:true,backgroundColor:"#FCF6E8",logging:false});
+  document.body.removeChild(container);
+
+  const imgData=canvas.toDataURL("image/jpeg",0.92);
+  const imgWidthMm=pageWidthMm-marginMm*2;
+  const imgHeightMm=(canvas.height/canvas.width)*imgWidthMm;
+  const pageContentHeightMm=pageHeightMm-marginMm*2;
+  const totalPages=Math.ceil(imgHeightMm/pageContentHeightMm);
+
+  for(let p=0;p<totalPages;p++){
+    if(p>0)pdf.addPage();
+    const yOffsetMm=p*pageContentHeightMm;
+    // Draw image shifted up by yOffsetMm to create multiple pages
+    pdf.addImage(imgData,"JPEG",marginMm,marginMm-yOffsetMm,imgWidthMm,imgHeightMm,undefined,"FAST");
+  }
+
+  const safeName=test.testName.replace(/[^a-z0-9]/gi,"_").replace(/_+/g,"_")+".pdf";
+  if(download){
+    pdf.save(safeName);
+  }else{
+    return {blob:pdf.output("blob"),name:safeName};
+  }
+}
+
+/* ============ ZIP MODAL ============ */
+function openZipModal(){
+  const full=state.catalog.filter(t=>t.category==="full-test");
+  const cw=state.catalog.filter(t=>/chapterwise/i.test(t.category||""));
+  const overlay=document.createElement("div");
+  overlay.className="modal-overlay";
+  overlay.innerHTML=`
+    <div class="modal">
+      <div class="modal-head">
+        <div style="flex:1;">
+          <h2>📦 Download All as ZIP</h2>
+          <div class="sub">Full mocks + Chapterwise (subject → chapter) — same structure as website</div>
+        </div>
+        <button class="close-btn" data-act="close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Paper Size</label>
+            <select id="zipPaper"><option value="a4">A4</option><option value="letter">Letter</option><option value="a5">A5</option></select>
+          </div>
+          <div class="form-group">
+            <label>Font Size</label>
+            <select id="zipFont"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select>
+          </div>
+        </div>
+        <div class="toggle-row" data-zip-toggle="showExp"><span class="lbl">💡 Include Explanations</span><div class="switch on"></div></div>
+        <div class="toggle-row" data-zip-toggle="showImages"><span class="lbl">🖼 Include Images</span><div class="switch on"></div></div>
+        <div class="toggle-row" data-zip-toggle="showMeta"><span class="lbl">🏷 Section / Marks / Chapter</span><div class="switch on"></div></div>
+        <div style="margin-top:16px;padding:12px;background:var(--panel);border:1px solid var(--border);border-radius:10px;font-size:.82em;color:var(--muted);">
+          <b style="color:var(--text)">Will include:</b><br>
+          📁 <code>Full_Mocks/</code> — ${full.length} full-length PDFs<br>
+          📁 <code>Chapterwise/Biology/</code> — ${cw.filter(t=>t.subject==="Biology").length} PDFs<br>
+          📁 <code>Chapterwise/Physics/</code> — ${cw.filter(t=>t.subject==="Physics").length} PDFs<br>
+          📁 <code>Chapterwise/Chemistry/</code> — ${cw.filter(t=>t.subject==="Chemistry").length} PDFs
+        </div>
+        <div style="margin-top:20px;">
+          <label style="font-size:.78em;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:8px;">Progress</label>
+          <div id="zipProgress" style="display:none;">
+            <div style="font-size:.85em;color:var(--text);margin-bottom:4px;" id="zipStatus">Preparing…</div>
+            <div class="progress-bar"><div class="fill" id="zipBar" style="width:0%"></div></div>
+            <div class="progress-log" id="zipLog"></div>
+          </div>
+          <div id="zipIdle" style="text-align:center;padding:24px;color:var(--muted);font-size:.85em;">Click <b style="color:var(--text)">"Start ZIP Export"</b> to begin</div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn ghost" data-act="close" id="zipCloseBtn">Cancel</button>
+        <button class="btn green" id="zipStartBtn">🚀 Start ZIP Export</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+
+  const zipSettings={...state.pdfSettings};
+  const paperSel=overlay.querySelector("#zipPaper");
+  const fontSel=overlay.querySelector("#zipFont");
+  paperSel.value=zipSettings.paper;fontSel.value=zipSettings.fontSize;
+
+  overlay.querySelectorAll("[data-zip-toggle]").forEach(row=>{
+    row.onclick=()=>{
+      const key=row.dataset.zipToggle;
+      zipSettings[key]=!zipSettings[key];
+      row.querySelector(".switch").classList.toggle("on",zipSettings[key]);
+    };
+  });
+  [paperSel,fontSel].forEach(s=>s.onchange=()=>{
+    zipSettings.paper=paperSel.value;
+    zipSettings.fontSize=fontSel.value;
+  });
+
+  const close=()=>overlay.remove();
+  overlay.querySelectorAll('[data-act="close"]').forEach(b=>b.onclick=close);
+  overlay.onclick=(e)=>{if(e.target===overlay)close();};
+
+  overlay.querySelector("#zipStartBtn").onclick=async()=>{
+    overlay.querySelector("#zipProgress").style.display="block";
+    overlay.querySelector("#zipIdle").style.display="none";
+    overlay.querySelector("#zipStartBtn").disabled=true;
+    overlay.querySelector("#zipStartBtn").style.opacity=".5";
+    overlay.querySelector("#zipCloseBtn").disabled=true;
+
+    const log=overlay.querySelector("#zipLog");
+    const bar=overlay.querySelector("#zipBar");
+    const status=overlay.querySelector("#zipStatus");
+    const addLog=(msg,cls="")=>{const d=document.createElement("div");d.className="line "+cls;d.textContent=msg;log.appendChild(d);log.scrollTop=log.scrollHeight;};
+
+    const zip=new JSZip();
+    const total=full.length+cw.length;
+    let done=0,failed=0;
+    const setProgress=(label)=>{
+      bar.style.width=`${(done/total*100).toFixed(1)}%`;
+      status.textContent=`${label} (${done}/${total})`;
+    };
+
+    addLog(`Starting export of ${total} tests…`,"info");
+
+    const fullFolder=zip.folder("Full_Mocks");
+    for(const test of full){
+      try{
+        setProgress(`Decrypting: ${test.testName}`);
+        addLog(`⏳ ${test.testName}`,"info");
+        const r=await fetch("/api/test?xpath="+encodeURIComponent(test.xpath));
+        const data=await r.json();
+        if(data.error)throw new Error(data.error);
+        const merged=mergeTest(data);
+        setProgress(`Generating PDF: ${test.testName}`);
+        const {blob,name}=await generatePdfBlob(merged,test,zipSettings,false);
+        fullFolder.file(name,blob);
+        addLog(`✅ ${test.testName}`,"ok");
+        done++;
+      }catch(e){failed++;done++;addLog(`❌ ${test.testName}: ${e.message}`,"err");}
+      setProgress("Processing");
+      await new Promise(r=>setTimeout(r,50));
+    }
+
+    const cwFolder=zip.folder("Chapterwise");
+    for(const subject of ["Biology","Physics","Chemistry"]){
+      const list=cw.filter(t=>t.subject===subject);
+      if(!list.length)continue;
+      const subFolder=cwFolder.folder(subject);
+      for(const test of list){
+        try{
+          setProgress(`Decrypting: ${subject} · ${test.testName}`);
+          addLog(`⏳ ${subject} · ${test.testName}`,"info");
+          const r=await fetch("/api/test?xpath="+encodeURIComponent(test.xpath));
+          const data=await r.json();
+          if(data.error)throw new Error(data.error);
+          const merged=mergeTest(data);
+          setProgress(`Generating PDF: ${subject} · ${test.testName}`);
+          const {blob,name}=await generatePdfBlob(merged,test,zipSettings,false);
+          subFolder.file(name,blob);
+          addLog(`✅ ${subject} · ${test.testName}`,"ok");
+          done++;
+        }catch(e){failed++;done++;addLog(`❌ ${subject} · ${test.testName}: ${e.message}`,"err");}
+        setProgress("Processing");
+        await new Promise(r=>setTimeout(r,50));
+      }
+    }
+
+    setProgress("Building ZIP");
+    addLog("📦 Building ZIP…","info");
+    const zipBlob=await zip.generateAsync({type:"blob",compression:"DEFLATE",compressionOptions:{level:6}},meta=>{
+      bar.style.width=`${meta.percent.toFixed(1)}%`;
+      status.textContent=`Compressing ZIP… ${meta.percent.toFixed(1)}%`;
+    });
+    const url=URL.createObjectURL(zipBlob);
+    const a=document.createElement("a");
+    a.href=url;
+    a.download=`NTA_Abhyas_Export_${new Date().toISOString().slice(0,10)}.zip`;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),5000);
+
+    addLog(`🎉 Done! ${done-failed} PDFs, ${failed} failed.`,"ok");
+    status.textContent=`✅ Complete — ${done-failed} PDFs, ${failed} failed`;
+    overlay.querySelector("#zipCloseBtn").disabled=false;
+    overlay.querySelector("#zipCloseBtn").textContent="Close";
+  };
+}
+
+$("#searchInput").addEventListener("input",e=>{state.search=e.target.value;renderCatalog();});
+loadCatalog();
+</script>
+</body>
+</html>

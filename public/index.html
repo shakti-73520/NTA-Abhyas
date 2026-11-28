@@ -34,8 +34,6 @@ body {
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
-
-/* Topbar */
 .topbar {
   position: sticky; top: 0; z-index: 50;
   display: flex; align-items: center; justify-content: space-between;
@@ -53,8 +51,6 @@ body {
 .searchbar { flex: 1; min-width: 200px; max-width: 400px; display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; }
 .searchbar input { flex: 1; background: transparent; border: 0; outline: 0; color: var(--text); font-size: 16px; }
 .searchbar svg { width: 16px; height: 16px; color: var(--muted); }
-
-/* Buttons */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   padding: 10px 16px; border: 1px solid var(--border); background: var(--panel);
@@ -62,32 +58,25 @@ body {
   font-size: .85em; transition: all .15s; text-decoration: none;
 }
 .btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: .5; }
 .btn.green { background: linear-gradient(135deg, var(--green), #059669); border-color: transparent; box-shadow: 0 4px 14px #10b98155; color: #fff; }
 .btn.violet { background: linear-gradient(135deg, var(--violet), #6d28d9); border-color: transparent; box-shadow: 0 4px 14px #8b5cf655; color: #fff; }
 .btn.ghost { background: transparent; }
-
-/* Layout */
 .wrap { max-width: 850px; margin: 0 auto; padding: 24px 20px 80px; }
-
-/* Catalog Stats & Tabs */
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 24px; }
 .stat { padding: 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; }
 .stat .k { font-size: .75em; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
 .stat .v { font-size: 1.4em; font-weight: 800; color: #fff; margin-top: 4px; }
-
 .catalog-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 20px; }
 .tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; }
 .tab { padding: 8px 16px; border: 0; background: transparent; color: var(--muted); font-weight: 700; border-radius: 8px; cursor: pointer; font-size: .85em; transition: .15s; }
 .tab.active { background: linear-gradient(135deg, var(--blue), #1d4ed8); color: #fff; box-shadow: 0 4px 12px #3b82f644; }
-
-/* Subject & Test Cards */
 .subjects { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
 .subject { padding: 20px; border-radius: 16px; cursor: pointer; background: var(--panel); border: 1px solid var(--border); transition: .2s; }
 .subject:active { transform: scale(0.98); }
 .subject h3 { font-size: 1.3em; font-weight: 800; margin-bottom: 4px; }
 .subject p { color: var(--muted); font-size: .85em; }
 .subject .arrow { margin-top: 12px; font-weight: 700; font-size: .85em; }
-
 .testlist { display: flex; flex-direction: column; gap: 10px; }
 .tcard { display: flex; align-items: center; gap: 14px; padding: 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; cursor: pointer; transition: .15s; }
 .tcard:active { background: var(--panel2); }
@@ -100,15 +89,11 @@ body {
 .tcard .name { font-weight: 700; color: #fff; font-size: .95em; }
 .tcard .meta { font-size: .75em; color: var(--muted); margin-top: 4px; display: flex; flex-wrap: wrap; gap: 8px; }
 .tcard .go { color: var(--blue); font-size: 1.2em; }
-
-/* Test View Header */
 .backbar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
 .backbar h2 { font-size: 1.1em; font-weight: 800; color: #fff; flex: 1; word-break: break-word; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
 .chip { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--muted); font-weight: 600; cursor: pointer; font-size: .8em; }
 .chip.active { background: var(--blue); color: #fff; border-color: transparent; }
-
-/* Question Cards */
 .qlist { display: flex; flex-direction: column; gap: 16px; }
 .q { padding: 20px; border-radius: 16px; background: var(--panel); border: 1px solid var(--border); overflow: hidden; }
 .qhead { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 14px; }
@@ -120,24 +105,19 @@ body {
 .badge.pos { background: rgba(16,185,129,.12); color: var(--green); }
 .badge.neg { background: rgba(239,68,68,.12); color: var(--red); }
 .badge.code { font-family: 'SF Mono', Menlo, monospace; color: var(--muted); margin-left: auto; }
-
 .qbody { font-size: .98em; line-height: 1.6; margin-bottom: 16px; overflow-wrap: break-word; word-break: break-word; }
 .qbody img { max-width: 100%; height: auto; border-radius: 8px; margin: 8px 0; display: block; }
 .qbody table { max-width: 100%; overflow-x: auto; display: block; }
-
 .opts { display: flex; flex-direction: column; gap: 10px; }
 .opt { padding: 12px 14px; border-radius: 10px; background: rgba(255,255,255,.02); border-left: 3px solid rgba(255,255,255,.15); line-height: 1.5; font-size: .95em; overflow-wrap: break-word; word-break: break-word; }
 .opt .lab { color: var(--blue); font-weight: 700; margin-right: 6px; }
 .opt img { max-width: 100%; border-radius: 6px; margin: 6px 0; display: block; }
 .opt.correct { background: rgba(16,185,129,.12); border-left-color: var(--green); color: #a7f3d0; font-weight: 600; }
 .opt.correct::after { content: "✓"; color: var(--green); margin-left: 8px; font-weight: 800; }
-
 .exp { margin-top: 16px; padding: 14px; border-radius: 12px; background: rgba(59,130,246,.08); border-left: 3px solid var(--blue); overflow-wrap: break-word; word-break: break-word; }
 .exp h4 { color: #93c5fd; font-size: .8em; margin-bottom: 6px; font-weight: 800; letter-spacing: .03em; }
 .exp img { max-width: 100%; border-radius: 6px; margin: 6px 0; display: block; }
 .exp table { max-width: 100%; overflow-x: auto; display: block; }
-
-/* Modals */
 .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.8); backdrop-filter: blur(6px); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; }
 .modal { background: #0f172a; border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.8); width: 100%; max-width: 800px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
 .modal-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -146,22 +126,18 @@ body {
 .modal-body { flex: 1; overflow-y: auto; padding: 20px; }
 .modal-foot { padding: 16px 20px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
 .close-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-
 .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 16px; }
 .form-group { display: flex; flex-direction: column; gap: 6px; }
 .form-group label { font-size: .75em; font-weight: 700; color: var(--muted); text-transform: uppercase; }
 .form-group select, .form-group input { padding: 10px 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 16px; outline: none; }
 .form-group select:focus { border-color: var(--blue); }
-
 .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; cursor: pointer; }
 .toggle-row .lbl { font-size: .9em; font-weight: 600; }
 .switch { position: relative; width: 44px; height: 24px; border-radius: 999px; background: rgba(255,255,255,.15); transition: .2s; flex-shrink: 0; }
 .switch.on { background: var(--blue); }
 .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: .2s; }
 .switch.on::after { transform: translateX(20px); }
-
-.preview-frame { border-radius: 12px; padding: 16px; max-height: 300px; overflow-y: auto; font-size: .82em; border: 1px solid var(--border); background: #FCF6E8; color: #2B1A10; }
-
+.preview-frame { border-radius: 12px; max-height: 300px; overflow-y: auto; font-size: .82em; border: 1px solid var(--border); background: #FCF6E8; color: #2B1A10; }
 .progress-bar { height: 6px; background: rgba(255,255,255,.1); border-radius: 999px; overflow: hidden; margin: 8px 0; }
 .progress-bar .fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--violet)); transition: width .25s; }
 .progress-log { font-family: 'SF Mono', monospace; font-size: .75em; color: var(--muted); max-height: 150px; overflow-y: auto; padding: 10px; background: rgba(0,0,0,.4); border-radius: 8px; border: 1px solid var(--border); }
@@ -169,11 +145,9 @@ body {
 .progress-log .ok { color: var(--green); }
 .progress-log .err { color: var(--red); }
 .progress-log .info { color: var(--blue); }
-
 .loading { text-align: center; padding: 60px 20px; color: var(--muted); font-size: .9em; }
 .loading .spinner { width: 30px; height: 30px; border: 3px solid var(--border); border-top-color: var(--blue); border-radius: 50%; margin: 0 auto 16px; animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-
 @media(max-width: 500px) {
   .topbar { flex-direction: column; align-items: stretch; }
   .brand { justify-content: center; }
@@ -200,12 +174,6 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const subClass=s=>s==="Biology"?"bio":s==="Physics"?"phy":s==="Chemistry"?"chem":"";
 const subColor=s=>s==="Biology"?"var(--green)":s==="Physics"?"var(--blue)":s==="Chemistry"?"var(--amber)":"var(--violet)";
 const fmtMin=m=>m>=60?`${Math.floor(m/60)}h ${m%60}m`:`${m}m`;
-
-const THEMES={
-  retro:{name:"Retro Manuscript (default)",bg:"#FCF6E8",text:"#2B1A10",accent:"#6B1D1D",border:"#A6844B",correct:"#15803d",expBg:"#FFFDF5",font:"Georgia, serif"},
-  classic:{name:"Classic White",bg:"#ffffff",text:"#1a1a1a",accent:"#1a237e",border:"#cccccc",correct:"#2e7d32",expBg:"#e3f2fd",font:"Arial, sans-serif"},
-  modern:{name:"Modern Dark",bg:"#1a1a1a",text:"#e0e0e0",accent:"#64b5f6",border:"#333",correct:"#81c784",expBg:"#263238",font:"Arial, sans-serif"}
-};
 
 function inlineImgs(html){
   if(!html)return"";
@@ -383,23 +351,29 @@ function renderQuestions(){
   setTimeout(()=>{try{MathJax.typesetPromise([el]);}catch(e){}},200);
 }
 
-/* ============ PRINT HTML (VINTAGE MANUSCRIPT DEFAULT) ============ */
-function buildPrintHTML(merged,test,settings){
-  const fs={small:"12px",medium:"14px",large:"16px"}[settings.fontSize]||"14px";
-  
-  // Retro parchment style variables (Exact Match)
-  const bg="#FCF6E8"; 
-  const headerBg="#6B1D1D"; 
-  const headerText="#F2E2B9";
-  const badgeBg="#D4B578";
-  const borderCol="#A6844B";
-  const textCol="#2B1A10";
-  const correctCol="#15803d";
-  const fontFam="'Georgia', 'Times New Roman', serif";
+/* ============ PRINT HTML — FULL-BLEED, NO PAGE MARGINS ============ */
+const PC={bg:"#FCF6E8",headerBg:"#6B1D1D",headerText:"#F2E2B9",badgeBg:"#D4B578",borderCol:"#A6844B",textCol:"#2B1A10",correctCol:"#15803d",fontFam:"'Georgia','Times New Roman',serif"};
+const BLK_GAP=14; // px gap between blocks (used by PDF paginator too)
 
-  // SVG Icons
-  const iconsSvg = `
-    <svg width="100%" height="100%" viewBox="0 0 1000 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+function printCSS(settings){
+  const fs={small:"12px",medium:"14px",large:"16px"}[settings.fontSize]||"14px";
+  return `
+  .pg{margin:0;padding:0;width:100%;background:${PC.bg};color:${PC.textCol};font-family:${PC.fontFam};font-size:${fs};line-height:1.4;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .pg *{box-sizing:border-box;}
+  .pg .header-box{border:0;border-bottom:3px solid ${PC.headerBg};border-radius:0;overflow:hidden;background:${PC.bg};}
+  .pg .header-top{background:${PC.headerBg};color:${PC.headerText};text-align:center;padding:16px;font-size:2em;font-weight:bold;letter-spacing:1px;}
+  .pg .header-sub{background:${PC.badgeBg};color:${PC.textCol};text-align:center;padding:8px;font-size:.9em;font-weight:bold;border-top:2px solid ${PC.headerBg};}
+  .pg .pixel-art{display:flex;justify-content:space-between;padding:4px 10px;background:${PC.badgeBg};border-bottom:2px solid ${PC.headerBg};}
+  .pg .blk{margin:0 0 ${BLK_GAP}px;padding:0;break-inside:avoid;page-break-inside:avoid;}
+  .pg .blk img{max-width:100%;height:auto;}
+  .pg table{max-width:100%;border-collapse:collapse;}
+  `;
+}
+
+function buildBody(merged,test,settings){
+  const {bg,headerBg,headerText,badgeBg,borderCol,textCol,correctCol,fontFam}=PC;
+  const iconsSvg=`
+    <svg width="100%" height="60" viewBox="0 0 1000 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M50,10 Q70,30 50,50 Q30,30 50,10" stroke="#6B1D1D" stroke-width="4" fill="none"/>
       <path d="M40,15 L60,15 M40,25 L60,25 M40,35 L60,35 M40,45 L60,45" stroke="#6B1D1D" stroke-width="3" fill="none"/>
       <path d="M250,50 Q250,30 270,20 Q290,30 290,50" fill="#4B7F3D" stroke="#2B1A10" stroke-width="3"/>
@@ -408,131 +382,81 @@ function buildPrintHTML(merged,test,settings){
       <path d="M850,15 L880,15 L880,50 L850,50 Z" fill="#D4B578" stroke="#2B1A10" stroke-width="3"/>
       <path d="M865,15 L865,50" stroke="#2B1A10" stroke-width="3"/>
       <path d="M950,50 L970,50 M960,50 L960,30 L950,15 L940,15 L940,30 Z" fill="#D4B578" stroke="#2B1A10" stroke-width="3"/>
-    </svg>
-  `;
+    </svg>`;
+  const noImg=h=>(h||"").replace(/<img[^>]*>/gi,"[image]");
+  const body=h=>settings.showImages?inlineImgs(h):noImg(h);
 
-  const qHTML = merged.map((q,i)=>{
-    const answers = q.answers || [];
-    const correctAns = answers.find(a => a.correct);
-    
-    const metaBadges = `
-      <div style="background:${headerBg}; color:${headerText}; padding:6px 12px; border-radius:6px; display:flex; align-items:center; gap:12px; font-family:${fontFam}; font-size:0.9em; font-weight:bold; margin-bottom:12px; border:2px solid ${borderCol};">
-        <span style="font-size:1.2em; background:${badgeBg}; color:${textCol}; padding:2px 8px; border-radius:4px; border:1px solid ${borderCol};">Q${i+1}.</span>
-        ${settings.showMeta && q.section ? `<span style="background:${badgeBg}; color:${textCol}; padding:2px 10px; border-radius:4px; border:1px solid ${borderCol};">${esc(q.section)}</span>` : ""}
-        ${settings.showMeta && q.category ? `<span style="font-weight:normal;">${esc(q.category)}</span><span style="opacity:0.5;">|</span>` : ""}
-        ${settings.showMeta && q.chapter ? `<span>${esc(q.chapter)}</span>` : ""}
+  const qHTML=merged.map((q,i)=>{
+    const answers=q.answers||[];
+    const correctAns=answers.find(a=>a.correct);
+
+    // Full-width bar: no side borders, no radius
+    const metaBadges=`
+      <div style="background:${headerBg};color:${headerText};padding:6px 12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-family:${fontFam};font-size:.9em;font-weight:bold;margin:0 0 8px;border:0;border-top:2px solid ${borderCol};border-bottom:2px solid ${borderCol};">
+        <span style="font-size:1.2em;background:${badgeBg};color:${textCol};padding:2px 8px;border-radius:4px;border:1px solid ${borderCol};">Q${i+1}.</span>
+        ${settings.showMeta&&q.section?`<span style="background:${badgeBg};color:${textCol};padding:2px 10px;border-radius:4px;border:1px solid ${borderCol};">${esc(q.section)}</span>`:""}
+        ${settings.showMeta&&q.category?`<span style="font-weight:normal;">${esc(q.category)}</span><span style="opacity:.5;">|</span>`:""}
+        ${settings.showMeta&&q.chapter?`<span>${esc(q.chapter)}</span>`:""}
         <div style="flex:1"></div>
-        ${settings.showMeta ? `<span>+${esc(q.pmarks||0)}</span><span style="opacity:0.5;">|</span><span>${esc(q.nmarks||0)}</span>` : ""}
-      </div>
-    `;
+        ${settings.showMeta?`<span>+${esc(q.pmarks||0)}</span><span style="opacity:.5;">|</span><span>${esc(q.nmarks||0)}</span>`:""}
+      </div>`;
 
-    const opts = answers.map(a => {
-      const label = a.code ? a.code.split("-").pop().toUpperCase() : "";
-      const optBody = settings.showImages ? inlineImgs(a.body) : (a.body||"").replace(/<img[^>]*>/gi,"[image]");
-      
-      // Premium Green Card appearance for correct option
-      const cardStyle = a.correct 
-        ? `background-color:#e8f5e9; border:2px solid #2e7d32; border-radius:6px; padding:8px 12px; margin:6px 0 6px 20px; font-family:${fontFam}; font-size:1em; display:flex; gap:8px; align-items:baseline; color:#1b5e20; font-weight:600; box-shadow:0 2px 4px rgba(0,0,0,0.05);`
-        : `margin:6px 0 6px 20px; font-family:${fontFam}; font-size:1em; display:flex; gap:8px; align-items:baseline;`;
-
+    const opts=answers.map(a=>{
+      const label=a.code?a.code.split("-").pop().toUpperCase():"";
+      const cardStyle=a.correct
+        ?`background-color:#e8f5e9;border:2px solid #2e7d32;border-radius:6px;padding:8px 12px;margin:6px 12px 6px 24px;font-family:${fontFam};font-size:1em;display:flex;gap:8px;align-items:baseline;color:#1b5e20;font-weight:600;`
+        :`margin:6px 12px 6px 24px;font-family:${fontFam};font-size:1em;display:flex;gap:8px;align-items:baseline;`;
       return `
         <div style="${cardStyle}">
-          <span style="color:${a.correct?'#1b5e20':headerBg}; font-weight:bold;">(${esc(label)})</span>
-          <span>${optBody}</span>
-          ${a.correct ? `<span style="color:${correctCol}; font-weight:bold; margin-left:auto;">✔</span>` : ""}
-        </div>
-      `;
+          <span style="color:${a.correct?'#1b5e20':headerBg};font-weight:bold;">(${esc(label)})</span>
+          <span>${body(a.body)}</span>
+          ${a.correct?`<span style="color:${correctCol};font-weight:bold;margin-left:auto;">✔</span>`:""}
+        </div>`;
     }).join("");
 
-    const exp = settings.showExp && correctAns?.explanation ? `
-      <div style="margin-top:16px; border:2px solid ${borderCol}; border-radius:8px; overflow:hidden; background:#FFFDF5;">
-        <div style="background:${headerBg}; color:${headerText}; padding:4px 12px; font-family:${fontFam}; font-size:0.85em; font-weight:bold; display:flex; align-items:center; gap:6px;">
-          📖 EXPLANATION
-        </div>
-        <div style="padding:12px; font-family:${fontFam}; font-size:0.95em; color:${textCol}; line-height:1.6;">
-          ${settings.showImages ? inlineImgs(correctAns.explanation) : (correctAns.explanation||"").replace(/<img[^>]*>/gi,"[image]")}
-        </div>
-      </div>
-    ` : "";
+    // Full-width explanation: top/bottom borders only
+    const exp=settings.showExp&&correctAns?.explanation?`
+      <div style="margin:16px 0 0;border:0;border-top:2px solid ${borderCol};border-bottom:2px solid ${borderCol};border-radius:0;overflow:hidden;background:#FFFDF5;">
+        <div style="background:${headerBg};color:${headerText};padding:4px 12px;font-family:${fontFam};font-size:.85em;font-weight:bold;">📖 EXPLANATION</div>
+        <div style="padding:12px;font-family:${fontFam};font-size:.95em;color:${textCol};line-height:1.6;">${body(correctAns.explanation)}</div>
+      </div>`:"";
 
     return `
-      <div style="margin-bottom:30px;">
+      <div class="blk">
         ${metaBadges}
-        <div style="font-family:${fontFam}; font-size:1.05em; font-weight:bold; color:${textCol}; margin-bottom:12px; padding-left:4px;">
-          ${settings.showImages ? inlineImgs(q.body) : (q.body||"").replace(/<img[^>]*>/gi,"[image]")}
-        </div>
+        <div style="font-family:${fontFam};font-size:1.05em;font-weight:bold;color:${textCol};margin:0 0 12px;padding:0 12px;">${body(q.body)}</div>
         <div>${opts}</div>
         ${exp}
-      </div>
-    `;
+      </div>`;
   }).join("");
 
-  const footerDecor = `
-    <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-top:30px; color:${headerBg};">
-      <div style="height:2px; flex:1; background:${borderCol};"></div>
+  const footerDecor=`
+    <div class="blk" style="display:flex;align-items:center;justify-content:center;gap:10px;color:${headerBg};padding:0 12px;">
+      <div style="height:2px;flex:1;background:${borderCol};"></div>
       <div style="font-size:1.5em;">❖</div>
-      <div style="height:2px; flex:1; background:${borderCol};"></div>
-    </div>
-  `;
+      <div style="height:2px;flex:1;background:${borderCol};"></div>
+    </div>`;
 
+  return `<style>${printCSS(settings)}</style>
+  <div class="pg">
+    <div class="header-box blk">
+      <div class="pixel-art">${iconsSvg}</div>
+      <div class="header-top">${esc(test.testName)}</div>
+      <div class="header-sub">${merged.length} questions · ${test.maxMarks} marks · Generated ${new Date().toLocaleString()}</div>
+    </div>
+    ${qHTML}
+    ${footerDecor}
+  </div>`;
+}
+
+function buildPrintHTML(merged,test,settings){
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(test.testName)}</title>
     <script>MathJax={tex:{inlineMath:[['$','$'],['\\\\(','\\\\)']],displayMath:[['$$','$$']]}};<\/script>
     <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"><\/script>
     <style>
       @page { size: ${settings.paper}; margin: 0; }
-      body { 
-        background: ${bg}; 
-        color: ${textCol}; 
-        margin: 0; 
-        padding: 20mm 15mm; 
-        font-family: ${fontFam};
-        -webkit-print-color-adjust: exact; 
-        print-color-adjust: exact;
-      }
-      .header-box {
-        border: 3px solid ${headerBg};
-        border-radius: 8px;
-        overflow: hidden;
-        margin-bottom: 30px;
-        background: ${bg};
-      }
-      .header-top {
-        background: ${headerBg};
-        color: ${headerText};
-        text-align: center;
-        padding: 16px;
-        font-size: 2em;
-        font-weight: bold;
-        letter-spacing: 1px;
-      }
-      .header-sub {
-        background: ${badgeBg};
-        color: ${textCol};
-        text-align: center;
-        padding: 8px;
-        font-size: 0.9em;
-        font-weight: bold;
-        border-top: 2px solid ${headerBg};
-      }
-      .pixel-art {
-        display: flex;
-        justify-content: space-between;
-        padding: 4px 10px;
-        background: ${badgeBg};
-        border-bottom: 2px solid ${headerBg};
-      }
-    </style></head><body>
-    
-    <div class="header-box">
-      <div class="pixel-art">${iconsSvg}</div>
-      <div class="header-top">${esc(test.testName)}</div>
-      <div class="header-sub">${merged.length} questions · ${test.maxMarks} marks · Generated ${new Date().toLocaleString()}</div>
-    </div>
-
-    ${qHTML}
-    
-    ${footerDecor}
-    </body></html>`;
+      html,body{margin:0;padding:0;width:100%;background:${PC.bg};-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    </style></head><body>${buildBody(merged,test,settings)}</body></html>`;
 }
 
 /* ============ PDF PREVIEW MODAL ============ */
@@ -593,9 +517,7 @@ function openPdfPreview(){
     settings.paper=paperSel.value;
     settings.fontSize=fontSel.value;
     const frame=overlay.querySelector("#previewFrame");
-    const dummyHtml = buildPrintHTML(merged.slice(0,2), test, settings);
-    const bodyMatch = dummyHtml.match(/<body[^>]*>([\s\S]*)<\/body>/);
-    frame.innerHTML = bodyMatch ? bodyMatch[1] : dummyHtml;
+    frame.innerHTML=buildBody(merged.slice(0,2),test,settings);
     setTimeout(()=>{try{MathJax.typesetPromise([frame]);}catch(e){}},200);
   };
 
@@ -628,59 +550,95 @@ function openPdfPreview(){
     },2500);
   };
 
-  overlay.querySelector("#dlPdfBtn").onclick=async()=>{
+  const dl=overlay.querySelector("#dlPdfBtn");
+  dl.onclick=async()=>{
+    dl.disabled=true;const old=dl.textContent;dl.textContent="⏳ Generating…";
     try{
-      await generatePdfBlob(merged,test,settings,true);
+      await generatePdfBlob(merged,test,settings,true,(p,t)=>{dl.textContent=`⏳ Page ${p}/${t}`;});
     }catch(e){alert("PDF generation failed: "+e.message);}
+    dl.disabled=false;dl.textContent=old;
   };
 }
 
-/* ============ PDF GENERATION ============ */
-async function generatePdfBlob(merged,test,settings,download){
-  const html=buildPrintHTML(merged,test,settings);
+/* ============ PDF GENERATION (page-by-page, cards never split, edge to edge) ============ */
+async function generatePdfBlob(merged,test,settings,download,onProgress){
+  const W={a4:794,letter:816,a5:559}[settings.paper]||794;
+  const paperMm={a4:[210,297],letter:[215.9,279.4],a5:[148,210]}[settings.paper]||[210,297];
+  const PH=Math.round(W*paperMm[1]/paperMm[0]);   // page height in CSS px
+  const SCALE=2;
+
   const container=document.createElement("div");
-  
-  // FIX: The container is made visible but hidden via opacity and z-index. 
-  // A specific padding is added to simulate the page margins properly.
-  container.style.cssText=`position:absolute;left:0;top:0;z-index:-9999;opacity:0;pointer-events:none;width:${settings.paper==="a4"?"794px":settings.paper==="letter"?"816px":"559px"};padding:20mm 15mm;background:#FCF6E8;`;
-  
-  // We strip out the <body> wrapper and apply the generated CSS variables locally.
-  container.innerHTML=html.replace(/^<!DOCTYPE[^>]+>/,"").replace(/<\/?html[^>]*>/g,"").replace(/<\/?head[^>]*>/g,"").replace(/<\/?body[^>]*>/g,"").replace(/<title>.*?<\/title>/,"").replace(/<script[\s\S]*?<\/script>/gi,"").replace(/<style[\s\S]*?<\/style>/gi,"");
-  
+  container.style.cssText=`position:fixed;left:-10000px;top:0;width:${W}px;background:${PC.bg};`;
+  container.innerHTML=buildBody(merged,test,settings);
   document.body.appendChild(container);
-  
-  await new Promise(r=>setTimeout(r,800));
-  try{await MathJax.typesetPromise([container]);}catch(e){}
-  const images=container.querySelectorAll("img");
-  await Promise.all([...images].map(img=>img.complete?Promise.resolve():new Promise(r=>{img.onload=img.onerror=r;})));
-  await new Promise(r=>setTimeout(r,300));
 
-  const {jsPDF}=window.jspdf;
-  const paperSize={a4:[210,297],letter:[215.9,279.4],a5:[148,210]}[settings.paper];
-  const pdf=new jsPDF({orientation:"portrait",unit:"mm",format:paperSize});
-  const pageWidthMm=paperSize[0], pageHeightMm=paperSize[1];
-  const marginMm=0; // Handled by CSS padding inside container
+  try{
+    await new Promise(r=>setTimeout(r,600));
+    try{await MathJax.typesetPromise([container]);}catch(e){}
+    const imgs=container.querySelectorAll("img");
+    await Promise.all([...imgs].map(img=>img.complete?Promise.resolve():new Promise(r=>{img.onload=img.onerror=r;})));
+    await new Promise(r=>setTimeout(r,300));
 
-  const canvas=await html2canvas(container,{scale:2,useCORS:true,backgroundColor:"#FCF6E8",logging:false});
-  document.body.removeChild(container);
+    const root=container.querySelector(".pg");
+    const blocks=[...root.children].filter(e=>e.classList&&e.classList.contains("blk"));
+    const heights=blocks.map(b=>b.getBoundingClientRect().height+BLK_GAP);
 
-  const imgData=canvas.toDataURL("image/jpeg",0.92);
-  const imgWidthMm=pageWidthMm-marginMm*2;
-  const imgHeightMm=(canvas.height/canvas.width)*imgWidthMm;
-  const pageContentHeightMm=pageHeightMm-marginMm*2;
-  const totalPages=Math.ceil(imgHeightMm/pageContentHeightMm);
+    // Greedy pagination by whole blocks
+    const pages=[];let cur=[],used=0;
+    blocks.forEach((b,i)=>{
+      const h=heights[i];
+      if(h>PH){ if(cur.length){pages.push({blocks:cur});cur=[];used=0;} pages.push({tall:b}); return; }
+      if(used+h>PH && cur.length){pages.push({blocks:cur});cur=[];used=0;}
+      cur.push(b);used+=h;
+    });
+    if(cur.length)pages.push({blocks:cur});
 
-  for(let p=0;p<totalPages;p++){
-    if(p>0)pdf.addPage();
-    const yOffsetMm=p*pageContentHeightMm;
-    pdf.addImage(imgData,"JPEG",marginMm,marginMm-yOffsetMm,imgWidthMm,imgHeightMm,undefined,"FAST");
-  }
+    const {jsPDF}=window.jspdf;
+    const pdf=new jsPDF({orientation:"portrait",unit:"mm",format:paperMm});
+    const pw=paperMm[0],ph=paperMm[1];
+    let pageCount=0;
+    const addCanvas=(cv)=>{
+      if(pageCount>0)pdf.addPage();
+      pdf.addImage(cv.toDataURL("image/jpeg",0.92),"JPEG",0,0,pw,ph,undefined,"FAST");
+      pageCount++;
+    };
+    const pageCanvas=()=>{
+      const c=document.createElement("canvas");
+      c.width=W*SCALE;c.height=PH*SCALE;
+      const g=c.getContext("2d");g.fillStyle=PC.bg;g.fillRect(0,0,c.width,c.height);
+      return c;
+    };
 
-  const safeName=test.testName.replace(/[^a-z0-9]/gi,"_").replace(/_+/g,"_")+".pdf";
-  if(download){
-    pdf.save(safeName);
-  }else{
+    for(let i=0;i<pages.length;i++){
+      onProgress&&onProgress(i+1,pages.length);
+      const pg=pages[i];
+      if(pg.tall){
+        // block taller than one page: render alone, slice across pages
+        const cv=await html2canvas(pg.tall,{scale:SCALE,useCORS:true,backgroundColor:PC.bg,logging:false,windowWidth:W});
+        const sliceH=PH*SCALE;
+        for(let y=0;y<cv.height;y+=sliceH){
+          const pc=pageCanvas();
+          pc.getContext("2d").drawImage(cv,0,y,cv.width,Math.min(sliceH,cv.height-y),0,0,cv.width,Math.min(sliceH,cv.height-y));
+          addCanvas(pc);
+        }
+      }else{
+        const pageDiv=document.createElement("div");
+        pageDiv.className="pg";
+        pageDiv.style.cssText=`position:fixed;left:-10000px;top:0;width:${W}px;height:${PH}px;overflow:hidden;background:${PC.bg};`;
+        document.body.appendChild(pageDiv);
+        pg.blocks.forEach(b=>pageDiv.appendChild(b));
+        const cv=await html2canvas(pageDiv,{scale:SCALE,useCORS:true,backgroundColor:PC.bg,logging:false,windowWidth:W,width:W,height:PH});
+        pageDiv.remove();
+        addCanvas(cv);
+      }
+      await new Promise(r=>setTimeout(r,0));
+    }
+
+    const safeName=test.testName.replace(/[^a-z0-9]/gi,"_").replace(/_+/g,"_")+".pdf";
+    if(download){pdf.save(safeName);return;}
     return {blob:pdf.output("blob"),name:safeName};
+  }finally{
+    container.remove();
   }
 }
 

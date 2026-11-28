@@ -369,11 +369,11 @@ function printCSS(settings){
     .pg .blk{margin:0 0 16px;break-inside:avoid;page-break-inside:avoid;}
     .pg .blk img{max-width:100%;height:auto;}
     .pg table{max-width:100%;border-collapse:collapse;}
-    .pg .wh{padding:4px 2px 0;}
-    .pg .wh .brand{display:flex;align-items:center;gap:10px;font-weight:800;color:#fff;margin-bottom:12px;}
-    .pg .wh .dot{width:24px;height:24px;border-radius:6px;background:conic-gradient(from 180deg,#3b82f6,#8b5cf6,#10b981,#3b82f6);}
-    .pg .wh h2{font-size:1.25em;font-weight:800;color:#fff;margin:0 0 6px;}
-    .pg .wh p{color:#94a3b8;font-size:.85em;}
+    /* header: same structure as retro, in web dark colours */
+    .pg .header-box{border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden;background:#0f172a;}
+    .pg .pixel-art{display:flex;justify-content:space-between;padding:4px 10px;background:#111a2e;border-bottom:1px solid rgba(255,255,255,.12);}
+    .pg .header-top{background:linear-gradient(135deg,#1d4ed8,#6d28d9);color:#fff;text-align:center;padding:16px;font-size:2em;font-weight:800;letter-spacing:1px;}
+    .pg .header-sub{background:#16213a;color:#cbd5e1;text-align:center;padding:8px;font-size:.9em;font-weight:700;border-top:1px solid rgba(255,255,255,.12);}
     .pg .q{padding:20px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);overflow:hidden;}
     .pg .qhead{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px;}
     .pg .qnum{font-weight:800;color:#3b82f6;font-size:1.05em;margin-right:4px;}
@@ -415,8 +415,19 @@ function printCSS(settings){
 function buildBodyWeb(merged,test,settings){
   const noImg=h=>(h||"").replace(/<img[^>]*>/gi,"[image]");
   const body=h=>settings.showImages?inlineImgs(h):noImg(h);
-  const secCounts={};merged.forEach(q=>secCounts[q.section||"Other"]=(secCounts[q.section||"Other"]||0)+1);
-  const summary=Object.entries(secCounts).map(([s,c])=>`${s} ${c}`).join(" · ");
+
+  // Same icon strip as retro, recoloured for the dark theme
+  const iconsSvgWeb=`
+    <svg width="100%" height="60" viewBox="0 0 1000 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M50,10 Q70,30 50,50 Q30,30 50,10" stroke="#3b82f6" stroke-width="4" fill="none"/>
+      <path d="M40,15 L60,15 M40,25 L60,25 M40,35 L60,35 M40,45 L60,45" stroke="#3b82f6" stroke-width="3" fill="none"/>
+      <path d="M250,50 Q250,30 270,20 Q290,30 290,50" fill="#10b981" stroke="#a7f3d0" stroke-width="3"/>
+      <path d="M270,50 L270,25" stroke="#a7f3d0" stroke-width="3"/>
+      <path d="M330,20 L350,20 L360,50 L320,50 Z" fill="#8b5cf6" stroke="#c4b5fd" stroke-width="3"/>
+      <path d="M850,15 L880,15 L880,50 L850,50 Z" fill="#f59e0b" stroke="#fde68a" stroke-width="3"/>
+      <path d="M865,15 L865,50" stroke="#fde68a" stroke-width="3"/>
+      <path d="M950,50 L970,50 M960,50 L960,30 L950,15 L940,15 L940,30 Z" fill="#3b82f6" stroke="#93c5fd" stroke-width="3"/>
+    </svg>`;
 
   const qHTML=merged.map((q,i)=>{
     const answers=q.answers||[];
@@ -444,10 +455,10 @@ function buildBodyWeb(merged,test,settings){
 
   return `<style>${printCSS(settings)}</style>
   <div class="pg web">
-    <div class="wh blk">
-      <div class="brand"><div class="dot"></div><span>Abhyas Premium</span></div>
-      <h2>${esc(test.testName)}</h2>
-      <p>${merged.length} Qs · ${test.maxMarks} marks · ${fmtMin(test.durationMinutes)} · ${summary}</p>
+    <div class="header-box blk">
+      <div class="pixel-art">${iconsSvgWeb}</div>
+      <div class="header-top">${esc(test.testName)}</div>
+      <div class="header-sub">${merged.length} questions · ${test.maxMarks} marks · Generated ${new Date().toLocaleString()}</div>
     </div>
     ${qHTML}
   </div>`;

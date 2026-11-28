@@ -639,7 +639,8 @@ function openPdfPreview(){
 async function generatePdfBlob(merged,test,settings,download){
   const html=buildPrintHTML(merged,test,settings);
   const container=document.createElement("div");
-  container.style.cssText=`position:fixed;left:-9999px;top:0;width:${settings.paper==="a4"?"794px":settings.paper==="letter"?"816px":"559px"};`;
+  // FIX: Place it exactly under the viewport but technically visible for html2canvas
+  container.style.cssText=`position:absolute;left:0;top:0;z-index:-9999;opacity:0;pointer-events:none;width:${settings.paper==="a4"?"794px":settings.paper==="letter"?"816px":"559px"};`;
   container.innerHTML=html.replace(/^<!DOCTYPE[^>]+>/,"").replace(/<\/?html[^>]*>/g,"").replace(/<\/?head[^>]*>/g,"").replace(/<\/?body[^>]*>/g,"").replace(/<title>.*?<\/title>/,"").replace(/<script[\s\S]*?<\/script>/gi,"").replace(/<style[\s\S]*?<\/style>/gi,"");
   document.body.appendChild(container);
   
@@ -653,7 +654,7 @@ async function generatePdfBlob(merged,test,settings,download){
   const paperSize={a4:[210,297],letter:[215.9,279.4],a5:[148,210]}[settings.paper];
   const pdf=new jsPDF({orientation:"portrait",unit:"mm",format:paperSize});
   const pageWidthMm=paperSize[0], pageHeightMm=paperSize[1];
-  const marginMm=0;
+  const marginMm=0; // Handled by CSS inside container
 
   const canvas=await html2canvas(container,{scale:2,useCORS:true,backgroundColor:"#FCF6E8",logging:false});
   document.body.removeChild(container);

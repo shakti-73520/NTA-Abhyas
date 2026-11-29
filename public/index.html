@@ -242,9 +242,12 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .answer-last-toggle{display:inline-flex;align-items:center;gap:7px;padding:8px 10px;background:#27201c;border:2px solid #e0b24a;color:#e0b24a;box-shadow:3px 3px #000;font:700 10px "Space Mono","Courier New",monospace;cursor:pointer;white-space:nowrap}
 .answer-last-toggle input{width:15px;height:15px;margin:0;accent-color:#2e8b4a}
 .answer-last-toggle b{min-width:24px;color:#fff}
-.tcard{position:relative;padding-right:112px}
+.tcard{position:relative;padding-right:148px}
 .cbt-launch{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:6px;padding:8px 10px;background:#27201c;color:#e0b24a;border:2px solid #e0b24a;box-shadow:3px 3px #000;font:700 11px "Space Mono","Courier New",monospace;cursor:pointer}
+.print-launch{position:absolute;right:91px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:38px;height:38px;padding:7px;background:#27201c;color:#e0b24a;border:2px solid #e0b24a;box-shadow:3px 3px #000;cursor:pointer}
+.print-launch svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cbt-launch:hover,.cbt-launch:focus-visible{background:#e0b24a;color:#1e1a17;outline:2px solid #1e1a17;outline-offset:2px}
+.print-launch:hover,.print-launch:focus-visible{background:#e0b24a;color:#1e1a17;outline:2px solid #1e1a17;outline-offset:2px}
 .exam-screen{overflow:auto;max-width:100%;border:2px solid #1e1a17;border-top:6px solid #e0b24a;background:#f5ebd7;box-shadow:4px 4px #dcc58f;color:#1e1a17}
 .exam-top{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px;background:#1e1a17;border-bottom:4px solid #e0b24a;color:#fff}
 .exam-top h2{flex:1;min-width:180px;font:700 18px "Pixelify Sans","Courier New",monospace;overflow-wrap:anywhere}
@@ -331,7 +334,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .exam-confirm-box{width:min(440px,100%);padding:18px;border:3px solid #1e1a17;border-top:7px solid #e0b24a;background:#fffaf0;box-shadow:6px 6px #000}
 .exam-confirm-box h3{margin-bottom:9px;font:700 19px "Pixelify Sans","Courier New",monospace}
 @media(max-width:850px){.exam-layout{grid-template-columns:1fr}.exam-palette{position:static;order:-1;max-height:none}.exam-palette-grid{grid-template-columns:repeat(8,minmax(0,1fr));max-height:210px;overflow:auto}}
-@media(max-width:520px){.exam-layout{padding:7px}.exam-actions button{flex:1}.exam-palette-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.exam-briefing,.exam-results{margin:9px;padding:12px}.tcard{padding-right:100px}.cbt-launch{right:10px;padding:7px}}
+@media(max-width:520px){.exam-layout{padding:7px}.exam-actions button{flex:1}.exam-palette-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.exam-briefing,.exam-results{margin:9px;padding:12px}.tcard{padding-right:142px}.cbt-launch{right:10px;padding:7px}.print-launch{right:81px;width:34px;height:34px;padding:6px}}
 @media print{
   @page{size:Letter;margin:0}
   body:has(.exam-screen){background:#f5ebd7!important}
@@ -474,6 +477,7 @@ function testCardHtml(t){
       <div class="meta"><span>${chapter}</span><span>${t.questions} Qs</span><span>${t.maxMarks} marks</span><span>${fmtMin(t.durationMinutes)}</span></div>
     </div>
     <div class="go">›</div>
+    <button class="print-launch" type="button" data-print-launch aria-label="Print ${esc(t.testName)}" title="Print this test"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/><path d="M17 11h.01"/></svg></button>
     <button class="cbt-launch" type="button" data-cbt-launch aria-label="Start ${esc(t.testName)} in CBT mode" title="Start test in CBT mode"><span aria-hidden="true">▣</span> CBT</button>
   </div>`;
 }
@@ -482,7 +486,11 @@ function bindCatalog(){
   $$(".tab").forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;state.subject=null;renderCatalog();});
   $$(".subject").forEach(c=>c.onclick=()=>{state.subject=c.dataset.sub;renderCatalog();});
   const bs=$("#backSubjects");if(bs)bs.onclick=()=>{state.subject=null;renderCatalog();};
-  $$(".tcard").forEach(c=>c.onclick=event=>openTest(c.dataset.xpath,event.target.closest("[data-cbt-launch]")!==null));
+  $$(".tcard").forEach(c=>c.onclick=event=>{
+    const printButton=event.target.closest("[data-print-launch]");
+    if(printButton){event.stopPropagation();printCatalogTest(c.dataset.xpath,printButton);return;}
+    openTest(c.dataset.xpath,event.target.closest("[data-cbt-launch]")!==null);
+  });
   const zb=$("#zipBtn");if(zb)zb.onclick=()=>openZipModal();
 }
 
@@ -500,6 +508,53 @@ async function openTest(xpath,cbtMode=false){
     $("#app").innerHTML=`<div class="loading" style="color:var(--red)">❌ ${esc(e.message)}</div>
       <div style="text-align:center;margin-top:16px;"><button class="btn ghost" onclick="renderCatalog()">← Back</button></div>`;
   }
+}
+
+async function printCatalogTest(xpath,button){
+  button.disabled=true;
+  try{
+    const response=await fetch("/api/test?xpath="+encodeURIComponent(xpath));
+    const data=await response.json();
+    if(!response.ok||data.error)throw new Error(data.error?`${data.error}${data.detail?": "+data.detail:""}`:`Request failed (${response.status})`);
+    const merged=mergeTest(data);
+    if(!merged.length)throw new Error("This test has no questions to print.");
+    const test=state.catalog.find(item=>item.xpath===xpath)||{testName:"Practice Test",durationMinutes:0,maxMarks:0};
+    const settings={...state.pdfSettings,paper:"letter",theme:"retro",order:"end",showExp:true,premiumRetro:true};
+    await printHtmlDirect(buildPrintHTML(merged,test,settings));
+  }catch(error){
+    alert(`Print preparation failed: ${error.message}`);
+  }finally{
+    button.disabled=false;
+  }
+}
+
+function printHtmlDirect(html){
+  return new Promise((resolve,reject)=>{
+    const frame=document.createElement("iframe");
+    frame.title="Direct print";
+    frame.tabIndex=-1;
+    frame.setAttribute("aria-hidden","true");
+    frame.style.cssText="position:fixed;left:-100vw;top:0;width:100vw;height:100vh;border:0;pointer-events:none";
+    frame.onload=async()=>{
+      try{
+        const win=frame.contentWindow;
+        if(!win)throw new Error("Print document could not be opened.");
+        if(frame.contentDocument?.fonts?.ready)await frame.contentDocument.fonts.ready;
+        if(win.MathJax?.typesetPromise)await win.MathJax.typesetPromise();
+        win.addEventListener("afterprint",()=>frame.remove(),{once:true});
+        win.focus();
+        win.print();
+        setTimeout(()=>frame.remove(),120000);
+        resolve();
+      }catch(error){
+        frame.remove();
+        reject(error);
+      }
+    };
+    frame.onerror=()=>{frame.remove();reject(new Error("Print document failed to load."))};
+    frame.srcdoc=html;
+    document.body.appendChild(frame);
+  });
 }
 
 function mergeTest(data){

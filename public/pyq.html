@@ -31,8 +31,11 @@ textarea{width:100%;height:130px;resize:vertical}
 .list{flex:1;overflow:auto;padding:6px 12px 10px}
 .item{position:relative;display:flex;gap:10px;align-items:center;padding:10px;margin:0 0 9px;background:var(--card);border:2px solid var(--ink);border-top:5px solid var(--gold);box-shadow:3px 3px var(--shade);width:100%;text-transform:none;letter-spacing:0}
 .item.folder{cursor:default}.item:active{background:#d9f0de}
-.item-open{display:flex;flex:1;min-width:0;align-items:center;gap:10px;padding:0;border:0;background:transparent;box-shadow:none;text-align:left;text-transform:none;letter-spacing:0;cursor:pointer}
+.item-open{display:flex;flex:1;min-width:0;align-items:center;gap:10px;padding:0 126px 0 0;border:0;background:transparent;box-shadow:none;text-align:left;text-transform:none;letter-spacing:0;cursor:pointer}
 .cbt-launch{position:absolute;right:11px;top:50%;transform:translateY(-50%);padding:7px 9px;background:var(--ink2);color:var(--gold);border:2px solid var(--gold);box-shadow:3px 3px #000;font:700 10px "Space Mono","Courier New",monospace}
+.print-launch{position:absolute;right:88px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:34px;height:34px;padding:6px;background:var(--ink2);color:var(--gold);border:2px solid var(--gold);box-shadow:3px 3px #000;cursor:pointer}
+.print-launch svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.print-launch:hover,.print-launch:focus-visible{background:var(--gold);color:var(--ink);outline:2px solid var(--ink);outline-offset:2px}
 .txt{flex:1;min-width:0}.txt b{display:block;font-size:12px;overflow-wrap:anywhere}.txt small{display:block;margin-top:3px;color:var(--mut);font-size:10px;text-transform:uppercase}
 .tag{padding:3px 6px;border:2px solid var(--ink);background:var(--gold);font-size:9px;font-weight:bold}
 .empty{margin:14px 0;padding:22px 12px;text-align:center;color:var(--mut);line-height:1.7;border:2px dashed var(--ink);background:var(--card)}
@@ -145,7 +148,7 @@ iframe.paper{flex:1;width:100%;border:0;border-top:2px solid var(--ink);backgrou
 .exam-confirm-box h3{margin-bottom:9px;font:700 19px "Pixelify Sans","Courier New",monospace}
 .exam-muted{color:var(--mut);font-size:11px}
 @media(max-width:850px){.exam-layout{grid-template-columns:1fr}.exam-palette{position:static;order:-1;max-height:none}.exam-palette-grid{grid-template-columns:repeat(8,minmax(0,1fr));max-height:210px;overflow:auto}}
-@media(max-width:700px){.hd{flex-wrap:wrap}.title{min-width:60%}.bar>*{min-width:100%}.toolbar>*{flex:1}.exam-layout{grid-template-columns:1fr}.exam-palette{position:static;order:-1;max-height:none}.exam-palette-grid{grid-template-columns:repeat(8,minmax(0,1fr));max-height:210px;overflow:auto}.exam-briefing,.exam-results{margin:9px;padding:12px}.item{padding:8px;gap:6px}.item-open{gap:6px}.item .txt small{font-size:8px}.cbt-launch{position:static;transform:none;padding:6px}}
+@media(max-width:700px){.hd{flex-wrap:wrap}.title{min-width:60%}.bar>*{min-width:100%}.toolbar>*{flex:1}.exam-layout{grid-template-columns:1fr}.exam-palette{position:static;order:-1;max-height:none}.exam-palette-grid{grid-template-columns:repeat(8,minmax(0,1fr));max-height:210px;overflow:auto}.exam-briefing,.exam-results{margin:9px;padding:12px}.item{padding:8px;gap:6px}.item-open{gap:6px;padding-right:0}.item .txt small{font-size:8px}.cbt-launch,.print-launch{position:static;transform:none;flex:none}.cbt-launch{padding:6px}.print-launch{width:32px;height:32px;padding:5px}}
 body:has(#cbtView.on)>.hd{display:none}
 @media(max-width:520px){.exam-layout{padding:7px}.exam-actions button{flex:1}.exam-palette-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media print{@page{size:Letter;margin:0}body:has(.exam-screen){background:var(--cream)}body:has(.exam-screen)>.hd{display:none!important}#cbtView.on{display:block!important}.exam-screen{height:auto!important;overflow:visible!important;flex:none!important}.exam-screen,.exam-screen *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.exam-screen img,.exam-review-card img{max-width:100%!important;height:auto}.exam-top{position:static}.exam-no-print,.exam-controls,.exam-palette,.exam-confirm{display:none!important}.exam-layout{display:block;padding:0}.exam-results{max-width:none;margin:0;padding:10px;border:0;box-shadow:none}.exam-review-card,.exam-review-choice,.exam-review-explanation{break-inside:auto!important;page-break-inside:auto!important;overflow:visible!important}.exam-question-body,.exam-option span,.exam-review-question,.exam-review-choice>span,.exam-review-explanation>div,.exam-directive,.exam-review-body .dir,.rich-table-scroll{max-height:none!important;overflow:visible!important}}
@@ -193,7 +196,7 @@ function updateChip(ok){$("statusChip").textContent=ok?"■ LOGIN OK":"■ NO LO
 function rowsOf(value){const out=[],seen=new Set();(function walk(node){if(Array.isArray(node)){node.forEach(walk);return}if(!node||typeof node!=="object")return;const title=node.Title||node.title||node.name;if(node.id!==undefined&&typeof title==="string"&&title){if(!seen.has(node.id)){seen.add(node.id);out.push(node)}return}Object.values(node).forEach(walk)})(value);return out}
 function normalize(row){const title=String(row.Title||row.title||row.name).trim(),type=String(row.material_type||row.type||""),tid=Number(row.quiz_title_id)>0?String(row.quiz_title_id):"";const item={key:`f${row.id}`,id:String(row.id),tid,title,kind:tid||/test/i.test(type)?"test":"folder",info:type,durationMinutes:Number(row.duration_minutes??row.durationMinutes??row.time_limit_minutes)||0};known.set(item.key,item);return item}
 async function loadFolder(parent){setStatus("Loading list…");$("testList").innerHTML='<div class="empty">Loading…</div>';try{const all=[],seen=new Set();for(let page=0;page<12;page++){const data=await api("list",{parent,start:page?all.length:0});const rows=rowsOf(data).filter(row=>!seen.has(row.id));if(!rows.length)break;rows.forEach(row=>{seen.add(row.id);all.push(row)})}entries=all.map(normalize);renderList();setStatus(`${entries.length} items`)}catch(error){$("testList").innerHTML=`<div class="empty">${escapeHtml(error.message)}</div>`;setStatus(`List failed: ${error.message}`)}}
-function renderList(){const term=$("search").value.toLowerCase();const list=[...manual,...entries].filter(item=>!term||item.title.toLowerCase().includes(term));$("backFolder").style.display=folders.length>1?"":"none";$("crumb").textContent=folders.map(folder=>folder.name).join(" › ");$("testList").innerHTML=list.length?list.map(item=>`<div class="item ${item.kind==="folder"?"folder":""}" role="group"><button class="item-open" type="button" data-key="${escapeHtml(item.key)}"><span class="tag">${item.kind==="folder"?"DIR":"TEST"}</span><span class="txt"><b>${escapeHtml(item.title)}</b><small>${item.kind==="folder"?"Folder":`Test ID ${escapeHtml(item.tid)}${item.extra?` · ${escapeHtml(item.extra)}`:""}`}</small></span><span aria-hidden="true">›</span></button>${item.kind==="test"?'<button class="cbt-launch" type="button" data-cbt-key aria-label="Start this test in CBT mode">▣ CBT</button>':""}</div>`).join(""):'<div class="empty">NO TESTS YET<br>Save login, tap PYQ PAPERS,<br>or use the ID box.</div>'}
+function renderList(){const term=$("search").value.toLowerCase();const list=[...manual,...entries].filter(item=>!term||item.title.toLowerCase().includes(term));$("backFolder").style.display=folders.length>1?"":"none";$("crumb").textContent=folders.map(folder=>folder.name).join(" › ");$("testList").innerHTML=list.length?list.map(item=>`<div class="item ${item.kind==="folder"?"folder":""}" role="group"><button class="item-open" type="button" data-key="${escapeHtml(item.key)}"><span class="tag">${item.kind==="folder"?"DIR":"TEST"}</span><span class="txt"><b>${escapeHtml(item.title)}</b><small>${item.kind==="folder"?"Folder":`Test ID ${escapeHtml(item.tid)}${item.extra?` · ${escapeHtml(item.extra)}`:""}`}</small></span><span aria-hidden="true">›</span></button>${item.kind==="test"?'<button class="print-launch" type="button" data-print-key aria-label="Print this test" title="Print this test"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/><path d="M17 11h.01"/></svg></button><button class="cbt-launch" type="button" data-cbt-key aria-label="Start this test in CBT mode">▣ CBT</button>':""}</div>`).join(""):'<div class="empty">NO TESTS YET<br>Save login, tap PYQ PAPERS,<br>or use the ID box.</div>'}
 function parseIds(value){const ids=[];for(const token of value.split(/[ ,]+/).filter(Boolean)){const range=token.match(/^(\d+)-(\d+)$/);if(range){for(let id=Number(range[1]);id<=Math.min(Number(range[2]),Number(range[1])+200);id++)ids.push(String(id))}else if(/^\d+$/.test(token))ids.push(token)}return ids}
 function imageProxy(source){if(/^data:/i.test(source))return source;const url=/^https?:/i.test(source)?source:new URL(source,"https://app.bewiseclasses.com").href;return`/api/pyq?action=image&url=${encodeURIComponent(url)}`}
 function clean(html){if(!html)return"";const doc=new DOMParser().parseFromString(html,"text/html");doc.querySelectorAll("style,script,iframe,object,embed,link,meta,form").forEach(node=>node.remove());doc.querySelectorAll("*").forEach(node=>[...node.attributes].forEach(attr=>{if(/^on/i.test(attr.name)||/^\s*javascript:/i.test(attr.value))node.removeAttribute(attr.name)}));doc.querySelectorAll("img").forEach(image=>{image.removeAttribute("srcset");image.removeAttribute("loading");const src=image.getAttribute("src");if(src)image.src=imageProxy(src)});doc.querySelectorAll("table").forEach(table=>{if(table.parentElement?.classList.contains("rich-table-scroll"))return;const wrapper=doc.createElement("div");wrapper.className="rich-table-scroll";table.parentNode.insertBefore(wrapper,table);wrapper.appendChild(table)});return doc.body.innerHTML.trim()}
@@ -346,14 +349,60 @@ async function openTest(id,title,cbtMode=false,durationMinutes=0){
   }
 }
 $("testList").addEventListener("click",event=>{
+  const printButton=event.target.closest("[data-print-key]");
   const cbtButton=event.target.closest("[data-cbt-key]");
   const button=event.target.closest("[data-key]");
-  const key=cbtButton?cbtButton.closest(".item")?.querySelector(".item-open")?.dataset.key:button?.dataset.key;
+  const key=printButton||cbtButton?(printButton||cbtButton).closest(".item")?.querySelector(".item-open")?.dataset.key:button?.dataset.key;
   const item=key?known.get(key):null;
   if(!item)return;
-  if(item.kind==="test"){openTest(item.tid,item.title,Boolean(cbtButton),item.durationMinutes);return}
+  if(item.kind==="test"){
+    if(printButton){printPyqTest(item,printButton);return}
+    openTest(item.tid,item.title,Boolean(cbtButton),item.durationMinutes);return
+  }
   folders.push({id:item.id,name:item.title.slice(0,24)});entries=[];loadFolder(item.id);
 });
+async function printPyqTest(item,button){
+  button.disabled=true;
+  setStatus(`Preparing ${item.title} for print…`);
+  try{
+    const data=await api("test",{id:item.tid});
+    if(!data.qs?.length)throw new Error("This test has no questions to print.");
+    await printHtmlDirect(makePaper(data,"1",false));
+    setStatus(`Print opened for ${item.title}.`);
+  }catch(error){
+    setStatus(`Print failed: ${error.message}`);
+  }finally{
+    button.disabled=false;
+  }
+}
+function printHtmlDirect(html){
+  return new Promise((resolve,reject)=>{
+    const frame=document.createElement("iframe");
+    frame.title="Direct print";
+    frame.tabIndex=-1;
+    frame.setAttribute("aria-hidden","true");
+    frame.style.cssText="position:fixed;left:-100vw;top:0;width:100vw;height:100vh;border:0;pointer-events:none";
+    frame.onload=async()=>{
+      try{
+        const win=frame.contentWindow;
+        if(!win)throw new Error("Print document could not be opened.");
+        if(frame.contentDocument?.fonts?.ready)await frame.contentDocument.fonts.ready;
+        if(win.MathJax?.typesetPromise)await win.MathJax.typesetPromise();
+        win.addEventListener("afterprint",()=>frame.remove(),{once:true});
+        win.focus();
+        win.print();
+        setTimeout(()=>frame.remove(),120000);
+        resolve();
+      }catch(error){
+        frame.remove();
+        reject(error);
+      }
+    };
+    frame.onerror=()=>{frame.remove();reject(new Error("Print document failed to load."))};
+    frame.srcdoc=html;
+    document.body.appendChild(frame);
+  });
+}
 function pyqSection(question,index){
   if(question.section_title)return String(question.section_title).replace(/\s*\d+$/,"");
   if(question.section_id==null)return"General";

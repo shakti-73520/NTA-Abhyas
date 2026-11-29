@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>NTA Abhyas — Premium Viewer</title>
+<title>Abhyas AI + PYQ Studio — Pixel Retro</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script>MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$']]},svg:{fontCache:'global'}};</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -154,20 +156,70 @@ body {
   .backbar { flex-direction: column; align-items: flex-start; }
   .backbar .btn { width: 100%; }
 }
+/* Shared pixel-retro shell */
+:root {
+  --bg:#f5ebd7;--panel:#fffaf0;--panel2:#f4eddc;--border:#1e1a17;
+  --text:#1e1a17;--muted:#6b6254;--blue:#2768a5;--green:#2e8b4a;
+  --amber:#b67b18;--violet:#7650a4;--red:#b3261e;
+}
+*{border-radius:0!important}
+body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg);background-image:linear-gradient(rgba(30,26,23,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(30,26,23,.045) 1px,transparent 1px);background-size:16px 16px;color:var(--text)}
+.topbar{background:#1e1a17;border-top:4px solid #e0b24a;border-bottom:4px solid #e0b24a;backdrop-filter:none;-webkit-backdrop-filter:none}
+.brand h1{color:#fff}
+.backbar h2,.tcard .name,.stat .v{color:#1e1a17}
+.brand .dot{background:#e0b24a;box-shadow:3px 3px 0 #000}
+.brand .tag,.tabs,.stat,.subject,.tcard,.q,.modal,.searchbar,.opt,.exp,.preview-frame{background:#fffaf0;color:#1e1a17;border:2px solid #1e1a17;box-shadow:3px 3px 0 #dcc58f}
+.searchbar{background:#fffaf0}
+.searchbar input{color:#1e1a17}
+.btn,.tab,.chip,.close-btn{border:2px solid #1e1a17;background:#f4eddc;color:#1e1a17;box-shadow:3px 3px 0 #1e1a17}
+.btn.green,.btn.violet,.tab.active{background:#e0b24a;color:#1e1a17;border-color:#1e1a17;box-shadow:3px 3px 0 #1e1a17}
+.tab{border-radius:0}
+.tcard .meta,.stat .k,.subject p,.badge{color:#6b6254}
+.qnum,.opt .lab{color:#2768a5}
+.opt.correct{background:#d9f0de;color:#1e1a17;border-left-color:#2e8b4a}
+.exp{background:#fcf1cf;border-left:4px solid #d9a93a}
+.exp h4{color:#6b1d1d}
+.modal-overlay{background:rgba(30,26,23,.8);backdrop-filter:none}
+.modal{background:#f5ebd7}
+.modal-head,.modal-foot{border-color:#1e1a17}
+.modal-head h2{color:#1e1a17}
+.form-group select,.form-group input{background:#fffaf0;color:#1e1a17;border:2px solid #1e1a17}
+.toggle-row{background:#fffaf0;border:2px solid #1e1a17}
+.switch{border:2px solid #1e1a17;background:#dcc58f}
+.switch.on{background:#2e8b4a}
+.module-tabs{display:flex;gap:8px;align-items:center;margin-left:auto}
+.module-tab{font:700 11px "Space Mono","Courier New",monospace;text-transform:uppercase;letter-spacing:.04em;padding:8px 12px;border:2px solid #e0b24a;background:#27201c;color:#f5ebd7;cursor:pointer;box-shadow:3px 3px 0 #000}
+.module-tab.active{background:#e0b24a;color:#1e1a17}
+#pyqPanel{display:none;height:calc(100vh - 70px);min-height:500px}
+#pyqPanel.active{display:block}
+#pyqFrame{width:100%;height:100%;border:0;background:#f5ebd7}
+.wrap:has(.pdf-preview){max-width:none;padding-top:16px}
+.pdf-preview{max-width:100%;padding:0}
+.pdf-preview-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding:10px;background:#1e1a17;border:2px solid #1e1a17}
+.pdf-preview-toolbar h2{flex:1;min-width:220px;color:#fff;font:700 16px "Pixelify Sans","Courier New",monospace}
+.pdf-preview-toolbar .order-toggle{display:flex;align-items:center;gap:8px;color:#fff;font-size:11px;font-weight:700}
+.pdf-preview-toolbar input{accent-color:#2e8b4a}
+.pdf-preview-frame{display:block;width:100%;height:calc(100vh - 230px);min-height:500px;border:2px solid #1e1a17;background:#f5ebd7}
+@media(max-width:700px){.topbar{flex-direction:column;align-items:stretch}.module-tabs{margin:0;justify-content:center}.module-tab{flex:1}}
 </style>
 </head>
 <body>
 <div class="topbar">
-  <div class="brand"><div class="dot"></div><h1>Abhyas Premium</h1><span class="tag">personal</span></div>
+  <div class="brand"><div class="dot"></div><h1>Abhyas AI</h1><span class="tag">study</span></div>
+  <div class="module-tabs" role="tablist" aria-label="App">
+    <button class="module-tab active" type="button" data-module="abhyas">Abhyas AI</button>
+    <button class="module-tab" type="button" data-module="pyq">PYQ</button>
+  </div>
   <div class="searchbar">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
     <input id="searchInput" placeholder="Search tests…" autocomplete="off">
   </div>
 </div>
 <div class="wrap" id="app"><div class="loading"><div class="spinner"></div>Loading catalog…</div></div>
+<div id="pyqPanel"><iframe id="pyqFrame" title="PYQ Paper Studio" src="/pyq.html"></iframe></div>
 
 <script>
-const state={catalog:[],tab:"full",subject:null,test:null,filter:"all",search:"",pdfSettings:{paper:"a4",theme:"retro",fontSize:"medium",showExp:true,showImages:true,showMeta:true,showCode:true,watermark:false,pageNumbers:true,marginNotes:false}};
+const state={catalog:[],tab:"full",subject:null,test:null,filter:"all",search:"",module:"abhyas",pdfSettings:{paper:"letter",theme:"retro",fontSize:"medium",showExp:true,showImages:true,showMeta:true,showCode:true,watermark:false,pageNumbers:true,marginNotes:false,order:"end"}};
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -294,7 +346,7 @@ function mergeTest(data){
 function renderTest(xpath,data){
   const test=state.catalog.find(t=>t.xpath===xpath);
   const merged=mergeTest(data);
-  state.test={test,merged,filter:"all"};
+  state.test={test,merged,filter:"all",xpath,data};
   const secs=[...new Set(merged.map(q=>q.section).filter(Boolean))];
   const secCounts={};merged.forEach(q=>secCounts[q.section||"Other"]=(secCounts[q.section||"Other"]||0)+1);
   const summary=Object.entries(secCounts).map(([s,c])=>`${s} ${c}`).join(" · ");
@@ -415,6 +467,7 @@ function printCSS(settings){
 function buildBodyWeb(merged,test,settings){
   const noImg=h=>(h||"").replace(/<img[^>]*>/gi,"[image]");
   const body=h=>settings.showImages?inlineImgs(h):noImg(h);
+  const inline=settings.order!=="end";
 
   // Same icon strip as retro, recoloured for the dark theme
   const iconsSvgWeb=`
@@ -435,9 +488,9 @@ function buildBodyWeb(merged,test,settings){
     const cls=subClass(q.section);
     const opts=answers.map(a=>{
       const lab=a.code?a.code.split("-").pop().toUpperCase():"";
-      return `<div class="opt ${a.correct?'correct':''}"><span class="lab">(${esc(lab)})</span>${body(a.body)}</div>`;
+      return `<div class="opt ${inline&&a.correct?'correct':''}"><span class="lab">(${esc(lab)})</span>${body(a.body)}</div>`;
     }).join("");
-    const exp=settings.showExp&&correct?.explanation?`<div class="exp"><h4>💡 EXPLANATION</h4>${body(correct.explanation)}</div>`:"";
+    const exp=inline&&settings.showExp&&correct?.explanation?`<div class="exp"><h4>💡 EXPLANATION</h4>${body(correct.explanation)}</div>`:"";
     const meta=settings.showMeta?`
         ${q.section?`<span class="badge ${cls}">${esc(q.section)}</span>`:''}
         ${q.category?`<span class="badge">${esc(q.category)}</span>`:''}
@@ -461,12 +514,14 @@ function buildBodyWeb(merged,test,settings){
       <div class="header-sub">${merged.length} questions · ${test.maxMarks} marks · Generated ${new Date().toLocaleString()}</div>
     </div>
     ${qHTML}
+    ${buildAnswerTail(merged,settings)}
   </div>`;
 }
 
 /* ---- Retro Manuscript body (unchanged look) ---- */
 function buildBodyRetro(merged,test,settings){
   const {bg,headerBg,headerText,badgeBg,borderCol,textCol,correctCol,fontFam}=PC;
+  const inline=settings.order!=="end";
   const iconsSvg=`
     <svg width="100%" height="60" viewBox="0 0 1000 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M50,10 Q70,30 50,50 Q30,30 50,10" stroke="#6B1D1D" stroke-width="4" fill="none"/>
@@ -497,18 +552,18 @@ function buildBodyRetro(merged,test,settings){
 
     const opts=answers.map(a=>{
       const label=a.code?a.code.split("-").pop().toUpperCase():"";
-      const cardStyle=a.correct
+      const cardStyle=a.correct&&inline
         ?`background-color:#e8f5e9;border:2px solid #2e7d32;border-radius:6px;padding:8px 12px;margin:6px 12px 6px 24px;font-family:${fontFam};font-size:1em;display:flex;gap:8px;align-items:baseline;color:#1b5e20;font-weight:600;`
         :`margin:6px 12px 6px 24px;font-family:${fontFam};font-size:1em;display:flex;gap:8px;align-items:baseline;`;
       return `
         <div style="${cardStyle}">
-          <span style="color:${a.correct?'#1b5e20':headerBg};font-weight:bold;">(${esc(label)})</span>
+          <span style="color:${a.correct&&inline?'#1b5e20':headerBg};font-weight:bold;">(${esc(label)})</span>
           <span>${body(a.body)}</span>
-          ${a.correct?`<span style="color:${correctCol};font-weight:bold;margin-left:auto;">✔</span>`:""}
+          ${a.correct&&inline?`<span style="color:${correctCol};font-weight:bold;margin-left:auto;">✔</span>`:""}
         </div>`;
     }).join("");
 
-    const exp=settings.showExp&&correctAns?.explanation?`
+    const exp=inline&&settings.showExp&&correctAns?.explanation?`
       <div style="margin:16px 0 0;border:0;border-top:2px solid ${borderCol};border-bottom:2px solid ${borderCol};border-radius:0;overflow:hidden;background:#FFFDF5;">
         <div style="background:${headerBg};color:${headerText};padding:4px 12px;font-family:${fontFam};font-size:.85em;font-weight:bold;">📖 EXPLANATION</div>
         <div style="padding:12px;font-family:${fontFam};font-size:.95em;color:${textCol};line-height:1.6;">${body(correctAns.explanation)}</div>
@@ -538,8 +593,32 @@ function buildBodyRetro(merged,test,settings){
       <div class="header-sub">${merged.length} questions · ${test.maxMarks} marks · Generated ${new Date().toLocaleString()}</div>
     </div>
     ${qHTML}
+    ${buildAnswerTail(merged,settings)}
     ${footerDecor}
   </div>`;
+}
+
+function answerLabel(question){
+  const correct=(question.answers||[]).find(answer=>answer.correct);
+  return correct?.code?correct.code.split("-").pop().toUpperCase():"—";
+}
+
+function buildAnswerTail(merged,settings){
+  if(settings.order!=="end")return"";
+  const web=themeOf(settings)==="web";
+  const bg=web?"#16213a":PC.headerBg;
+  const text=web?"#fff":PC.headerText;
+  const border=web?"rgba(255,255,255,.15)":PC.borderCol;
+  const key=merged.map((question,index)=>`<span style="display:inline-block;padding:6px 10px;margin:3px;border:1px solid ${border};background:${web?"#0f172a":"#f4eddc"};color:${web?"#e2e8f0":PC.textCol};font-weight:700;">Q${index+1}: ${esc(answerLabel(question))}</span>`).join("");
+  const explanations=settings.showExp?merged.map((question,index)=>{
+    const correct=(question.answers||[]).find(answer=>answer.correct);
+    if(!correct?.explanation)return"";
+    const explanation=settings.showImages?inlineImgs(correct.explanation):(correct.explanation||"").replace(/<img[^>]*>/gi,"[image]");
+    return `<div class="blk" style="padding:12px;border:1px solid ${border};background:${web?"#0f172a":"#fffaf0"};color:${web?"#e2e8f0":PC.textCol};"><strong>Q${index+1} · ${esc(answerLabel(question))}</strong><div style="margin-top:8px;line-height:1.55;">${explanation}</div></div>`;
+  }).join(""):"";
+  const keyTitle=`<div style="padding:10px 12px;margin-bottom:8px;background:${bg};color:${text};font-weight:800;">ANSWER KEY</div>`;
+  const explainTitle=settings.showExp?`<div style="padding:10px 12px;margin:14px 0 8px;background:${bg};color:${text};font-weight:800;">DETAILED EXPLANATIONS</div>`:"";
+  return `<div class="blk">${keyTitle}<div>${key}</div>${explainTitle}${explanations}</div>`;
 }
 
 function buildBody(merged,test,settings){
@@ -557,95 +636,42 @@ function buildPrintHTML(merged,test,settings){
     </style></head><body>${buildBody(merged,test,settings)}</body></html>`;
 }
 
-/* ============ PDF PREVIEW MODAL ============ */
+/* ============ FULL-PAGE PDF PREVIEW ============ */
 function openPdfPreview(){
   const {merged,test}=state.test;
-  const settings={...state.pdfSettings};
-  const overlay=document.createElement("div");
-  overlay.className="modal-overlay";
-  overlay.innerHTML=`
-    <div class="modal">
-      <div class="modal-head">
-        <div style="flex:1;">
-          <h2>🖨 Print Preview</h2>
-          <div class="sub">${esc(test.testName)} · ${merged.length} questions</div>
-        </div>
-        <button class="close-btn" data-act="close">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="form-row">
-          <div class="form-group">
-            <label>PDF Theme</label>
-            <select id="optTheme">
-              <option value="retro">Retro Manuscript (default)</option>
-              <option value="web">Web Dark UI (same as app)</option>
-            </select>
-          </div>
-        </div>
-        <div class="toggle-row" data-toggle="showExp"><span class="lbl">💡 Show Explanations</span><div class="switch on"></div></div>
-        <div class="toggle-row" data-toggle="showImages"><span class="lbl">🖼 Show Images</span><div class="switch on"></div></div>
-        <div class="toggle-row" data-toggle="showMeta"><span class="lbl">🏷 Section / Marks / Chapter</span><div class="switch on"></div></div>
-        <div style="margin-top:16px;">
-          <label style="font-size:.75em;font-weight:700;color:var(--muted);text-transform:uppercase;display:block;margin-bottom:8px;">Live Preview</label>
-          <div class="preview-frame" id="previewFrame"></div>
-        </div>
-      </div>
-      <div class="modal-foot">
-        <button class="btn ghost" data-act="close">Cancel</button>
-        <button class="btn" id="dlPdfBtn">⬇ Download PDF</button>
-        <button class="btn green" id="printBtn">🖨 Print</button>
-      </div>
-    </div>`;
-  document.body.appendChild(overlay);
-
-  const themeSel=overlay.querySelector("#optTheme");
-  themeSel.value=settings.theme;
-
-  const updatePreview=()=>{
-    settings.theme=themeSel.value;
-    const frame=overlay.querySelector("#previewFrame");
-    frame.style.background=themeBg(settings);
-    frame.innerHTML=buildBody(merged.slice(0,2),test,settings);
-    setTimeout(()=>{try{MathJax.typesetPromise([frame]);}catch(e){}},200);
+  const settings={...state.pdfSettings,paper:"letter",theme:"retro",order:"end"};
+  $("#app").innerHTML=`<div class="pdf-preview">
+    <div class="pdf-preview-toolbar">
+      <button class="btn ghost" id="previewBack">← Questions</button>
+      <h2>🖨 ${esc(test.testName)} · ${merged.length} questions · US Letter · edge-to-edge</h2>
+      <label class="order-toggle"><input id="retroOrder" type="checkbox" checked> Retro order: answer key + explanations at end</label>
+      <button class="btn" id="downloadPdf">⬇ Download PDF</button>
+      <button class="btn green" id="printPdf">Print / Save PDF</button>
+    </div>
+    <iframe class="pdf-preview-frame" id="pdfPreviewFrame" title="Letter-size print preview"></iframe>
+  </div>`;
+  const frame=$("#pdfPreviewFrame");
+  const refresh=()=>{
+    settings.order=$("#retroOrder").checked?"end":"inline";
+    frame.srcdoc=buildPrintHTML(merged,test,settings);
   };
-
-  overlay.querySelectorAll(".toggle-row").forEach(row=>{
-    row.onclick=()=>{
-      const key=row.dataset.toggle;
-      settings[key]=!settings[key];
-      row.querySelector(".switch").classList.toggle("on",settings[key]);
-      updatePreview();
-    };
-  });
-  themeSel.onchange=updatePreview;
-  updatePreview();
-
-  const close=()=>overlay.remove();
-  overlay.querySelectorAll('[data-act="close"]').forEach(b=>b.onclick=close);
-  overlay.onclick=(e)=>{if(e.target===overlay)close();};
-
-  overlay.querySelector("#printBtn").onclick=()=>{
-    const html=buildPrintHTML(merged,test,settings);
-    const iframe=document.createElement("iframe");
-    iframe.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0;";
-    document.body.appendChild(iframe);
-    const idoc=iframe.contentWindow.document;
-    idoc.open();idoc.write(html);idoc.close();
-    setTimeout(()=>{
-      try{iframe.contentWindow.focus();iframe.contentWindow.print();}
-      catch(e){alert("Print failed: "+e.message);}
-      setTimeout(()=>iframe.remove(),60000);
-    },2500);
-  };
-
-  const dl=overlay.querySelector("#dlPdfBtn");
-  dl.onclick=async()=>{
-    dl.disabled=true;const old=dl.textContent;dl.textContent="⏳ Generating…";
+  $("#retroOrder").onchange=refresh;
+  $("#previewBack").onclick=()=>renderTest(state.test.xpath,state.test.data);
+  $("#printPdf").onclick=()=>{frame.contentWindow.focus();frame.contentWindow.print();};
+  $("#downloadPdf").onclick=async event=>{
+    const button=event.currentTarget;
+    button.disabled=true;
+    button.textContent="⏳ Generating…";
     try{
-      await generatePdfBlob(merged,test,settings,true,(p,t)=>{dl.textContent=`⏳ Page ${p}/${t}`;});
-    }catch(e){alert("PDF generation failed: "+e.message);}
-    dl.disabled=false;dl.textContent=old;
+      await generatePdfBlob(merged,test,settings,true,(page,total)=>{button.textContent=`⏳ Page ${page}/${total}`;});
+    }catch(error){
+      alert("PDF generation failed: "+error.message);
+    }finally{
+      button.disabled=false;
+      button.textContent="⬇ Download PDF";
+    }
   };
+  refresh();
 }
 
 /* ============ PDF GENERATION (page-by-page, cards never split) ============ */
@@ -753,14 +779,6 @@ function openZipModal(){
       <div class="modal-body">
         <div class="form-row">
           <div class="form-group">
-            <label>PDF Theme</label>
-            <select id="zipTheme"><option value="retro">Retro Manuscript (default)</option><option value="web">Web Dark UI (same as app)</option></select>
-          </div>
-          <div class="form-group">
-            <label>Paper Size</label>
-            <select id="zipPaper"><option value="a4">A4</option><option value="letter">Letter</option><option value="a5">A5</option></select>
-          </div>
-          <div class="form-group">
             <label>Font Size</label>
             <select id="zipFont"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select>
           </div>
@@ -793,10 +811,8 @@ function openZipModal(){
   document.body.appendChild(overlay);
 
   const zipSettings={...state.pdfSettings};
-  const themeSel=overlay.querySelector("#zipTheme");
-  const paperSel=overlay.querySelector("#zipPaper");
   const fontSel=overlay.querySelector("#zipFont");
-  themeSel.value=zipSettings.theme;paperSel.value=zipSettings.paper;fontSel.value=zipSettings.fontSize;
+  fontSel.value=zipSettings.fontSize;
 
   overlay.querySelectorAll("[data-zip-toggle]").forEach(row=>{
     row.onclick=()=>{
@@ -805,11 +821,7 @@ function openZipModal(){
       row.querySelector(".switch").classList.toggle("on",zipSettings[key]);
     };
   });
-  [themeSel,paperSel,fontSel].forEach(s=>s.onchange=()=>{
-    zipSettings.theme=themeSel.value;
-    zipSettings.paper=paperSel.value;
-    zipSettings.fontSize=fontSel.value;
-  });
+  fontSel.onchange=()=>{zipSettings.fontSize=fontSel.value;};
 
   const close=()=>overlay.remove();
   overlay.querySelectorAll('[data-act="close"]').forEach(b=>b.onclick=close);
@@ -900,6 +912,17 @@ function openZipModal(){
   };
 }
 
+function selectModule(module){
+  state.module=module;
+  document.querySelectorAll(".module-tab").forEach(button=>button.classList.toggle("active",button.dataset.module===module));
+  $("#app").style.display=module==="abhyas"?"":"none";
+  $("#pyqPanel").classList.toggle("active",module==="pyq");
+  $(".searchbar").style.display=module==="abhyas"?"":"none";
+  if(module==="pyq")fitPyqPanel();
+}
+function fitPyqPanel(){$("#pyqPanel").style.height=`calc(100dvh - ${$(".topbar").getBoundingClientRect().height}px)`;}
+document.querySelectorAll(".module-tab").forEach(button=>button.addEventListener("click",()=>selectModule(button.dataset.module)));
+window.addEventListener("resize",()=>{if(state.module==="pyq")fitPyqPanel();});
 $("#searchInput").addEventListener("input",e=>{state.search=e.target.value;renderCatalog();});
 loadCatalog();
 </script>

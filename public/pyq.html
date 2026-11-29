@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PYQ Paper Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1e1a17;--ink2:#27201c;--gold:#e0b24a;--cream:#f5ebd7;--card:#fffaf0;--tan:#f4eddc;--shade:#dcc58f;--red:#b3261e;--green:#2e8b4a;--mut:#6b6254}
+*{box-sizing:border-box;border-radius:0}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background-color:var(--cream);background-image:linear-gradient(rgba(30,26,23,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(30,26,23,.05) 1px,transparent 1px);background-size:16px 16px;color:var(--ink);font:13px/1.45 "Space Mono","Courier New",monospace}
+button,input,select,textarea{font:inherit}
+button{font-weight:700;color:var(--ink);background:var(--tan);border:2px solid var(--ink);padding:8px 10px;box-shadow:3px 3px 0 var(--ink);cursor:pointer;text-transform:uppercase;letter-spacing:.04em}
+button:active{transform:translate(3px,3px);box-shadow:none}
+button.gold{background:var(--gold)}button.dk{background:var(--ink2);color:var(--gold);border-color:var(--gold);box-shadow:3px 3px #000}
+button:disabled{opacity:.5;cursor:default}
+.hd{display:flex;gap:10px;align-items:center;padding:10px 12px;background:var(--ink);border-top:4px solid var(--gold);border-bottom:4px solid var(--gold);color:#fff}
+.logo{width:34px;height:34px;border:2px solid var(--gold);color:var(--gold);display:grid;place-items:center;font:700 21px "Pixelify Sans"}
+.title{flex:1;min-width:0}.title b{display:block;font:700 19px/1.1 "Pixelify Sans";letter-spacing:.05em;text-transform:uppercase}.title small{display:block;margin-top:3px;color:var(--gold);font-size:8px;letter-spacing:.14em;text-transform:uppercase}
+.chip{padding:4px 7px;border:2px solid var(--gold);background:#444;color:#fff;font-size:9px;white-space:nowrap}.chip.ok{background:var(--green)}.chip.bad{background:var(--red)}
+.view{display:none;flex:1;min-height:0;flex-direction:column}.view.on{display:flex}
+.bar{display:flex;gap:8px;padding:8px 12px;align-items:center;flex-wrap:wrap}
+.bar.sm{font-size:10px;color:var(--mut);text-transform:uppercase}.bar.sm label{display:flex;align-items:center;gap:6px;color:var(--ink);font-weight:bold}
+input[type=text],select,textarea{flex:1;min-width:110px;padding:9px 10px;border:2px solid var(--ink);background:var(--card);color:var(--ink);outline:0;box-shadow:inset 3px 3px 0 var(--tan)}
+textarea{width:100%;height:130px;resize:vertical}
+.panel{margin:12px;border:2px solid var(--ink);border-top:5px solid var(--gold);background:var(--card);box-shadow:4px 4px var(--shade)}
+.ph{padding:8px 10px;background:var(--ink2);border-bottom:2px solid var(--ink);color:#fff;font:700 13px "Pixelify Sans";text-transform:uppercase}.pb{padding:12px;display:flex;flex-direction:column;gap:10px}.pb p{margin:0;color:var(--mut)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#loginMsg{font-size:11px;color:var(--red)}
+.list{flex:1;overflow:auto;padding:6px 12px 10px}
+.item{display:flex;gap:10px;align-items:center;padding:10px;margin:0 0 9px;background:var(--card);border:2px solid var(--ink);border-top:5px solid var(--gold);box-shadow:3px 3px var(--shade);cursor:pointer;text-align:left;width:100%;text-transform:none;letter-spacing:0}
+.item.folder{cursor:default}.item:active{background:#d9f0de}
+.txt{flex:1;min-width:0}.txt b{display:block;font-size:12px;overflow-wrap:anywhere}.txt small{display:block;margin-top:3px;color:var(--mut);font-size:10px;text-transform:uppercase}
+.tag{padding:3px 6px;border:2px solid var(--ink);background:var(--gold);font-size:9px;font-weight:bold}
+.empty{margin:14px 0;padding:22px 12px;text-align:center;color:var(--mut);line-height:1.7;border:2px dashed var(--ink);background:var(--card)}
+.foot{padding:10px 12px;background:var(--ink);border-top:4px solid var(--gold);color:#cfc6b2;font-size:11px}
+.crumb{padding:0 12px;color:var(--mut);font-size:10px;overflow-wrap:anywhere}
+.toolbar{display:flex;gap:8px;padding:8px 12px;align-items:center;flex-wrap:wrap;background:var(--ink);border-bottom:4px solid var(--gold)}
+.toolbar select{flex:0 1 270px}.toolbar #previewStatus{flex:1 1 100%;color:#cfc6b2;font-size:10px}
+iframe.paper{flex:1;width:100%;border:0;border-top:2px solid var(--ink);background:#fff}
+.sw{display:flex;align-items:center;gap:7px;color:var(--gold);font-size:10px;font-weight:bold;text-transform:uppercase;cursor:pointer}
+.sw input{accent-color:var(--green)}
+@media(max-width:600px){.hd{flex-wrap:wrap}.title{min-width:60%}.bar>*{min-width:100%}.toolbar>*{flex:1}}
+</style>
+</head>
+<body>
+<header class="hd"><span class="logo">P</span><div class="title"><b>PYQ Paper Studio</b><small>Previous year paper archive</small></div><span class="chip" id="statusChip">…</span><button class="dk" id="loginButton">Login</button></header>
+<section class="view" id="loginView"><div class="panel"><div class="ph">&gt;_ Login headers</div><div class="pb"><p>Paste your Bewise login headers JSON. They are saved in this browser only.</p><textarea id="headersInput" placeholder='{"Authorization":"...","Auth-Key":"...","User-ID":"..."}'></textarea><div class="row"><button class="gold" id="saveHeaders">Save</button><button id="clearHeaders">Clear login</button><button id="cancelLogin">Back</button><span id="loginMsg"></span></div></div></div></section>
+<section class="view on" id="catalogView">
+  <div class="bar"><input id="search" type="text" placeholder="Search tests…"><select id="mode"><option value="1">Paper + Key + Solutions (at end)</option><option value="2">Paper only</option><option value="3">Answer + solution under each question</option></select></div>
+  <div class="bar"><input id="testIds" type="text" placeholder="Test IDs / range e.g. 4585-4620, 4785"><button id="findTests">Find</button></div>
+  <div class="bar sm"><button id="pyqFolder">PYQ Papers</button><button id="rootFolder">Root</button><button id="backFolder" style="display:none">‹ Back</button><span id="crumb" class="crumb"></span></div>
+  <div class="list" id="testList"></div>
+  <div class="foot" id="statusText">Ready</div>
+</section>
+<section class="view" id="previewView">
+  <div class="toolbar">
+    <button class="dk" id="backToTests">‹ Tests</button>
+    <button class="gold" id="printPaper" disabled>Save as PDF</button>
+    <button class="dk" id="downloadHtml" disabled>↓ HTML</button>
+    <button class="dk" id="openHtml" disabled>↗ Tab</button>
+    <label class="sw" id="solutionToggle"><span>Solutions</span><input id="solutionsOn" type="checkbox"><b id="solutionState">OFF</b></label>
+    <span id="previewStatus">Choose a test to preview it.</span>
+  </div>
+  <iframe class="paper" id="paperFrame" title="Question paper preview"></iframe>
+</section>
+<script>
+const $=id=>document.getElementById(id);
+const storageKey="pyqStudioHeaders";
+const known=new Map();
+let entries=[],manual=[],folders=[{id:"-1",name:"Root"}],currentTest=null,currentMode="1";
+const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+const headers=()=>{try{return JSON.parse(localStorage.getItem(storageKey)||"{}")}catch{return {}}};
+async function api(action,data={}){
+  const response=await fetch(`/api/pyq?action=${encodeURIComponent(action)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...data,headers:headers()})});
+  const result=action==="image"?response:await response.json();
+  if(!response.ok){if(action==="image")throw new Error(`Image request failed (${response.status})`);throw new Error(result.error||"Request failed")}
+  return result;
+}
+function setStatus(message){$("statusText").textContent=message;$("previewStatus").textContent=message}
+function show(view){for(const id of ["loginView","catalogView","previewView"])$(id).classList.toggle("on",id===view)}
+function updateChip(ok){$("statusChip").textContent=ok?"■ LOGIN OK":"■ NO LOGIN";$("statusChip").className=`chip ${ok?"ok":"bad"}`;$("loginButton").textContent=ok?"Change login":"Login"}
+function rowsOf(value){const out=[],seen=new Set();(function walk(node){if(Array.isArray(node)){node.forEach(walk);return}if(!node||typeof node!=="object")return;const title=node.Title||node.title||node.name;if(node.id!==undefined&&typeof title==="string"&&title){if(!seen.has(node.id)){seen.add(node.id);out.push(node)}return}Object.values(node).forEach(walk)})(value);return out}
+function normalize(row){const title=String(row.Title||row.title||row.name).trim(),type=String(row.material_type||row.type||""),tid=Number(row.quiz_title_id)>0?String(row.quiz_title_id):"";const item={key:`f${row.id}`,id:String(row.id),tid,title,kind:tid||/test/i.test(type)?"test":"folder",info:type};known.set(item.key,item);return item}
+async function loadFolder(parent){setStatus("Loading list…");$("testList").innerHTML='<div class="empty">Loading…</div>';try{const all=[],seen=new Set();for(let page=0;page<12;page++){const data=await api("list",{parent,start:page?all.length:0});const rows=rowsOf(data).filter(row=>!seen.has(row.id));if(!rows.length)break;rows.forEach(row=>{seen.add(row.id);all.push(row)})}entries=all.map(normalize);renderList();setStatus(`${entries.length} items`)}catch(error){$("testList").innerHTML=`<div class="empty">${escapeHtml(error.message)}</div>`;setStatus(`List failed: ${error.message}`)}}
+function renderList(){const term=$("search").value.toLowerCase();const list=[...manual,...entries].filter(item=>!term||item.title.toLowerCase().includes(term));$("backFolder").style.display=folders.length>1?"":"none";$("crumb").textContent=folders.map(folder=>folder.name).join(" › ");$("testList").innerHTML=list.length?list.map(item=>`<button class="item ${item.kind==="folder"?"folder":""}" data-key="${escapeHtml(item.key)}"><span class="tag">${item.kind==="folder"?"DIR":"TEST"}</span><span class="txt"><b>${escapeHtml(item.title)}</b><small>${item.kind==="folder"?"Folder":`Test ID ${escapeHtml(item.tid)}${item.extra?` · ${escapeHtml(item.extra)}`:""}`}</small></span><span>›</span></button>`).join(""):'<div class="empty">NO TESTS YET<br>Save login, tap PYQ PAPERS,<br>or use the ID box.</div>'}
+function parseIds(value){const ids=[];for(const token of value.split(/[ ,]+/).filter(Boolean)){const range=token.match(/^(\d+)-(\d+)$/);if(range){for(let id=Number(range[1]);id<=Math.min(Number(range[2]),Number(range[1])+200);id++)ids.push(String(id))}else if(/^\d+$/.test(token))ids.push(token)}return ids}
+function imageProxy(source){if(/^data:/i.test(source))return source;const url=/^https?:/i.test(source)?source:new URL(source,"https://app.bewiseclasses.com").href;return`/api/pyq?action=image&url=${encodeURIComponent(url)}`}
+function clean(html){if(!html)return"";const doc=new DOMParser().parseFromString(html,"text/html");doc.querySelectorAll("style,script,iframe,object,embed,link,meta,form").forEach(node=>node.remove());doc.querySelectorAll("*").forEach(node=>[...node.attributes].forEach(attr=>{if(/^on/i.test(attr.name)||/^\s*javascript:/i.test(attr.value))node.removeAttribute(attr.name)}));doc.querySelectorAll("img").forEach(image=>{image.removeAttribute("srcset");image.removeAttribute("loading");const src=image.getAttribute("src");if(src)image.src=imageProxy(src)});return doc.body.innerHTML.trim()}
+const has=html=>/<img/i.test(html)||String(html||"").replace(/<[^>]*>|&nbsp;|\s/g,"")!=="";
+const subjectClass=value=>/phys/i.test(value)?"phy":/chem/i.test(value)?"chem":/bio|zoo|bot/i.test(value)?"bio":"gen";
+const letter=index=>"ABCDEFGHIJ"[index-1]||String(index);
+function options(question){const output=[];for(let i=1;i<=10;i++){let html=clean(question[`option_${i}`]);const image=question[`option_image_${i}`];if(!has(html)&&image)html=`<img src="${escapeHtml(imageProxy(image))}">`;if(has(html))output.push({index:i,html})}return output}
+function answer(question,choices){const raw=String(question.answer??"").split(/[,\s]+/).filter(Boolean);const indexes=raw.map(Number).filter(n=>n>0&&n<=10);return{indexes,label:indexes.length?indexes.map(letter).join(", "):raw.join(", ")||"—"}}
+function solution(question){return clean(question.solution_text)+[question.solution_image_1,question.solution_image_2].filter(Boolean).map(url=>`<img src="${escapeHtml(imageProxy(url))}">`).join("")}
+const solutionBox=question=>`<div class="ex"><div class="exh">▶ DETAILED SOLUTION</div><div class="exb">${has(solution(question))?solution(question):"<i>Not provided.</i>"}</div></div>`;
+function questionCard(question,index,testTitle,sectionTitle,inline){const choices=options(question),key=answer(question,choices),questionImages=[1,2,3].map(i=>question[`image_link_${i}`]).filter(Boolean).map(url=>`<img class="qi" src="${escapeHtml(imageProxy(url))}">`).join("");const optionHtml=choices.map(choice=>{const correct=key.indexes.includes(choice.index);return`<li class="${correct?"k":""}"><b>${letter(choice.index)}</b><div>${choice.html}${correct?'<span class="cr">✓ CORRECT</span>':""}</div></li>`}).join("");const exp=inline?solutionBox(question):"";return`<article class="q"><header class="qhd"><span class="qn">Q${String(index).padStart(2,"0")}</span><span class="qs">${escapeHtml(sectionTitle)} › ${escapeHtml(testTitle)}</span><span class="tg">+${Number(question.positive_marks)||0} / −${Number(question.negative_marks)||0}</span><span class="tg red ans">ANS ${escapeHtml(key.label)}</span></header><div class="qb">${has(clean(question.directive))?`<div class="dir">${clean(question.directive)}</div>`:""}<div class="qt">${clean(question.question)}${questionImages}</div><ul class="o">${optionHtml}</ul>${exp}<div class="meta">Difficulty: ${["—","Easy","Medium","Hard"][Number(question.difficulty_level)]||"—"} · Marks: +${Number(question.positive_marks)||0} / −${Number(question.negative_marks)||0} · Section: ${escapeHtml(sectionTitle)}</div></div></article>`}
+function makePaper(data,mode){const title=String(data.t?.title||"Test").replace(/^\s*\d+\.\s*/,""),sections=new Map();for(const question of data.qs||[]){const key=String(question.section_id??"other");if(!sections.has(key))sections.set(key,[]);sections.get(key).push(question)}let number=0;const groups=[...sections.values()].map((questions,index)=>{questions.forEach(question=>question.__number=++number);const found=(data.secs||[]).find(section=>String(section.section_id)===String(questions[0]?.section_id));return{title:String(found?.section_title||`Section ${index+1}`).replace(/\s*\d+$/,""),questions}});const when=new Date().toLocaleString("en-GB");let html=`<main class="test"><header class="hdr"><div class="lab">PYQ PAPER STUDIO // PREVIOUS YEAR PAPER ARCHIVE</div><h1>${escapeHtml(title.toUpperCase())}</h1><div class="sub">Exported: ${escapeHtml(when)} · ${data.qs.length} questions</div><div class="bd"><span class="b t">TOTAL: ${data.qs.length}</span>${groups.map(group=>`<span class="b ${subjectClass(group.title)}">${escapeHtml(group.title)}: ${group.questions.length}</span>`).join("")}<span class="b gen">MARKS: ${escapeHtml(data.t?.marks??"—")}</span></div></header>`;for(const group of groups){html+=`<div class="band ${subjectClass(group.title)}"><span>${escapeHtml(group.title)}</span><small>${group.questions.length} questions</small></div>${group.questions.map(question=>questionCard(question,question.__number,title,group.title,mode==="3")).join("")}`}if(mode==="1"){html+='<section class="tail"><div class="band gen brk"><span>ANSWER KEY</span><small>'+escapeHtml(title)+"</small></div>";for(const group of groups){html+=`<div class="band ${subjectClass(group.title)}"><span>${escapeHtml(group.title)}</span><small>${group.questions.length} Qs</small></div><div class="key">${group.questions.map(question=>`<div><i>${String(question.__number).padStart(2,"0")}</i><b>${escapeHtml(answer(question,options(question)).label)}</b></div>`).join("")}</div>`}html+=`<div class="band gen brk"><span>DETAILED SOLUTIONS</span><small>${escapeHtml(title)}</small></div>`;for(const group of groups){html+=`<div class="band ${subjectClass(group.title)}"><span>${escapeHtml(group.title)}</span><small>${group.questions.length} Qs</small></div>${group.questions.map(question=>`<article class="q"><header class="qhd"><span class="qn">Q${String(question.__number).padStart(2,"0")}</span><span class="qs">${escapeHtml(group.title)} › ${escapeHtml(title)}</span><span class="tg red">ANS ${escapeHtml(answer(question,options(question)).label)}</span></header><div class="qb">${solutionBox(question)}</div></article>`).join("")}`}}return`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"><style>${paperCss}</style></head><body class="${mode==="3"?"sol":""}"><div class="wrap">${html}</div></body></html>`}
+const paperCss=`@page{size:Letter;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{margin:0;padding:0;width:100%;background:#f5ebd7}body{font:9pt/1.5 "Space Mono","Courier New",monospace;color:#1e1a17}.wrap{width:100%;margin:0;padding:0}img{max-width:100%;height:auto;vertical-align:middle}.hdr{background:#1e1a17;border-top:1.3mm solid #e0b24a;border-bottom:1.3mm solid #e0b24a;padding:3mm;margin:0 0 4mm;break-inside:avoid}.lab{font-size:7.5pt;letter-spacing:.12em;color:#e0b24a}.hdr h1{margin:1.5mm 0 2mm;font:700 20pt/1.1 "Pixelify Sans";color:#fff}.sub{color:#cfc6b2}.bd{display:flex;flex-wrap:wrap;gap:2.5mm;margin-top:3mm}.b{font-weight:bold;color:#fff;padding:1.4mm 3.5mm;border:.45mm solid #e0b24a;background:#444}.b.t{background:#b3261e}.b.bio{background:#1f6f3a}.b.phy{background:#6b2d7a}.b.chem{background:#1f4e8c}.band{display:flex;justify-content:space-between;margin:0 0 3mm;padding:2.2mm 4mm;background:#1e1a17;color:#fff;border-left:2mm solid #e0b24a;font:700 11pt "Pixelify Sans";text-transform:uppercase;break-after:avoid}.band small{font:7.5pt "Space Mono";color:#cfc6b2;text-transform:none}.band.phy{border-color:#a45bb8}.band.chem{border-color:#4f8cff}.band.bio{border-color:#3fbf6e}.brk{break-before:page}.q{border:.5mm solid #1a1613;border-top:1.3mm solid #d9a93a;background:#fffaf0;margin:0 0 3mm;break-inside:avoid}.qhd{display:flex;align-items:center;gap:2.5mm;background:#27201c;padding:2.2mm 3mm;color:#fff;break-after:avoid}.qn{font:700 10.5pt "Pixelify Sans";background:#e0b24a;color:#1e1a17;padding:.8mm 2.8mm}.qs{flex:1;min-width:0}.tg{font-size:7.5pt;border:.35mm solid #e0b24a;padding:.8mm 2.2mm}.tg.red{background:#b3261e;color:white}.tg.ans{display:none}.sol .tg.ans{display:inline-block}.qb{padding:4mm}.dir{background:#fcf1cf;border-left:1.2mm solid #d9a93a;padding:2mm 3mm;margin-bottom:2.5mm}.qt{font-weight:bold;font-size:9.6pt;line-height:1.55;margin-bottom:3mm}.o{list-style:none;padding:0;margin:0}.o li{display:flex;margin:0 0 1.8mm;border:.35mm solid #bdb4a2;background:#f4eddc;break-inside:avoid}.o li b{flex:0 0 8mm;display:grid;place-items:center;background:#1a1613;color:white}.o li div{flex:1;min-width:0;padding:1.8mm 3mm}.o li p{margin:0}.cr{display:none}.sol .o li.k{background:#d9f0de;border:.6mm solid #2e8b4a}.sol .o li.k b{background:#2e8b4a}.sol .cr{display:inline-block;margin-left:2.5mm;padding:.5mm 2mm;background:#2e8b4a;color:white;font-weight:bold}.ex{margin:3mm 0 2mm;border:.45mm solid #1a1613;border-left:1.3mm solid #d9a93a;background:#fcf1cf}.exh{background:#1e1a17;color:#e0b24a;font:bold 8pt "Pixelify Sans";padding:1.2mm 3mm}.exb{padding:2.5mm 3mm}.ex.inl{display:none}.sol .ex.inl{display:block}.sol .tail{display:none}.meta{margin-top:2.5mm;padding-top:1.8mm;border-top:.3mm dotted #b9b09c;font-size:7pt;color:#6b6254}.key{display:grid;grid-template-columns:repeat(10,1fr);gap:2mm;margin-bottom:3mm}.key div{border:.45mm solid #1a1613;background:#f4eddc;text-align:center}.key i,.key b{display:block}.key i{background:#27201c;color:#e0b24a}.key b{padding:1.2mm 0}.test+.test{break-before:page}`;
+function updatePreview(){if(!currentTest)return;currentMode=$("mode").value;const solutionMode=currentMode==="3"||$("solutionsOn").checked;const mode=solutionMode?"3":currentMode;const doc=makePaper(currentTest,mode);$("paperFrame").srcdoc=doc;$("solutionState").textContent=solutionMode?"ON":"OFF";$("printPaper").disabled=$("downloadHtml").disabled=$("openHtml").disabled=false;$("solutionsOn").disabled=currentMode==="2";$("solutionToggle").style.opacity=currentMode==="2"?".45":"1";$("previewStatus").textContent=`${currentTest.qs.length} questions · Letter paper · zero margins`}
+async function openTest(id,title){show("previewView");$("previewStatus").textContent=`Loading ${title}…`;$("printPaper").disabled=$("downloadHtml").disabled=$("openHtml").disabled=true;try{currentTest=await api("test",{id});$("solutionsOn").checked=$("mode").value==="3";updatePreview()}catch(error){$("previewStatus").textContent=`Could not load test: ${error.message}`}}
+$("testList").addEventListener("click",event=>{const button=event.target.closest("[data-key]");if(!button)return;const item=known.get(button.dataset.key);if(!item)return;if(item.kind==="test"){openTest(item.tid,item.title);return}folders.push({id:item.id,name:item.title.slice(0,24)});entries=[];loadFolder(item.id)});
+$("search").addEventListener("input",renderList);
+$("pyqFolder").onclick=()=>{folders=[{id:"-1",name:"Root"},{id:"59981",name:"PYQ"}];entries=[];loadFolder("59981")};
+$("rootFolder").onclick=()=>{folders=[{id:"-1",name:"Root"}];entries=[];loadFolder("-1")};
+$("backFolder").onclick=()=>{if(folders.length>1)folders.pop();entries=[];loadFolder(folders[folders.length-1].id)};
+$("findTests").onclick=async()=>{const ids=parseIds($("testIds").value);if(!ids.length){setStatus("Type test IDs first.");return}setStatus("Searching test IDs…");try{const found=await api("find",{ids:ids.join(",")});for(const test of found){if(manual.some(item=>item.tid===test.id))continue;const item={key:`m${test.id}`,id:test.id,tid:test.id,title:test.title,kind:"test",extra:`${test.q??"?"} Qs · ${test.marks??"?"} marks`};known.set(item.key,item);manual.push(item)}manual.sort((a,b)=>a.title.localeCompare(b.title,undefined,{numeric:true}));renderList();setStatus(`Found ${found.length} test(s)`)}catch(error){setStatus(`Search failed: ${error.message}`)}};
+$("loginButton").onclick=()=>{const isVisible=$("loginView").classList.contains("on");show(isVisible?"catalogView":"loginView");$("headersInput").value=JSON.stringify(headers(),null,2)};
+$("saveHeaders").onclick=async()=>{try{const value=JSON.parse($("headersInput").value);if(!value||Array.isArray(value)||typeof value!=="object"||!Object.keys(value).some(key=>key.toLowerCase()==="authorization"))throw new Error("Headers JSON must include Authorization.");localStorage.setItem(storageKey,JSON.stringify(value));const result=await api("status");updateChip(result.hasHeaders);$("loginMsg").textContent="Saved ✔";show("catalogView");loadFolder("-1")}catch(error){$("loginMsg").textContent=error.message}};
+$("clearHeaders").onclick=()=>{localStorage.removeItem(storageKey);updateChip(false);$("headersInput").value="";$("loginMsg").textContent="Login cleared from this browser.";entries=[];manual=[];renderList();show("loginView")};
+$("cancelLogin").onclick=()=>show("catalogView");
+$("backToTests").onclick=()=>{show("catalogView");currentTest=null};
+$("mode").onchange=()=>{if(currentTest){$("solutionsOn").checked=$("mode").value==="3";updatePreview()}};
+$("solutionsOn").onchange=updatePreview;
+$("printPaper").onclick=()=>{const frame=$("paperFrame");frame.contentWindow.focus();frame.contentWindow.print()};
+function snapshot(){return makePaper(currentTest,$("solutionsOn").checked?"3":$("mode").value)}
+$("downloadHtml").onclick=()=>{const blob=new Blob([snapshot()],{type:"text/html"});const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download=`${String(currentTest.t?.title||"paper").replace(/[^\w-]+/g,"_")}.html`;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)};
+$("openHtml").onclick=()=>window.open(URL.createObjectURL(new Blob([snapshot()],{type:"text/html"})),"_blank");
+async function init(){try{const result=await api("status");updateChip(result.hasHeaders);if(result.hasHeaders)loadFolder("-1");else show("loginView")}catch{updateChip(false);show("loginView")}}
+init();
+</script>
+</body>
+</html>

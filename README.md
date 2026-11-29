@@ -1,9 +1,9 @@
 ```markdown
-# 📚 NTA Abhyas Viewer — Retro PDF Export
+# 📚 Abhyas AI + PYQ Studio — Pixel Retro Study App
 
 > **Personal use only.** This is a private deployment for studying NEET mock tests offline. **Do NOT** share, redistribute, or make publicly accessible. Content is copyright of NTA. Violating these terms may result in account bans or legal action.
 
-A premium dark-themed web viewer for the NTA Abhyas test catalog, featuring a Retro Vintage Manuscript PDF export engine.
+A pixel-retro study app that combines the NTA Abhyas test catalog with PYQ Paper Studio.
 
 ---
 
@@ -11,11 +11,13 @@ A premium dark-themed web viewer for the NTA Abhyas test catalog, featuring a Re
 
 - 📚 **Browse Catalog** — 461 tests total (377 full mocks + 84 chapterwise)
 - 🔐 **AES-GCM Decryption** — Secure ECDH P-256 + HKDF on the serverless edge
-- 🖨 **Retro Vintage PDF** — Maroon headers, green correct-answer cards, cream parchment background
+- 🖨 **Edge-to-edge Letter PDFs** — Zero page margins, with a toggle for end-of-paper or inline answers and explanations
+- 🧩 **Combined Study App** — Switch between NTA Abhyas and PYQ Paper Studio from a shared pixel-retro interface
+- 🖱 **Direct test opening** — Tap a PYQ test to open its preview; no multi-select or Generate step
 - 📦 **Bulk ZIP Download** — Automatically organizes PDFs into `Full_Mocks/` and `Chapterwise/{Subject}/`
 - 🖼 **Rich Media** — Images, MathJax formulas, and HTML formatting preserved
 - ⚡ **Serverless** — Hosted on Vercel, zero server maintenance required
-- 🎨 **Premium UI** — Dark mode with glassmorphism, live previews, and smooth animations
+- 🎨 **Pixel-retro UI** — Shared cream, ink, and gold interface across both study tabs
 - 📱 **Mobile Optimized** — Fully responsive tablet and phone layout
 
 ---
@@ -23,14 +25,12 @@ A premium dark-themed web viewer for the NTA Abhyas test catalog, featuring a Re
 ## 🏗️ Architecture
 
 ```text
-Browser → Vercel Serverless (/api/catalog, /api/test, /api/img)
-              ↓
-         NTA API (server-to-server, no CORS)
-              ↓
-         Encrypted bundle → Decrypt → JSON to browser
+Browser → Vercel Serverless (/api/catalog, /api/test, /api/img, /api/pyq)
+              ├── NTA API → encrypted question bundle → decrypt → browser
+              └── Bewise API → PYQ catalog/questions → browser
 ```
 
-Why serverless? Direct browser calls to the NTA API are blocked by CORS. Vercel functions act as a proxy and handle server-to-server requests securely.
+The Vercel functions proxy both services, avoiding browser CORS restrictions. NTA credentials stay in Vercel environment variables; PYQ Studio login headers are stored in the user's browser and sent with its API requests.
 
 ---
 
@@ -46,9 +46,11 @@ nta-viewer-vercel/
 ├── api/
 │   ├── catalog.js
 │   ├── test.js
-│   └── img.js
+│   ├── img.js
+│   └── pyq.js
 └── public/
-    └── index.html
+    ├── index.html
+    └── pyq.html
 ```
 
 ---
@@ -149,6 +151,8 @@ Steps to update:
 
 · ✅ Token is stored only in Vercel env variables (never in code).
 · ✅ ECDH private key is server-side only (never sent to the browser).
+· ℹ️ PYQ Studio login headers are stored in that browser's local storage and sent to `/api/pyq` only when that tab makes a request.
+· ⚠️ Clear the PYQ Studio login from browser storage when using a shared device.
 · ✅ GitHub repository must be private.
 · ✅ .env file is ignored via .gitignore.
 · ⚠️ Vercel URL is publicly accessible (Password Protection requires Pro plan).
@@ -161,14 +165,14 @@ Steps to update:
 Single Test
 
 1. Open any test.
-2. Click 🖨 Print / PDF.
-3. Customize: Paper size (A4/Letter/A5), Font size, Toggles.
-4. Click Print (browser dialog) or Download (jsPDF blob).
+2. Click 🖨 Print / PDF to open the full-page preview (not a modal).
+3. Use the inline-answer toggle to choose between answers/explanations under each question or a complete question paper followed by the answer key and explanations.
+4. Print or download as a US Letter PDF. Page margins are zero.
 
 Bulk ZIP
 
 1. Click 📦 Download All as ZIP on the catalog page.
-2. Choose Paper/Theme/Font size.
+2. Choose the font size; ZIP PDFs use the shared retro design and zero-margin Letter format.
 3. Click 🚀 Start ZIP Export.
 4. A progress modal will show live status.
 5. Final download: NTA_Abhyas_Export_YYYY-MM-DD.zip.

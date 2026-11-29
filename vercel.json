@@ -9,6 +9,7 @@
     { "source": "/api/test", "destination": "/api/test" },
     { "source": "/api/catalog", "destination": "/api/catalog" },
     { "source": "/api/img", "destination": "/api/img" },
+    { "source": "/api/pyq", "destination": "/api/pyq" },
     { "source": "/(.*)", "destination": "/public/$1" }
   ]
 }

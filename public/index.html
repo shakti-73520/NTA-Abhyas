@@ -222,9 +222,9 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .qlist .exp h4{margin:0;padding:5px 9px;background:#1e1a17;color:#e0b24a;font:700 11px "Pixelify Sans","Courier New",monospace}
 .qlist .exp-content{padding:9px 11px;font-size:13px;line-height:1.55}
 .qlist .question-meta{margin:0 14px 12px;padding-top:7px;border-top:1px dotted #b9b09c;color:#6b6254;font-size:10px}
-.screen-retro-toggle{display:inline-flex;align-items:center;gap:7px;padding:8px 10px;background:#27201c;border:2px solid #e0b24a;color:#e0b24a;box-shadow:3px 3px #000;font:700 10px "Space Mono","Courier New",monospace;cursor:pointer;white-space:nowrap}
-.screen-retro-toggle input{width:15px;height:15px;margin:0;accent-color:#2e8b4a}
-.screen-retro-toggle b{min-width:24px;color:#fff}
+.answer-last-toggle{display:inline-flex;align-items:center;gap:7px;padding:8px 10px;background:#27201c;border:2px solid #e0b24a;color:#e0b24a;box-shadow:3px 3px #000;font:700 10px "Space Mono","Courier New",monospace;cursor:pointer;white-space:nowrap}
+.answer-last-toggle input{width:15px;height:15px;margin:0;accent-color:#2e8b4a}
+.answer-last-toggle b{min-width:24px;color:#fff}
 .screen-retro-tail{margin-top:16px}
 .screen-retro-tail .band{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 8px;padding:8px 10px;background:#1e1a17;color:#fff;border-left:5px solid #e0b24a;font:700 14px "Pixelify Sans","Courier New",monospace}
 .screen-retro-tail .band small{color:#cfc6b2;font:10px "Space Mono","Courier New",monospace}
@@ -386,9 +386,9 @@ function renderTest(xpath,data){
   let html=`<div class="backbar">
     <button class="btn ghost" onclick="renderCatalog()">← Back</button>
     <h2>${esc(test.testName)}</h2>
-    <label class="screen-retro-toggle" title="Move answers and explanations to the end of the question paper">
-      <input id="screenRetroToggle" type="checkbox" aria-label="Enable retro answer order">
-      RETRO <b id="screenRetroState">OFF</b>
+    <label class="answer-last-toggle" title="Move answers and explanations to the end of the question paper">
+      <input id="ansAtLastToggle" type="checkbox" aria-label="AnsAtLast">
+      AnsAtLast <b id="ansAtLastState">OFF</b>
     </label>
     <button class="btn green" onclick="openPdfPreview()">🖨 Print / PDF</button>
   </div>
@@ -400,9 +400,9 @@ function renderTest(xpath,data){
   <div class="qlist" id="qlist"></div>`;
   $("#app").innerHTML=html;
   renderQuestions();
-  $("#screenRetroToggle").onchange=event=>{
+  $("#ansAtLastToggle").onchange=event=>{
     state.test.retroOrder=event.target.checked;
-    $("#screenRetroState").textContent=event.target.checked?"ON":"OFF";
+    $("#ansAtLastState").textContent=event.target.checked?"ON":"OFF";
     renderQuestions();
   };
   $$("#filters .chip").forEach(b=>b.onclick=()=>{

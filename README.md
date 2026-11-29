@@ -1,4 +1,3 @@
-```markdown
 # 📚 Abhyas AI + PYQ Studio — Pixel Retro Study App
 
 > **Personal use only.** This is a private deployment for studying NEET mock tests offline. **Do NOT** share, redistribute, or make publicly accessible. Content is copyright of NTA. Violating these terms may result in account bans or legal action.
@@ -140,11 +139,31 @@ PYQ Studio needs valid request headers from an authorized Bewise account; the NT
 1. Open the deployed app and select **PYQ**.
 2. Select **Login** and paste your own current Bewise headers as a JSON object. The object must include `Authorization`; include `User-ID` and other required headers if your account's requests use them. For example:
 
-   ```json
-   {
-     "Authorization": "Bearer YOUR_CURRENT_TOKEN",
-     "User-ID": "YOUR_USER_ID"
-   }
+   ```javascript
+   (() => {
+     const API = 'https://bewiseeduplusprivatelimitedapi.akamai.net.in/';
+     let done = false;
+     const oo = XMLHttpRequest.prototype.open, oh = XMLHttpRequest.prototype.setRequestHeader, os = XMLHttpRequest.prototype.send;
+     XMLHttpRequest.prototype.open = function (m, u) { this.__a = String(u).startsWith(API); this.__h = {}; return oo.apply(this, arguments); };
+     XMLHttpRequest.prototype.setRequestHeader = function (k, v) { if (this.__a) this.__h[k] = v; return oh.apply(this, arguments); };
+     XMLHttpRequest.prototype.send = function () {
+       if (!done && this.__a && this.__h.Authorization) {
+         done = true;
+         const h = { ...this.__h }; delete h['Content-Type'];
+         const j = JSON.stringify(h);
+         const box = document.createElement('div');
+         box.style.cssText = 'position:fixed;inset:10% 5%;z-index:2147483647;background:#111;color:#fff;padding:12px;border-radius:12px;display:flex;flex-direction:column;gap:8px';
+         box.innerHTML = '<b>Headers JSON: tap the box, Select all, Copy</b><textarea style="flex:1;font-size:12px"></textarea><button>Close</button>';
+         const ta = box.querySelector('textarea'); ta.value = j;
+         box.querySelector('button').onclick = () => box.remove();
+         document.body.appendChild(box);
+         ta.focus(); ta.select();
+         try { navigator.clipboard.writeText(j); } catch (e) {}
+       }
+       return os.apply(this, arguments);
+     };
+     console.log('Hook ready. Now tap any folder or test in the page.');
+   })();
    ```
 
 3. Select **Save**. The app checks the format and stores the headers in local storage in this browser, then loads the test list.
@@ -277,10 +296,8 @@ Violating these terms may result in:
 📝 Changelog
 
 · v1.0.0 — Initial release: Retro PDF, ZIP export, Vercel deploy support.
-· v1.1.0 — Added mobile-optimized tablet UI, updated to JSON ECDH key generation, removed terminal dependency, fixed Vercel config errors.
+· v1.1.0 — Added mobile-optimized tabletInterface UI, updated to JSON ECDH key generation, removed terminal dependency, fixed Vercel config errors.
 
 ---
 
 Last updated: November 2026
-
-```

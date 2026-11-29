@@ -229,6 +229,88 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .answer-last-toggle{display:inline-flex;align-items:center;gap:7px;padding:8px 10px;background:#27201c;border:2px solid #e0b24a;color:#e0b24a;box-shadow:3px 3px #000;font:700 10px "Space Mono","Courier New",monospace;cursor:pointer;white-space:nowrap}
 .answer-last-toggle input{width:15px;height:15px;margin:0;accent-color:#2e8b4a}
 .answer-last-toggle b{min-width:24px;color:#fff}
+.tcard{position:relative;padding-right:112px}
+.cbt-launch{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:6px;padding:8px 10px;background:#27201c;color:#e0b24a;border:2px solid #e0b24a;box-shadow:3px 3px #000;font:700 11px "Space Mono","Courier New",monospace;cursor:pointer}
+.cbt-launch:hover,.cbt-launch:focus-visible{background:#e0b24a;color:#1e1a17;outline:2px solid #1e1a17;outline-offset:2px}
+.exam-screen{overflow:hidden;border:2px solid #1e1a17;border-top:6px solid #e0b24a;background:#f5ebd7;box-shadow:4px 4px #dcc58f;color:#1e1a17}
+.exam-top{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px;background:#1e1a17;border-bottom:4px solid #e0b24a;color:#fff}
+.exam-top h2{flex:1;min-width:180px;font:700 18px "Pixelify Sans","Courier New",monospace;overflow-wrap:anywhere}
+.exam-timer{padding:7px 10px;background:#27201c;border:2px solid #e0b24a;color:#e0b24a;font:700 16px "Space Mono","Courier New",monospace}
+.exam-timer.warning{color:#fff;background:#b3261e;border-color:#fff;animation:exam-pulse 1s infinite alternate}
+.exam-screen:fullscreen,.exam-screen.fullscreen-fallback{overflow:auto;min-height:100vh;background:#f5ebd7}
+.exam-screen.fullscreen-fallback{position:fixed;inset:0;z-index:1000}
+@keyframes exam-pulse{to{box-shadow:0 0 12px #b3261e}}
+.exam-progress{height:5px;background:#dcc58f}.exam-progress i{display:block;height:100%;background:#2e8b4a}
+.exam-briefing,.exam-results{max-width:980px;margin:22px auto;padding:18px;border:2px solid #1e1a17;border-top:6px solid #e0b24a;background:#fffaf0;box-shadow:4px 4px #dcc58f}
+.exam-briefing h3,.exam-results h3{margin-bottom:10px;font:700 20px "Pixelify Sans","Courier New",monospace}
+.exam-briefing ol{padding-left:22px;line-height:1.9}
+.exam-consent{display:flex;align-items:flex-start;gap:9px;margin-top:14px;padding:11px;background:#f4eddc;border:1px solid #1e1a17;font-size:12px}
+.exam-consent input{accent-color:#2e8b4a;margin-top:2px}
+.exam-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px}
+.exam-layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px;padding:12px;align-items:start}
+.exam-question-panel,.exam-palette{min-width:0;border:2px solid #1e1a17;background:#fffaf0;box-shadow:3px 3px #dcc58f}
+.exam-section-tabs{position:sticky;top:74px;z-index:5;display:flex;gap:6px;overflow:auto;padding:8px;background:#27201c}
+.exam-section-tabs button{flex:0 0 auto;padding:6px 9px;background:#f4eddc;font-size:10px}
+.exam-section-tabs button.active{background:#e0b24a}
+.exam-question-head,.exam-palette-head{padding:9px 11px;background:#27201c;color:#fff;border-bottom:2px solid #1e1a17;font:700 13px "Pixelify Sans","Courier New",monospace}
+.exam-question-body{padding:14px;font-size:14px;font-weight:700;line-height:1.6;overflow-wrap:anywhere}
+.exam-question-body img,.exam-option img,.exam-review-card img{max-width:100%;height:auto}
+.exam-option-list{display:grid;gap:7px;padding:0 14px 14px}
+.exam-option{display:flex;width:100%;align-items:stretch;padding:0;text-align:left;background:#f4eddc;border:1px solid #bdb4a2;color:#1e1a17;font:13px/1.5 "Space Mono","Courier New",monospace;box-shadow:none;text-transform:none;letter-spacing:0;cursor:pointer}
+.exam-option b{display:grid;place-items:center;flex:0 0 36px;background:#1e1a17;color:#e0b24a;font:700 13px "Pixelify Sans","Courier New",monospace}
+.exam-option span{padding:9px 11px;overflow-wrap:anywhere}
+.exam-option.selected{background:#d9f0de;border:2px solid #2e8b4a}
+.exam-option.selected b{background:#2e8b4a;color:#fff}
+.exam-option:hover,.exam-option:focus-visible{outline:2px solid #d9a93a;outline-offset:2px}
+.exam-controls{display:flex;gap:7px;flex-wrap:wrap;padding:10px;border-top:2px solid #1e1a17;background:#f4eddc}
+.exam-controls .btn{flex:1 1 130px}
+.exam-controls .btn.primary{background:#2e8b4a;color:#fff}
+.exam-controls .btn.review{background:#7650a4;color:#fff}
+.exam-palette{position:sticky;top:78px;max-height:calc(100vh - 95px);overflow:auto}
+.exam-palette-legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;font-size:9px;color:#cfc6b2}
+.exam-palette-legend span{display:flex;align-items:center;gap:5px}
+.exam-palette-legend i{width:12px;height:12px;border:1px solid #1e1a17;background:#fffaf0}
+.exam-palette-legend .answered{background:#2e8b4a}.exam-palette-legend .review{background:#e0b24a}.exam-palette-legend .both{background:#7650a4}.exam-palette-legend .blank{background:#b3261e}
+.exam-palette-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:9px}
+.exam-palette-grid button{padding:7px 2px;background:#fffaf0;border:2px solid #1e1a17;box-shadow:2px 2px #1e1a17;font:700 12px "Space Mono","Courier New",monospace}
+.exam-palette-grid button.current{outline:3px solid #e0b24a;outline-offset:1px}
+.exam-palette-grid button.answered{background:#2e8b4a;color:#fff}
+.exam-palette-grid button.review{background:#e0b24a}
+.exam-palette-grid button.both{background:#7650a4;color:#fff}
+.exam-palette-grid button.blank{background:#b3261e;color:#fff}
+.exam-palette-foot{padding:9px;border-top:2px solid #1e1a17;font-size:10px}
+.exam-result-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}
+.exam-result-metrics div{padding:10px;background:#f4eddc;border:2px solid #1e1a17;text-align:center;font-size:10px}
+.exam-result-metrics b{display:block;font:700 20px "Pixelify Sans","Courier New",monospace}
+.exam-review-card{margin:12px 0;border:2px solid #1e1a17;border-top:5px solid #d9a93a;background:#fffaf0;break-inside:avoid}
+.exam-review-card h4{padding:7px 10px;background:#27201c;color:#fff;font:700 12px "Pixelify Sans","Courier New",monospace}
+.exam-review-body{padding:10px;font-size:13px;line-height:1.55}
+.exam-review-choice{padding:6px;margin:5px 0;background:#f4eddc;border-left:3px solid #bdb4a2}
+.exam-review-choice.correct{background:#d9f0de;border-color:#2e8b4a}
+.exam-review-choice.wrong{background:#f8dfd8;border-color:#b3261e}
+.exam-explanation{margin-top:8px;padding:9px;background:#fcf1cf;border-left:4px solid #d9a93a}
+.exam-analysis{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin:12px 0}
+.exam-analysis section{padding:9px;background:#f4eddc;border:2px solid #1e1a17}
+.exam-analysis h4{margin-bottom:6px;font:700 12px "Pixelify Sans","Courier New",monospace}
+.exam-analysis p{padding:4px 0;border-top:1px dotted #b9b09c;font-size:10px}
+.exam-confirm{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:16px;background:rgba(30,26,23,.82)}
+.exam-confirm-box{width:min(440px,100%);padding:18px;border:3px solid #1e1a17;border-top:7px solid #e0b24a;background:#fffaf0;box-shadow:6px 6px #000}
+.exam-confirm-box h3{margin-bottom:9px;font:700 19px "Pixelify Sans","Courier New",monospace}
+@media(max-width:850px){.exam-layout{grid-template-columns:1fr}.exam-palette{position:static;order:-1;max-height:none}.exam-palette-grid{grid-template-columns:repeat(8,minmax(0,1fr));max-height:210px;overflow:auto}}
+@media(max-width:520px){.exam-layout{padding:7px}.exam-actions button{flex:1}.exam-palette-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.exam-briefing,.exam-results{margin:9px;padding:12px}.tcard{padding-right:100px}.cbt-launch{right:10px;padding:7px}}
+@media print{
+  @page{size:Letter;margin:0}
+  body:has(.exam-screen){background:#f5ebd7!important}
+  body:has(.exam-screen)>.topbar,body:has(.exam-screen) #pyqPanel{display:none!important}
+  body:has(.exam-screen) .wrap{max-width:none;margin:0;padding:0!important}
+  .exam-screen,.exam-briefing,.exam-results,.exam-review-card{box-shadow:none!important}
+  .exam-no-print,.exam-controls,.exam-palette,.exam-confirm{display:none!important}
+  .exam-screen,.exam-screen *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .exam-top{position:static}.exam-progress{display:none}
+  .exam-results{max-width:none;margin:0;padding:10px;border:0}
+  .exam-layout{display:block;padding:0}.exam-question-panel{box-shadow:none}
+  .exam-review-card{break-inside:avoid}
+}
 @media(max-width:700px){.topbar{flex-direction:column;align-items:stretch}.module-tabs{margin:0;justify-content:center}.module-tab{flex:1}}
 </style>
 </head>
@@ -248,7 +330,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 <div id="pyqPanel"><iframe id="pyqFrame" title="PYQ Paper Studio" src="/pyq.html"></iframe></div>
 
 <script>
-const state={catalog:[],tab:"full",subject:null,test:null,filter:"all",search:"",module:"abhyas",pdfSettings:{paper:"letter",theme:"retro",fontSize:"medium",showExp:true,showImages:true,showMeta:true,showCode:true,watermark:false,pageNumbers:true,marginNotes:false,order:"end"}};
+const state={catalog:[],tab:"full",subject:null,test:null,cbt:null,filter:"all",search:"",module:"abhyas",pdfSettings:{paper:"letter",theme:"retro",fontSize:"medium",showExp:true,showImages:true,showMeta:true,showCode:true,watermark:false,pageNumbers:true,marginNotes:false,order:"end"}};
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -288,6 +370,8 @@ async function loadCatalog(){
 }
 
 function renderCatalog(){
+  if(state.cbt?.timer)clearInterval(state.cbt.timer);
+  state.cbt=null;
   const full=state.catalog.filter(t=>t.category==="full-test");
   const cw=state.catalog.filter(t=>/chapterwise/i.test(t.category||""));
   const q=state.search.toLowerCase();
@@ -341,6 +425,7 @@ function testCardHtml(t){
       <div class="meta"><span>${chapter}</span><span>${t.questions} Qs</span><span>${t.maxMarks} marks</span><span>${fmtMin(t.durationMinutes)}</span></div>
     </div>
     <div class="go">›</div>
+    <button class="cbt-launch" type="button" data-cbt-launch aria-label="Start ${esc(t.testName)} in CBT mode" title="Start test in CBT mode"><span aria-hidden="true">▣</span> CBT</button>
   </div>`;
 }
 
@@ -348,17 +433,20 @@ function bindCatalog(){
   $$(".tab").forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;state.subject=null;renderCatalog();});
   $$(".subject").forEach(c=>c.onclick=()=>{state.subject=c.dataset.sub;renderCatalog();});
   const bs=$("#backSubjects");if(bs)bs.onclick=()=>{state.subject=null;renderCatalog();};
-  $$(".tcard").forEach(c=>c.onclick=()=>openTest(c.dataset.xpath));
+  $$(".tcard").forEach(c=>c.onclick=event=>openTest(c.dataset.xpath,event.target.closest("[data-cbt-launch]")!==null));
   const zb=$("#zipBtn");if(zb)zb.onclick=()=>openZipModal();
 }
 
-async function openTest(xpath){
+async function openTest(xpath,cbtMode=false){
+  if(state.cbt?.timer)clearInterval(state.cbt.timer);
+  state.cbt=null;
   $("#app").innerHTML=`<div class="loading"><div class="spinner"></div>🔐 Decrypting test…</div>`;
   try{
     const r=await fetch("/api/test?xpath="+encodeURIComponent(xpath));
     const data=await r.json();
     if(data.error)throw new Error(data.error+(data.detail?": "+data.detail:""));
-    renderTest(xpath,data);
+    if(cbtMode)renderCbt(xpath,data);
+    else renderTest(xpath,data);
   }catch(e){
     $("#app").innerHTML=`<div class="loading" style="color:var(--red)">❌ ${esc(e.message)}</div>
       <div style="text-align:center;margin-top:16px;"><button class="btn ghost" onclick="renderCatalog()">← Back</button></div>`;
@@ -466,6 +554,348 @@ function renderQuestions(){
     </article>`;
   }).join("");
   setTimeout(()=>{try{MathJax.typesetPromise([el]);}catch(e){}},200);
+}
+
+function renderCbt(xpath,data){
+  const test=state.catalog.find(item=>item.xpath===xpath)||{testName:"Practice Test",durationMinutes:0,maxMarks:0};
+  const merged=mergeTest(data);
+  if(!merged.length){$("#app").innerHTML='<div class="loading" style="color:var(--red)">This test has no questions to start in CBT mode.</div>';return}
+  const durationMinutes=Number(test.durationMinutes);
+  const duration=Number.isFinite(durationMinutes)&&durationMinutes>0?Math.round(durationMinutes*60):0;
+  state.cbt={test,merged,xpath,data,storageKey:`abhyas-cbt:${xpath}`,answers:Array(merged.length).fill(null),marked:new Set(),visited:new Set(),times:Array(merged.length).fill(0),index:0,section:"all",duration,remaining:duration,startedAt:0,questionStartedAt:0,timer:null,submitted:false,reviewFilter:"all",message:"",storageWarning:"",consentRead:false};
+  state.cbt.resumeDraft=readCbtDraft(state.cbt);
+  if(!state.cbtKeyboardBound){
+    state.cbtKeyboardBound=true;
+    document.addEventListener("keydown",event=>{
+      if(!state.cbt||state.cbt.submitted||state.cbt.phase!=="running")return;
+      if(state.cbt.modal){if(event.key==="Escape"){state.cbt.modal=null;renderCbtWorkspace()}return}
+      if(event.target.matches("input,textarea,select"))return;
+      if(event.key==="ArrowRight"){event.preventDefault();advanceCbt()}
+      if(event.key==="ArrowLeft"){event.preventDefault();goCbtQuestion(state.cbt.index-1)}
+      if(event.key==="Enter"&&event.altKey){event.preventDefault();openCbtSubmit()}
+      if(event.key==="Escape"&&$("#examScreen")?.classList.contains("fullscreen-fallback"))exitCbtFullscreen();
+    });
+  }
+  renderCbtInstructions();
+}
+
+function readCbtDraft(cbt){
+  try{
+    const raw=localStorage.getItem(cbt.storageKey);
+    if(!raw)return null;
+    const draft=JSON.parse(raw);
+    const valid=draft?.version===1&&draft.duration===cbt.duration&&Array.isArray(draft.answers)&&draft.answers.length===cbt.merged.length&&draft.answers.every((value,index)=>value===null||Number.isInteger(value)&&value>=0&&value<(cbt.merged[index].answers||[]).length)&&Array.isArray(draft.times)&&draft.times.length===cbt.merged.length&&draft.times.every(value=>Number.isFinite(value)&&value>=0)&&Array.isArray(draft.marked)&&draft.marked.every(index=>Number.isInteger(index)&&index>=0&&index<cbt.merged.length)&&Array.isArray(draft.visited)&&draft.visited.every(index=>Number.isInteger(index)&&index>=0&&index<cbt.merged.length)&&Number.isFinite(draft.startedAt)&&draft.startedAt>0&&draft.startedAt<=Date.now()&&Number.isInteger(draft.index)&&draft.index>=0&&draft.index<cbt.merged.length;
+    if(!valid){cbt.storageWarning="A saved attempt was found but does not match this test. Start a fresh attempt to replace it.";return null}
+    return draft;
+  }catch(error){
+    cbt.storageWarning=`Saved progress is unavailable: ${error.message}`;
+    return null;
+  }
+}
+
+function saveCbtDraft(){
+  const cbt=state.cbt;
+  if(!cbt||cbt.phase!=="running"||cbt.submitted)return;
+  try{
+    localStorage.setItem(cbt.storageKey,JSON.stringify({version:1,duration:cbt.duration,answers:cbt.answers,marked:[...cbt.marked],visited:[...cbt.visited],times:cbt.times,index:cbt.index,section:cbt.section,startedAt:cbt.startedAt,savedAt:Date.now()}));
+    cbt.storageWarning="";
+  }catch(error){cbt.storageWarning=`Progress could not be saved locally: ${error.message}`}
+}
+
+function clearCbtDraft(){
+  const cbt=state.cbt;
+  if(!cbt)return;
+  try{localStorage.removeItem(cbt.storageKey);cbt.storageWarning=""}
+  catch(error){cbt.storageWarning=`Saved progress could not be cleared: ${error.message}`}
+}
+
+function renderCbtInstructions(){
+  const cbt=state.cbt;
+  const startControls=cbt.resumeDraft
+    ?`<button class="btn green" data-exam-action="resume" ${cbt.consentRead?"":"disabled"}>Resume saved test</button><button class="btn" data-exam-action="discard-draft" ${cbt.consentRead?"":"disabled"}>Start new attempt</button>`
+    :`<button class="btn green" data-exam-action="begin" ${cbt.consentRead?"":"disabled"}>Start test</button>`;
+  $("#app").innerHTML=`<main class="exam-screen">
+    <header class="exam-top"><h2>▣ CBT · ${esc(cbt.test.testName)}</h2><button class="btn ghost exam-no-print" data-exam-action="exit">← Exit CBT</button></header>
+    <section class="exam-briefing">
+      <h3>Before you begin</h3>
+      <p>${cbt.merged.length} questions · ${esc(cbt.test.maxMarks||"—")} marks · ${cbt.duration?esc(fmtMin(Math.ceil(cbt.duration/60))):"No timer"} · ${new Set(cbt.merged.map(q=>q.section||"General")).size} sections</p>
+      <ol>
+        <li>Your timer starts after you confirm the instructions. It submits automatically when time runs out.</li>
+        <li>Select an answer, then use <b>Save &amp; Next</b>. <b>Next</b> can move past unanswered questions.</li>
+        <li><b>Clear</b> removes your current answer. Review actions mark questions for later.</li>
+        <li>Use the section tabs or question palette to jump between questions. Your answers remain saved while this page is open.</li>
+        <li>Submitting ends the test and opens your score, answer review, and printable Letter report.</li>
+      </ol>
+      ${cbt.resumeDraft?'<p class="cbt-muted">A saved attempt is available. The exam timer continues while you are away; choose Resume or start fresh.</p>':""}
+      ${cbt.storageWarning?`<p class="cbt-muted">${esc(cbt.storageWarning)}</p>`:""}
+      <label class="exam-consent"><input id="examConsent" type="checkbox" ${cbt.consentRead?"checked":""}><span>I have read and understood the instructions. I’m ready to begin this test.</span></label>
+      <div class="exam-actions"><button class="btn ghost" data-exam-action="exit">Back to tests</button>${startControls}</div>
+    </section>
+    ${cbt.modal==="discardDraft"?'<div class="exam-confirm"><section class="exam-confirm-box" role="dialog" aria-modal="true"><h3>Start a new attempt?</h3><p>This replaces the saved answers and timer for this test.</p><div class="exam-actions"><button class="btn ghost" data-exam-action="cancel-discard">Keep saved attempt</button><button class="btn green" data-exam-action="confirm-discard">Discard and start</button></div></section></div>':""}
+  </main>`;
+  const app=$("#app");
+  app.onchange=event=>{if(event.target.id==="examConsent"){cbt.consentRead=event.target.checked;app.querySelectorAll('[data-exam-action="begin"],[data-exam-action="resume"],[data-exam-action="discard-draft"]').forEach(button=>button.disabled=!event.target.checked)}};
+  app.onclick=event=>{
+    const action=event.target.closest("[data-exam-action]")?.dataset.examAction;
+    if(action==="exit")renderCatalog();
+    if(action==="begin")startCbt(false);
+    if(action==="resume")startCbt(true);
+    if(action==="discard-draft"){cbt.modal="discardDraft";renderCbtInstructions()}
+    if(action==="cancel-discard"){cbt.modal=null;renderCbtInstructions()}
+    if(action==="confirm-discard"){clearCbtDraft();cbt.resumeDraft=null;cbt.modal=null;startCbt(false)}
+  };
+}
+
+function startCbt(resumeSaved=false){
+  const cbt=state.cbt;
+  if(!cbt)return;
+  const draft=resumeSaved?cbt.resumeDraft:null;
+  if(draft){
+    cbt.answers=draft.answers;
+    cbt.marked=new Set(draft.marked||[]);
+    cbt.visited=new Set(draft.visited||[]);
+    cbt.times=draft.times;
+    cbt.index=draft.index;
+    cbt.section=draft.section||"all";
+    cbt.startedAt=draft.startedAt;
+    cbt.remaining=cbt.duration?Math.max(0,cbt.duration-Math.floor((Date.now()-cbt.startedAt)/1000)):0;
+    cbt.resumeDraft=null;
+  }else{
+    clearCbtDraft();
+    cbt.startedAt=Date.now();
+    cbt.remaining=cbt.duration;
+  }
+  cbt.phase="running";
+  cbt.questionStartedAt=Date.now();
+  cbt.visited.add(cbt.index);
+  renderCbtWorkspace();
+  if(cbt.duration){if(cbt.remaining===0)submitCbt(true);else cbt.timer=setInterval(updateCbtTimer,1000)}
+  saveCbtDraft();
+}
+
+function cbtFormatTime(seconds){
+  const value=Math.max(0,Math.floor(seconds));
+  const hours=Math.floor(value/3600),minutes=Math.floor(value%3600/60),secs=value%60;
+  return hours?`${String(hours).padStart(2,"0")}:${String(minutes).padStart(2,"0")}:${String(secs).padStart(2,"0")}`:`${String(minutes).padStart(2,"0")}:${String(secs).padStart(2,"0")}`;
+}
+
+function updateCbtTimer(){
+  const cbt=state.cbt;
+  if(!cbt||cbt.submitted||!cbt.duration)return;
+  cbt.remaining=Math.max(0,cbt.duration-Math.floor((Date.now()-cbt.startedAt)/1000));
+  const timer=$("#examTimer");
+  if(timer){timer.textContent=cbtFormatTime(cbt.remaining);timer.classList.toggle("warning",cbt.remaining<=300)}
+  if(cbt.remaining===0)submitCbt(true);
+  else if(cbt.remaining%5===0)saveCbtDraft();
+}
+
+function accountCbtTime(){
+  const cbt=state.cbt;
+  if(!cbt||cbt.phase!=="running")return;
+  cbt.times[cbt.index]+=Math.max(0,Math.floor((Date.now()-cbt.questionStartedAt)/1000));
+  cbt.questionStartedAt=Date.now();
+}
+
+function cbtQuestionStatus(index){
+  const cbt=state.cbt,answered=cbt.answers[index]!==null,marked=cbt.marked.has(index),visited=cbt.visited.has(index);
+  return answered&&marked?"both":answered?"answered":marked?"review":visited?"blank":"not-visited";
+}
+
+function renderCbtWorkspace(){
+  const cbt=state.cbt;
+  if(!cbt||cbt.submitted)return;
+  cbt.visited.add(cbt.index);
+  const q=cbt.merged[cbt.index],sections=[...new Set(cbt.merged.map(item=>item.section||"General"))];
+  const visible=cbt.section==="all"?cbt.merged.map((item,index)=>index):cbt.merged.map((item,index)=>(item.section||"General")===cbt.section?index:-1).filter(index=>index>=0);
+  const selected=cbt.answers[cbt.index];
+  const sectionName=q.section||"General";
+  const opts=(q.answers||[]).map((answer,index)=>`<button class="exam-option ${selected===index?"selected":""}" type="button" data-exam-choice="${index}" aria-pressed="${selected===index}"><b>${esc(optionLabel(answer,index))}</b><span>${inlineImgs(answer.body)}</span></button>`).join("");
+  const answered=cbt.answers.filter(value=>value!==null).length;
+  const marked=cbt.marked.size;
+  const timer=cbt.duration?`<span class="exam-timer ${cbt.remaining<=300?"warning":""}" id="examTimer">${cbtFormatTime(cbt.remaining)}</span>`:'<span class="exam-timer">NO TIMER</span>';
+  const sectionTabs=`<button type="button" class="${cbt.section==="all"?"active":""}" data-exam-section="all">All (${cbt.merged.length})</button>`+sections.map(section=>`<button type="button" class="${cbt.section===section?"active":""}" data-exam-section="${esc(section)}">${esc(section)} (${cbt.merged.filter(item=>(item.section||"General")===section).length})</button>`).join("");
+  const grid=visible.map(index=>`<button type="button" data-exam-goto="${index}" class="${cbtQuestionStatus(index)} ${index===cbt.index?"current":""}" title="Question ${index+1} · ${cbtQuestionStatus(index).replace("-"," ")}">${String(index+1).padStart(2,"0")}</button>`).join("");
+  $("#app").innerHTML=`<main class="exam-screen" id="examScreen">
+    <header class="exam-top"><h2>▣ ${esc(cbt.test.testName)} · Q${cbt.index+1}/${cbt.merged.length}</h2><button class="btn ghost exam-no-print" data-exam-action="fullscreen" title="Toggle fullscreen">⛶</button>${timer}<button class="btn green exam-no-print" data-exam-action="submit">Submit test</button><button class="btn ghost exam-no-print" data-exam-action="exit">Exit</button></header>
+    <div class="exam-progress"><i style="width:${Math.round(answered/Math.max(1,cbt.merged.length)*100)}%"></i></div>
+    <div class="exam-layout"><section class="exam-question-panel">
+      <nav class="exam-section-tabs">${sectionTabs}</nav>
+      <div class="exam-question-head">QUESTION ${String(cbt.index+1).padStart(2,"0")} · ${esc(sectionName)} · +${esc(q.pmarks||0)} / −${esc(q.nmarks||0)}${cbt.marked.has(cbt.index)?' · ★ MARKED FOR REVIEW':""}</div>
+      <div class="exam-question-body">${inlineImgs(q.body)}</div><div class="exam-option-list">${opts||'<p class="cbt-muted">This question has no answer choices.</p>'}</div>
+      <p class="cbt-muted" style="padding:0 14px 10px" role="status">${esc(cbt.storageWarning||cbt.message)}</p>
+      <div class="exam-controls">
+        <button class="btn ghost" data-exam-action="previous" ${cbt.index===0?"disabled":""}>← Previous</button>
+        <button class="btn" data-exam-action="clear" ${selected===null?"disabled":""}>Clear response</button>
+        <button class="btn review" data-exam-action="save-review">${cbt.marked.has(cbt.index)?"Unmark":"Save & mark"} for review</button>
+        <button class="btn review" data-exam-action="mark-next">Mark for review &amp; Next</button>
+        <button class="btn primary" data-exam-action="save-next">Save &amp; Next</button>
+        <button class="btn ghost" data-exam-action="next" ${cbt.index===cbt.merged.length-1?"disabled":""}>Next →</button>
+      </div>
+    </section><aside class="exam-palette">
+      <div class="exam-palette-head">QUESTION PALETTE <small> · ${answered}/${cbt.merged.length} ANSWERED · ${marked} REVIEW</small>
+        <div class="exam-palette-legend"><span><i class="answered"></i>Answered</span><span><i class="blank"></i>Not answered</span><span><i class="review"></i>Review</span><span><i class="both"></i>Answered + review</span><span><i></i>Not visited</span></div>
+      </div><div class="exam-palette-grid">${grid}</div><div class="exam-palette-foot">${answered} answered · ${cbt.merged.length-answered} unanswered <button class="btn green" style="width:100%;margin-top:8px" data-exam-action="submit">Review &amp; submit</button></div>
+    </aside></div>
+    ${cbt.modal?renderCbtModal():""}
+  </main>`;
+  const app=$("#app");
+  app.onclick=handleCbtClick;
+  app.onchange=null;
+  setTimeout(()=>{try{MathJax.typesetPromise([app]);}catch(e){}},0);
+}
+
+function renderCbtModal(){
+  const cbt=state.cbt,answered=cbt.answers.filter(value=>value!==null).length;
+  const kind=cbt.modal==="exit"?"exit":"submit";
+  return`<div class="exam-confirm" role="presentation"><section class="exam-confirm-box" role="dialog" aria-modal="true" aria-labelledby="examConfirmTitle">
+    <h3 id="examConfirmTitle">${kind==="exit"?"Exit this CBT?":"Submit this test?"}</h3>
+    <p>${kind==="exit"?"Leaving now will discard your answers.":"Check the response summary before submitting. You cannot change answers after submission."}</p>
+    ${kind==="submit"?`<div class="exam-result-metrics"><div><b>${answered}</b>Answered</div><div><b>${cbt.merged.length-answered}</b>Unanswered</div><div><b>${cbt.marked.size}</b>Marked for review</div></div>`:""}
+    <div class="exam-actions"><button class="btn ghost" data-exam-action="cancel-modal">${kind==="exit"?"Keep test open":"Keep working"}</button><button class="btn green" data-exam-action="confirm-${kind}">${kind==="exit"?"Exit test":"Submit test"}</button></div>
+  </section></div>`;
+}
+
+function handleCbtClick(event){
+  const cbt=state.cbt;if(!cbt)return;
+  const action=event.target.closest("[data-exam-action]")?.dataset.examAction;
+  if(action==="fullscreen"){toggleCbtFullscreen();return}
+  if(action==="exit"){if(cbt.phase==="running")cbt.modal="exit";else{renderCatalog();return}renderCbtWorkspace();return}
+  if(action==="submit"){openCbtSubmit();return}
+  if(action==="cancel-modal"){cbt.modal=null;renderCbtWorkspace();return}
+  if(action==="confirm-exit"){if(cbt.timer)clearInterval(cbt.timer);clearCbtDraft();state.cbt=null;renderCatalog();return}
+  if(action==="confirm-submit"){submitCbt(false);return}
+  const choice=event.target.closest("[data-exam-choice]");
+  if(choice){cbt.answers[cbt.index]=Number(choice.dataset.examChoice);cbt.message="";saveCbtDraft();renderCbtWorkspace();return}
+  const goto=event.target.closest("[data-exam-goto]");
+  if(goto){goCbtQuestion(Number(goto.dataset.examGoto));return}
+  const section=event.target.closest("[data-exam-section]");
+  if(section){cbt.section=section.dataset.examSection;const first=cbt.section==="all"?cbt.index:cbt.merged.findIndex(q=>(q.section||"General")===cbt.section);if(first>=0)goCbtQuestion(first);else renderCbtWorkspace();return}
+  if(action==="previous"){goCbtQuestion(cbt.index-1);return}
+  if(action==="next"){advanceCbt();return}
+  if(action==="clear"){cbt.answers[cbt.index]=null;cbt.message="Response cleared.";saveCbtDraft();renderCbtWorkspace();return}
+  if(action==="save-review"){
+    if(cbt.answers[cbt.index]===null){cbt.message="Select an answer before saving this question for review.";renderCbtWorkspace();return}
+    cbt.marked.has(cbt.index)?cbt.marked.delete(cbt.index):cbt.marked.add(cbt.index);
+    cbt.message=cbt.marked.has(cbt.index)?"Answer saved and marked for review.":"Review mark removed.";
+    saveCbtDraft();renderCbtWorkspace();return;
+  }
+  if(action==="mark-next"){cbt.marked.add(cbt.index);saveCbtDraft();moveCbtNext();return}
+  if(action==="save-next"){
+    if(cbt.answers[cbt.index]===null){cbt.message="Choose an answer first, or use Next to leave this question unanswered.";renderCbtWorkspace();return}
+    cbt.message="";moveCbtNext();return;
+  }
+}
+
+function moveCbtNext(){
+  const cbt=state.cbt;
+  if(cbt.index>=cbt.merged.length-1){openCbtSubmit();return}
+  goCbtQuestion(cbt.index+1);
+}
+
+function advanceCbt(){if(state.cbt?.index<state.cbt.merged.length-1)goCbtQuestion(state.cbt.index+1)}
+
+function goCbtQuestion(index){
+  const cbt=state.cbt;
+  if(!cbt||index<0||index>=cbt.merged.length)return;
+  accountCbtTime();cbt.index=index;cbt.visited.add(index);cbt.message="";
+  saveCbtDraft();
+  renderCbtWorkspace();
+}
+
+function openCbtSubmit(){
+  if(!state.cbt||state.cbt.submitted)return;
+  state.cbt.modal="submit";renderCbtWorkspace();
+}
+
+async function toggleCbtFullscreen(){
+  const screen=$("#examScreen");
+  if(!screen)return;
+  if(document.fullscreenElement===screen){await document.exitFullscreen();return}
+  if(screen.classList.contains("fullscreen-fallback")){screen.classList.remove("fullscreen-fallback");return}
+  if(screen.requestFullscreen){try{await screen.requestFullscreen()}catch{screen.classList.add("fullscreen-fallback")}}
+  else screen.classList.add("fullscreen-fallback");
+}
+
+async function exitCbtFullscreen(){
+  const screen=$("#examScreen");
+  if(document.fullscreenElement===screen)await document.exitFullscreen();
+  screen?.classList.remove("fullscreen-fallback");
+}
+
+function getCbtResults(){
+  const cbt=state.cbt;
+  let correct=0,wrong=0,blank=0,score=0,maximum=0;
+  cbt.merged.forEach((question,index)=>{
+    const positive=Number(question.pmarks)||0,negative=Number(question.nmarks)||0;
+    maximum+=positive;
+    if(cbt.answers[index]===null){blank++;return}
+    if(question.answers?.[cbt.answers[index]]?.correct){correct++;score+=positive}
+    else{wrong++;score-=negative}
+  });
+  const attempted=correct+wrong,accuracy=attempted?Math.round(correct/attempted*100):0;
+  const elapsed=cbt.duration?cbt.duration-cbt.remaining:Math.floor((Date.now()-cbt.startedAt)/1000);
+  return{correct,wrong,blank,score,maximum,attempted,accuracy,elapsed};
+}
+
+function cbtPerformanceRows(field){
+  const groups=new Map();
+  state.cbt.merged.forEach((question,index)=>{
+    const name=String(question[field]||"General");
+    if(!groups.has(name))groups.set(name,{correct:0,wrong:0,blank:0,score:0,maximum:0});
+    const group=groups.get(name),positive=Number(question.pmarks)||0,negative=Number(question.nmarks)||0,selected=state.cbt.answers[index];
+    group.maximum+=positive;
+    if(selected===null){group.blank++;return}
+    if(question.answers?.[selected]?.correct){group.correct++;group.score+=positive}
+    else{group.wrong++;group.score-=negative}
+  });
+  return[...groups.entries()].map(([name,value])=>`<p><b>${esc(name)}</b> · ${value.correct} correct · ${value.wrong} incorrect · ${value.blank} blank · ${value.score}/${value.maximum} marks</p>`).join("");
+}
+
+function renderCbtResults(){
+  const cbt=state.cbt,result=getCbtResults();
+  const filtered=cbt.merged.map((question,index)=>({question,index})).filter(({question,index})=>{
+    const correct=cbt.answers[index]!==null&&Boolean(question.answers?.[cbt.answers[index]]?.correct);
+    const status=cbt.answers[index]===null?"blank":correct?"correct":"wrong";
+    if(cbt.reviewFilter==="all")return true;
+    if(cbt.reviewFilter==="marked")return cbt.marked.has(index);
+    return status===cbt.reviewFilter;
+  });
+  const cards=filtered.map(({question,index})=>{
+    const selected=cbt.answers[index],answer=question.answers?.find(option=>option.correct);
+    const choices=(question.answers||[]).map((option,optionIndex)=>{
+      const correct=Boolean(option.correct),chosen=selected===optionIndex;
+      return`<div class="exam-review-choice ${correct?"correct":chosen?"wrong":""}"><b>${esc(optionLabel(option,optionIndex))}.</b> ${inlineImgs(option.body)}${correct?" · Correct":chosen?" · Your answer":""}</div>`;
+    }).join("");
+    const status=selected===null?"UNANSWERED":question.answers?.[selected]?.correct?"CORRECT":"INCORRECT";
+    return`<article class="exam-review-card"><h4>Q${String(index+1).padStart(2,"0")} · ${esc(status)} · ${esc(question.section||"General")} · ${cbt.times[index]} sec</h4><div class="exam-review-body"><div>${inlineImgs(question.body)}</div>${choices}${answer?.explanation?`<div class="exam-explanation"><b>DETAILED SOLUTION</b><div>${inlineImgs(answer.explanation)}</div></div>`:""}</div></article>`;
+  }).join("");
+  $("#app").innerHTML=`<main class="exam-screen">
+    <header class="exam-top"><h2>CBT RESULT · ${esc(cbt.test.testName)}</h2><span class="cbt-muted">${cbt.expired?"TIME EXPIRED":"TEST SUBMITTED"}</span><button class="btn ghost exam-no-print" data-exam-action="print">▤ Print / Save PDF</button><button class="btn green exam-no-print" data-exam-action="back">Back to tests</button></header>
+    <section class="exam-results"><h3>Performance analysis</h3><p>${cbt.merged.length} questions · Time used ${cbtFormatTime(result.elapsed)} · Marked for review ${cbt.marked.size}</p>
+      <div class="exam-result-metrics"><div><b>${result.score}</b>Score / ${result.maximum}</div><div><b>${result.correct}</b>Correct</div><div><b>${result.wrong}</b>Incorrect</div><div><b>${result.blank}</b>Unanswered</div><div><b>${result.accuracy}%</b>Accuracy</div></div>
+      <div class="exam-analysis"><section><h4>BY SECTION</h4>${cbtPerformanceRows("section")}</section><section><h4>BY CHAPTER</h4>${cbtPerformanceRows("chapter")}</section></div>
+      <div class="exam-actions exam-no-print"><label>Question analysis <select id="examReviewFilter"><option value="all">All questions</option><option value="wrong" ${cbt.reviewFilter==="wrong"?"selected":""}>Incorrect only</option><option value="blank" ${cbt.reviewFilter==="blank"?"selected":""}>Unanswered only</option><option value="correct" ${cbt.reviewFilter==="correct"?"selected":""}>Correct only</option><option value="marked" ${cbt.reviewFilter==="marked"?"selected":""}>Marked for review</option></select></label></div>
+      <section id="examReviewList">${cards||'<p class="cbt-muted">No questions match this filter.</p>'}</section>
+    </section>
+  </main>`;
+  const app=$("#app");
+  app.onchange=event=>{if(event.target.id==="examReviewFilter"){cbt.reviewFilter=event.target.value;renderCbtResults()}};
+  app.onclick=async event=>{
+    const action=event.target.closest("[data-exam-action]")?.dataset.examAction;
+    if(action==="print"){if(document.fonts?.ready)await document.fonts.ready;window.print()}
+    if(action==="back"){state.cbt=null;renderCatalog()}
+  };
+  setTimeout(()=>{try{MathJax.typesetPromise([app]);}catch(e){}},0);
+}
+
+function submitCbt(expired){
+  const cbt=state.cbt;
+  if(!cbt||cbt.submitted)return;
+  accountCbtTime();
+  cbt.submitted=true;cbt.expired=expired;cbt.phase="done";
+  if(cbt.timer)clearInterval(cbt.timer);
+  clearCbtDraft();
+  renderCbtResults();
 }
 
 function optionLabel(answer,index){

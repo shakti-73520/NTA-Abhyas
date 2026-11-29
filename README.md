@@ -12,6 +12,8 @@ A pixel-retro study app that combines the NTA Abhyas test catalog with PYQ Paper
 - 🔐 **AES-GCM Decryption** — Secure ECDH P-256 + HKDF on the serverless edge
 - 🖨 **Edge-to-edge Letter PDFs** — Zero page margins, with paper-only, end-of-paper answer key, or inline answer/solution layouts
 - 🧠 **AnsAtLast practice mode** — In PYQ preview, options start unanswered; choosing one reveals its correctness and explanation
+- 🧪 **CBT mode on every test card** — Timers when duration metadata is available, section tabs, answer palette, review flags, clear/save navigation, fullscreen, submission confirmation, score analysis, and locally saved progress across Abhyas and PYQ
+- 🖨 **CBT result PDFs** — Pixel-retro report with answers and explanations, Letter size, and zero page margins
 - 🧩 **Combined Study App** — Switch between NTA Abhyas and PYQ Paper Studio from a shared pixel-retro interface
 - 🖱 **Direct test opening** — Tap a PYQ test to open its preview; no multi-select or Generate step
 - 📦 **Bulk ZIP Download** — Automatically organizes PDFs into `Full_Mocks/` and `Chapterwise/{Subject}/`

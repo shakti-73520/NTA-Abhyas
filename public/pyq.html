@@ -29,8 +29,10 @@ textarea{width:100%;height:130px;resize:vertical}
 .ph{padding:8px 10px;background:var(--ink2);border-bottom:2px solid var(--ink);color:#fff;font:700 13px "Pixelify Sans";text-transform:uppercase}.pb{padding:12px;display:flex;flex-direction:column;gap:10px}.pb p{margin:0;color:var(--mut)}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#loginMsg{font-size:11px;color:var(--red)}
 .list{flex:1;overflow:auto;padding:6px 12px 10px}
-.item{display:flex;gap:10px;align-items:center;padding:10px;margin:0 0 9px;background:var(--card);border:2px solid var(--ink);border-top:5px solid var(--gold);box-shadow:3px 3px var(--shade);cursor:pointer;text-align:left;width:100%;text-transform:none;letter-spacing:0}
+.item{position:relative;display:flex;gap:10px;align-items:center;padding:10px;margin:0 0 9px;background:var(--card);border:2px solid var(--ink);border-top:5px solid var(--gold);box-shadow:3px 3px var(--shade);width:100%;text-transform:none;letter-spacing:0}
 .item.folder{cursor:default}.item:active{background:#d9f0de}
+.item-open{display:flex;flex:1;min-width:0;align-items:center;gap:10px;padding:0;border:0;background:transparent;box-shadow:none;text-align:left;text-transform:none;letter-spacing:0;cursor:pointer}
+.cbt-launch{position:absolute;right:11px;top:50%;transform:translateY(-50%);padding:7px 9px;background:var(--ink2);color:var(--gold);border:2px solid var(--gold);box-shadow:3px 3px #000;font:700 10px "Space Mono","Courier New",monospace}
 .txt{flex:1;min-width:0}.txt b{display:block;font-size:12px;overflow-wrap:anywhere}.txt small{display:block;margin-top:3px;color:var(--mut);font-size:10px;text-transform:uppercase}
 .tag{padding:3px 6px;border:2px solid var(--ink);background:var(--gold);font-size:9px;font-weight:bold}
 .empty{margin:14px 0;padding:22px 12px;text-align:center;color:var(--mut);line-height:1.7;border:2px dashed var(--ink);background:var(--card)}
@@ -41,7 +43,63 @@ textarea{width:100%;height:130px;resize:vertical}
 iframe.paper{flex:1;width:100%;border:0;border-top:2px solid var(--ink);background:#fff}
 .sw{display:flex;align-items:center;gap:7px;padding:7px 9px;border:2px solid var(--gold);background:var(--ink2);color:var(--gold);box-shadow:3px 3px #000;font-size:10px;font-weight:bold;text-transform:uppercase;cursor:pointer}
 .sw input{accent-color:var(--green)}
-@media(max-width:600px){.hd{flex-wrap:wrap}.title{min-width:60%}.bar>*{min-width:100%}.toolbar>*{flex:1}}
+.cbt-screen{flex:1;overflow:auto;background:var(--cream);border-top:5px solid var(--gold)}
+.cbt-screen:fullscreen,.cbt-screen.fullscreen-fallback{height:100vh;overflow:auto;background:var(--cream)}
+.cbt-screen.fullscreen-fallback{position:fixed;inset:0;z-index:100}
+.cbt-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 12px;background:var(--ink);border-bottom:4px solid var(--gold);color:#fff}
+.cbt-top h2{flex:1;min-width:150px;font:700 16px "Pixelify Sans";overflow-wrap:anywhere}
+.cbt-timer{padding:6px 9px;border:2px solid var(--gold);background:var(--ink2);color:var(--gold);font-weight:bold;font-size:15px}
+.cbt-timer.warning{background:var(--red);color:#fff}
+.cbt-instructions,.cbt-results{max-width:980px;margin:18px auto;padding:16px;border:2px solid var(--ink);border-top:6px solid var(--gold);background:var(--card);box-shadow:4px 4px var(--shade)}
+.cbt-instructions h2,.cbt-results h2{font:700 20px "Pixelify Sans";margin-bottom:10px}
+.cbt-instructions ol{padding-left:22px;line-height:1.9}
+.cbt-consent{display:flex;gap:8px;margin-top:12px;padding:10px;background:var(--tan);border:1px solid var(--ink);font-size:11px}
+.cbt-consent input{accent-color:var(--green)}
+.cbt-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:11px;padding:11px}
+.cbt-stage,.cbt-palette{min-width:0;border:2px solid var(--ink);background:var(--card);box-shadow:3px 3px var(--shade)}
+.cbt-stage-head,.cbt-palette-head{padding:8px 10px;background:var(--ink2);border-bottom:2px solid var(--ink);color:#fff;font:700 12px "Pixelify Sans"}
+.cbt-section-tabs{display:flex;gap:6px;overflow:auto;padding:7px;background:var(--ink2)}
+.cbt-section-tabs button{flex:0 0 auto;padding:5px 8px;font-size:9px}
+.cbt-section-tabs button.active{background:var(--gold)}
+.cbt-question{padding:12px;font-weight:bold;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.cbt-question img,.cbt-option img,.cbt-review-body img{max-width:100%;height:auto}
+.cbt-options{display:grid;gap:7px;padding:0 12px 12px}
+.cbt-option{display:flex;align-items:stretch;width:100%;padding:0;text-align:left;background:var(--tan);border:1px solid #bdb4a2;color:var(--ink);font:13px/1.5 "Space Mono","Courier New",monospace;text-transform:none;letter-spacing:0;box-shadow:none}
+.cbt-option>b{display:grid;place-items:center;flex:0 0 34px;background:var(--ink);color:var(--gold);font:700 13px "Pixelify Sans"}
+.cbt-option>span{padding:8px 10px;overflow-wrap:anywhere}
+.cbt-option.selected{background:#d9f0de;border:2px solid var(--green)}
+.cbt-option.selected>b{background:var(--green);color:white}
+.cbt-controls{display:flex;gap:7px;flex-wrap:wrap;padding:9px;background:var(--tan);border-top:2px solid var(--ink)}
+.cbt-controls button{flex:1 1 125px}
+.cbt-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:8px}
+.cbt-grid button{padding:6px 2px;background:var(--card);border:2px solid var(--ink);box-shadow:2px 2px var(--ink);font-size:11px}
+.cbt-grid button.current{outline:3px solid var(--gold);outline-offset:1px}
+.cbt-grid button.answered{background:var(--green);color:#fff}
+.cbt-grid button.review{background:var(--gold)}
+.cbt-grid button.both{background:#7650a4;color:#fff}
+.cbt-grid button.blank{background:var(--red);color:#fff}
+.cbt-legend{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:8px;color:#cfc6b2;font-size:8px}
+.cbt-legend i{display:inline-block;width:10px;height:10px;background:var(--card);border:1px solid var(--ink);vertical-align:middle}
+.cbt-legend .lg-answer{background:var(--green)}.cbt-legend .lg-mark{background:var(--gold)}.cbt-legend .lg-both{background:#7650a4}.cbt-legend .lg-blank{background:var(--red)}
+.cbt-results .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:7px;margin:11px 0}
+.cbt-results .metrics div{padding:8px;background:var(--tan);border:2px solid var(--ink);text-align:center;font-size:9px}
+.cbt-results .metrics b{display:block;font:700 18px "Pixelify Sans"}
+.cbt-analysis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:7px;margin:10px 0}
+.cbt-analysis section{padding:8px;background:var(--tan);border:2px solid var(--ink)}
+.cbt-analysis h3{margin:0 0 5px;font:700 12px "Pixelify Sans"}
+.cbt-analysis p{padding:4px 0;border-top:1px dotted #b9b09c;font-size:9px}
+.cbt-review-card{margin:10px 0;border:2px solid var(--ink);border-top:5px solid var(--gold);background:var(--card);break-inside:avoid}
+.cbt-review-card h3{padding:6px 9px;background:var(--ink2);color:#fff;font:700 12px "Pixelify Sans"}
+.cbt-review-body{padding:9px;font-size:12px;line-height:1.5}
+.cbt-review-option{padding:5px;margin:4px 0;background:var(--tan);border-left:3px solid #bdb4a2}
+.cbt-review-option.correct{background:#d9f0de;border-color:var(--green)}.cbt-review-option.wrong{background:#f8dfd8;border-color:var(--red)}
+.cbt-explanation{margin-top:7px;padding:8px;background:#fcf1cf;border-left:4px solid #d9a93a}
+.cbt-modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:12px;background:#1e1a17cc}
+.cbt-modal>div{max-width:430px;width:100%;padding:16px;border:3px solid var(--ink);border-top:7px solid var(--gold);background:var(--card);box-shadow:6px 6px #000}
+.cbt-modal h3{font:700 18px "Pixelify Sans";margin-bottom:8px}
+.cbt-modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+@media(max-width:700px){.hd{flex-wrap:wrap}.title{min-width:60%}.bar>*{min-width:100%}.toolbar>*{flex:1}.cbt-layout{grid-template-columns:1fr}.cbt-palette{order:-1}.cbt-grid{grid-template-columns:repeat(7,minmax(0,1fr));max-height:200px;overflow:auto}.cbt-instructions,.cbt-results{margin:8px;padding:11px}.item{padding:8px;gap:6px}.item-open{gap:6px}.item .txt small{font-size:8px}.cbt-launch{position:static;transform:none;padding:6px}}
+@media print{@page{size:Letter;margin:0}body:has(.cbt-screen){background:var(--cream)}body:has(.cbt-screen)>.hd{display:none!important}#cbtView.on{display:block!important}.cbt-screen{height:auto!important;overflow:visible!important;flex:none!important}.cbt-screen,.cbt-screen *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.cbt-top{position:static}.cbt-no-print,.cbt-controls,.cbt-palette,.cbt-modal{display:none!important}.cbt-layout{display:block;padding:0}.cbt-results{max-width:none;margin:0;border:0;box-shadow:none}.cbt-review-card{break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -65,11 +123,12 @@ iframe.paper{flex:1;width:100%;border:0;border-top:2px solid var(--ink);backgrou
   </div>
   <iframe class="paper" id="paperFrame" title="Question paper preview"></iframe>
 </section>
+<section class="view" id="cbtView"><div id="cbtMount" class="cbt-screen"></div></section>
 <script>
 const $=id=>document.getElementById(id);
 const storageKey="pyqStudioHeaders";
 const known=new Map();
-let entries=[],manual=[],folders=[{id:"-1",name:"Root"}],currentTest=null,currentMode="1";
+let entries=[],manual=[],folders=[{id:"-1",name:"Root"}],currentTest=null,currentMode="1",currentCbt=null;
 const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 const headers=()=>{try{return JSON.parse(localStorage.getItem(storageKey)||"{}")}catch{return {}}};
 async function api(action,data={}){
@@ -79,12 +138,12 @@ async function api(action,data={}){
   return result;
 }
 function setStatus(message){$("statusText").textContent=message;$("previewStatus").textContent=message}
-function show(view){for(const id of ["loginView","catalogView","previewView"])$(id).classList.toggle("on",id===view)}
+function show(view){for(const id of ["loginView","catalogView","previewView","cbtView"])$(id).classList.toggle("on",id===view)}
 function updateChip(ok){$("statusChip").textContent=ok?"■ LOGIN OK":"■ NO LOGIN";$("statusChip").className=`chip ${ok?"ok":"bad"}`;$("loginButton").textContent=ok?"Change login":"Login"}
 function rowsOf(value){const out=[],seen=new Set();(function walk(node){if(Array.isArray(node)){node.forEach(walk);return}if(!node||typeof node!=="object")return;const title=node.Title||node.title||node.name;if(node.id!==undefined&&typeof title==="string"&&title){if(!seen.has(node.id)){seen.add(node.id);out.push(node)}return}Object.values(node).forEach(walk)})(value);return out}
-function normalize(row){const title=String(row.Title||row.title||row.name).trim(),type=String(row.material_type||row.type||""),tid=Number(row.quiz_title_id)>0?String(row.quiz_title_id):"";const item={key:`f${row.id}`,id:String(row.id),tid,title,kind:tid||/test/i.test(type)?"test":"folder",info:type};known.set(item.key,item);return item}
+function normalize(row){const title=String(row.Title||row.title||row.name).trim(),type=String(row.material_type||row.type||""),tid=Number(row.quiz_title_id)>0?String(row.quiz_title_id):"";const item={key:`f${row.id}`,id:String(row.id),tid,title,kind:tid||/test/i.test(type)?"test":"folder",info:type,durationMinutes:Number(row.duration_minutes??row.durationMinutes??row.time_limit_minutes)||0};known.set(item.key,item);return item}
 async function loadFolder(parent){setStatus("Loading list…");$("testList").innerHTML='<div class="empty">Loading…</div>';try{const all=[],seen=new Set();for(let page=0;page<12;page++){const data=await api("list",{parent,start:page?all.length:0});const rows=rowsOf(data).filter(row=>!seen.has(row.id));if(!rows.length)break;rows.forEach(row=>{seen.add(row.id);all.push(row)})}entries=all.map(normalize);renderList();setStatus(`${entries.length} items`)}catch(error){$("testList").innerHTML=`<div class="empty">${escapeHtml(error.message)}</div>`;setStatus(`List failed: ${error.message}`)}}
-function renderList(){const term=$("search").value.toLowerCase();const list=[...manual,...entries].filter(item=>!term||item.title.toLowerCase().includes(term));$("backFolder").style.display=folders.length>1?"":"none";$("crumb").textContent=folders.map(folder=>folder.name).join(" › ");$("testList").innerHTML=list.length?list.map(item=>`<button class="item ${item.kind==="folder"?"folder":""}" data-key="${escapeHtml(item.key)}"><span class="tag">${item.kind==="folder"?"DIR":"TEST"}</span><span class="txt"><b>${escapeHtml(item.title)}</b><small>${item.kind==="folder"?"Folder":`Test ID ${escapeHtml(item.tid)}${item.extra?` · ${escapeHtml(item.extra)}`:""}`}</small></span><span>›</span></button>`).join(""):'<div class="empty">NO TESTS YET<br>Save login, tap PYQ PAPERS,<br>or use the ID box.</div>'}
+function renderList(){const term=$("search").value.toLowerCase();const list=[...manual,...entries].filter(item=>!term||item.title.toLowerCase().includes(term));$("backFolder").style.display=folders.length>1?"":"none";$("crumb").textContent=folders.map(folder=>folder.name).join(" › ");$("testList").innerHTML=list.length?list.map(item=>`<div class="item ${item.kind==="folder"?"folder":""}" role="group"><button class="item-open" type="button" data-key="${escapeHtml(item.key)}"><span class="tag">${item.kind==="folder"?"DIR":"TEST"}</span><span class="txt"><b>${escapeHtml(item.title)}</b><small>${item.kind==="folder"?"Folder":`Test ID ${escapeHtml(item.tid)}${item.extra?` · ${escapeHtml(item.extra)}`:""}`}</small></span><span aria-hidden="true">›</span></button>${item.kind==="test"?'<button class="cbt-launch" type="button" data-cbt-key aria-label="Start this test in CBT mode">▣ CBT</button>':""}</div>`).join(""):'<div class="empty">NO TESTS YET<br>Save login, tap PYQ PAPERS,<br>or use the ID box.</div>'}
 function parseIds(value){const ids=[];for(const token of value.split(/[ ,]+/).filter(Boolean)){const range=token.match(/^(\d+)-(\d+)$/);if(range){for(let id=Number(range[1]);id<=Math.min(Number(range[2]),Number(range[1])+200);id++)ids.push(String(id))}else if(/^\d+$/.test(token))ids.push(token)}return ids}
 function imageProxy(source){if(/^data:/i.test(source))return source;const url=/^https?:/i.test(source)?source:new URL(source,"https://app.bewiseclasses.com").href;return`/api/pyq?action=image&url=${encodeURIComponent(url)}`}
 function clean(html){if(!html)return"";const doc=new DOMParser().parseFromString(html,"text/html");doc.querySelectorAll("style,script,iframe,object,embed,link,meta,form").forEach(node=>node.remove());doc.querySelectorAll("*").forEach(node=>[...node.attributes].forEach(attr=>{if(/^on/i.test(attr.name)||/^\s*javascript:/i.test(attr.value))node.removeAttribute(attr.name)}));doc.querySelectorAll("img").forEach(image=>{image.removeAttribute("srcset");image.removeAttribute("loading");const src=image.getAttribute("src");if(src)image.src=imageProxy(src)});return doc.body.innerHTML.trim()}
@@ -92,7 +151,7 @@ const has=html=>/<img/i.test(html)||String(html||"").replace(/<[^>]*>|&nbsp;|\s/
 const subjectClass=value=>/phys/i.test(value)?"phy":/chem/i.test(value)?"chem":/bio|zoo|bot/i.test(value)?"bio":"gen";
 const letter=index=>"ABCDEFGHIJ"[index-1]||String(index);
 function options(question){const output=[];for(let i=1;i<=10;i++){let html=clean(question[`option_${i}`]);const image=question[`option_image_${i}`];if(!has(html)&&image)html=`<img src="${escapeHtml(imageProxy(image))}">`;if(has(html))output.push({index:i,html})}return output}
-function answer(question,choices){const raw=String(question.answer??"").split(/[,\s]+/).filter(Boolean);const indexes=raw.map(Number).filter(n=>n>0&&n<=10);return{indexes,label:indexes.length?indexes.map(letter).join(", "):raw.join(", ")||"—"}}
+function answer(question,choices){const raw=String(question.answer??"").split(/[,\s]+/).filter(Boolean);const indexes=[...new Set(raw.map(value=>{const option=value.match(/^option[-_]([1-9]\d*)$/i);if(option)return Number(option[1]);if(/^\d+$/.test(value))return Number(value);const label=value.match(/^(?:option[-_])?([A-J])$/i);if(label)return label[1].toUpperCase().charCodeAt(0)-64;return 0}).filter(index=>index>0&&index<=10))];return{indexes,label:indexes.length?indexes.map(letter).join(", "):raw.join(", ")||"—"}}
 function solution(question){return clean(question.solution_text)+[question.solution_image_1,question.solution_image_2].filter(Boolean).map(url=>`<img src="${escapeHtml(imageProxy(url))}">`).join("")}
 function solutionBox(question,className=""){const content=solution(question);return`<div class="ex ${className}"><div class="exh">▶ DETAILED SOLUTION</div><div class="exb">${has(content)?content:"<i>Not provided.</i>"}</div></div>`}
 function questionCard(question,index,testTitle,sectionTitle,inline,interactive){
@@ -203,23 +262,208 @@ img{max-width:100%;height:auto;vertical-align:middle}
   .practice.mode-3 .o li.k .cr{display:inline-block}
 }
 .test+.test{break-before:page}`;
-function updatePreview(){if(!currentTest)return;currentMode=$("mode").value;const interactive=$("ansAtLast").checked;$("paperFrame").srcdoc=makePaper(currentTest,currentMode,interactive);$("ansAtLastState").textContent=interactive?"ON":"OFF";$("printPaper").disabled=$("downloadHtml").disabled=$("openHtml").disabled=false;$("previewStatus").textContent=`${currentTest.qs.length} questions · Letter paper · zero margins`}
-async function openTest(id,title){show("previewView");$("previewStatus").textContent=`Loading ${title}…`;$("printPaper").disabled=$("downloadHtml").disabled=$("openHtml").disabled=true;$("ansAtLast").checked=false;try{currentTest=await api("test",{id});updatePreview()}catch(error){$("previewStatus").textContent=`Could not load test: ${error.message}`}}
-$("testList").addEventListener("click",event=>{const button=event.target.closest("[data-key]");if(!button)return;const item=known.get(button.dataset.key);if(!item)return;if(item.kind==="test"){openTest(item.tid,item.title);return}folders.push({id:item.id,name:item.title.slice(0,24)});entries=[];loadFolder(item.id)});
+function effectivePaperMode(mode,ansAtLast){return mode==="1"&&!ansAtLast?"3":mode}
+function updatePreview(){if(!currentTest)return;currentMode=$("mode").value;const ansAtLast=$("ansAtLast").checked,outputMode=effectivePaperMode(currentMode,ansAtLast);$("paperFrame").srcdoc=makePaper(currentTest,outputMode,ansAtLast);$("ansAtLastState").textContent=ansAtLast?"ON":"OFF";$("printPaper").disabled=$("downloadHtml").disabled=$("openHtml").disabled=false;const layout=currentMode==="2"?"paper only":ansAtLast&&currentMode==="1"?"interactive practice · answers at the end when printed":"answers and explanations with each question";$("previewStatus").textContent=`${currentTest.qs.length} questions · ${layout} · Letter paper · zero margins`}
+async function openTest(id,title,cbtMode=false,durationMinutes=0){
+  show(cbtMode?"cbtView":"previewView");
+  if(cbtMode)$("cbtMount").innerHTML=`<div class="empty">Loading ${escapeHtml(title)} for CBT…</div>`;
+  else{$("previewStatus").textContent=`Loading ${title}…`;$("printPaper").disabled=$("downloadHtml").disabled=$("openHtml").disabled=true;$("ansAtLast").checked=false}
+  try{
+    currentTest=await api("test",{id});
+    if(cbtMode)launchPyqCbt(currentTest,title,durationMinutes,id);
+    else updatePreview();
+  }catch(error){
+    if(cbtMode)$("cbtMount").innerHTML=`<div class="empty">Could not load test: ${escapeHtml(error.message)}</div>`;
+    else $("previewStatus").textContent=`Could not load test: ${error.message}`;
+  }
+}
+$("testList").addEventListener("click",event=>{
+  const cbtButton=event.target.closest("[data-cbt-key]");
+  const button=event.target.closest("[data-key]");
+  const key=cbtButton?cbtButton.closest(".item")?.querySelector(".item-open")?.dataset.key:button?.dataset.key;
+  const item=key?known.get(key):null;
+  if(!item)return;
+  if(item.kind==="test"){openTest(item.tid,item.title,Boolean(cbtButton),item.durationMinutes);return}
+  folders.push({id:item.id,name:item.title.slice(0,24)});entries=[];loadFolder(item.id);
+});
+function pyqSection(question,index){
+  if(question.section_title)return String(question.section_title).replace(/\s*\d+$/,"");
+  if(question.section_id==null)return"General";
+  const section=(currentTest?.secs||[]).find(item=>String(item.section_id)===String(question.section_id));
+  return String(section?.section_title||"Section").replace(/\s*\d+$/,"");
+}
+function pyqCbtDuration(data,listedMinutes=0){
+  const raw=data.t?.duration_minutes??data.t?.durationMinutes??data.t?.time_limit_minutes;
+  const minutes=Number(raw??listedMinutes);
+  return Number.isFinite(minutes)&&minutes>0?Math.round(minutes*60):0;
+}
+function launchPyqCbt(data,title,listedMinutes=0,storageId=""){
+  const questions=data.qs||[];
+  if(!questions.length){$("cbtMount").innerHTML='<div class="empty">This test has no questions to start in CBT mode.</div>';return}
+  const sections=[...new Set(questions.map((question,index)=>pyqSection(question,index)))];
+  const duration=pyqCbtDuration(data,listedMinutes);
+  currentCbt={data,title:String(data.t?.title||title),questions,sections,storageKey:`pyq-cbt:${storageId}`,answers:questions.map(()=>[]),marked:new Set(),visited:new Set(),times:questions.map(()=>0),index:0,section:"all",duration,remaining:duration,startedAt:0,questionStartedAt:0,timer:null,phase:"instructions",modal:null,filter:"all",consentRead:false,storageWarning:""};
+  currentCbt.resumeDraft=readPyqCbtDraft(currentCbt);
+  if(!window.__pyqCbtKeysBound){window.__pyqCbtKeysBound=true;document.addEventListener("keydown",event=>{if(!currentCbt||currentCbt.phase!=="running"||currentCbt.submitted)return;if(currentCbt.modal){if(event.key==="Escape"){currentCbt.modal=null;renderPyqCbtWorkspace()}return}if(event.target.matches("input,textarea,select"))return;if(event.key==="ArrowRight"){event.preventDefault();advancePyqCbt()}if(event.key==="ArrowLeft"){event.preventDefault();goPyqCbt(currentCbt.index-1)}if(event.key==="Enter"&&event.altKey){event.preventDefault();openPyqSubmit()}if(event.key==="Escape"&&$("cbtMount").querySelector(".cbt-screen.fullscreen-fallback"))$("cbtMount").querySelector(".cbt-screen").classList.remove("fullscreen-fallback")})}
+  renderPyqInstructions();
+}
+function readPyqCbtDraft(cbt){
+  try{
+    const raw=localStorage.getItem(cbt.storageKey);if(!raw)return null;
+    const draft=JSON.parse(raw);
+    const valid=draft?.version===1&&draft.duration===cbt.duration&&Array.isArray(draft.answers)&&draft.answers.length===cbt.questions.length&&draft.answers.every((values,index)=>Array.isArray(values)&&values.every(value=>Number.isInteger(value)&&options(cbt.questions[index]).some(option=>option.index===value)))&&Array.isArray(draft.times)&&draft.times.length===cbt.questions.length&&draft.times.every(value=>Number.isFinite(value)&&value>=0)&&Array.isArray(draft.marked)&&draft.marked.every(index=>Number.isInteger(index)&&index>=0&&index<cbt.questions.length)&&Array.isArray(draft.visited)&&draft.visited.every(index=>Number.isInteger(index)&&index>=0&&index<cbt.questions.length)&&Number.isFinite(draft.startedAt)&&draft.startedAt>0&&draft.startedAt<=Date.now()&&Number.isInteger(draft.index)&&draft.index>=0&&draft.index<cbt.questions.length;
+    if(!valid){cbt.storageWarning="A saved attempt does not match this paper. Start fresh to replace it.";return null}
+    return draft;
+  }catch(error){cbt.storageWarning=`Saved progress is unavailable: ${error.message}`;return null}
+}
+function savePyqCbtDraft(){
+  const cbt=currentCbt;if(!cbt||cbt.phase!=="running"||cbt.submitted)return;
+  try{localStorage.setItem(cbt.storageKey,JSON.stringify({version:1,duration:cbt.duration,answers:cbt.answers,marked:[...cbt.marked],visited:[...cbt.visited],times:cbt.times,index:cbt.index,section:cbt.section,startedAt:cbt.startedAt,savedAt:Date.now()}));cbt.storageWarning=""}
+  catch(error){cbt.storageWarning=`Progress could not be saved locally: ${error.message}`}
+}
+function clearPyqCbtDraft(){const cbt=currentCbt;if(!cbt)return;try{localStorage.removeItem(cbt.storageKey);cbt.storageWarning=""}catch(error){cbt.storageWarning=`Saved progress could not be cleared: ${error.message}`}}
+function renderPyqInstructions(){
+  const cbt=currentCbt;
+  const startControls=cbt.resumeDraft
+    ?`<button data-cbt-action="resume" class="gold" ${cbt.consentRead?"":"disabled"}>Resume saved test</button><button data-cbt-action="discard-draft" ${cbt.consentRead?"":"disabled"}>Start new attempt</button>`
+    :`<button data-cbt-action="start" class="gold" ${cbt.consentRead?"":"disabled"}>Start test</button>`;
+  $("cbtMount").innerHTML=`<main class="cbt-screen"><header class="cbt-top"><h2>▣ CBT · ${escapeHtml(cbt.title)}</h2><button class="dk cbt-no-print" data-cbt-action="exit">‹ Tests</button></header>
+    <section class="cbt-instructions"><h2>Before you begin</h2><p>${cbt.questions.length} questions · ${escapeHtml(cbt.data.t?.marks??"—")} marks · ${cbt.duration?`${Math.ceil(cbt.duration/60)} minutes`:"No timer"} · ${cbt.sections.length} sections</p>
+      <ol><li>The timer starts after you confirm the instructions and submits automatically when it reaches zero.</li><li>Select an answer and use <b>Save &amp; Next</b>; use <b>Next</b> to skip a question.</li><li><b>Clear response</b> removes your answer. Save/mark actions flag questions for review.</li><li>Use section tabs or the question palette to navigate. Use arrow keys for previous/next and Alt+Enter to review submission.</li><li>After submission, review your score, correct answers, explanations, and print a Letter-size PDF report.</li></ol>
+      ${cbt.resumeDraft?'<p class="cbt-muted">A saved attempt is available. The exam timer continues while you are away; choose Resume or start fresh.</p>':""}${cbt.storageWarning?`<p class="cbt-muted">${escapeHtml(cbt.storageWarning)}</p>`:""}
+      <label class="cbt-consent"><input id="pyqCbtConsent" type="checkbox" ${cbt.consentRead?"checked":""}><span>I have read and understood the instructions. I’m ready to begin this test.</span></label>
+      <div class="cbt-controls"><button data-cbt-action="exit">Back to papers</button>${startControls}</div>
+    </section></main>`;
+  const mount=$("cbtMount");
+  if(cbt.modal==="discardDraft")mount.querySelector(".cbt-instructions").insertAdjacentHTML("beforeend",'<div class="cbt-modal"><div role="dialog" aria-modal="true"><h3>Start a new attempt?</h3><p>This replaces the saved answers and timer for this test.</p><div class="cbt-modal-actions"><button data-cbt-action="cancel-discard">Keep saved attempt</button><button class="gold" data-cbt-action="confirm-discard">Discard and start</button></div></div></div>');
+  mount.onchange=event=>{if(event.target.id==="pyqCbtConsent"){cbt.consentRead=event.target.checked;mount.querySelectorAll('[data-cbt-action="start"],[data-cbt-action="resume"],[data-cbt-action="discard-draft"]').forEach(button=>button.disabled=!event.target.checked)}};
+  mount.onclick=event=>{const action=event.target.closest("[data-cbt-action]")?.dataset.cbtAction;if(action==="exit"){currentCbt=null;show("catalogView")}if(action==="start")startPyqCbt(false);if(action==="resume")startPyqCbt(true);if(action==="discard-draft"){cbt.modal="discardDraft";renderPyqInstructions()}if(action==="cancel-discard"){cbt.modal=null;renderPyqInstructions()}if(action==="confirm-discard"){clearPyqCbtDraft();cbt.resumeDraft=null;cbt.modal=null;startPyqCbt(false)}};
+}
+function startPyqCbt(resumeSaved=false){
+  const cbt=currentCbt,draft=resumeSaved?cbt.resumeDraft:null;
+  if(draft){cbt.answers=draft.answers;cbt.marked=new Set(draft.marked||[]);cbt.visited=new Set(draft.visited||[]);cbt.times=draft.times;cbt.index=draft.index;cbt.section=draft.section||"all";cbt.startedAt=draft.startedAt;cbt.remaining=cbt.duration?Math.max(0,cbt.duration-Math.floor((Date.now()-cbt.startedAt)/1000)):0;cbt.resumeDraft=null}
+  else{clearPyqCbtDraft();cbt.startedAt=Date.now();cbt.remaining=cbt.duration}
+  cbt.phase="running";cbt.questionStartedAt=Date.now();cbt.visited.add(cbt.index);
+  renderPyqCbtWorkspace();if(cbt.duration){if(cbt.remaining===0)submitPyqCbt(true);else cbt.timer=setInterval(updatePyqTimer,1000)}
+  savePyqCbtDraft();
+}
+function pyqFormatTime(seconds){const value=Math.max(0,Math.floor(seconds)),hours=Math.floor(value/3600),minutes=Math.floor(value%3600/60),secs=value%60;return hours?`${String(hours).padStart(2,"0")}:${String(minutes).padStart(2,"0")}:${String(secs).padStart(2,"0")}`:`${String(minutes).padStart(2,"0")}:${String(secs).padStart(2,"0")}`}
+function updatePyqTimer(){
+  const cbt=currentCbt;if(!cbt||cbt.submitted||!cbt.duration)return;
+  cbt.remaining=Math.max(0,cbt.duration-Math.floor((Date.now()-cbt.startedAt)/1000));
+  const timer=$("cbtMount").querySelector("#pyqCbtTimer");
+  if(timer){timer.textContent=pyqFormatTime(cbt.remaining);timer.classList.toggle("warning",cbt.remaining<=300)}
+  if(!cbt.remaining)submitPyqCbt(true);else if(cbt.remaining%5===0)savePyqCbtDraft();
+}
+function accountPyqCbtTime(){const cbt=currentCbt;if(!cbt||cbt.phase!=="running")return;cbt.times[cbt.index]+=Math.max(0,Math.floor((Date.now()-cbt.questionStartedAt)/1000));cbt.questionStartedAt=Date.now()}
+function pyqCbtStatus(index){const cbt=currentCbt,hasAnswer=cbt.answers[index].length>0,marked=cbt.marked.has(index);return hasAnswer&&marked?"both":hasAnswer?"answered":marked?"review":cbt.visited.has(index)?"blank":"not-visited"}
+function renderPyqCbtWorkspace(){
+  const cbt=currentCbt;if(!cbt||cbt.submitted)return;
+  cbt.visited.add(cbt.index);
+  const question=cbt.questions[cbt.index],section=pyqSection(question,cbt.index),selected=cbt.answers[cbt.index],key=answer(question,options(question));
+  const visible=cbt.section==="all"?cbt.questions.map((_,index)=>index):cbt.questions.map((item,index)=>pyqSection(item,index)===cbt.section?index:-1).filter(index=>index>=0);
+  const optionsHtml=options(question).map(choice=>`<button class="cbt-option ${selected.includes(choice.index)?"selected":""}" type="button" data-pyq-choice="${choice.index}" aria-pressed="${selected.includes(choice.index)}"><b>${letter(choice.index)}</b><span>${choice.html}</span></button>`).join("");
+  const answered=cbt.answers.filter(value=>value.length).length,sections=["all",...cbt.sections];
+  const tabs=sections.map(name=>`<button class="${cbt.section===name?"active":""}" data-pyq-section="${escapeHtml(name)}">${name==="all"?"All sections":escapeHtml(name)}${name==="all"?` (${cbt.questions.length})`:` (${cbt.questions.filter((q,index)=>pyqSection(q,index)===name).length})`}</button>`).join("");
+  const grid=visible.map(index=>`<button class="${pyqCbtStatus(index)} ${index===cbt.index?"current":""}" data-pyq-goto="${index}" title="Question ${index+1} · ${pyqCbtStatus(index).replace("-"," ")}">${String(index+1).padStart(2,"0")}</button>`).join("");
+  const timer=cbt.duration?`<span class="cbt-timer ${cbt.remaining<=300?"warning":""}" id="pyqCbtTimer">${pyqFormatTime(cbt.remaining)}</span>`:'<span class="cbt-timer">NO TIMER</span>';
+  $("cbtMount").innerHTML=`<main class="cbt-screen">
+    <header class="cbt-top"><h2>${escapeHtml(cbt.title)} · Q${cbt.index+1}/${cbt.questions.length}</h2><button class="dk cbt-no-print" data-cbt-action="fullscreen" title="Toggle fullscreen">⛶</button>${timer}<button class="gold cbt-no-print" data-cbt-action="submit">Submit</button><button class="dk cbt-no-print" data-cbt-action="exit">Exit</button></header>
+    <div class="cbt-layout"><section class="cbt-stage"><nav class="cbt-section-tabs">${tabs}</nav>
+      <div class="cbt-stage-head">QUESTION ${String(cbt.index+1).padStart(2,"0")} · ${escapeHtml(section)} · +${Number(question.positive_marks)||0} / −${Number(question.negative_marks)||0}${cbt.marked.has(cbt.index)?" · ★ REVIEW":""}</div>
+      ${has(clean(question.directive))?`<div class="cbt-question">${clean(question.directive)}</div>`:""}<div class="cbt-question">${clean(question.question)}${[1,2,3].map(i=>question[`image_link_${i}`]).filter(Boolean).map(url=>`<img src="${escapeHtml(imageProxy(url))}">`).join("")}</div>
+      <div class="cbt-options">${optionsHtml||'<p class="cbt-muted">No answer choices were supplied.</p>'}</div><p class="cbt-muted" style="padding:0 12px 9px" role="status">${escapeHtml(cbt.storageWarning||cbt.message||"")}</p>
+      <div class="cbt-controls"><button data-cbt-action="previous" ${cbt.index===0?"disabled":""}>‹ Previous</button><button data-cbt-action="clear" ${selected.length?"":"disabled"}>Clear response</button><button data-cbt-action="save-review">${cbt.marked.has(cbt.index)?"Unmark":"Save & mark"} for review</button><button data-cbt-action="mark-next">Mark for review &amp; Next</button><button class="gold" data-cbt-action="save-next">Save &amp; Next</button><button data-cbt-action="next" ${cbt.index===cbt.questions.length-1?"disabled":""}>Next ›</button></div>
+    </section><aside class="cbt-palette"><div class="cbt-palette-head">QUESTION PALETTE · ${answered}/${cbt.questions.length} ANSWERED
+      <div class="cbt-legend"><span><i class="lg-answer"></i>Answered</span><span><i class="lg-blank"></i>Not answered</span><span><i class="lg-mark"></i>Review</span><span><i class="lg-both"></i>Answered + review</span><span><i></i>Not visited</span></div></div>
+      <div class="cbt-grid">${grid}</div><div style="padding:8px;font-size:9px;border-top:2px solid var(--ink)">${answered} answered · ${cbt.questions.length-answered} unanswered<button style="width:100%;margin-top:7px" class="gold" data-cbt-action="submit">Review &amp; submit</button></div>
+    </aside></div>${cbt.modal?pyqCbtModal():""}</main>`;
+  const mount=$("cbtMount");mount.onchange=null;mount.onclick=handlePyqCbtClick;
+}
+function pyqCbtModal(){
+  const cbt=currentCbt,kind=cbt.modal==="exit"?"exit":"submit",answered=cbt.answers.filter(value=>value.length).length;
+  return`<div class="cbt-modal"><div role="dialog" aria-modal="true"><h3>${kind==="exit"?"Exit CBT?":"Submit this test?"}</h3><p>${kind==="exit"?"Leaving discards this attempt.":"Review your response summary. Submitted answers cannot be changed."}</p>${kind==="submit"?`<div class="metrics"><div><b>${answered}</b>Answered</div><div><b>${cbt.questions.length-answered}</b>Unanswered</div><div><b>${cbt.marked.size}</b>For review</div></div>`:""}<div class="cbt-modal-actions"><button data-cbt-action="cancel">Keep working</button><button class="gold" data-cbt-action="confirm-${kind}">${kind==="exit"?"Exit":"Submit"}</button></div></div></div>`;
+}
+function handlePyqCbtClick(event){
+  const cbt=currentCbt;if(!cbt)return;
+  const action=event.target.closest("[data-cbt-action]")?.dataset.cbtAction;
+  if(action==="exit"){if(cbt.phase==="running"){cbt.modal="exit";renderPyqCbtWorkspace()}else{currentCbt=null;show("catalogView")}return}
+  if(action==="fullscreen"){const screen=$("cbtMount").querySelector(".cbt-screen");if(document.fullscreenElement===screen)document.exitFullscreen();else if(screen.classList.contains("fullscreen-fallback"))screen.classList.remove("fullscreen-fallback");else if(screen.requestFullscreen)screen.requestFullscreen().catch(()=>screen.classList.add("fullscreen-fallback"));else screen.classList.add("fullscreen-fallback");return}
+  if(action==="submit"){openPyqSubmit();return}
+  if(action==="cancel"){cbt.modal=null;renderPyqCbtWorkspace();return}
+  if(action==="confirm-exit"){if(cbt.timer)clearInterval(cbt.timer);clearPyqCbtDraft();currentCbt=null;show("catalogView");return}
+  if(action==="confirm-submit"){submitPyqCbt(false);return}
+  const option=event.target.closest("[data-pyq-choice]");
+  if(option){const choice=Number(option.dataset.pyqChoice),correct=answer(cbt.questions[cbt.index],options(cbt.questions[cbt.index])).indexes,selected=cbt.answers[cbt.index];cbt.answers[cbt.index]=correct.length>1?(selected.includes(choice)?selected.filter(value=>value!==choice):[...selected,choice]):[choice];cbt.message="";savePyqCbtDraft();renderPyqCbtWorkspace();return}
+  const goto=event.target.closest("[data-pyq-goto]");if(goto){goPyqCbt(Number(goto.dataset.pyqGoto));return}
+  const section=event.target.closest("[data-pyq-section]");if(section){cbt.section=section.dataset.pyqSection;const first=cbt.section==="all"?cbt.index:cbt.questions.findIndex((q,index)=>pyqSection(q,index)===cbt.section);if(first>=0)goPyqCbt(first);else renderPyqCbtWorkspace();return}
+  if(action==="previous"){goPyqCbt(cbt.index-1);return}
+  if(action==="next"){advancePyqCbt();return}
+  if(action==="clear"){cbt.answers[cbt.index]=[];cbt.message="Response cleared.";savePyqCbtDraft();renderPyqCbtWorkspace();return}
+  if(action==="save-review"){if(!cbt.answers[cbt.index].length){cbt.message="Select an answer before saving this question for review.";renderPyqCbtWorkspace();return}cbt.marked.has(cbt.index)?cbt.marked.delete(cbt.index):cbt.marked.add(cbt.index);cbt.message="Response saved.";savePyqCbtDraft();renderPyqCbtWorkspace();return}
+  if(action==="mark-next"){cbt.marked.add(cbt.index);savePyqCbtDraft();movePyqNext();return}
+  if(action==="save-next"){if(!cbt.answers[cbt.index].length){cbt.message="Choose an answer first, or use Next to skip.";renderPyqCbtWorkspace();return}movePyqNext()}
+}
+function movePyqNext(){if(currentCbt.index>=currentCbt.questions.length-1){openPyqSubmit();return}goPyqCbt(currentCbt.index+1)}
+function advancePyqCbt(){if(currentCbt.index<currentCbt.questions.length-1)goPyqCbt(currentCbt.index+1)}
+function goPyqCbt(index){const cbt=currentCbt;if(!cbt||index<0||index>=cbt.questions.length)return;accountPyqCbtTime();cbt.index=index;cbt.visited.add(index);cbt.message="";savePyqCbtDraft();renderPyqCbtWorkspace()}
+function openPyqSubmit(){if(!currentCbt||currentCbt.submitted)return;currentCbt.modal="submit";renderPyqCbtWorkspace()}
+function pyqCbtCorrect(question,selected){const expected=answer(question,options(question)).indexes;return expected.length===selected.length&&expected.every(value=>selected.includes(value))}
+function pyqCbtResult(){
+  const cbt=currentCbt;let correct=0,wrong=0,blank=0,score=0,maximum=0;
+  cbt.questions.forEach((question,index)=>{const marks=Number(question.positive_marks)||0,penalty=Number(question.negative_marks)||0;maximum+=marks;if(!cbt.answers[index].length){blank++;return}if(pyqCbtCorrect(question,cbt.answers[index])){correct++;score+=marks}else{wrong++;score-=penalty}});
+  const attempted=correct+wrong,elapsed=cbt.duration?cbt.duration-cbt.remaining:Math.floor((Date.now()-cbt.startedAt)/1000);
+  return{correct,wrong,blank,score,maximum,accuracy:attempted?Math.round(correct/attempted*100):0,elapsed};
+}
+function pyqCbtPerformance(){
+  const groups=new Map();
+  currentCbt.questions.forEach((question,index)=>{
+    const name=pyqSection(question,index);
+    if(!groups.has(name))groups.set(name,{correct:0,wrong:0,blank:0,score:0,maximum:0});
+    const group=groups.get(name),marks=Number(question.positive_marks)||0,penalty=Number(question.negative_marks)||0;
+    group.maximum+=marks;
+    if(!currentCbt.answers[index].length){group.blank++;return}
+    if(pyqCbtCorrect(question,currentCbt.answers[index])){group.correct++;group.score+=marks}else{group.wrong++;group.score-=penalty}
+  });
+  return[...groups.entries()].map(([name,value])=>`<p><b>${escapeHtml(name)}</b> · ${value.correct} correct · ${value.wrong} incorrect · ${value.blank} blank · ${value.score}/${value.maximum} marks</p>`).join("");
+}
+function renderPyqCbtResults(){
+  const cbt=currentCbt,result=pyqCbtResult();
+  const cards=cbt.questions.map((question,index)=>{
+    const key=answer(question,options(question)),selected=cbt.answers[index],status=!selected.length?"UNANSWERED":pyqCbtCorrect(question,selected)?"CORRECT":"INCORRECT";
+    if(cbt.filter==="wrong"&&status!=="INCORRECT"||cbt.filter==="blank"&&status!=="UNANSWERED"||cbt.filter==="correct"&&status!=="CORRECT"||cbt.filter==="marked"&&!cbt.marked.has(index))return"";
+    const choices=options(question).map(choice=>`<div class="cbt-review-option ${key.indexes.includes(choice.index)?"correct":selected.includes(choice.index)?"wrong":""}"><b>${letter(choice.index)}.</b> ${choice.html}${key.indexes.includes(choice.index)?" · Correct":selected.includes(choice.index)?" · Your answer":""}</div>`).join("");
+    const explain=solution(question);
+    const images=[1,2,3].map(i=>question[`image_link_${i}`]).filter(Boolean).map(url=>`<img src="${escapeHtml(imageProxy(url))}">`).join("");
+    return`<article class="cbt-review-card"><h3>Q${String(index+1).padStart(2,"0")} · ${status} · ${escapeHtml(pyqSection(question,index))}${cbt.marked.has(index)?" · REVIEW":""}</h3><div class="cbt-review-body"><div>${clean(question.question)}${images}</div>${choices}${has(explain)?`<div class="cbt-explanation"><b>DETAILED SOLUTION</b><div>${explain}</div></div>`:""}</div></article>`;
+  }).join("");
+  $("cbtMount").innerHTML=`<main class="cbt-screen"><header class="cbt-top"><h2>CBT RESULT · ${escapeHtml(cbt.title)}</h2><span>${cbt.expired?"TIME EXPIRED":"SUBMITTED"}</span><button class="gold cbt-no-print" data-cbt-action="print">▤ Print / Save PDF</button><button class="dk cbt-no-print" data-cbt-action="back">‹ Papers</button></header>
+    <section class="cbt-results"><h2>Performance analysis</h2><p>${cbt.questions.length} questions · Time used ${pyqFormatTime(result.elapsed)} · Marked for review ${cbt.marked.size}</p>
+      <div class="metrics"><div><b>${result.score}</b>Score / ${result.maximum}</div><div><b>${result.correct}</b>Correct</div><div><b>${result.wrong}</b>Incorrect</div><div><b>${result.blank}</b>Unanswered</div><div><b>${result.accuracy}%</b>Accuracy</div></div>
+      <div class="cbt-analysis"><section><h3>BY SECTION</h3>${pyqCbtPerformance()}</section></div>
+      <div class="cbt-controls cbt-no-print"><label>Question analysis <select id="pyqReviewFilter"><option value="all">All questions</option><option value="wrong" ${cbt.filter==="wrong"?"selected":""}>Incorrect only</option><option value="blank" ${cbt.filter==="blank"?"selected":""}>Unanswered only</option><option value="correct" ${cbt.filter==="correct"?"selected":""}>Correct only</option><option value="marked" ${cbt.filter==="marked"?"selected":""}>Marked for review</option></select></label></div>
+      <section id="pyqCbtReview">${cards||'<p class="cbt-muted">No questions match this filter.</p>'}</section>
+    </section></main>`;
+  const mount=$("cbtMount");mount.onchange=event=>{if(event.target.id==="pyqReviewFilter"){cbt.filter=event.target.value;renderPyqCbtResults()}};mount.onclick=async event=>{const action=event.target.closest("[data-cbt-action]")?.dataset.cbtAction;if(action==="print"){if(document.fonts?.ready)await document.fonts.ready;window.print()}if(action==="back"){currentCbt=null;show("catalogView")}};
+}
+function submitPyqCbt(expired){
+  const cbt=currentCbt;if(!cbt||cbt.submitted)return;
+  accountPyqCbtTime();cbt.submitted=true;cbt.expired=expired;cbt.phase="done";if(cbt.timer)clearInterval(cbt.timer);clearPyqCbtDraft();renderPyqCbtResults();
+}
 $("search").addEventListener("input",renderList);
 $("pyqFolder").onclick=()=>{folders=[{id:"-1",name:"Root"},{id:"59981",name:"PYQ"}];entries=[];loadFolder("59981")};
 $("rootFolder").onclick=()=>{folders=[{id:"-1",name:"Root"}];entries=[];loadFolder("-1")};
 $("backFolder").onclick=()=>{if(folders.length>1)folders.pop();entries=[];loadFolder(folders[folders.length-1].id)};
-$("findTests").onclick=async()=>{const ids=parseIds($("testIds").value);if(!ids.length){setStatus("Type test IDs first.");return}setStatus("Searching test IDs…");try{const found=await api("find",{ids:ids.join(",")});for(const test of found){if(manual.some(item=>item.tid===test.id))continue;const item={key:`m${test.id}`,id:test.id,tid:test.id,title:test.title,kind:"test",extra:`${test.q??"?"} Qs · ${test.marks??"?"} marks`};known.set(item.key,item);manual.push(item)}manual.sort((a,b)=>a.title.localeCompare(b.title,undefined,{numeric:true}));renderList();setStatus(`Found ${found.length} test(s)`)}catch(error){setStatus(`Search failed: ${error.message}`)}};
+$("findTests").onclick=async()=>{const ids=parseIds($("testIds").value);if(!ids.length){setStatus("Type test IDs first.");return}setStatus("Searching test IDs…");try{const found=await api("find",{ids:ids.join(",")});for(const test of found){if(manual.some(item=>item.tid===test.id))continue;const item={key:`m${test.id}`,id:test.id,tid:test.id,title:test.title,kind:"test",durationMinutes:Number(test.duration_minutes??test.durationMinutes??test.time_limit_minutes)||0,extra:`${test.q??"?"} Qs · ${test.marks??"?"} marks`};known.set(item.key,item);manual.push(item)}manual.sort((a,b)=>a.title.localeCompare(b.title,undefined,{numeric:true}));renderList();setStatus(`Found ${found.length} test(s)`)}catch(error){setStatus(`Search failed: ${error.message}`)}};
 $("loginButton").onclick=()=>{const isVisible=$("loginView").classList.contains("on");show(isVisible?"catalogView":"loginView");$("headersInput").value=JSON.stringify(headers(),null,2)};
 $("saveHeaders").onclick=async()=>{try{const value=JSON.parse($("headersInput").value);if(!value||Array.isArray(value)||typeof value!=="object"||!Object.keys(value).some(key=>key.toLowerCase()==="authorization"))throw new Error("Headers JSON must include Authorization.");localStorage.setItem(storageKey,JSON.stringify(value));const result=await api("status");updateChip(result.hasHeaders);$("loginMsg").textContent="Saved ✔";show("catalogView");loadFolder("-1")}catch(error){$("loginMsg").textContent=error.message}};
 $("clearHeaders").onclick=()=>{localStorage.removeItem(storageKey);updateChip(false);$("headersInput").value="";$("loginMsg").textContent="Login cleared from this browser.";entries=[];manual=[];renderList();show("loginView")};
 $("cancelLogin").onclick=()=>show("catalogView");
-$("backToTests").onclick=()=>{show("catalogView");currentTest=null};
+$("backToTests").onclick=()=>{show("catalogView");currentTest=null;currentCbt=null};
 $("mode").onchange=updatePreview;
 $("ansAtLast").onchange=updatePreview;
 $("printPaper").onclick=async()=>{const frame=$("paperFrame");if(frame.contentDocument.fonts?.ready)await frame.contentDocument.fonts.ready;frame.contentWindow.focus();frame.contentWindow.print()};
-function snapshot(){return makePaper(currentTest,$("mode").value,$("ansAtLast").checked)}
+function snapshot(){const ansAtLast=$("ansAtLast").checked;return makePaper(currentTest,effectivePaperMode($("mode").value,ansAtLast),ansAtLast)}
 $("downloadHtml").onclick=()=>{const blob=new Blob([snapshot()],{type:"text/html"});const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download=`${String(currentTest.t?.title||"paper").replace(/[^\w-]+/g,"_")}.html`;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)};
 $("openHtml").onclick=()=>window.open(URL.createObjectURL(new Blob([snapshot()],{type:"text/html"})),"_blank");
 async function init(){try{const result=await api("status");updateChip(result.hasHeaders);if(result.hasHeaders)loadFolder("-1");else show("loginView")}catch{updateChip(false);show("loginView")}}

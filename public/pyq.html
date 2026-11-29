@@ -152,7 +152,17 @@ iframe.paper{flex:1;width:100%;border:0;border-top:2px solid var(--ink);backgrou
 body:has(#cbtView.on)>.hd{display:none}
 @media(max-width:520px){.exam-layout{padding:7px}.exam-actions button{flex:1}.exam-palette-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media print{@page{size:Letter;margin:0}body:has(.exam-screen){background:var(--cream)}body:has(.exam-screen)>.hd{display:none!important}#cbtView.on{display:block!important}.exam-screen{height:auto!important;overflow:visible!important;flex:none!important}.exam-screen,.exam-screen *{-webkit-print-color-adjust:exact;print-color-adjust:exact}.exam-screen img,.exam-review-card img{max-width:100%!important;height:auto}.exam-top{position:static}.exam-no-print,.exam-controls,.exam-palette,.exam-confirm{display:none!important}.exam-layout{display:block;padding:0}.exam-results{max-width:none;margin:0;padding:10px;border:0;box-shadow:none}.exam-review-card,.exam-review-choice,.exam-review-explanation{break-inside:auto!important;page-break-inside:auto!important;overflow:visible!important}.exam-question-body,.exam-option span,.exam-review-question,.exam-review-choice>span,.exam-review-explanation>div,.exam-directive,.exam-review-body .dir,.rich-table-scroll{max-height:none!important;overflow:visible!important}}
-@media print{.rich-table-scroll{width:auto}.rich-table-scroll table{width:100%!important;max-width:100%!important;table-layout:fixed!important}pre{max-width:100%;white-space:pre-wrap!important;overflow-wrap:anywhere;word-break:break-word}mjx-container[display="true"]{max-width:100%;overflow:visible!important}}
+@media print{
+  .rich-table-scroll{display:block;width:100%!important;min-width:0!important;max-width:100%!important;overflow:visible!important}
+  table,.rich-table-scroll table{display:table!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse;overflow:visible!important}
+  th,td,.rich-table-scroll th,.rich-table-scroll td{min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+  .exam-question-body,.exam-directive,.exam-option span,.exam-review-question,.exam-review-choice>span,.exam-review-explanation>div,.qt,.dir,.o li>div,.exb{min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+  pre{max-width:100%!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+  mjx-container{display:inline-block;max-width:100%!important;overflow:visible!important}
+  mjx-container[display="true"]{display:block!important}
+  mjx-container svg{max-width:100%!important;height:auto!important}
+  .exam-question-body.has-x-overflow::after,.exam-directive.has-x-overflow::after,.exam-review-body .dir.has-x-overflow::after,.exam-option span.has-x-overflow::after,.exam-review-question.has-x-overflow::after,.exam-review-choice>span.has-x-overflow::after,.exam-review-explanation>div.has-x-overflow::after,.qt.has-x-overflow::after,.dir.has-x-overflow::after,.o li>div.has-x-overflow::after,.exb.has-x-overflow::after,.rich-table-scroll.has-x-overflow::after{display:none!important;content:none!important}
+}
 </style>
 </head>
 <body>
@@ -312,12 +322,16 @@ img{max-width:100%;height:auto;vertical-align:middle}
 .practice.mode-1 .tail{display:none}
 @media print{
   .q,.o li,.ex,.dir{break-inside:auto!important;page-break-inside:auto!important;overflow:visible!important}
-  img{max-width:100%!important;height:auto}
-  .qt,.dir,.o li>div,.exb,.rich-table-scroll{max-height:none!important;overflow:visible!important}
-  table{display:table!important;width:100%!important;max-width:100%!important;table-layout:fixed;border-collapse:collapse;overflow:visible!important}
-  .rich-table-scroll table{width:100%!important;max-width:100%!important;table-layout:fixed!important}
-  pre{max-width:100%;white-space:pre-wrap!important;overflow-wrap:anywhere;word-break:break-word}
-  th,td{max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+  img,svg{max-width:100%!important;height:auto}
+  .qt,.dir,.o li>div,.exb,.rich-table-scroll{min-width:0!important;max-width:100%!important;max-height:none!important;overflow:visible!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+  .rich-table-scroll{display:block;width:100%!important}
+  table,.rich-table-scroll table{display:table!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse;overflow:visible!important}
+  th,td,.rich-table-scroll th,.rich-table-scroll td{min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+  pre{max-width:100%!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+  mjx-container{display:inline-block;max-width:100%!important;overflow:visible!important}
+  mjx-container[display="true"]{display:block!important}
+  mjx-container svg{max-width:100%!important;height:auto!important}
+  .qt.has-x-overflow::after,.dir.has-x-overflow::after,.o li>div.has-x-overflow::after,.exb.has-x-overflow::after,.rich-table-scroll.has-x-overflow::after{display:none!important;content:none!important}
   .practice.mode-1 .tail{display:block}
   .practice .q.answered .tg.ans{display:none}
   .practice .q.answered .o li.k{background:#f4eddc;border:1px solid #bdb4a2}

@@ -351,8 +351,12 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
   .exam-question-body,.exam-directive,.exam-option span,.exam-review-question,.exam-review-choice>span,.exam-review-explanation>div,.qlist .qbody,.qlist .option-content,.qlist .exp-content,.rich-table-scroll{max-height:none!important;overflow:visible!important}
   .rich-table-scroll{width:auto}
   .rich-table-scroll table{width:100%!important;max-width:100%!important;table-layout:fixed!important}
-  pre{max-width:100%;white-space:pre-wrap!important;overflow-wrap:anywhere;word-break:break-word}
-  mjx-container[display="true"]{max-width:100%;overflow:visible!important}
+  .rich-table-scroll td,.rich-table-scroll th,th,td{min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+  pre{max-width:100%!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+  mjx-container{display:inline-block;max-width:100%!important;overflow:visible!important}
+  mjx-container[display="true"]{display:block!important}
+  mjx-container svg{max-width:100%!important;height:auto!important}
+  .qlist .qbody.has-x-overflow::after,.qlist .option-content.has-x-overflow::after,.qlist .exp-content.has-x-overflow::after,.exam-question-body.has-x-overflow::after,.exam-directive.has-x-overflow::after,.exam-option span.has-x-overflow::after,.exam-review-question.has-x-overflow::after,.exam-review-choice>span.has-x-overflow::after,.exam-review-explanation>div.has-x-overflow::after,.rich-table-scroll.has-x-overflow::after{display:none!important;content:none!important}
 }
 @media(max-width:700px){.topbar{flex-direction:column;align-items:stretch}.module-tabs{margin:0;justify-content:center}.module-tab{flex:1}}
 </style>
@@ -1031,8 +1035,21 @@ const themeOf=s=>s&&s.theme==="web"?"web":"retro";
 const themeBg=s=>themeOf(s)==="web"?WEB.bg:PC.bg;
 
 function printCSS(settings){
+  const pdfOverflowCSS=`
+    body.pdf-output .pg,body.pdf-output .pg .q,body.pdf-output .pg .qbody,body.pdf-output .pg .opts,body.pdf-output .pg .opt,body.pdf-output .pg .exp,body.pdf-output .pg .qb,body.pdf-output .pg .qt,body.pdf-output .pg .o li>div,body.pdf-output .pg .exb,body.pdf-output .pg .question-meta{min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important;word-break:break-word!important;}
+    body.pdf-output .pg .rich-table-scroll{display:block;width:100%!important;min-width:0!important;max-width:100%!important;overflow:visible!important;}
+    body.pdf-output .pg table,body.pdf-output .pg .rich-table-scroll table{display:table!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse;overflow:visible!important;}
+    body.pdf-output .pg th,body.pdf-output .pg td{min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;}
+    body.pdf-output .pg pre{max-width:100%!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important;}
+    body.pdf-output .pg img,body.pdf-output .pg svg{max-width:100%!important;height:auto!important;}
+    body.pdf-output .pg mjx-container{display:inline-block;max-width:100%!important;overflow:visible!important;}
+    body.pdf-output .pg mjx-container[display="true"]{display:block!important;}
+    body.pdf-output .pg mjx-container svg{max-width:100%!important;height:auto!important;}
+    body.pdf-output .pg .rich-table-scroll.has-x-overflow::after{display:none!important;content:none!important;}
+  `;
   if(themeOf(settings)==="web"){
     return `
+    ${pdfOverflowCSS}
     .pg{box-sizing:border-box;margin:0;width:100%;padding:20px;background:#0b1220;color:#e2e8f0;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.4;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
     .pg *{box-sizing:border-box;}
     .pg .blk{margin:0 0 16px;break-inside:avoid;page-break-inside:avoid;}
@@ -1073,6 +1090,7 @@ function printCSS(settings){
   }
   const fs="13px";
   return `
+  ${pdfOverflowCSS}
   .pg{box-sizing:border-box;margin:0;padding:0;width:100%;background:#f5ebd7;color:#1e1a17;font-family:"Space Mono","Courier New",monospace;font-size:${fs};line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   .pg *{box-sizing:border-box;}
   .pg .blk{margin:0 0 12px;padding:0;break-inside:avoid;page-break-inside:avoid;}
@@ -1272,7 +1290,7 @@ function buildPrintHTML(merged,test,settings){
     <style>
       @page { size: ${settings.paper}; margin: 0; }
       html,body{margin:0;padding:0;width:100%;background:${bg};-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-    </style></head><body>${buildBody(merged,test,settings)}</body></html>`;
+    </style></head><body class="pdf-output">${buildBody(merged,test,settings)}</body></html>`;
 }
 
 /* ============ FULL-PAGE PDF PREVIEW ============ */
@@ -1329,6 +1347,7 @@ async function generatePdfBlob(merged,test,settings,download,onProgress){
   const SCALE=2;
 
   const container=document.createElement("div");
+  container.className="pdf-output";
   container.style.cssText=`position:fixed;left:-10000px;top:0;width:${W}px;background:${bgc};`;
   container.innerHTML=buildBody(merged,test,settings);
   document.body.appendChild(container);

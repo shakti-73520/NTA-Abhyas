@@ -148,9 +148,11 @@ question structure.
 - Print styles remove screen-only scroll constraints and fit tables and images
   to the Letter page so content is printed rather than clipped inside a
   scrollable screen pane. In generated PDFs, wide tables use fixed page-width
-  layout and wrap cell content; long text and code wrap onto additional lines;
-  MathJax SVG is constrained to the available width; and screen-only
-  “Swipe to view more” hints are omitted.
+  layout and wrap cell content, including nested elements with no-wrap styles;
+  long text and code wrap onto additional lines; MathJax SVG is constrained
+  to the available width; and screen-only “Swipe to view more” hints are
+  omitted. PDF-only selectors are scoped to the renderer wrapper as well as
+  the print document so they also apply in the Abhyas canvas-to-PDF pipeline.
 
 ## Changes in `README.md`
 

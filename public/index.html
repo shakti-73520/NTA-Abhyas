@@ -351,7 +351,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
   .exam-question-body,.exam-directive,.exam-option span,.exam-review-question,.exam-review-choice>span,.exam-review-explanation>div,.qlist .qbody,.qlist .option-content,.qlist .exp-content,.rich-table-scroll{max-height:none!important;overflow:visible!important}
   .rich-table-scroll{width:auto}
   .rich-table-scroll table{width:100%!important;max-width:100%!important;table-layout:fixed!important}
-  .rich-table-scroll td,.rich-table-scroll th,th,td{min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+  .rich-table-scroll td,.rich-table-scroll th,th,td,th *,td *{min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important}
   pre{max-width:100%!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important}
   mjx-container{display:inline-block;max-width:100%!important;overflow:visible!important}
   mjx-container[display="true"]{display:block!important}
@@ -1036,16 +1036,16 @@ const themeBg=s=>themeOf(s)==="web"?WEB.bg:PC.bg;
 
 function printCSS(settings){
   const pdfOverflowCSS=`
-    body.pdf-output .pg,body.pdf-output .pg .q,body.pdf-output .pg .qbody,body.pdf-output .pg .opts,body.pdf-output .pg .opt,body.pdf-output .pg .exp,body.pdf-output .pg .qb,body.pdf-output .pg .qt,body.pdf-output .pg .o li>div,body.pdf-output .pg .exb,body.pdf-output .pg .question-meta{min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important;word-break:break-word!important;}
-    body.pdf-output .pg .rich-table-scroll{display:block;width:100%!important;min-width:0!important;max-width:100%!important;overflow:visible!important;}
-    body.pdf-output .pg table,body.pdf-output .pg .rich-table-scroll table{display:table!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse;overflow:visible!important;}
-    body.pdf-output .pg th,body.pdf-output .pg td{min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;}
-    body.pdf-output .pg pre{max-width:100%!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important;}
-    body.pdf-output .pg img,body.pdf-output .pg svg{max-width:100%!important;height:auto!important;}
-    body.pdf-output .pg mjx-container{display:inline-block;max-width:100%!important;overflow:visible!important;}
-    body.pdf-output .pg mjx-container[display="true"]{display:block!important;}
-    body.pdf-output .pg mjx-container svg{max-width:100%!important;height:auto!important;}
-    body.pdf-output .pg .rich-table-scroll.has-x-overflow::after{display:none!important;content:none!important;}
+    .pdf-output .pg,.pdf-output .pg .q,.pdf-output .pg .qbody,.pdf-output .pg .opts,.pdf-output .pg .opt,.pdf-output .pg .exp,.pdf-output .pg .qb,.pdf-output .pg .qt,.pdf-output .pg .o li>div,.pdf-output .pg .exb,.pdf-output .pg .question-meta{min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important;word-break:break-word!important;}
+    .pdf-output .pg .rich-table-scroll{display:block;width:100%!important;min-width:0!important;max-width:100%!important;overflow:visible!important;}
+    .pdf-output .pg table,.pdf-output .pg .rich-table-scroll table{display:table!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse;overflow:visible!important;}
+    .pdf-output .pg th,.pdf-output .pg td,.pdf-output .pg th *,.pdf-output .pg td *{min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important;}
+    .pdf-output .pg pre{max-width:100%!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;word-break:break-word!important;}
+    .pdf-output .pg img,.pdf-output .pg svg{max-width:100%!important;height:auto!important;}
+    .pdf-output .pg mjx-container{display:inline-block;max-width:100%!important;overflow:visible!important;}
+    .pdf-output .pg mjx-container[display="true"]{display:block!important;}
+    .pdf-output .pg mjx-container svg{max-width:100%!important;height:auto!important;}
+    .pdf-output .pg .rich-table-scroll.has-x-overflow::after{display:none!important;content:none!important;}
   `;
   if(themeOf(settings)==="web"){
     return `

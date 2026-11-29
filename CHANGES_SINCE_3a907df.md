@@ -1,15 +1,16 @@
 # Changes Since `3a907df716d360684fa17cd77c48d960b3452012`
 
-This note records the changes present in `HEAD` (`5d1adb4`) compared with the
-requested baseline commit. The comparison covers three files:
+This note records the changes compared with the requested baseline commit.
+The original comparison was against `HEAD` (`5d1adb4`); subsequent PDF-only
+overflow fixes are also noted below. The source comparison covers three files:
 
 - `public/index.html`
 - `public/pyq.html`
 - `README.md`
 
-The change set is approximately 1,307 insertions and 138 deletions. No API
-handler, database, package, or deployment configuration files changed in this
-range.
+At the original comparison, the change set was approximately 1,307 insertions
+and 138 deletions. No API handler, database, package, or deployment
+configuration files changed in this range.
 
 ## What Was Being Fixed
 

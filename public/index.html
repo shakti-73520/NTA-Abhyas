@@ -217,6 +217,10 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .qlist .opt.correct{background:#d9f0de;border:2px solid #2e8b4a;color:#1e1a17;font-weight:700}
 .qlist .opt.correct::after{content:none}
 .qlist .opt.correct .lab{background:#2e8b4a;color:#fff}
+.qlist .opt.answer-choice{width:100%;text-align:left;font:inherit;box-shadow:none;cursor:pointer}
+.qlist .opt.answer-choice:hover,.qlist .opt.answer-choice:focus-visible{outline:2px solid #d9a93a;outline-offset:2px}
+.qlist .opt.incorrect{background:#f8dfd8;border:2px solid #b3261e;color:#1e1a17}
+.qlist .opt.incorrect .lab{background:#b3261e;color:#fff}
 .qlist .opt-mark{display:flex;align-items:center;padding:0 9px;color:#2e8b4a;font-weight:800}
 .qlist .exp{margin:0 14px 14px;padding:0;border:1px solid #1e1a17;border-left:4px solid #d9a93a;background:#fcf1cf;box-shadow:none}
 .qlist .exp h4{margin:0;padding:5px 9px;background:#1e1a17;color:#e0b24a;font:700 11px "Pixelify Sans","Courier New",monospace}
@@ -225,14 +229,6 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .answer-last-toggle{display:inline-flex;align-items:center;gap:7px;padding:8px 10px;background:#27201c;border:2px solid #e0b24a;color:#e0b24a;box-shadow:3px 3px #000;font:700 10px "Space Mono","Courier New",monospace;cursor:pointer;white-space:nowrap}
 .answer-last-toggle input{width:15px;height:15px;margin:0;accent-color:#2e8b4a}
 .answer-last-toggle b{min-width:24px;color:#fff}
-.screen-retro-tail{margin-top:16px}
-.screen-retro-tail .band{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 8px;padding:8px 10px;background:#1e1a17;color:#fff;border-left:5px solid #e0b24a;font:700 14px "Pixelify Sans","Courier New",monospace}
-.screen-retro-tail .band small{color:#cfc6b2;font:10px "Space Mono","Courier New",monospace}
-.screen-answer-key{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:7px}
-.screen-answer-key .key-item{border:2px solid #1e1a17;background:#f4eddc;text-align:center;box-shadow:2px 2px #dcc58f}
-.screen-answer-key .key-item i,.screen-answer-key .key-item b{display:block}
-.screen-answer-key .key-item i{padding:4px;background:#27201c;color:#e0b24a;font:10px "Space Mono","Courier New",monospace}
-.screen-answer-key .key-item b{padding:6px;color:#1e1a17;font:700 14px "Pixelify Sans","Courier New",monospace}
 @media(max-width:700px){.topbar{flex-direction:column;align-items:stretch}.module-tabs{margin:0;justify-content:center}.module-tab{flex:1}}
 </style>
 </head>
@@ -379,7 +375,7 @@ function mergeTest(data){
 function renderTest(xpath,data){
   const test=state.catalog.find(t=>t.xpath===xpath);
   const merged=mergeTest(data);
-  state.test={test,merged,filter:"all",retroOrder:false,xpath,data};
+  state.test={test,merged,filter:"all",retroOrder:false,answersByQuestion:{},xpath,data};
   const secs=[...new Set(merged.map(q=>q.section).filter(Boolean))];
   const secCounts={};merged.forEach(q=>secCounts[q.section||"Other"]=(secCounts[q.section||"Other"]||0)+1);
   const summary=Object.entries(secCounts).map(([s,c])=>`${s} ${c}`).join(" · ");
@@ -402,9 +398,24 @@ function renderTest(xpath,data){
   renderQuestions();
   $("#ansAtLastToggle").onchange=event=>{
     state.test.retroOrder=event.target.checked;
+    state.test.answersByQuestion={};
     $("#ansAtLastState").textContent=event.target.checked?"ON":"OFF";
     renderQuestions();
   };
+  $("#qlist").addEventListener("click",event=>{
+    const choice=event.target.closest("[data-question-index][data-option-index]");
+    if(!choice||!state.test.retroOrder)return;
+    const questionIndex=Number(choice.dataset.questionIndex);
+    if(!Number.isInteger(questionIndex)||state.test.answersByQuestion[questionIndex]!==undefined)return;
+    state.test.answersByQuestion[questionIndex]=Number(choice.dataset.optionIndex);
+    renderQuestions();
+  });
+  $("#qlist").addEventListener("keydown",event=>{
+    if((event.key==="Enter"||event.key===" ")&&event.target.matches("[data-question-index][data-option-index]")){
+      event.preventDefault();
+      event.target.click();
+    }
+  });
   $$("#filters .chip").forEach(b=>b.onclick=()=>{
     state.test.filter=b.dataset.f;
     $$("#filters .chip").forEach(x=>x.classList.toggle("active",x===b));
@@ -414,7 +425,7 @@ function renderTest(xpath,data){
 }
 
 function renderQuestions(){
-  const {merged,filter,retroOrder}=state.test;
+  const {merged,filter,retroOrder,answersByQuestion}=state.test;
   const list=filter==="all"?merged:merged.filter(q=>q.section===filter);
   const el=$("#qlist");
   el.innerHTML=list.map(q=>{
@@ -422,12 +433,22 @@ function renderQuestions(){
     const answers=q.answers||[];
     const correct=answers.find(a=>a.correct);
     const cls=subClass(q.section);
+    const selectedOption=answersByQuestion[idx-1];
+    const answered=selectedOption!==undefined;
     const opts=answers.map((answer,index)=>{
       const lab=optionLabel(answer,index);
-      const showAnswer=answer.correct&&!retroOrder;
-      return `<div class="opt ${showAnswer?'correct':''}"><span class="lab">${esc(lab)}</span><div class="option-content">${inlineImgs(answer.body)}</div>${showAnswer?'<span class="opt-mark">✓</span>':""}</div>`;
+      const reveal=retroOrder&&answered;
+      const isSelected=selectedOption===index;
+      const isCorrect=Boolean(answer.correct);
+      const classes=["opt"];
+      if(!retroOrder&&isCorrect)classes.push("correct");
+      if(reveal&&isCorrect)classes.push("correct");
+      if(reveal&&isSelected&&!isCorrect)classes.push("incorrect");
+      const attrs=retroOrder?`role="button" tabindex="${answered?"-1":"0"}" aria-pressed="${isSelected}" aria-disabled="${answered}" data-question-index="${idx-1}" data-option-index="${index}"`:"";
+      const mark=reveal&&isCorrect?'<span class="opt-mark" aria-label="Correct answer">✓</span>':reveal&&isSelected?'<span class="opt-mark" style="color:#b3261e" aria-label="Your answer is incorrect">✕</span>':!retroOrder&&isCorrect?'<span class="opt-mark" aria-label="Correct answer">✓</span>':"";
+      return `<div class="${classes.join(" ")}${retroOrder?" answer-choice":""}" ${attrs}><span class="lab">${esc(lab)}</span><div class="option-content">${inlineImgs(answer.body)}</div>${mark}</div>`;
     }).join("");
-    const exp=!retroOrder&&correct?.explanation?`<div class="exp"><h4>DETAILED SOLUTION</h4><div class="exp-content">${inlineImgs(correct.explanation)}</div></div>`:"";
+    const exp=(!retroOrder||answered)&&correct?.explanation?`<div class="exp"><h4>DETAILED SOLUTION</h4><div class="exp-content">${inlineImgs(correct.explanation)}</div></div>`:"";
     return `<article class="q" data-sec="${esc(q.section)}">
       <header class="qhead">
         <span class="qnum">Q${String(idx).padStart(2,"0")}</span>
@@ -443,22 +464,8 @@ function renderQuestions(){
       ${exp}
       <div class="question-meta">Section: ${esc(q.section||"—")} · Marks: +${esc(q.pmarks||0)} / −${esc(q.nmarks||0)}${q.chapter?` · ${esc(q.chapter)}`:""}</div>
     </article>`;
-  }).join("")+(retroOrder?renderScreenAnswerTail(list):"");
+  }).join("");
   setTimeout(()=>{try{MathJax.typesetPromise([el]);}catch(e){}},200);
-}
-
-function renderScreenAnswerTail(questions){
-  const key=questions.map(question=>{
-    const index=state.test.merged.indexOf(question)+1;
-    return `<div class="key-item"><i>Q${String(index).padStart(2,"0")}</i><b>${esc(answerLabel(question))}</b></div>`;
-  }).join("");
-  const explanations=questions.map(question=>{
-    const correct=(question.answers||[]).find(answer=>answer.correct);
-    if(!correct?.explanation)return"";
-    const index=state.test.merged.indexOf(question)+1;
-    return `<article class="q"><header class="qhead"><span class="qnum">Q${String(index).padStart(2,"0")}</span><span class="badge">${esc(question.section||"Explanation")}</span><span class="badge pos">ANS ${esc(answerLabel(question))}</span></header><div class="exp"><h4>DETAILED SOLUTION</h4><div class="exp-content">${inlineImgs(correct.explanation)}</div></div></article>`;
-  }).join("");
-  return `<section class="screen-retro-tail"><div class="band"><span>ANSWER KEY</span><small>${questions.length} questions</small></div><div class="screen-answer-key">${key}</div><div class="band"><span>DETAILED SOLUTIONS</span><small>${questions.filter(question=>(question.answers||[]).some(answer=>answer.correct&&answer.explanation)).length} available</small></div>${explanations}</section>`;
 }
 
 function optionLabel(answer,index){
@@ -470,7 +477,7 @@ function optionLabel(answer,index){
 
 /* ============ PDF THEMES ============ */
 // Retro Manuscript (default, edge-to-edge)
-const PC={bg:"#FCF6E8",headerBg:"#6B1D1D",headerText:"#F2E2B9",badgeBg:"#D4B578",borderCol:"#A6844B",textCol:"#2B1A10",correctCol:"#15803d",fontFam:"'Georgia','Times New Roman',serif"};
+const PC={bg:"#f5ebd7",headerBg:"#1e1a17",headerText:"#f5ebd7",badgeBg:"#e0b24a",borderCol:"#d9a93a",textCol:"#1e1a17",correctCol:"#2e8b4a",fontFam:"'Space Mono','Courier New',monospace"};
 // Web Dark UI (same look as the web screen)
 const WEB={bg:"#0b1220"};
 const GAP={retro:14,web:16};   // px gap between blocks (also used by the PDF paginator)
@@ -514,47 +521,47 @@ function printCSS(settings){
     .pg .exp img{max-width:100%;border-radius:6px;margin:6px 0;display:block;}
     `;
   }
-  const fs={small:"8pt",medium:"9pt",large:"10pt"}[settings.fontSize]||"9pt";
+  const fs="13px";
   return `
-  .pg{box-sizing:border-box;margin:0;padding:0;width:100%;background:#f5ebd7;color:#1e1a17;font-family:"Space Mono","Courier New",monospace;font-size:${fs};line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .pg{box-sizing:border-box;margin:0;padding:0;width:100%;background:#f5ebd7;color:#1e1a17;font-family:"Space Mono","Courier New",monospace;font-size:${fs};line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   .pg *{box-sizing:border-box;}
-  .pg .blk{margin:0 0 3mm;padding:0;break-inside:avoid;page-break-inside:avoid;}
-  .pg .header-box{margin:0 0 4mm;padding:3mm;background:#1e1a17;border-top:1.3mm solid #e0b24a;border-bottom:1.3mm solid #e0b24a;break-inside:avoid;}
-  .pg .pixel-art{display:flex;justify-content:space-between;padding:2mm;background:#27201c;border:.5mm solid #d9a93a;}
-  .pg .header-top{padding:3mm 2mm 1mm;color:#fff;font:700 20pt/1.1 "Pixelify Sans","Courier New",monospace;letter-spacing:.04em;overflow-wrap:anywhere;}
-  .pg .header-sub{padding:1mm 2mm;color:#cfc6b2;font-size:8pt;}
-  .pg .band{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 3mm;padding:2.2mm 4mm;background:#1e1a17;color:#fff;border-left:2mm solid #e0b24a;font:700 11pt "Pixelify Sans","Courier New",monospace;letter-spacing:.06em;text-transform:uppercase;break-after:avoid;}
-  .pg .band small{font:7.5pt "Space Mono","Courier New",monospace;color:#cfc6b2;text-transform:none;letter-spacing:0;}
-  .pg .q{margin:0 0 3mm;border:.5mm solid #1a1613;border-top:1.3mm solid #d9a93a;background:#fffaf0;break-inside:avoid;page-break-inside:avoid;}
-  .pg .qhd{display:flex;align-items:center;gap:2.5mm;padding:2.2mm 3mm;background:#27201c;color:#fff;break-after:avoid;}
-  .pg .qn{padding:.8mm 2.8mm;background:#e0b24a;color:#1e1a17;font:700 10.5pt "Pixelify Sans","Courier New",monospace;}
-  .pg .qs{flex:1;min-width:0;font:8.5pt "Space Mono","Courier New",monospace;overflow-wrap:anywhere;}
-  .pg .tg{padding:.8mm 2.2mm;border:.35mm solid #e0b24a;color:#fff;font:7.5pt "Space Mono","Courier New",monospace;white-space:nowrap;}
+  .pg .blk{margin:0 0 12px;padding:0;break-inside:avoid;page-break-inside:avoid;}
+  .pg .header-box{margin:0 0 12px;padding:10px;background:#1e1a17;border-top:5px solid #e0b24a;border-bottom:5px solid #e0b24a;break-inside:avoid;}
+  .pg .pixel-art{display:flex;justify-content:space-between;padding:6px;background:#27201c;border:2px solid #d9a93a;}
+  .pg .header-top{padding:8px 4px 3px;color:#fff;font:700 24px/1.1 "Pixelify Sans","Courier New",monospace;letter-spacing:.04em;overflow-wrap:anywhere;}
+  .pg .header-sub{padding:3px 4px;color:#cfc6b2;font-size:12px;}
+  .pg .band{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 10px;padding:8px 12px;background:#1e1a17;color:#fff;border-left:5px solid #e0b24a;font:700 16px "Pixelify Sans","Courier New",monospace;letter-spacing:.06em;text-transform:uppercase;break-after:avoid;}
+  .pg .band small{font:11px "Space Mono","Courier New",monospace;color:#cfc6b2;text-transform:none;letter-spacing:0;}
+  .pg .q{margin:0 0 12px;border:2px solid #1e1a17;border-top:5px solid #d9a93a;background:#fffaf0;box-shadow:3px 3px 0 #dcc58f;break-inside:avoid;page-break-inside:avoid;}
+  .pg .qhd{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 10px;background:#27201c;color:#fff;border-bottom:2px solid #1e1a17;break-after:avoid;}
+  .pg .qn{padding:4px 8px;background:#e0b24a;color:#1e1a17;font:700 14px "Pixelify Sans","Courier New",monospace;}
+  .pg .qs{flex:1;min-width:0;font:13px "Space Mono","Courier New",monospace;overflow-wrap:anywhere;}
+  .pg .tg{padding:3px 6px;border:1px solid #d9a93a;color:#fff;font:10px "Space Mono","Courier New",monospace;white-space:nowrap;}
   .pg .tg.red{background:#b3261e;border-color:#b3261e;font-weight:700;}
   .pg .tg.ans{display:none;}.pg .tg.ans.inline-answer{display:inline-block;}
-  .pg .qb{padding:4mm 4mm 2.5mm;}
-  .pg .qt{margin-bottom:3mm;font-weight:700;font-size:9.6pt;line-height:1.55;overflow-wrap:anywhere;}
+  .pg .qb{padding:12px 14px 10px;}
+  .pg .qt{margin-bottom:10px;font-weight:700;font-size:14px;line-height:1.55;overflow-wrap:anywhere;}
   .pg img{max-width:100%;height:auto;vertical-align:middle;}
   .pg table{max-width:100%;border-collapse:collapse;}
   .pg .o{list-style:none;padding:0;margin:0;}
-  .pg .o li{display:flex;align-items:stretch;margin:0 0 1.8mm;border:.35mm solid #bdb4a2;background:#f4eddc;break-inside:avoid;page-break-inside:avoid;}
-  .pg .o li>b{display:flex;flex:0 0 8mm;align-items:center;justify-content:center;background:#1a1613;color:#e0b24a;font:700 9pt "Pixelify Sans","Courier New",monospace;}
-  .pg .o li>div{flex:1;min-width:0;padding:1.8mm 3mm;overflow-wrap:anywhere;}
+  .pg .o li{display:flex;align-items:stretch;margin:0 0 7px;border:1px solid #bdb4a2;background:#f4eddc;font-size:13px;break-inside:avoid;page-break-inside:avoid;}
+  .pg .o li>b{display:flex;flex:0 0 34px;align-items:center;justify-content:center;background:#1e1a17;color:#e0b24a;font:700 13px "Pixelify Sans","Courier New",monospace;}
+  .pg .o li>div{flex:1;min-width:0;padding:8px 10px;overflow-wrap:anywhere;}
   .pg .o li p{margin:0;}
   .pg .cr{display:none;}
   .pg .o li.inline-correct{background:#d9f0de;border:.6mm solid #2e8b4a;}
   .pg .o li.inline-correct>b{background:#2e8b4a;color:#fff;}
   .pg .o li.inline-correct .cr{display:inline-block;}
-  .pg .cr{margin-left:2.5mm;padding:.5mm 2mm;background:#2e8b4a;color:#fff;font:700 7pt "Space Mono","Courier New",monospace;white-space:nowrap;}
-  .pg .ex{margin:3mm 0 2mm;border:.45mm solid #1a1613;border-left:1.3mm solid #d9a93a;background:#fcf1cf;}
-  .pg .exh{padding:1.2mm 3mm;background:#1e1a17;color:#e0b24a;font:700 8pt "Pixelify Sans","Courier New",monospace;letter-spacing:.1em;break-after:avoid;}
-  .pg .exb{padding:2.5mm 3mm;font-size:8.6pt;line-height:1.55;overflow-wrap:anywhere;}
+  .pg .cr{margin-left:8px;padding:2px 6px;background:#2e8b4a;color:#fff;font:700 10px "Space Mono","Courier New",monospace;white-space:nowrap;}
+  .pg .ex{margin:0 0 12px;border:1px solid #1e1a17;border-left:4px solid #d9a93a;background:#fcf1cf;box-shadow:none;}
+  .pg .exh{padding:5px 9px;background:#1e1a17;color:#e0b24a;font:700 14px "Pixelify Sans","Courier New",monospace;letter-spacing:.04em;break-after:avoid;}
+  .pg .exb{padding:9px 11px;font-size:13px;line-height:1.55;overflow-wrap:anywhere;}
   .pg .answer-key{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2mm;}
-  .pg .key-item{border:.45mm solid #1a1613;background:#f4eddc;text-align:center;break-inside:avoid;}
+  .pg .key-item{border:2px solid #1e1a17;background:#f4eddc;text-align:center;break-inside:avoid;}
   .pg .key-item i,.pg .key-item b{display:block;}
-  .pg .key-item i{padding:.6mm 0;background:#27201c;color:#e0b24a;font:normal 6.8pt "Space Mono","Courier New",monospace;}
-  .pg .key-item b{padding:1.2mm 0;font:700 10pt "Pixelify Sans","Courier New",monospace;}
-  .pg .question-meta{margin-top:2.5mm;padding-top:1.8mm;border-top:.3mm dotted #b9b09c;font-size:7pt;color:#6b6254;}
+  .pg .key-item i{padding:4px 0;background:#27201c;color:#e0b24a;font:normal 10px "Space Mono","Courier New",monospace;}
+  .pg .key-item b{padding:6px 0;font:700 14px "Pixelify Sans","Courier New",monospace;}
+  .pg .question-meta{margin-top:10px;padding-top:7px;border-top:1px dotted #b9b09c;font-size:10px;color:#6b6254;}
   .pg.premium-off .band,.pg.premium-off .qhd,.pg.premium-off .exh{background:#fffaf0;color:#1e1a17;}
   .pg.premium-off .header-box{background:#fffaf0;border-color:#1e1a17;}
   .pg.premium-off .header-top,.pg.premium-off .qs{color:#1e1a17;}
@@ -703,6 +710,8 @@ function buildBody(merged,test,settings){
 function buildPrintHTML(merged,test,settings){
   const bg=themeBg(settings);
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(test.testName)}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <script>MathJax={tex:{inlineMath:[['$','$'],['\\\\(','\\\\)']],displayMath:[['$$','$$']]}};<\/script>
     <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"><\/script>
     <style>
@@ -771,6 +780,7 @@ async function generatePdfBlob(merged,test,settings,download,onProgress){
 
   try{
     await new Promise(r=>setTimeout(r,600));
+    if(document.fonts?.ready)await document.fonts.ready;
     try{await MathJax.typesetPromise([container]);}catch(e){}
     const imgs=container.querySelectorAll("img");
     await Promise.all([...imgs].map(img=>img.complete?Promise.resolve():new Promise(r=>{img.onload=img.onerror=r;})));
@@ -856,12 +866,6 @@ function openZipModal(){
         <button class="close-btn" data-act="close">✕</button>
       </div>
       <div class="modal-body">
-        <div class="form-row">
-          <div class="form-group">
-            <label>Font Size</label>
-            <select id="zipFont"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select>
-          </div>
-        </div>
         <div class="toggle-row" data-zip-toggle="showExp"><span class="lbl">💡 Include Explanations</span><div class="switch on"></div></div>
         <div class="toggle-row" data-zip-toggle="showImages"><span class="lbl">🖼 Include Images</span><div class="switch on"></div></div>
         <div class="toggle-row" data-zip-toggle="showMeta"><span class="lbl">🏷 Section / Marks / Chapter</span><div class="switch on"></div></div>
@@ -890,8 +894,6 @@ function openZipModal(){
   document.body.appendChild(overlay);
 
   const zipSettings={...state.pdfSettings};
-  const fontSel=overlay.querySelector("#zipFont");
-  fontSel.value=zipSettings.fontSize;
 
   overlay.querySelectorAll("[data-zip-toggle]").forEach(row=>{
     row.onclick=()=>{
@@ -900,8 +902,6 @@ function openZipModal(){
       row.querySelector(".switch").classList.toggle("on",zipSettings[key]);
     };
   });
-  fontSel.onchange=()=>{zipSettings.fontSize=fontSel.value;};
-
   const close=()=>overlay.remove();
   overlay.querySelectorAll('[data-act="close"]').forEach(b=>b.onclick=close);
   overlay.onclick=(e)=>{if(e.target===overlay)close();};

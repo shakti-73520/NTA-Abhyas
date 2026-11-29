@@ -212,7 +212,7 @@ Single Test
 Bulk ZIP
 
 1. Click 📦 Download All as ZIP on the catalog page.
-2. Choose the font size; ZIP PDFs use the shared retro design and zero-margin Letter format.
+2. Choose whether to include explanations, images, and question metadata. ZIP PDFs use the same retro typography and colors as the test page, with zero-margin Letter format.
 3. Click 🚀 Start ZIP Export.
 4. A progress modal will show live status.
 5. Final download: NTA_Abhyas_Export_YYYY-MM-DD.zip.

@@ -197,9 +197,42 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .pdf-preview{max-width:100%;padding:0}
 .pdf-preview-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding:10px;background:#1e1a17;border:2px solid #1e1a17}
 .pdf-preview-toolbar h2{flex:1;min-width:220px;color:#fff;font:700 16px "Pixelify Sans","Courier New",monospace}
-.pdf-preview-toolbar .order-toggle{display:flex;align-items:center;gap:8px;color:#fff;font-size:11px;font-weight:700}
-.pdf-preview-toolbar input{accent-color:#2e8b4a}
+.pdf-preview-toolbar .preview-toggle{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#27201c;border:1px solid #e0b24a;color:#fff;font:700 10px "Space Mono","Courier New",monospace;white-space:nowrap;cursor:pointer}
+.pdf-preview-toolbar .preview-toggle input{width:15px;height:15px;margin:0;accent-color:#2e8b4a}
+.pdf-preview-toolbar .btn.ghost{background:#f4eddc;color:#1e1a17;border:2px solid #e0b24a;box-shadow:3px 3px 0 #000}
 .pdf-preview-frame{display:block;width:100%;height:calc(100vh - 230px);min-height:500px;border:2px solid #1e1a17;background:#f5ebd7}
+.qlist .q{padding:0;margin:0 0 12px;border:2px solid #1e1a17;border-top:5px solid #d9a93a;background:#fffaf0;box-shadow:3px 3px 0 #dcc58f}
+.qlist .qhead{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 10px;margin:0;background:#27201c;color:#fff;border-bottom:2px solid #1e1a17}
+.qlist .qnum{margin:0;padding:4px 8px;background:#e0b24a;color:#1e1a17;font:700 14px "Pixelify Sans","Courier New",monospace}
+.qlist .badge{padding:3px 6px;border:1px solid #d9a93a;background:#444;color:#fff;font-size:10px}
+.qlist .badge.bio{background:#1f6f3a;color:#fff}.qlist .badge.phy{background:#6b2d7a;color:#fff}.qlist .badge.chem{background:#1f4e8c;color:#fff}
+.qlist .badge.pos{background:#2e8b4a;color:#fff}.qlist .badge.neg{background:#b3261e;color:#fff}
+.qlist .badge.code{margin-left:auto;background:#27201c;color:#e0b24a}
+.qlist .qbody{margin:0;padding:12px 14px;font-size:14px;line-height:1.55;font-weight:700}
+.qlist .qbody img,.qlist .opt img,.qlist .exp img{max-width:100%;height:auto}
+.qlist .opts{gap:0;padding:0 14px 12px}
+.qlist .opt{display:flex;align-items:stretch;gap:0;margin:0 0 7px;padding:0;border:1px solid #bdb4a2;border-left:1px solid #bdb4a2;background:#f4eddc;color:#1e1a17;font-size:13px;font-weight:400}
+.qlist .opt .lab{display:flex;flex:0 0 34px;align-items:center;justify-content:center;margin:0;background:#1e1a17;color:#e0b24a;font:700 13px "Pixelify Sans","Courier New",monospace}
+.qlist .option-content{flex:1;min-width:0;padding:8px 10px;overflow-wrap:anywhere}
+.qlist .opt.correct{background:#d9f0de;border:2px solid #2e8b4a;color:#1e1a17;font-weight:700}
+.qlist .opt.correct::after{content:none}
+.qlist .opt.correct .lab{background:#2e8b4a;color:#fff}
+.qlist .opt-mark{display:flex;align-items:center;padding:0 9px;color:#2e8b4a;font-weight:800}
+.qlist .exp{margin:0 14px 14px;padding:0;border:1px solid #1e1a17;border-left:4px solid #d9a93a;background:#fcf1cf;box-shadow:none}
+.qlist .exp h4{margin:0;padding:5px 9px;background:#1e1a17;color:#e0b24a;font:700 11px "Pixelify Sans","Courier New",monospace}
+.qlist .exp-content{padding:9px 11px;font-size:13px;line-height:1.55}
+.qlist .question-meta{margin:0 14px 12px;padding-top:7px;border-top:1px dotted #b9b09c;color:#6b6254;font-size:10px}
+.screen-retro-toggle{display:inline-flex;align-items:center;gap:7px;padding:8px 10px;background:#27201c;border:2px solid #e0b24a;color:#e0b24a;box-shadow:3px 3px #000;font:700 10px "Space Mono","Courier New",monospace;cursor:pointer;white-space:nowrap}
+.screen-retro-toggle input{width:15px;height:15px;margin:0;accent-color:#2e8b4a}
+.screen-retro-toggle b{min-width:24px;color:#fff}
+.screen-retro-tail{margin-top:16px}
+.screen-retro-tail .band{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 8px;padding:8px 10px;background:#1e1a17;color:#fff;border-left:5px solid #e0b24a;font:700 14px "Pixelify Sans","Courier New",monospace}
+.screen-retro-tail .band small{color:#cfc6b2;font:10px "Space Mono","Courier New",monospace}
+.screen-answer-key{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:7px}
+.screen-answer-key .key-item{border:2px solid #1e1a17;background:#f4eddc;text-align:center;box-shadow:2px 2px #dcc58f}
+.screen-answer-key .key-item i,.screen-answer-key .key-item b{display:block}
+.screen-answer-key .key-item i{padding:4px;background:#27201c;color:#e0b24a;font:10px "Space Mono","Courier New",monospace}
+.screen-answer-key .key-item b{padding:6px;color:#1e1a17;font:700 14px "Pixelify Sans","Courier New",monospace}
 @media(max-width:700px){.topbar{flex-direction:column;align-items:stretch}.module-tabs{margin:0;justify-content:center}.module-tab{flex:1}}
 </style>
 </head>
@@ -346,13 +379,17 @@ function mergeTest(data){
 function renderTest(xpath,data){
   const test=state.catalog.find(t=>t.xpath===xpath);
   const merged=mergeTest(data);
-  state.test={test,merged,filter:"all",xpath,data};
+  state.test={test,merged,filter:"all",retroOrder:false,xpath,data};
   const secs=[...new Set(merged.map(q=>q.section).filter(Boolean))];
   const secCounts={};merged.forEach(q=>secCounts[q.section||"Other"]=(secCounts[q.section||"Other"]||0)+1);
   const summary=Object.entries(secCounts).map(([s,c])=>`${s} ${c}`).join(" · ");
   let html=`<div class="backbar">
     <button class="btn ghost" onclick="renderCatalog()">← Back</button>
     <h2>${esc(test.testName)}</h2>
+    <label class="screen-retro-toggle" title="Move answers and explanations to the end of the question paper">
+      <input id="screenRetroToggle" type="checkbox" aria-label="Enable retro answer order">
+      RETRO <b id="screenRetroState">OFF</b>
+    </label>
     <button class="btn green" onclick="openPdfPreview()">🖨 Print / PDF</button>
   </div>
   <p style="color:var(--muted);font-size:.85em;margin-bottom:16px;">${merged.length} Qs · ${test.maxMarks} marks · ${fmtMin(test.durationMinutes)} · ${summary}</p>
@@ -363,6 +400,11 @@ function renderTest(xpath,data){
   <div class="qlist" id="qlist"></div>`;
   $("#app").innerHTML=html;
   renderQuestions();
+  $("#screenRetroToggle").onchange=event=>{
+    state.test.retroOrder=event.target.checked;
+    $("#screenRetroState").textContent=event.target.checked?"ON":"OFF";
+    renderQuestions();
+  };
   $$("#filters .chip").forEach(b=>b.onclick=()=>{
     state.test.filter=b.dataset.f;
     $$("#filters .chip").forEach(x=>x.classList.toggle("active",x===b));
@@ -372,7 +414,7 @@ function renderTest(xpath,data){
 }
 
 function renderQuestions(){
-  const {merged,filter}=state.test;
+  const {merged,filter,retroOrder}=state.test;
   const list=filter==="all"?merged:merged.filter(q=>q.section===filter);
   const el=$("#qlist");
   el.innerHTML=list.map(q=>{
@@ -380,27 +422,50 @@ function renderQuestions(){
     const answers=q.answers||[];
     const correct=answers.find(a=>a.correct);
     const cls=subClass(q.section);
-    const opts=answers.map(a=>{
-      const lab=a.code?a.code.split("-").pop().toUpperCase():"";
-      return `<div class="opt ${a.correct?'correct':''}"><span class="lab">(${esc(lab)})</span>${inlineImgs(a.body)}</div>`;
+    const opts=answers.map((answer,index)=>{
+      const lab=optionLabel(answer,index);
+      const showAnswer=answer.correct&&!retroOrder;
+      return `<div class="opt ${showAnswer?'correct':''}"><span class="lab">${esc(lab)}</span><div class="option-content">${inlineImgs(answer.body)}</div>${showAnswer?'<span class="opt-mark">✓</span>':""}</div>`;
     }).join("");
-    const exp=correct?.explanation?`<div class="exp"><h4>💡 EXPLANATION</h4>${inlineImgs(correct.explanation)}</div>`:"";
-    return `<div class="q" data-sec="${esc(q.section)}">
-      <div class="qhead">
-        <span class="qnum">Q${idx}.</span>
+    const exp=!retroOrder&&correct?.explanation?`<div class="exp"><h4>DETAILED SOLUTION</h4><div class="exp-content">${inlineImgs(correct.explanation)}</div></div>`:"";
+    return `<article class="q" data-sec="${esc(q.section)}">
+      <header class="qhead">
+        <span class="qnum">Q${String(idx).padStart(2,"0")}</span>
         ${q.section?`<span class="badge ${cls}">${esc(q.section)}</span>`:''}
         ${q.category?`<span class="badge">${esc(q.category)}</span>`:''}
-        ${q.chapter?`<span class="badge">📖 ${esc(q.chapter)}</span>`:''}
+        ${q.chapter?`<span class="badge">${esc(q.chapter)}</span>`:''}
         <span class="badge pos">+${esc(q.pmarks||0)}</span>
-        <span class="badge neg">${esc(q.nmarks||0)}</span>
+        <span class="badge neg">−${esc(q.nmarks||0)}</span>
         <span class="badge code">${esc(q.question_code||"")}</span>
-      </div>
+      </header>
       <div class="qbody">${inlineImgs(q.body)}</div>
       <div class="opts">${opts}</div>
       ${exp}
-    </div>`;
-  }).join("");
+      <div class="question-meta">Section: ${esc(q.section||"—")} · Marks: +${esc(q.pmarks||0)} / −${esc(q.nmarks||0)}${q.chapter?` · ${esc(q.chapter)}`:""}</div>
+    </article>`;
+  }).join("")+(retroOrder?renderScreenAnswerTail(list):"");
   setTimeout(()=>{try{MathJax.typesetPromise([el]);}catch(e){}},200);
+}
+
+function renderScreenAnswerTail(questions){
+  const key=questions.map(question=>{
+    const index=state.test.merged.indexOf(question)+1;
+    return `<div class="key-item"><i>Q${String(index).padStart(2,"0")}</i><b>${esc(answerLabel(question))}</b></div>`;
+  }).join("");
+  const explanations=questions.map(question=>{
+    const correct=(question.answers||[]).find(answer=>answer.correct);
+    if(!correct?.explanation)return"";
+    const index=state.test.merged.indexOf(question)+1;
+    return `<article class="q"><header class="qhead"><span class="qnum">Q${String(index).padStart(2,"0")}</span><span class="badge">${esc(question.section||"Explanation")}</span><span class="badge pos">ANS ${esc(answerLabel(question))}</span></header><div class="exp"><h4>DETAILED SOLUTION</h4><div class="exp-content">${inlineImgs(correct.explanation)}</div></div></article>`;
+  }).join("");
+  return `<section class="screen-retro-tail"><div class="band"><span>ANSWER KEY</span><small>${questions.length} questions</small></div><div class="screen-answer-key">${key}</div><div class="band"><span>DETAILED SOLUTIONS</span><small>${questions.filter(question=>(question.answers||[]).some(answer=>answer.correct&&answer.explanation)).length} available</small></div>${explanations}</section>`;
+}
+
+function optionLabel(answer,index){
+  const suffix=answer.code?answer.code.split("-").pop().toUpperCase():"";
+  if(/^\d+$/.test(suffix))return String.fromCharCode(64+Number(suffix));
+  if(/^[A-J]$/.test(suffix))return suffix;
+  return String.fromCharCode(65+index);
 }
 
 /* ============ PDF THEMES ============ */
@@ -449,17 +514,52 @@ function printCSS(settings){
     .pg .exp img{max-width:100%;border-radius:6px;margin:6px 0;display:block;}
     `;
   }
-  const fs={small:"12px",medium:"14px",large:"16px"}[settings.fontSize]||"14px";
+  const fs={small:"8pt",medium:"9pt",large:"10pt"}[settings.fontSize]||"9pt";
   return `
-  .pg{box-sizing:border-box;margin:0;padding:0;width:100%;background:${PC.bg};color:${PC.textCol};font-family:${PC.fontFam};font-size:${fs};line-height:1.4;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .pg{box-sizing:border-box;margin:0;padding:0;width:100%;background:#f5ebd7;color:#1e1a17;font-family:"Space Mono","Courier New",monospace;font-size:${fs};line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   .pg *{box-sizing:border-box;}
-  .pg .header-box{border:0;border-bottom:3px solid ${PC.headerBg};border-radius:0;overflow:hidden;background:${PC.bg};}
-  .pg .header-top{background:${PC.headerBg};color:${PC.headerText};text-align:center;padding:16px;font-size:2em;font-weight:bold;letter-spacing:1px;}
-  .pg .header-sub{background:${PC.badgeBg};color:${PC.textCol};text-align:center;padding:8px;font-size:.9em;font-weight:bold;border-top:2px solid ${PC.headerBg};}
-  .pg .pixel-art{display:flex;justify-content:space-between;padding:4px 10px;background:${PC.badgeBg};border-bottom:2px solid ${PC.headerBg};}
-  .pg .blk{margin:0 0 ${GAP.retro}px;padding:0;break-inside:avoid;page-break-inside:avoid;}
-  .pg .blk img{max-width:100%;height:auto;}
+  .pg .blk{margin:0 0 3mm;padding:0;break-inside:avoid;page-break-inside:avoid;}
+  .pg .header-box{margin:0 0 4mm;padding:3mm;background:#1e1a17;border-top:1.3mm solid #e0b24a;border-bottom:1.3mm solid #e0b24a;break-inside:avoid;}
+  .pg .pixel-art{display:flex;justify-content:space-between;padding:2mm;background:#27201c;border:.5mm solid #d9a93a;}
+  .pg .header-top{padding:3mm 2mm 1mm;color:#fff;font:700 20pt/1.1 "Pixelify Sans","Courier New",monospace;letter-spacing:.04em;overflow-wrap:anywhere;}
+  .pg .header-sub{padding:1mm 2mm;color:#cfc6b2;font-size:8pt;}
+  .pg .band{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 3mm;padding:2.2mm 4mm;background:#1e1a17;color:#fff;border-left:2mm solid #e0b24a;font:700 11pt "Pixelify Sans","Courier New",monospace;letter-spacing:.06em;text-transform:uppercase;break-after:avoid;}
+  .pg .band small{font:7.5pt "Space Mono","Courier New",monospace;color:#cfc6b2;text-transform:none;letter-spacing:0;}
+  .pg .q{margin:0 0 3mm;border:.5mm solid #1a1613;border-top:1.3mm solid #d9a93a;background:#fffaf0;break-inside:avoid;page-break-inside:avoid;}
+  .pg .qhd{display:flex;align-items:center;gap:2.5mm;padding:2.2mm 3mm;background:#27201c;color:#fff;break-after:avoid;}
+  .pg .qn{padding:.8mm 2.8mm;background:#e0b24a;color:#1e1a17;font:700 10.5pt "Pixelify Sans","Courier New",monospace;}
+  .pg .qs{flex:1;min-width:0;font:8.5pt "Space Mono","Courier New",monospace;overflow-wrap:anywhere;}
+  .pg .tg{padding:.8mm 2.2mm;border:.35mm solid #e0b24a;color:#fff;font:7.5pt "Space Mono","Courier New",monospace;white-space:nowrap;}
+  .pg .tg.red{background:#b3261e;border-color:#b3261e;font-weight:700;}
+  .pg .tg.ans{display:none;}.pg .tg.ans.inline-answer{display:inline-block;}
+  .pg .qb{padding:4mm 4mm 2.5mm;}
+  .pg .qt{margin-bottom:3mm;font-weight:700;font-size:9.6pt;line-height:1.55;overflow-wrap:anywhere;}
+  .pg img{max-width:100%;height:auto;vertical-align:middle;}
   .pg table{max-width:100%;border-collapse:collapse;}
+  .pg .o{list-style:none;padding:0;margin:0;}
+  .pg .o li{display:flex;align-items:stretch;margin:0 0 1.8mm;border:.35mm solid #bdb4a2;background:#f4eddc;break-inside:avoid;page-break-inside:avoid;}
+  .pg .o li>b{display:flex;flex:0 0 8mm;align-items:center;justify-content:center;background:#1a1613;color:#e0b24a;font:700 9pt "Pixelify Sans","Courier New",monospace;}
+  .pg .o li>div{flex:1;min-width:0;padding:1.8mm 3mm;overflow-wrap:anywhere;}
+  .pg .o li p{margin:0;}
+  .pg .cr{display:none;}
+  .pg .o li.inline-correct{background:#d9f0de;border:.6mm solid #2e8b4a;}
+  .pg .o li.inline-correct>b{background:#2e8b4a;color:#fff;}
+  .pg .o li.inline-correct .cr{display:inline-block;}
+  .pg .cr{margin-left:2.5mm;padding:.5mm 2mm;background:#2e8b4a;color:#fff;font:700 7pt "Space Mono","Courier New",monospace;white-space:nowrap;}
+  .pg .ex{margin:3mm 0 2mm;border:.45mm solid #1a1613;border-left:1.3mm solid #d9a93a;background:#fcf1cf;}
+  .pg .exh{padding:1.2mm 3mm;background:#1e1a17;color:#e0b24a;font:700 8pt "Pixelify Sans","Courier New",monospace;letter-spacing:.1em;break-after:avoid;}
+  .pg .exb{padding:2.5mm 3mm;font-size:8.6pt;line-height:1.55;overflow-wrap:anywhere;}
+  .pg .answer-key{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2mm;}
+  .pg .key-item{border:.45mm solid #1a1613;background:#f4eddc;text-align:center;break-inside:avoid;}
+  .pg .key-item i,.pg .key-item b{display:block;}
+  .pg .key-item i{padding:.6mm 0;background:#27201c;color:#e0b24a;font:normal 6.8pt "Space Mono","Courier New",monospace;}
+  .pg .key-item b{padding:1.2mm 0;font:700 10pt "Pixelify Sans","Courier New",monospace;}
+  .pg .question-meta{margin-top:2.5mm;padding-top:1.8mm;border-top:.3mm dotted #b9b09c;font-size:7pt;color:#6b6254;}
+  .pg.premium-off .band,.pg.premium-off .qhd,.pg.premium-off .exh{background:#fffaf0;color:#1e1a17;}
+  .pg.premium-off .header-box{background:#fffaf0;border-color:#1e1a17;}
+  .pg.premium-off .header-top,.pg.premium-off .qs{color:#1e1a17;}
+  .pg.premium-off .o li>b{background:#f4eddc;color:#1e1a17;}
+  .pg.premium-off .pixel-art,.pg.premium-off .exh{border:1px solid #b9b09c;}
   `;
 }
 
@@ -520,18 +620,17 @@ function buildBodyWeb(merged,test,settings){
 
 /* ---- Retro Manuscript body (unchanged look) ---- */
 function buildBodyRetro(merged,test,settings){
-  const {bg,headerBg,headerText,badgeBg,borderCol,textCol,correctCol,fontFam}=PC;
   const inline=settings.order!=="end";
   const iconsSvg=`
     <svg width="100%" height="60" viewBox="0 0 1000 60" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M50,10 Q70,30 50,50 Q30,30 50,10" stroke="#6B1D1D" stroke-width="4" fill="none"/>
-      <path d="M40,15 L60,15 M40,25 L60,25 M40,35 L60,35 M40,45 L60,45" stroke="#6B1D1D" stroke-width="3" fill="none"/>
-      <path d="M250,50 Q250,30 270,20 Q290,30 290,50" fill="#4B7F3D" stroke="#2B1A10" stroke-width="3"/>
-      <path d="M270,50 L270,25" stroke="#2B1A10" stroke-width="3"/>
-      <path d="M330,20 L350,20 L360,50 L320,50 Z" fill="#D4B578" stroke="#2B1A10" stroke-width="3"/>
-      <path d="M850,15 L880,15 L880,50 L850,50 Z" fill="#D4B578" stroke="#2B1A10" stroke-width="3"/>
-      <path d="M865,15 L865,50" stroke="#2B1A10" stroke-width="3"/>
-      <path d="M950,50 L970,50 M960,50 L960,30 L950,15 L940,15 L940,30 Z" fill="#D4B578" stroke="#2B1A10" stroke-width="3"/>
+      <path d="M50,10 Q70,30 50,50 Q30,30 50,10" stroke="#e0b24a" stroke-width="4" fill="none"/>
+      <path d="M40,15 L60,15 M40,25 L60,25 M40,35 L60,35 M40,45 L60,45" stroke="#e0b24a" stroke-width="3" fill="none"/>
+      <path d="M250,50 Q250,30 270,20 Q290,30 290,50" fill="#2e8b4a" stroke="#d9a93a" stroke-width="3"/>
+      <path d="M270,50 L270,25" stroke="#d9a93a" stroke-width="3"/>
+      <path d="M330,20 L350,20 L360,50 L320,50 Z" fill="#e0b24a" stroke="#1e1a17" stroke-width="3"/>
+      <path d="M850,15 L880,15 L880,50 L850,50 Z" fill="#e0b24a" stroke="#1e1a17" stroke-width="3"/>
+      <path d="M865,15 L865,50" stroke="#1e1a17" stroke-width="3"/>
+      <path d="M950,50 L970,50 M960,50 L960,30 L950,15 L940,15 L940,30 Z" fill="#e0b24a" stroke="#1e1a17" stroke-width="3"/>
     </svg>`;
   const noImg=h=>(h||"").replace(/<img[^>]*>/gi,"[image]");
   const body=h=>settings.showImages?inlineImgs(h):noImg(h);
@@ -539,58 +638,37 @@ function buildBodyRetro(merged,test,settings){
   const qHTML=merged.map((q,i)=>{
     const answers=q.answers||[];
     const correctAns=answers.find(a=>a.correct);
-
-    const metaBadges=`
-      <div style="background:${headerBg};color:${headerText};padding:6px 12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-family:${fontFam};font-size:.9em;font-weight:bold;margin:0 0 8px;border:0;border-top:2px solid ${borderCol};border-bottom:2px solid ${borderCol};">
-        <span style="font-size:1.2em;background:${badgeBg};color:${textCol};padding:2px 8px;border-radius:4px;border:1px solid ${borderCol};">Q${i+1}.</span>
-        ${settings.showMeta&&q.section?`<span style="background:${badgeBg};color:${textCol};padding:2px 10px;border-radius:4px;border:1px solid ${borderCol};">${esc(q.section)}</span>`:""}
-        ${settings.showMeta&&q.category?`<span style="font-weight:normal;">${esc(q.category)}</span><span style="opacity:.5;">|</span>`:""}
-        ${settings.showMeta&&q.chapter?`<span>${esc(q.chapter)}</span>`:""}
-        <div style="flex:1"></div>
-        ${settings.showMeta?`<span>+${esc(q.pmarks||0)}</span><span style="opacity:.5;">|</span><span>${esc(q.nmarks||0)}</span>`:""}
-      </div>`;
-
-    const opts=answers.map(a=>{
-      const label=a.code?a.code.split("-").pop().toUpperCase():"";
-      const cardStyle=a.correct&&inline
-        ?`background-color:#e8f5e9;border:2px solid #2e7d32;border-radius:6px;padding:8px 12px;margin:6px 12px 6px 24px;font-family:${fontFam};font-size:1em;display:flex;gap:8px;align-items:baseline;color:#1b5e20;font-weight:600;`
-        :`margin:6px 12px 6px 24px;font-family:${fontFam};font-size:1em;display:flex;gap:8px;align-items:baseline;`;
-      return `
-        <div style="${cardStyle}">
-          <span style="color:${a.correct&&inline?'#1b5e20':headerBg};font-weight:bold;">(${esc(label)})</span>
-          <span>${body(a.body)}</span>
-          ${a.correct&&inline?`<span style="color:${correctCol};font-weight:bold;margin-left:auto;">✔</span>`:""}
-        </div>`;
+    const options=answers.map((answer,index)=>{
+      const label=optionLabel(answer,index);
+      return `<li class="${inline&&answer.correct?"k inline-correct":""}"><b>${esc(label)}</b><div>${body(answer.body)}${inline&&answer.correct?'<span class="cr">✓ CORRECT</span>':""}</div></li>`;
     }).join("");
-
-    const exp=inline&&settings.showExp&&correctAns?.explanation?`
-      <div style="margin:16px 0 0;border:0;border-top:2px solid ${borderCol};border-bottom:2px solid ${borderCol};border-radius:0;overflow:hidden;background:#FFFDF5;">
-        <div style="background:${headerBg};color:${headerText};padding:4px 12px;font-family:${fontFam};font-size:.85em;font-weight:bold;">📖 EXPLANATION</div>
-        <div style="padding:12px;font-family:${fontFam};font-size:.95em;color:${textCol};line-height:1.6;">${body(correctAns.explanation)}</div>
-      </div>`:"";
-
-    return `
-      <div class="blk">
-        ${metaBadges}
-        <div style="font-family:${fontFam};font-size:1.05em;font-weight:bold;color:${textCol};margin:0 0 12px;padding:0 12px;">${body(q.body)}</div>
-        <div>${opts}</div>
-        ${exp}
-      </div>`;
+    const answerTag=`<span class="tg red ans ${inline?"inline-answer":""}">ANS ${esc(answerLabel(q))}</span>`;
+    const explanation=inline&&settings.showExp&&correctAns?.explanation
+      ?`<div class="ex"><div class="exh">DETAILED SOLUTION</div><div class="exb">${body(correctAns.explanation)}</div></div>`:"";
+    const meta=settings.showMeta?`<div class="question-meta">Section: ${esc(q.section||"—")} · Marks: +${esc(q.pmarks||0)} / −${esc(q.nmarks||0)}${q.chapter?` · ${esc(q.chapter)}`:""}</div>`:"";
+    return `<article class="q blk">
+      <header class="qhd"><span class="qn">Q${String(i+1).padStart(2,"0")}</span>
+        ${settings.showMeta&&q.section?`<span class="tg">${esc(q.section)}</span>`:""}
+        <span class="qs">${esc(q.chapter||q.category||test.testName)}</span>
+        ${settings.showMeta?`<span class="tg">+${esc(q.pmarks||0)} / −${esc(q.nmarks||0)}</span>`:""}
+        ${answerTag}
+      </header>
+      <div class="qb"><div class="qt">${body(q.body)}</div><ul class="o">${options}</ul>${explanation}${meta}</div>
+    </article>`;
   }).join("");
 
   const footerDecor=`
-    <div class="blk" style="display:flex;align-items:center;justify-content:center;gap:10px;color:${headerBg};padding:0 12px;">
-      <div style="height:2px;flex:1;background:${borderCol};"></div>
-      <div style="font-size:1.5em;">❖</div>
-      <div style="height:2px;flex:1;background:${borderCol};"></div>
+    <div class="blk band">
+      <span>END OF PAPER</span><small>${merged.length} questions</small>
     </div>`;
 
   return `<style>${printCSS(settings)}</style>
-  <div class="pg">
+  <div class="pg${inline?" inline":""}${settings.premiumRetro?"":" premium-off"}">
     <div class="header-box blk">
       <div class="pixel-art">${iconsSvg}</div>
+      <div class="lab" style="padding:2mm 2mm 0;color:#e0b24a;font-size:7.5pt;letter-spacing:.12em;">ABHYAS AI // QUESTION PAPER</div>
       <div class="header-top">${esc(test.testName)}</div>
-      <div class="header-sub">${merged.length} questions · ${test.maxMarks} marks · Generated ${new Date().toLocaleString()}</div>
+      <div class="header-sub">${merged.length} questions · ${test.maxMarks} marks · ${fmtMin(test.durationMinutes)} · Generated ${new Date().toLocaleString()}</div>
     </div>
     ${qHTML}
     ${buildAnswerTail(merged,settings)}
@@ -599,26 +677,23 @@ function buildBodyRetro(merged,test,settings){
 }
 
 function answerLabel(question){
-  const correct=(question.answers||[]).find(answer=>answer.correct);
-  return correct?.code?correct.code.split("-").pop().toUpperCase():"—";
+  const answers=question.answers||[];
+  const index=answers.findIndex(answer=>answer.correct);
+  return index<0?"—":optionLabel(answers[index],index);
 }
 
 function buildAnswerTail(merged,settings){
   if(settings.order!=="end")return"";
-  const web=themeOf(settings)==="web";
-  const bg=web?"#16213a":PC.headerBg;
-  const text=web?"#fff":PC.headerText;
-  const border=web?"rgba(255,255,255,.15)":PC.borderCol;
-  const key=merged.map((question,index)=>`<span style="display:inline-block;padding:6px 10px;margin:3px;border:1px solid ${border};background:${web?"#0f172a":"#f4eddc"};color:${web?"#e2e8f0":PC.textCol};font-weight:700;">Q${index+1}: ${esc(answerLabel(question))}</span>`).join("");
+  const key=merged.map((question,index)=>`<div class="key-item"><i>Q${String(index+1).padStart(2,"0")}</i><b>${esc(answerLabel(question))}</b></div>`).join("");
   const explanations=settings.showExp?merged.map((question,index)=>{
     const correct=(question.answers||[]).find(answer=>answer.correct);
     if(!correct?.explanation)return"";
     const explanation=settings.showImages?inlineImgs(correct.explanation):(correct.explanation||"").replace(/<img[^>]*>/gi,"[image]");
-    return `<div class="blk" style="padding:12px;border:1px solid ${border};background:${web?"#0f172a":"#fffaf0"};color:${web?"#e2e8f0":PC.textCol};"><strong>Q${index+1} · ${esc(answerLabel(question))}</strong><div style="margin-top:8px;line-height:1.55;">${explanation}</div></div>`;
+    return `<article class="q blk"><header class="qhd"><span class="qn">Q${String(index+1).padStart(2,"0")}</span><span class="qs">${esc(question.chapter||question.section||"Explanation")}</span><span class="tg red">ANS ${esc(answerLabel(question))}</span></header><div class="qb"><div class="ex"><div class="exh">DETAILED SOLUTION</div><div class="exb">${explanation}</div></div></div></article>`;
   }).join(""):"";
-  const keyTitle=`<div style="padding:10px 12px;margin-bottom:8px;background:${bg};color:${text};font-weight:800;">ANSWER KEY</div>`;
-  const explainTitle=settings.showExp?`<div style="padding:10px 12px;margin:14px 0 8px;background:${bg};color:${text};font-weight:800;">DETAILED EXPLANATIONS</div>`:"";
-  return `<div class="blk">${keyTitle}<div>${key}</div>${explainTitle}${explanations}</div>`;
+  const keyTitle=`<div class="band blk"><span>ANSWER KEY</span><small>${merged.length} questions</small></div>`;
+  const explainTitle=settings.showExp?`<div class="band blk"><span>DETAILED SOLUTIONS</span><small>${merged.filter(question=>(question.answers||[]).some(answer=>answer.correct&&answer.explanation)).length} available</small></div>`:"";
+  return `<section class="blk">${keyTitle}<div class="answer-key">${key}</div></section>${explainTitle}${explanations}`;
 }
 
 function buildBody(merged,test,settings){
@@ -639,12 +714,14 @@ function buildPrintHTML(merged,test,settings){
 /* ============ FULL-PAGE PDF PREVIEW ============ */
 function openPdfPreview(){
   const {merged,test}=state.test;
-  const settings={...state.pdfSettings,paper:"letter",theme:"retro",order:"end"};
+  const settings={...state.pdfSettings,paper:"letter",theme:"retro",order:"end",showExp:true,premiumRetro:true};
   $("#app").innerHTML=`<div class="pdf-preview">
     <div class="pdf-preview-toolbar">
       <button class="btn ghost" id="previewBack">← Questions</button>
       <h2>🖨 ${esc(test.testName)} · ${merged.length} questions · US Letter · edge-to-edge</h2>
-      <label class="order-toggle"><input id="retroOrder" type="checkbox" checked> Retro order: answer key + explanations at end</label>
+      <label class="preview-toggle" title="Include explanations"><input id="pdfShowExp" type="checkbox" checked aria-label="Show explanations">EXP</label>
+      <label class="preview-toggle" title="Put the answer key and explanations after all questions"><input id="pdfAnswersEnd" type="checkbox" checked aria-label="Put answers at the end">ANS END</label>
+      <label class="preview-toggle" title="Use the premium pixel-retro style"><input id="pdfPremiumRetro" type="checkbox" checked aria-label="Premium retro style">RETRO</label>
       <button class="btn" id="downloadPdf">⬇ Download PDF</button>
       <button class="btn green" id="printPdf">Print / Save PDF</button>
     </div>
@@ -652,10 +729,12 @@ function openPdfPreview(){
   </div>`;
   const frame=$("#pdfPreviewFrame");
   const refresh=()=>{
-    settings.order=$("#retroOrder").checked?"end":"inline";
+    settings.showExp=$("#pdfShowExp").checked;
+    settings.order=$("#pdfAnswersEnd").checked?"end":"inline";
+    settings.premiumRetro=$("#pdfPremiumRetro").checked;
     frame.srcdoc=buildPrintHTML(merged,test,settings);
   };
-  $("#retroOrder").onchange=refresh;
+  ["#pdfShowExp","#pdfAnswersEnd","#pdfPremiumRetro"].forEach(selector=>$(selector).onchange=refresh);
   $("#previewBack").onclick=()=>renderTest(state.test.xpath,state.test.data);
   $("#printPdf").onclick=()=>{frame.contentWindow.focus();frame.contentWindow.print();};
   $("#downloadPdf").onclick=async event=>{
@@ -742,7 +821,7 @@ async function generatePdfBlob(merged,test,settings,download,onProgress){
         }
       }else{
         const pageDiv=document.createElement("div");
-        pageDiv.className="pg"+(th==="web"?" web":"");
+        pageDiv.className=root.className;
         pageDiv.style.cssText=`position:fixed;left:-10000px;top:0;width:${W}px;height:${PH}px;padding:${padY}px ${padX}px;overflow:hidden;background:${bgc};`;
         document.body.appendChild(pageDiv);
         pg.blocks.forEach(b=>pageDiv.appendChild(b));

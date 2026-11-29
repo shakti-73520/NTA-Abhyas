@@ -235,6 +235,8 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .exam-screen{overflow:hidden;border:2px solid #1e1a17;border-top:6px solid #e0b24a;background:#f5ebd7;box-shadow:4px 4px #dcc58f;color:#1e1a17}
 .exam-top{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px;background:#1e1a17;border-bottom:4px solid #e0b24a;color:#fff}
 .exam-top h2{flex:1;min-width:180px;font:700 18px "Pixelify Sans","Courier New",monospace;overflow-wrap:anywhere}
+.exam-fullscreen-btn{white-space:nowrap}
+.exam-fullscreen-btn svg{width:16px;height:16px;flex:none}
 .exam-timer{padding:7px 10px;background:#27201c;border:2px solid #e0b24a;color:#e0b24a;font:700 16px "Space Mono","Courier New",monospace}
 .exam-timer.warning{color:#fff;background:#b3261e;border-color:#fff;animation:exam-pulse 1s infinite alternate}
 .exam-screen:fullscreen,.exam-screen.fullscreen-fallback{overflow:auto;min-height:100vh;background:#f5ebd7}
@@ -282,13 +284,27 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .exam-result-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}
 .exam-result-metrics div{padding:10px;background:#f4eddc;border:2px solid #1e1a17;text-align:center;font-size:10px}
 .exam-result-metrics b{display:block;font:700 20px "Pixelify Sans","Courier New",monospace}
-.exam-review-card{margin:12px 0;border:2px solid #1e1a17;border-top:5px solid #d9a93a;background:#fffaf0;break-inside:avoid}
-.exam-review-card h4{padding:7px 10px;background:#27201c;color:#fff;font:700 12px "Pixelify Sans","Courier New",monospace}
-.exam-review-body{padding:10px;font-size:13px;line-height:1.55}
-.exam-review-choice{padding:6px;margin:5px 0;background:#f4eddc;border-left:3px solid #bdb4a2}
-.exam-review-choice.correct{background:#d9f0de;border-color:#2e8b4a}
-.exam-review-choice.wrong{background:#f8dfd8;border-color:#b3261e}
-.exam-explanation{margin-top:8px;padding:9px;background:#fcf1cf;border-left:4px solid #d9a93a}
+.exam-review-card{margin:0 0 12px;border:2px solid #1e1a17;border-top:5px solid #d9a93a;background:#fffaf0;box-shadow:3px 3px 0 #dcc58f;break-inside:avoid}
+.exam-review-card .qhd{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 10px;background:#27201c;color:#fff;border-bottom:2px solid #1e1a17}
+.exam-review-card .qn{padding:4px 8px;background:#e0b24a;color:#1e1a17;font:700 14px "Pixelify Sans","Courier New",monospace}
+.exam-review-card .qs{flex:1;min-width:0;overflow-wrap:anywhere}
+.exam-review-card .tg{padding:3px 6px;border:1px solid #e0b24a;font-size:10px}
+.exam-review-card .tg.red{background:#b3261e;color:#fff}
+.exam-review-body{padding:12px 14px 10px}
+.exam-directive{margin-bottom:10px;padding:8px 10px;background:#fcf1cf;border-left:4px solid #d9a93a}
+.exam-review-question{margin-bottom:10px;font-size:14px;font-weight:700;line-height:1.55;overflow-wrap:anywhere}
+.exam-review-options{list-style:none;padding:0;margin:0}
+.exam-review-choice{display:flex;align-items:stretch;margin:0 0 7px;border:1px solid #bdb4a2;background:#f4eddc;font:13px/1.45 "Space Mono","Courier New",monospace;break-inside:avoid}
+.exam-review-choice>b{display:grid;place-items:center;flex:0 0 34px;background:#1e1a17;color:#e0b24a;font:700 13px "Pixelify Sans","Courier New",monospace}
+.exam-review-choice>span{flex:1;min-width:0;padding:8px 10px;overflow-wrap:anywhere}
+.exam-review-choice.correct{background:#d9f0de;border:2px solid #2e8b4a}
+.exam-review-choice.correct>b{background:#2e8b4a;color:#fff}
+.exam-review-choice.wrong{background:#f8dfd8;border:2px solid #b3261e}
+.exam-review-choice.wrong>b{background:#b3261e;color:#fff}
+.exam-review-choice .cr{margin-left:8px;padding:2px 6px;background:#2e8b4a;color:#fff;font-size:10px;font-weight:bold;white-space:nowrap}
+.exam-review-explanation{margin:0 0 12px;border:1px solid #1e1a17;border-left:4px solid #d9a93a;background:#fcf1cf}
+.exam-review-explanation h4{padding:5px 9px;background:#1e1a17;color:#e0b24a;font:700 14px "Pixelify Sans","Courier New",monospace}
+.exam-review-explanation>div{padding:9px 11px;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
 .exam-analysis{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin:12px 0}
 .exam-analysis section{padding:9px;background:#f4eddc;border:2px solid #1e1a17}
 .exam-analysis h4{margin-bottom:6px;font:700 12px "Pixelify Sans","Courier New",monospace}
@@ -716,7 +732,7 @@ function renderCbtWorkspace(){
   const sectionTabs=`<button type="button" class="${cbt.section==="all"?"active":""}" data-exam-section="all">All (${cbt.merged.length})</button>`+sections.map(section=>`<button type="button" class="${cbt.section===section?"active":""}" data-exam-section="${esc(section)}">${esc(section)} (${cbt.merged.filter(item=>(item.section||"General")===section).length})</button>`).join("");
   const grid=visible.map(index=>`<button type="button" data-exam-goto="${index}" class="${cbtQuestionStatus(index)} ${index===cbt.index?"current":""}" title="Question ${index+1} · ${cbtQuestionStatus(index).replace("-"," ")}">${String(index+1).padStart(2,"0")}</button>`).join("");
   $("#app").innerHTML=`<main class="exam-screen" id="examScreen">
-    <header class="exam-top"><h2>▣ ${esc(cbt.test.testName)} · Q${cbt.index+1}/${cbt.merged.length}</h2><button class="btn ghost exam-no-print" data-exam-action="fullscreen" title="Toggle fullscreen">⛶</button>${timer}<button class="btn green exam-no-print" data-exam-action="submit">Submit test</button><button class="btn ghost exam-no-print" data-exam-action="exit">Exit</button></header>
+    <header class="exam-top"><h2>▣ ${esc(cbt.test.testName)} · Q${cbt.index+1}/${cbt.merged.length}</h2><button class="btn ghost exam-fullscreen-btn exam-no-print" data-exam-action="fullscreen" aria-label="Toggle fullscreen" title="Toggle fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg><span>Fullscreen</span></button>${timer}<button class="btn green exam-no-print" data-exam-action="submit">Submit test</button><button class="btn ghost exam-no-print" data-exam-action="exit">Exit</button></header>
     <div class="exam-progress"><i style="width:${Math.round(answered/Math.max(1,cbt.merged.length)*100)}%"></i></div>
     <div class="exam-layout"><section class="exam-question-panel">
       <nav class="exam-section-tabs">${sectionTabs}</nav>
@@ -797,13 +813,22 @@ function advanceCbt(){if(state.cbt?.index<state.cbt.merged.length-1)goCbtQuestio
 function goCbtQuestion(index){
   const cbt=state.cbt;
   if(!cbt||index<0||index>=cbt.merged.length)return;
+  captureCbtAnswer();
   accountCbtTime();cbt.index=index;cbt.visited.add(index);cbt.message="";
   saveCbtDraft();
   renderCbtWorkspace();
 }
 
+function captureCbtAnswer(){
+  const cbt=state.cbt;if(!cbt)return;
+  const choice=$("#app").querySelector(".exam-option.selected");
+  if(choice)cbt.answers[cbt.index]=Number(choice.dataset.examChoice);
+}
+
 function openCbtSubmit(){
   if(!state.cbt||state.cbt.submitted)return;
+  captureCbtAnswer();
+  saveCbtDraft();
   state.cbt.modal="submit";renderCbtWorkspace();
 }
 
@@ -864,10 +889,11 @@ function renderCbtResults(){
     const selected=cbt.answers[index],answer=question.answers?.find(option=>option.correct);
     const choices=(question.answers||[]).map((option,optionIndex)=>{
       const correct=Boolean(option.correct),chosen=selected===optionIndex;
-      return`<div class="exam-review-choice ${correct?"correct":chosen?"wrong":""}"><b>${esc(optionLabel(option,optionIndex))}.</b> ${inlineImgs(option.body)}${correct?" · Correct":chosen?" · Your answer":""}</div>`;
+      return`<li class="exam-review-choice ${correct?"correct":chosen?"wrong":""}"><b>${esc(optionLabel(option,optionIndex))}</b><span>${inlineImgs(option.body)}${correct?'<span class="cr">✓ CORRECT</span>':chosen?'<span class="cr" style="background:#b3261e">✕ YOUR ANSWER</span>':""}</span></li>`;
     }).join("");
     const status=selected===null?"UNANSWERED":question.answers?.[selected]?.correct?"CORRECT":"INCORRECT";
-    return`<article class="exam-review-card"><h4>Q${String(index+1).padStart(2,"0")} · ${esc(status)} · ${esc(question.section||"General")} · ${cbt.times[index]} sec</h4><div class="exam-review-body"><div>${inlineImgs(question.body)}</div>${choices}${answer?.explanation?`<div class="exam-explanation"><b>DETAILED SOLUTION</b><div>${inlineImgs(answer.explanation)}</div></div>`:""}</div></article>`;
+    const directive=question.directive?`<div class="exam-directive">${inlineImgs(question.directive)}</div>`:"";
+    return`<article class="exam-review-card"><header class="qhd"><span class="qn">Q${String(index+1).padStart(2,"0")}</span><span class="qs">${esc(question.section||"General")} › ${esc(cbt.test.testName)}</span><span class="tg red">${esc(status)}</span>${cbt.marked.has(index)?'<span class="tg">REVIEW</span>':""}<span class="tg">+${esc(question.pmarks||0)} / −${esc(question.nmarks||0)}</span></header><div class="exam-review-body">${directive}<div class="exam-review-question">${inlineImgs(question.body)}</div><ul class="exam-review-options">${choices}</ul>${answer?.explanation?`<section class="exam-review-explanation"><h4>▶ DETAILED SOLUTION</h4><div>${inlineImgs(answer.explanation)}</div></section>`:""}</div></article>`;
   }).join("");
   $("#app").innerHTML=`<main class="exam-screen">
     <header class="exam-top"><h2>CBT RESULT · ${esc(cbt.test.testName)}</h2><span class="cbt-muted">${cbt.expired?"TIME EXPIRED":"TEST SUBMITTED"}</span><button class="btn ghost exam-no-print" data-exam-action="print">▤ Print / Save PDF</button><button class="btn green exam-no-print" data-exam-action="back">Back to tests</button></header>
@@ -891,6 +917,7 @@ function renderCbtResults(){
 function submitCbt(expired){
   const cbt=state.cbt;
   if(!cbt||cbt.submitted)return;
+  captureCbtAnswer();
   accountCbtTime();
   cbt.submitted=true;cbt.expired=expired;cbt.phase="done";
   if(cbt.timer)clearInterval(cbt.timer);

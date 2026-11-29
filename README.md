@@ -141,8 +141,7 @@ PYQ Studio needs valid request headers from an authorized Bewise account; the NT
 2. Select **Login** and paste your own current Bewise headers as a JSON object. The object must include `Authorization`; include `User-ID` and other required headers if your account's requests use them. For example:
 
    ```javascript
-   (() => {
-  const API = 'https://bewiseeduplusprivatelimitedapi.akamai.net.in/';
+   (() => {const API = 'https://bewiseeduplusprivatelimitedapi.akamai.net.in/';
   let done = false;
   const oo = XMLHttpRequest.prototype.open, oh = XMLHttpRequest.prototype.setRequestHeader, os = XMLHttpRequest.prototype.send;
   XMLHttpRequest.prototype.open = function (m, u) { this.__a = String(u).startsWith(API); this.__h = {}; return oo.apply(this, arguments); };

@@ -10,9 +10,11 @@ function b64uDecode(s) {
 }
 
 export default async function handler(req, res) {
-  // 1. Get Environment Variables
-  const token = (process.env.NTA_TOKEN || "").replace(/^["']|["']$/g, "").trim();
-  const ecdhJwkStr = process.env.ECDH_KEY_JWK || "";
+  // 1. Get Environment Variables (or client-provided headers)
+  const headerToken = typeof req.headers?.["x-nta-token"] === "string" ? req.headers["x-nta-token"] : "";
+  const headerEcdh = typeof req.headers?.["x-ecdh-key-jwk"] === "string" ? req.headers["x-ecdh-key-jwk"] : "";
+  const token = (headerToken || process.env.NTA_TOKEN || "").replace(/^["']|["']$/g, "").trim();
+  const ecdhJwkStr = (headerEcdh || process.env.ECDH_KEY_JWK || "").trim();
 
   if (!token) return res.status(500).json({ error: "NTA_TOKEN not set in Vercel" });
   if (!ecdhJwkStr) return res.status(500).json({ error: "ECDH_KEY_JWK not set in Vercel" });

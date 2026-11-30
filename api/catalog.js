@@ -1,5 +1,6 @@
 export default async function handler(req, res) {
-  const token = (process.env.NTA_TOKEN || "").replace(/^["']|["']$/g, "").trim();
+  const headerToken = typeof req.headers?.["x-nta-token"] === "string" ? req.headers["x-nta-token"] : "";
+  const token = (headerToken || process.env.NTA_TOKEN || "").replace(/^["']|["']$/g, "").trim();
   if (!token) {
     return res.status(500).json({ error: "NTA_TOKEN environment variable not set" });
   }

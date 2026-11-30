@@ -359,6 +359,60 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
   .qlist .qbody.has-x-overflow::after,.qlist .option-content.has-x-overflow::after,.qlist .exp-content.has-x-overflow::after,.exam-question-body.has-x-overflow::after,.exam-directive.has-x-overflow::after,.exam-option span.has-x-overflow::after,.exam-review-question.has-x-overflow::after,.exam-review-choice>span.has-x-overflow::after,.exam-review-explanation>div.has-x-overflow::after,.rich-table-scroll.has-x-overflow::after{display:none!important;content:none!important}
 }
 @media(max-width:700px){.topbar{flex-direction:column;align-items:stretch}.module-tabs{margin:0;justify-content:center}.module-tab{flex:1}}
+/* Credential Vault & Pixel Retro WebView */
+.keys-btn{font:700 11px "Space Mono","Courier New",monospace;text-transform:uppercase;letter-spacing:.04em;padding:8px 11px;border:2px solid #e0b24a;background:#27201c;color:#e0b24a;cursor:pointer;box-shadow:3px 3px 0 #000;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.keys-btn.ready{border-color:#2e8b4a;color:#a7f3d0}
+.keys-btn.missing{border-color:#e0b24a;color:#e0b24a;animation:exam-pulse 1.4s infinite alternate}
+.keys-btn:hover,.keys-btn:focus-visible{background:#e0b24a;color:#1e1a17}
+.vault-overlay{position:fixed;inset:0;z-index:1800;background:rgba(30,26,23,.88);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
+.vault-window{width:min(920px,100%);max-height:94vh;display:flex;flex-direction:column;background:#f5ebd7;border:3px solid #1e1a17;border-top:6px solid #e0b24a;box-shadow:8px 8px 0 #000;color:#1e1a17;overflow:hidden}
+.vault-titlebar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#1e1a17;color:#fff;border-bottom:3px solid #e0b24a;flex-wrap:wrap}
+.vault-dots{display:inline-flex;gap:5px;align-items:center}
+.vault-dots i{display:block;width:10px;height:10px;border:1px solid #000}
+.vault-dots i:nth-child(1){background:#b3261e}.vault-dots i:nth-child(2){background:#e0b24a}.vault-dots i:nth-child(3){background:#2e8b4a}
+.vault-titlebar h2{flex:1;min-width:180px;font:700 18px "Pixelify Sans","Courier New",monospace;letter-spacing:.04em;text-transform:uppercase;color:#fff}
+.vault-pill{padding:4px 8px;border:2px solid #e0b24a;background:#27201c;color:#e0b24a;font:700 10px "Space Mono","Courier New",monospace;text-transform:uppercase;white-space:nowrap}
+.vault-pill.ok{border-color:#2e8b4a;background:#2e8b4a;color:#fff}
+.vault-pill.bad{border-color:#b3261e;background:#b3261e;color:#fff}
+.vault-body{flex:1;overflow-y:auto;padding:16px}
+.vault-meter{margin-bottom:14px;padding:10px 12px;background:#fffaf0;border:2px solid #1e1a17;box-shadow:3px 3px 0 #dcc58f}
+.vault-meter-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:700;margin-bottom:7px;flex-wrap:wrap}
+.vault-meter-bar{height:10px;background:#dcc58f;border:2px solid #1e1a17}
+.vault-meter-fill{height:100%;background:#2e8b4a;transition:width .25s}
+.vault-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px}
+.vault-card{display:flex;flex-direction:column;gap:10px;padding:14px;background:#fffaf0;border:2px solid #1e1a17;border-top:5px solid #e0b24a;box-shadow:4px 4px 0 #dcc58f}
+.vault-card.ready{border-top-color:#2e8b4a}
+.vault-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vault-card-num{font:700 11px "Space Mono","Courier New",monospace;color:#6b6254}
+.vault-card h3{font:700 19px "Pixelify Sans","Courier New",monospace;color:#1e1a17}
+.vault-card p{font-size:11px;line-height:1.5;color:#6b6254;flex:1}
+.vault-card-meta{padding:7px 8px;background:#f4eddc;border:1px solid #bdb4a2;font-size:10px;color:#1e1a17;word-break:break-all}
+.vault-card-actions{display:flex;gap:8px;flex-wrap:wrap}
+.vault-btn{flex:1;padding:10px 12px;border:2px solid #1e1a17;background:#e0b24a;color:#1e1a17;font:700 11px "Space Mono","Courier New",monospace;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;box-shadow:3px 3px 0 #1e1a17;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.vault-btn:hover,.vault-btn:focus-visible{filter:brightness(1.04);outline:2px solid #1e1a17;outline-offset:2px}
+.vault-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1e1a17}
+.vault-btn.dark{background:#27201c;color:#e0b24a;border-color:#1e1a17}
+.vault-btn.green{background:#2e8b4a;color:#fff}
+.vault-btn.ghost{background:#f4eddc;color:#1e1a17;flex:0 0 auto}
+.vault-btn.danger{background:#f8dfd8;color:#b3261e;flex:0 0 auto}
+.vault-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:#1e1a17;border-top:3px solid #e0b24a;color:#f5ebd7;flex-wrap:wrap;font-size:11px}
+/* Pixel Retro WebView Sub-Window */
+.wv-chrome{border:2px solid #1e1a17;background:#fffaf0;box-shadow:4px 4px 0 #dcc58f;overflow:hidden}
+.wv-toolbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#27201c;border-bottom:2px solid #1e1a17;flex-wrap:wrap}
+.wv-addr{flex:1;min-width:190px;padding:6px 9px;background:#1e1a17;border:2px solid #e0b24a;color:#e0b24a;font:700 11px "Space Mono","Courier New",monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wv-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));border-bottom:2px solid #1e1a17;background:#f4eddc}
+.wv-step{padding:7px 9px;font-size:10px;font-weight:700;border-right:1px solid #bdb4a2;color:#6b6254}
+.wv-step.active{background:#fcf1cf;color:#1e1a17}
+.wv-step.done{background:#d9f0de;color:#1f6f3a}
+.wv-pane{padding:14px;display:flex;flex-direction:column;gap:12px}
+.wv-terminal{padding:10px 12px;background:#1e1a17;border:2px solid #1e1a17;color:#a7f3d0;font:11px/1.55 "Space Mono","Courier New",monospace;max-height:135px;overflow-y:auto}
+.wv-terminal .warn{color:#e0b24a}.wv-terminal .err{color:#fca5a5}
+.wv-script-box{padding:10px;background:#f4eddc;border:2px solid #1e1a17}
+.wv-script-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;font-size:11px;font-weight:700}
+.wv-code{width:100%;height:78px;padding:8px;background:#1e1a17;color:#f5ebd7;border:2px solid #1e1a17;font:11px/1.4 "Space Mono","Courier New",monospace;resize:vertical}
+.wv-input{width:100%;height:84px;padding:9px;background:#fffaf0;color:#1e1a17;border:2px solid #1e1a17;box-shadow:inset 3px 3px 0 #f4eddc;font:12px/1.45 "Space Mono","Courier New",monospace;resize:vertical}
+.wv-bookmarklet{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;background:#27201c;color:#e0b24a;border:2px dashed #e0b24a;font:700 10px "Space Mono","Courier New",monospace;text-decoration:none;cursor:grab}
+@media(max-width:600px){.vault-grid{grid-template-columns:1fr}.wv-step{border-right:0;border-bottom:1px solid #bdb4a2}}
 </style>
 </head>
 <body>
@@ -367,6 +421,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
   <div class="module-tabs" role="tablist" aria-label="App">
     <button class="module-tab active" type="button" data-module="abhyas">Abhyas AI</button>
     <button class="module-tab" type="button" data-module="pyq">PYQ</button>
+    <button class="keys-btn" type="button" id="keysBtn" title="Manage NTA Token, ECDH Key &amp; PYQ Login">🔑 KEYS 0/3</button>
   </div>
   <div class="searchbar">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
@@ -413,15 +468,26 @@ function inlineImgs(html){
   return box.innerHTML;
 }
 
+function ntaHeaders(){
+  const headers={};
+  const token=cleanNtaToken(localStorage.getItem("ntaToken")||"");
+  const ecdh=localStorage.getItem("ntaEcdhKeyJwk")||"";
+  if(token)headers["x-nta-token"]=token;
+  if(ecdh)headers["x-ecdh-key-jwk"]=ecdh;
+  return headers;
+}
+
 async function loadCatalog(){
+  $("#app").innerHTML=`<div class="loading"><div class="spinner"></div>Loading catalog…</div>`;
   try{
-    const r=await fetch("/api/catalog");
+    const r=await fetch("/api/catalog",{headers:ntaHeaders()});
     const d=await r.json();
     if(d.error||!d.tests)throw new Error(d.error||d.detail||"catalog failed");
     state.catalog=d.tests;
     renderCatalog();
   }catch(e){
-    $("#app").innerHTML=`<div class="loading" style="color:var(--red)">❌ ${esc(e.message)}</div>`;
+    $("#app").innerHTML=`<div class="loading" style="color:var(--red)">❌ ${esc(e.message)}<div style="margin-top:14px;"><button class="btn" id="openVaultFromErr">🔑 Open Credential Vault</button></div></div>`;
+    $("#openVaultFromErr")?.addEventListener("click",()=>openVaultModal({isInitialGate:false}));
   }
 }
 
@@ -503,7 +569,7 @@ async function openTest(xpath,cbtMode=false){
   state.cbt=null;
   $("#app").innerHTML=`<div class="loading"><div class="spinner"></div>🔐 Decrypting test…</div>`;
   try{
-    const r=await fetch("/api/test?xpath="+encodeURIComponent(xpath));
+    const r=await fetch("/api/test?xpath="+encodeURIComponent(xpath),{headers:ntaHeaders()});
     const data=await r.json();
     if(data.error)throw new Error(data.error+(data.detail?": "+data.detail:""));
     if(cbtMode)renderCbt(xpath,data);
@@ -517,7 +583,7 @@ async function openTest(xpath,cbtMode=false){
 async function printCatalogTest(xpath,button){
   button.disabled=true;
   try{
-    const response=await fetch("/api/test?xpath="+encodeURIComponent(xpath));
+    const response=await fetch("/api/test?xpath="+encodeURIComponent(xpath),{headers:ntaHeaders()});
     const data=await response.json();
     if(!response.ok||data.error)throw new Error(data.error?`${data.error}${data.detail?": "+data.detail:""}`:`Request failed (${response.status})`);
     const merged=mergeTest(data);
@@ -1507,7 +1573,7 @@ function openZipModal(){
       try{
         setProgress(`Decrypting: ${test.testName}`);
         addLog(`⏳ ${test.testName}`,"info");
-        const r=await fetch("/api/test?xpath="+encodeURIComponent(test.xpath));
+        const r=await fetch("/api/test?xpath="+encodeURIComponent(test.xpath),{headers:ntaHeaders()});
         const data=await r.json();
         if(data.error)throw new Error(data.error);
         const merged=mergeTest(data);
@@ -1530,7 +1596,7 @@ function openZipModal(){
         try{
           setProgress(`Decrypting: ${subject} · ${test.testName}`);
           addLog(`⏳ ${subject} · ${test.testName}`,"info");
-          const r=await fetch("/api/test?xpath="+encodeURIComponent(test.xpath));
+          const r=await fetch("/api/test?xpath="+encodeURIComponent(test.xpath),{headers:ntaHeaders()});
           const data=await r.json();
           if(data.error)throw new Error(data.error);
           const merged=mergeTest(data);
@@ -1565,6 +1631,491 @@ function openZipModal(){
   };
 }
 
+const serverCreds={serverNtaToken:false,serverEcdhKey:false};
+let vaultState={overlay:null,isInitialGate:false,activeKind:null,popupWin:null,autoLaunched:false};
+
+function cleanNtaToken(raw){
+  return String(raw??"").trim().replace(/^["']|["']$/g,"").replace(/^Bearer\s+/i,"").trim();
+}
+function isValidNtaToken(raw){
+  const t=cleanNtaToken(raw);
+  return t.length>=20&&!/\s/.test(t);
+}
+function parseEcdhJwk(raw){
+  try{
+    const s=String(raw??"").trim();
+    if(!s)return null;
+    const obj=typeof raw==="object"&&raw?raw:JSON.parse(s);
+    if(obj&&obj.crv==="P-256"&&typeof obj.d==="string"&&typeof obj.x==="string"&&typeof obj.y==="string")return obj;
+  }catch{}
+  return null;
+}
+function parsePyqHeaders(raw){
+  try{
+    const obj=typeof raw==="object"&&raw&&!Array.isArray(raw)?raw:JSON.parse(String(raw??"").trim());
+    if(!obj||typeof obj!=="object"||Array.isArray(obj))return null;
+    const authKey=Object.keys(obj).find(k=>k.toLowerCase()==="authorization");
+    if(!authKey||typeof obj[authKey]!=="string"||!obj[authKey].trim())return null;
+    return obj;
+  }catch{}
+  return null;
+}
+function getCredentialStatus(){
+  const localNta=isValidNtaToken(localStorage.getItem("ntaToken")||"");
+  const localEcdh=Boolean(parseEcdhJwk(localStorage.getItem("ntaEcdhKeyJwk")||""));
+  const localPyq=Boolean(parsePyqHeaders(localStorage.getItem("pyqStudioHeaders")||""));
+  const nta=serverCreds.serverNtaToken||localNta;
+  const ecdh=serverCreds.serverEcdhKey||localEcdh;
+  const pyq=localPyq;
+  const count=[nta,ecdh,pyq].filter(Boolean).length;
+  return{nta,ecdh,pyq,localNta,localEcdh,localPyq,count,allReady:count===3};
+}
+function updateKeysBadge(){
+  const st=getCredentialStatus();
+  const btn=$("#keysBtn");
+  if(!btn)return;
+  btn.textContent=`🔑 KEYS ${st.count}/3`;
+  btn.classList.toggle("ready",st.allReady);
+  btn.classList.toggle("missing",!st.allReady);
+}
+function refreshPyqFrame(){
+  const frame=$("#pyqFrame");
+  try{frame?.contentWindow?.postMessage({type:"PYQ_REFRESH_AUTH"},location.origin);}catch{}
+}
+
+const CRED_SPECS={
+  nta:{
+    num:"01",
+    title:"NTA Token",
+    subtitle:"Log in on abhyas.nta.gov.in and auto-capture accessToken@nta",
+    url:"https://abhyas.nta.gov.in",
+    addr:"https://abhyas.nta.gov.in",
+    winName:"ntaAbhyasLogin",
+    placeholder:'Paste NTA token (eyJhbGci...) or run the auto-capture script',
+    script:(()=>{
+      return `(() => {\n  const t = (localStorage.getItem("accessToken@nta") || "").replace(/^"+|"+$/g, "").trim();\n  if (!t) { alert("Please log in to NTA Abhyas first, then run again!"); return; }\n  if (window.opener) { try { window.opener.postMessage({ type: "NTA_TOKEN_CAPTURE", token: t }, "*"); } catch {} }\n  try { navigator.clipboard.writeText(t); } catch {}\n  const d = document.createElement("div");\n  d.style.cssText = "position:fixed;bottom:16px;right:16px;z-index:2147483647;background:#1e1a17;color:#e0b24a;border:3px solid #e0b24a;padding:12px 16px;font:700 12px monospace;box-shadow:4px 4px 0 #000";\n  d.textContent = "✓ NTA Token captured & sent to Abhyas AI!";\n  document.body.appendChild(d);\n  setTimeout(() => d.remove(), 4000);\n})();`;
+    })(),
+    bookmarkletLabel:"⚡ NTA Capture"
+  },
+  ecdh:{
+    num:"02",
+    title:"ECDH Key (P-256)",
+    subtitle:"Auto-generate a P-256 private JWK via Web Crypto API (per README)",
+    url:"crypto://subtle/ecdh-p256",
+    addr:"crypto://subtle/ecdh-p256",
+    placeholder:'{"crv":"P-256","d":"...","x":"...","y":"..."}',
+    script:`(async () => {\n  const keyPair = await crypto.subtle.generateKey(\n    { name: "ECDH", namedCurve: "P-256" },\n    true,\n    ["deriveBits"]\n  );\n  const privateKey = await crypto.subtle.exportKey("jwk", keyPair.privateKey);\n  console.log(JSON.stringify(privateKey));\n})();`
+  },
+  pyq:{
+    num:"03",
+    title:"PYQ Login Header",
+    subtitle:"Log in on app.bewiseclasses.com & tap any folder/test to capture headers",
+    url:"https://app.bewiseclasses.com",
+    addr:"https://app.bewiseclasses.com",
+    winName:"bewisePyqLogin",
+    placeholder:'{"Authorization":"...","User-ID":"..."}',
+    script:`(() => {\n  const API = 'https://bewiseeduplusprivatelimitedapi.akamai.net.in/';\n  let done = false;\n  const emit = (raw) => {\n    if (done) return;\n    done = true;\n    const h = { ...raw }; delete h['Content-Type']; delete h['content-type'];\n    const j = JSON.stringify(h);\n    if (window.opener) { try { window.opener.postMessage({ type: "PYQ_HEADER_CAPTURE", headers: h }, "*"); } catch {} }\n    try { navigator.clipboard.writeText(j); } catch {}\n    const box = document.createElement('div');\n    box.style.cssText = 'position:fixed;inset:auto 16px 16px auto;width:min(420px,92vw);z-index:2147483647;background:#1e1a17;color:#f5ebd7;border:3px solid #e0b24a;padding:12px;font:12px monospace;box-shadow:5px 5px 0 #000;display:flex;flex-direction:column;gap:8px';\n    box.innerHTML = '<b style="color:#e0b24a">✓ PYQ Headers Captured & Sent!</b><textarea style="height:76px;background:#27201c;color:#a7f3d0;border:1px solid #e0b24a;padding:6px;font:11px monospace"></textarea><button style="background:#e0b24a;color:#1e1a17;border:0;padding:6px 10px;font:700 11px monospace;cursor:pointer">Close</button>';\n    const ta = box.querySelector('textarea'); ta.value = j;\n    box.querySelector('button').onclick = () => box.remove();\n    document.body.appendChild(box);\n  };\n  const oo = XMLHttpRequest.prototype.open, oh = XMLHttpRequest.prototype.setRequestHeader, os = XMLHttpRequest.prototype.send;\n  XMLHttpRequest.prototype.open = function (m, u) { this.__a = String(u).startsWith(API); this.__h = {}; return oo.apply(this, arguments); };\n  XMLHttpRequest.prototype.setRequestHeader = function (k, v) { if (this.__a) this.__h[k] = v; return oh.apply(this, arguments); };\n  XMLHttpRequest.prototype.send = function () {\n    if (!done && this.__a && (this.__h.Authorization || this.__h.authorization)) emit(this.__h);\n    return os.apply(this, arguments);\n  };\n  const ofetch = window.fetch;\n  window.fetch = function (input, init = {}) {\n    try {\n      const u = typeof input === 'string' ? input : input?.url || '';\n      if (!done && String(u).startsWith(API) && init?.headers) {\n        const h = init.headers instanceof Headers ? Object.fromEntries(init.headers.entries()) : { ...init.headers };\n        if (h.Authorization || h.authorization) emit(h);\n      }\n    } catch {}\n    return ofetch.apply(this, arguments);\n  };\n  console.log('Hook ready. Now tap any folder or test in the page.');\n})();`,
+    bookmarkletLabel:"⚡ PYQ Capture"
+  }
+};
+
+function makeBookmarkletHref(script){
+  const compact=script.replace(/\n\s*/g," ");
+  return "javascript:"+encodeURIComponent(compact);
+}
+
+function saveCredential(kind,raw){
+  if(kind==="nta"){
+    const token=cleanNtaToken(raw);
+    if(!isValidNtaToken(token))throw new Error("Invalid NTA token. Run localStorage.getItem(\"accessToken@nta\") after login.");
+    localStorage.setItem("ntaToken",token);
+  }else if(kind==="ecdh"){
+    const jwk=parseEcdhJwk(raw);
+    if(!jwk)throw new Error("Invalid ECDH P-256 JWK JSON (requires crv: P-256, d, x, y).");
+    localStorage.setItem("ntaEcdhKeyJwk",JSON.stringify(jwk));
+  }else if(kind==="pyq"){
+    const obj=parsePyqHeaders(raw);
+    if(!obj)throw new Error("Invalid PYQ headers JSON (must include Authorization).");
+    localStorage.setItem("pyqStudioHeaders",JSON.stringify(obj));
+    refreshPyqFrame();
+  }
+  updateKeysBadge();
+}
+
+function clearCredential(kind){
+  if(kind==="nta")localStorage.removeItem("ntaToken");
+  if(kind==="ecdh")localStorage.removeItem("ntaEcdhKeyJwk");
+  if(kind==="pyq"){localStorage.removeItem("pyqStudioHeaders");refreshPyqFrame();}
+  updateKeysBadge();
+}
+
+function closeVaultModal({loadApp=false}={}){
+  if(vaultState.popupWin&&!vaultState.popupWin.closed){try{vaultState.popupWin.close();}catch{}}
+  vaultState.popupWin=null;
+  vaultState.activeKind=null;
+  if(vaultState.overlay){vaultState.overlay.remove();vaultState.overlay=null;}
+  if(loadApp){
+    loadCatalog();
+    refreshPyqFrame();
+  }
+}
+
+function openVaultModal({isInitialGate=false}={}){
+  if(vaultState.overlay)vaultState.overlay.remove();
+  vaultState.isInitialGate=isInitialGate;
+  vaultState.activeKind=null;
+  vaultState.autoLaunched=false;
+  const overlay=document.createElement("div");
+  overlay.className="vault-overlay";
+  vaultState.overlay=overlay;
+  document.body.appendChild(overlay);
+  renderVaultView();
+}
+
+function renderVaultView(){
+  const overlay=vaultState.overlay;
+  if(!overlay)return;
+  const st=getCredentialStatus();
+  const kind=vaultState.activeKind;
+  if(kind){
+    renderWebviewPane(kind);
+    return;
+  }
+
+  const card=(id,ready,serverConfigured,previewVal)=>{
+    const spec=CRED_SPECS[id];
+    const badgeText=serverConfigured?"✓ SERVER ENV":ready?"✓ SAVED":"● MISSING";
+    const badgeCls=ready?"ok":"bad";
+    const btnText=ready?(id==="ecdh"?"↻ REGENERATE":"↻ UPDATE"):(id==="ecdh"?"⚡ GENERATE KEY":"⚡ OPEN LOGIN WEBVIEW");
+    return `<article class="vault-card ${ready?"ready":""}">
+      <div class="vault-card-top">
+        <span class="vault-card-num">CREDENTIAL ${spec.num}</span>
+        <span class="vault-pill ${badgeCls}">${badgeText}</span>
+      </div>
+      <h3>${esc(spec.title)}</h3>
+      <p>${esc(spec.subtitle)}</p>
+      <div class="vault-card-meta">${esc(previewVal)}</div>
+      <div class="vault-card-actions">
+        <button class="vault-btn ${ready?"dark":""}" type="button" data-vault-open="${id}">${btnText}</button>
+        ${ready&&!serverConfigured?`<button class="vault-btn danger" type="button" data-vault-clear="${id}" title="Clear saved value">✕</button>`:""}
+      </div>
+    </article>`;
+  };
+
+  const ntaPreview=serverCreds.serverNtaToken?"Configured in server env (NTA_TOKEN)":st.localNta?`${cleanNtaToken(localStorage.getItem("ntaToken")).slice(0,26)}…`:"Not set yet";
+  const ecdhObj=parseEcdhJwk(localStorage.getItem("ntaEcdhKeyJwk")||"");
+  const ecdhPreview=serverCreds.serverEcdhKey?"Configured in server env (ECDH_KEY_JWK)":ecdhObj?`P-256 JWK (${ecdhObj.x.slice(0,12)}…)`:"Not set yet";
+  const pyqObj=parsePyqHeaders(localStorage.getItem("pyqStudioHeaders")||"");
+  const pyqPreview=pyqObj?`Authorization + ${Object.keys(pyqObj).length} header(s) saved`:"Not set yet";
+
+  overlay.innerHTML=`<div class="vault-window" role="dialog" aria-modal="true" aria-label="Credential Vault">
+    <div class="vault-titlebar">
+      <div class="vault-dots"><i></i><i></i><i></i></div>
+      <h2>CREDENTIAL VAULT // INITIAL SETUP</h2>
+      <span class="vault-pill ${st.allReady?"ok":"bad"}">${st.count}/3 READY</span>
+      ${!vaultState.isInitialGate?`<button class="vault-btn ghost" type="button" id="vaultCloseBtn" style="padding:5px 9px;font-size:10px">✕ CLOSE</button>`:""}
+    </div>
+    <div class="vault-body">
+      <div class="vault-meter">
+        <div class="vault-meter-row">
+          <span>${st.allReady?"✓ ALL 3 CREDENTIALS READY — READY TO LAUNCH":"TAP ANY CREDENTIAL BELOW TO OPEN ITS PIXEL RETRO WEBVIEW CAPTURE"}</span>
+          <span>${Math.round(st.count/3*100)}%</span>
+        </div>
+        <div class="vault-meter-bar"><div class="vault-meter-fill" style="width:${(st.count/3*100).toFixed(0)}%"></div></div>
+      </div>
+      <div class="vault-grid">
+        ${card("nta",st.nta,serverCreds.serverNtaToken,ntaPreview)}
+        ${card("ecdh",st.ecdh,serverCreds.serverEcdhKey,ecdhPreview)}
+        ${card("pyq",st.pyq,false,pyqPreview)}
+      </div>
+    </div>
+    <div class="vault-foot">
+      <span>Saved locally in this browser — works on both localhost &amp; Vercel.</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        ${!st.allReady?`<button class="vault-btn ghost" type="button" id="vaultSkipBtn">Skip for now</button>`:""}
+        <button class="vault-btn ${st.allReady?"green":"dark"}" type="button" id="vaultLaunchBtn">${st.allReady?"▶ LAUNCH STUDY APP":"CONTINUE TO APP →"}</button>
+      </div>
+    </div>
+  </div>`;
+
+  overlay.querySelectorAll("[data-vault-open]").forEach(btn=>btn.onclick=()=>{
+    vaultState.activeKind=btn.dataset.vaultOpen;
+    renderVaultView();
+  });
+  overlay.querySelectorAll("[data-vault-clear]").forEach(btn=>btn.onclick=()=>{
+    clearCredential(btn.dataset.vaultClear);
+    renderVaultView();
+  });
+  overlay.querySelector("#vaultCloseBtn")?.addEventListener("click",()=>closeVaultModal({loadApp:false}));
+  overlay.querySelector("#vaultSkipBtn")?.addEventListener("click",()=>closeVaultModal({loadApp:true}));
+  overlay.querySelector("#vaultLaunchBtn")?.addEventListener("click",()=>closeVaultModal({loadApp:true}));
+}
+
+function renderWebviewPane(kind){
+  const overlay=vaultState.overlay;
+  if(!overlay)return;
+  const spec=CRED_SPECS[kind];
+  const isEcdh=kind==="ecdh";
+  const currentVal=kind==="nta"?(localStorage.getItem("ntaToken")||""):kind==="ecdh"?(localStorage.getItem("ntaEcdhKeyJwk")||""):(localStorage.getItem("pyqStudioHeaders")||"");
+
+  overlay.innerHTML=`<div class="vault-window" role="dialog" aria-modal="true" aria-label="${esc(spec.title)} WebView">
+    <div class="vault-titlebar">
+      <div class="vault-dots"><i></i><i></i><i></i></div>
+      <h2>WEBVIEW // ${esc(spec.title)}</h2>
+      <span class="vault-pill" id="wvLed">● STANDBY</span>
+      <button class="vault-btn ghost" type="button" id="wvBackBtn" style="padding:5px 9px;font-size:10px">← BACK</button>
+    </div>
+    <div class="vault-body">
+      <div class="wv-chrome">
+        <div class="wv-toolbar">
+          <div class="wv-addr">🔒 ${esc(spec.addr)}</div>
+          ${isEcdh
+            ?`<button class="vault-btn green" type="button" id="wvActionBtn" style="flex:0 0 auto">⚡ AUTO-GENERATE P-256 KEY</button>`
+            :`<button class="vault-btn" type="button" id="wvActionBtn" style="flex:0 0 auto">▶ OPEN LOGIN SITE</button>`}
+        </div>
+        <div class="wv-steps">
+          <div class="wv-step active" id="wvStep1">${isEcdh?"1. WEB CRYPTO INIT":"1. OPEN WEBSITE"}</div>
+          <div class="wv-step" id="wvStep2">${isEcdh?"2. GENERATE P-256":"2. LOGIN ACCOUNT"}</div>
+          <div class="wv-step" id="wvStep3">${isEcdh?"3. EXPORT JWK":"3. RUN CAPTURE SCRIPT"}</div>
+          <div class="wv-step" id="wvStep4">4. AUTO-FILL &amp; SAVE</div>
+        </div>
+        <div class="wv-pane">
+          <div class="wv-terminal" id="wvLog"></div>
+          ${isEcdh?`
+            <details style="border:1px solid #bdb4a2;padding:8px;background:#f4eddc">
+              <summary style="cursor:pointer;font-size:11px;font-weight:700">View README Console Command (Optional)</summary>
+              <textarea class="wv-code" readonly style="margin-top:8px">${esc(spec.script)}</textarea>
+            </details>
+          `:`
+            <div class="wv-script-box">
+              <div class="wv-script-head">
+                <span>STEP 2/3 — AFTER LOGGING IN, RUN SCRIPT IN CONSOLE OR BOOKMARKLET:</span>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                  <a class="wv-bookmarklet" href="${makeBookmarkletHref(spec.script)}" title="Drag this to your Bookmarks Bar, then click it after logging in">${esc(spec.bookmarkletLabel)} (Drag to Bookmarks)</a>
+                  <button class="vault-btn dark" type="button" id="wvCopyScriptBtn" style="padding:6px 10px;font-size:10px;flex:0 0 auto">📋 COPY SCRIPT</button>
+                </div>
+              </div>
+              <textarea class="wv-code" id="wvScriptCode" readonly>${esc(spec.script)}</textarea>
+            </div>
+          `}
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap">
+              <label for="wvValueInput" style="font-size:11px;font-weight:700">CAPTURED VALUE (AUTO-FILLS &amp; AUTO-SAVES ON CAPTURE OR PASTE):</label>
+              <button class="vault-btn ghost" type="button" id="wvPasteBtn" style="padding:5px 9px;font-size:10px">📋 PASTE FROM CLIPBOARD</button>
+            </div>
+            <textarea class="wv-input" id="wvValueInput" placeholder="${esc(spec.placeholder)}">${esc(currentVal)}</textarea>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+            <span id="wvStatusMsg" style="font-size:11px;font-weight:700;color:#6b6254"></span>
+            <button class="vault-btn green" type="button" id="wvSaveBtn" style="flex:0 0 auto">💾 SAVE &amp; CONTINUE</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  const logBox=$("#wvLog",overlay);
+  const led=$("#wvLed",overlay);
+  const input=$("#wvValueInput",overlay);
+  const statusMsg=$("#wvStatusMsg",overlay);
+
+  const appendLog=(msg,cls="")=>{
+    const line=document.createElement("div");
+    if(cls)line.className=cls;
+    line.textContent=`> ${msg}`;
+    logBox.appendChild(line);
+    logBox.scrollTop=logBox.scrollHeight;
+  };
+  const markStep=(n)=>{
+    for(let i=1;i<=4;i++){
+      const el=$(`#wvStep${i}`,overlay);
+      if(!el)continue;
+      el.classList.toggle("done",i<n);
+      el.classList.toggle("active",i===n);
+    }
+  };
+
+  const completeCapture=(val,sourceLabel)=>{
+    const text=typeof val==="string"?val:JSON.stringify(val,null,2);
+    input.value=text;
+    try{
+      saveCredential(kind,val);
+      markStep(5);
+      led.textContent="✓ SAVED";
+      led.className="vault-pill ok";
+      statusMsg.style.color="var(--green)";
+      statusMsg.textContent=`✓ ${sourceLabel} — saved!`;
+      appendLog(`${sourceLabel}: validated & saved to browser vault!`);
+      if(vaultState.popupWin&&!vaultState.popupWin.closed){try{vaultState.popupWin.close();}catch{}}
+      vaultState.popupWin=null;
+      const st=getCredentialStatus();
+      setTimeout(()=>{
+        if(!vaultState.overlay)return;
+        vaultState.activeKind=null;
+        if(vaultState.isInitialGate&&st.allReady&&!vaultState.autoLaunched){
+          vaultState.autoLaunched=true;
+          renderVaultView();
+          setTimeout(()=>closeVaultModal({loadApp:true}),650);
+        }else{
+          renderVaultView();
+          if(!vaultState.isInitialGate&&(kind==="nta"||kind==="ecdh"))loadCatalog();
+        }
+      },600);
+    }catch(err){
+      led.textContent="● INVALID";
+      led.className="vault-pill bad";
+      statusMsg.style.color="var(--red)";
+      statusMsg.textContent=err.message;
+      appendLog(err.message,"err");
+    }
+  };
+
+  $("#wvBackBtn",overlay).onclick=()=>{vaultState.activeKind=null;renderVaultView();};
+  $("#wvSaveBtn",overlay).onclick=()=>completeCapture(input.value,"Manual save");
+
+  let pasteTimer=null;
+  input.addEventListener("input",()=>{
+    clearTimeout(pasteTimer);
+    pasteTimer=setTimeout(()=>{
+      const v=input.value.trim();
+      if(!v)return;
+      if((kind==="nta"&&isValidNtaToken(v))||(kind==="ecdh"&&parseEcdhJwk(v))||(kind==="pyq"&&parsePyqHeaders(v))){
+        completeCapture(v,"Auto-detected valid value");
+      }
+    },180);
+  });
+
+  $("#wvPasteBtn",overlay).onclick=async()=>{
+    try{
+      const clip=await navigator.clipboard.readText();
+      if(!clip.trim()){appendLog("Clipboard is empty.","warn");return;}
+      completeCapture(clip,"Clipboard paste");
+    }catch{
+      input.focus();
+      statusMsg.style.color="var(--amber)";
+      statusMsg.textContent="Press Ctrl/Cmd+V in the box above to paste.";
+    }
+  };
+
+  if(isEcdh){
+    const runEcdhKeygen=async()=>{
+      try{
+        markStep(1);
+        led.textContent="● GENERATING";
+        led.className="vault-pill";
+        appendLog("Initializing crypto.subtle P-256 generator…");
+        markStep(2);
+        const keyPair=await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},true,["deriveBits"]);
+        appendLog("Keypair generated. Exporting private JWK…");
+        markStep(3);
+        const privateKey=await crypto.subtle.exportKey("jwk",keyPair.privateKey);
+        markStep(4);
+        completeCapture(JSON.stringify(privateKey),"ECDH P-256 key generated");
+      }catch(err){
+        appendLog("Web Crypto failed: "+err.message,"err");
+      }
+    };
+    $("#wvActionBtn",overlay).onclick=runEcdhKeygen;
+    if(!parseEcdhJwk(currentVal)){
+      runEcdhKeygen();
+    }else{
+      led.textContent="✓ SAVED";
+      led.className="vault-pill ok";
+      markStep(5);
+      appendLog("ECDH P-256 key already present. Click Auto-Generate to rotate.");
+    }
+  }else{
+    appendLog(`Ready to open ${spec.url}`);
+    appendLog("1. Click OPEN LOGIN SITE and log in to your account.");
+    appendLog(kind==="nta"
+      ?"2. Run the copied script in DevTools Console (or click the bookmarklet) — it auto-sends your token back here!"
+      :"2. Run the copied script in DevTools Console (or click the bookmarklet), then tap any folder/test — it auto-sends headers back here!");
+
+    $("#wvCopyScriptBtn",overlay).onclick=async()=>{
+      try{
+        await navigator.clipboard.writeText(spec.script);
+        appendLog("Capture script copied to clipboard!","warn");
+        statusMsg.style.color="var(--green)";
+        statusMsg.textContent="✓ Script copied! Paste in the login tab's DevTools Console.";
+      }catch{
+        $("#wvScriptCode",overlay).select();
+        document.execCommand("copy");
+      }
+    };
+
+    $("#wvActionBtn",overlay).onclick=async()=>{
+      markStep(2);
+      led.textContent="● LISTENING";
+      led.className="vault-pill";
+      try{await navigator.clipboard.writeText(spec.script);appendLog("Auto-copied capture script to clipboard.","warn");}catch{}
+      vaultState.popupWin=window.open(spec.url,spec.winName,"width=1040,height=760,resizable=yes,scrollbars=yes");
+      if(!vaultState.popupWin){
+        appendLog("Popup blocked — allow popups for this site and click again.","err");
+        return;
+      }
+      appendLog(`Opened ${spec.url} — waiting for login + capture script…`);
+      markStep(3);
+    };
+
+    overlay.__onCapture=(payload)=>{
+      markStep(4);
+      completeCapture(payload,"Auto-captured from webview");
+    };
+  }
+}
+
+window.addEventListener("message",event=>{
+  const data=event.data;
+  if(!data||typeof data!=="object")return;
+  if(data.type==="NTA_TOKEN_CAPTURE"&&data.token){
+    if(vaultState.overlay&&vaultState.activeKind==="nta"&&vaultState.overlay.__onCapture){
+      vaultState.overlay.__onCapture(data.token);
+    }else if(isValidNtaToken(data.token)){
+      saveCredential("nta",data.token);
+      renderVaultView();
+    }
+  }else if(data.type==="PYQ_HEADER_CAPTURE"&&data.headers){
+    if(vaultState.overlay&&vaultState.activeKind==="pyq"&&vaultState.overlay.__onCapture){
+      vaultState.overlay.__onCapture(data.headers);
+    }else if(parsePyqHeaders(data.headers)){
+      saveCredential("pyq",data.headers);
+      renderVaultView();
+    }
+  }
+});
+
+window.addEventListener("focus",async()=>{
+  if(!vaultState.overlay||!vaultState.activeKind||vaultState.activeKind==="ecdh")return;
+  try{
+    const text=(await navigator.clipboard.readText()).trim();
+    if(!text)return;
+    if(vaultState.activeKind==="nta"&&isValidNtaToken(text)&&vaultState.overlay.__onCapture){
+      vaultState.overlay.__onCapture(text);
+    }else if(vaultState.activeKind==="pyq"&&parsePyqHeaders(text)&&vaultState.overlay.__onCapture){
+      vaultState.overlay.__onCapture(text);
+    }
+  }catch{}
+});
+
+async function bootApp(){
+  try{
+    const r=await fetch("/api/status");
+    if(r.ok){
+      const s=await r.json();
+      serverCreds.serverNtaToken=Boolean(s.serverNtaToken);
+      serverCreds.serverEcdhKey=Boolean(s.serverEcdhKey);
+    }
+  }catch{}
+  updateKeysBadge();
+  const st=getCredentialStatus();
+  if(st.allReady){
+    loadCatalog();
+  }else{
+    openVaultModal({isInitialGate:true});
+  }
+}
+
+$("#keysBtn").addEventListener("click",()=>openVaultModal({isInitialGate:false}));
 function selectModule(module){
   state.module=module;
   document.querySelectorAll(".module-tab").forEach(button=>button.classList.toggle("active",button.dataset.module===module));
@@ -1578,7 +2129,7 @@ function fitPyqPanel(){$("#pyqPanel").style.height=`calc(100dvh - ${$(".topbar")
 document.querySelectorAll(".module-tab").forEach(button=>button.addEventListener("click",()=>selectModule(button.dataset.module)));
 window.addEventListener("resize",()=>{if(state.module==="pyq")fitPyqPanel();});
 $("#searchInput").addEventListener("input",e=>{state.search=e.target.value;renderCatalog();});
-loadCatalog();
+bootApp();
 function updateHorizontalScrollHints(root=document){
   const selector=".qlist .qbody,.qlist .option-content,.qlist .exp-content,.exam-question-body,.exam-directive,.exam-option span,.exam-review-question,.exam-review-choice>span,.exam-review-explanation>div,.rich-table-scroll";
   const nodes=[...(root.matches?.(selector)?[root]:[]),...root.querySelectorAll(selector)];

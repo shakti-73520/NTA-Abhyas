@@ -605,6 +605,7 @@ function snapshot(){const ansAtLast=$("ansAtLast").checked;return makePaper(curr
 $("downloadHtml").onclick=()=>{const blob=new Blob([snapshot()],{type:"text/html"});const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download=`${String(currentTest.t?.title||"paper").replace(/[^\w-]+/g,"_")}.html`;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)};
 $("openHtml").onclick=()=>window.open(URL.createObjectURL(new Blob([snapshot()],{type:"text/html"})),"_blank");
 async function init(){try{const result=await api("status");updateChip(result.hasHeaders);if(result.hasHeaders)loadFolder("-1");else show("loginView")}catch{updateChip(false);show("loginView")}}
+window.addEventListener("message",event=>{if(event.origin===location.origin&&event.data?.type==="PYQ_REFRESH_AUTH"){init();}});
 init();
 function updateHorizontalScrollHints(root=document){
   const selector=".exam-question-body,.exam-directive,.exam-review-body .dir,.exam-option span,.exam-review-question,.exam-review-choice>span,.exam-review-explanation>div,.qt,.dir,.o li>div,.exb,.rich-table-scroll";

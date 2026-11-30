@@ -408,8 +408,15 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .wv-terminal{padding:10px 12px;background:#1e1a17;border:2px solid #1e1a17;color:#a7f3d0;font:11px/1.55 "Space Mono","Courier New",monospace;max-height:135px;overflow-y:auto}
 .wv-terminal .warn{color:#e0b24a}.wv-terminal .err{color:#fca5a5}
 .wv-script-box{padding:10px;background:#f4eddc;border:2px solid #1e1a17}
+.wv-mode-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;padding:6px;background:#27201c;border:2px solid #1e1a17}
+.wv-mode-tab{flex:1 1 160px;padding:8px 10px;border:2px solid #e0b24a;background:#1e1a17;color:#f5ebd7;font:700 11px "Space Mono","Courier New",monospace;text-transform:uppercase;cursor:pointer;text-align:center}
+.wv-mode-tab.active{background:#e0b24a;color:#1e1a17;box-shadow:2px 2px 0 #000}
 .wv-script-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;font-size:11px;font-weight:700}
 .wv-code{width:100%;height:78px;padding:8px;background:#1e1a17;color:#f5ebd7;border:2px solid #1e1a17;font:11px/1.4 "Space Mono","Courier New",monospace;resize:vertical}
+.wv-guide{margin-top:9px;padding:10px 12px;background:#fffaf0;border:2px solid #1e1a17;border-left:4px solid #e0b24a;font-size:11px;line-height:1.55}
+.wv-guide b.gtitle{display:block;margin-bottom:6px;font:700 12px "Pixelify Sans","Courier New",monospace;letter-spacing:.03em;text-transform:uppercase}
+.wv-guide ol{padding-left:18px;margin:0;display:flex;flex-direction:column;gap:4px}
+.wv-guide code{padding:1px 4px;background:#f4eddc;border:1px solid #bdb4a2;font-weight:700}
 .wv-input{width:100%;height:84px;padding:9px;background:#fffaf0;color:#1e1a17;border:2px solid #1e1a17;box-shadow:inset 3px 3px 0 #f4eddc;font:12px/1.45 "Space Mono","Courier New",monospace;resize:vertical}
 .wv-bookmarklet{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;background:#27201c;color:#e0b24a;border:2px dashed #e0b24a;font:700 10px "Space Mono","Courier New",monospace;text-decoration:none;cursor:grab}
 @media(max-width:600px){.vault-grid{grid-template-columns:1fr}.wv-step{border-right:0;border-bottom:1px solid #bdb4a2}}
@@ -1632,7 +1639,7 @@ function openZipModal(){
 }
 
 const serverCreds={serverNtaToken:false,serverEcdhKey:false};
-let vaultState={overlay:null,isInitialGate:false,activeKind:null,popupWin:null,autoLaunched:false};
+let vaultState={overlay:null,isInitialGate:false,activeKind:null,captureMode:"bookmark",popupWin:null,autoLaunched:false};
 
 function cleanNtaToken(raw){
   return String(raw??"").trim().replace(/^["']|["']$/g,"").replace(/^Bearer\s+/i,"").trim();
@@ -1690,10 +1697,26 @@ const CRED_SPECS={
     subtitle:"Log in on abhyas.nta.gov.in and auto-capture accessToken@nta",
     url:"https://abhyas.nta.gov.in",
     addr:"https://abhyas.nta.gov.in",
+    siteHost:"abhyas.nta.gov.in",
+    bookmarkName:"nta",
     winName:"ntaAbhyasLogin",
     placeholder:'Paste NTA token (eyJhbGci...) or run the auto-capture script',
-    script:`(()=>{const t=(localStorage.getItem('accessToken@nta')||'').replace(/^"+|"+$/g,'').trim();if(!t){alert('Please log in to NTA Abhyas first, then run again!');return;}try{window.opener&&window.opener.postMessage({type:'NTA_TOKEN_CAPTURE',token:t},'*');}catch{}try{navigator.clipboard.writeText(t);}catch{}const d=document.createElement('div');d.style.cssText='position:fixed;bottom:14px;right:14px;z-index:2147483647;background:#1e1a17;color:#e0b24a;border:3px solid #e0b24a;padding:10px 14px;font:700 12px monospace';d.textContent='✓ NTA Token captured & sent!';document.body.appendChild(d);setTimeout(()=>d.remove(),4000);})();`,
-    bookmarkletLabel:"⚡ NTA Capture"
+    script:`(()=>{const t=(localStorage.getItem('accessToken@nta')||'').replace(/^"+|"+$/g,'').trim();if(!t){alert('Please log in to NTA Abhyas first, then run again!');return;}try{window.opener&&window.opener.postMessage({type:'NTA_TOKEN_CAPTURE',token:t},'*');}catch{}try{navigator.clipboard.writeText(t);}catch{}prompt('NTA Token captured (copied):',t);})();`,
+    consoleScript:`(() => {\n  const t = (localStorage.getItem("accessToken@nta") || "").replace(/^"+|"+$/g, "").trim();\n  if (!t) { alert("Please log in to NTA Abhyas first, then run again!"); return; }\n  try { window.opener && window.opener.postMessage({ type: "NTA_TOKEN_CAPTURE", token: t }, "*"); } catch {}\n  try { navigator.clipboard.writeText(t); } catch {}\n  console.log("NTA Token captured:", t);\n  prompt("NTA Token captured (copied):", t);\n})();`,
+    bookmarkSteps:[
+      'Tap <code>▶ OPEN LOGIN SITE</code> and log in on <code>abhyas.nta.gov.in</code>.',
+      'Edit your <code>nta</code> bookmark → <b>Select All &amp; Delete</b> the URL box → paste the bookmarklet URL above <i>(verify the very first letters are <code>javascript:</code>)</i> → <b>Save</b>.',
+      'On the logged-in <code>abhyas.nta.gov.in</code> tab, tap the address bar → type <code>nta</code> → tap the <b><code>★ nta</code> bookmark item</b> (the one with the star icon).',
+      'You will immediately see a <code>NTA Token captured (copied):</code> popup (and it auto-sends back to Abhyas AI).',
+      'Switch back to <b>Abhyas AI</b> (or tap <code>📋 PASTE FROM CLIPBOARD</code> if needed) to save.'
+    ],
+    consoleSteps:[
+      'Click <code>▶ OPEN LOGIN SITE</code> and log in on <code>abhyas.nta.gov.in</code>.',
+      'Open DevTools Console (<code>F12</code>, or <code>Cmd+Option+J</code> on Mac / <code>Ctrl+Shift+J</code> on Windows).',
+      'Paste the Console JS above and press <code>Enter</code> <i>(if prompted once, type <code>allow pasting</code> and press <code>Enter</code> first)</i>.',
+      'It immediately copies &amp; sends your token back to Abhyas AI automatically.'
+    ],
+    bookmarkletLabel:"★ nta"
   },
   ecdh:{
     num:"02",
@@ -1710,10 +1733,27 @@ const CRED_SPECS={
     subtitle:"Log in on app.bewiseclasses.com & tap any folder/test to capture headers",
     url:"https://app.bewiseclasses.com",
     addr:"https://app.bewiseclasses.com",
+    siteHost:"app.bewiseclasses.com",
+    bookmarkName:"pyq",
     winName:"bewisePyqLogin",
     placeholder:'{"Authorization":"...","User-ID":"..."}',
     script:`(()=>{let d=0,w=window;if(w.__pqH){alert('PYQ Hook already active — tap any folder or test!');return;}w.__pqH=1;const f=r=>{if(d)return;d=1;const h={...r};delete h['Content-Type'];delete h['content-type'];const j=JSON.stringify(h);try{w.opener&&w.opener.postMessage({type:'PYQ_HEADER_CAPTURE',headers:h},'*');}catch{}try{navigator.clipboard.writeText(j);}catch{}prompt('PYQ Headers captured (copied):',j);};const x=XMLHttpRequest.prototype,o=x.open,s=x.setRequestHeader,n=x.send,q=w.fetch;x.open=function(m,u){this.__a=/akamai\\.net\\.in/i.test(u);this.__h={};return o.apply(this,arguments);};x.setRequestHeader=function(k,v){if(this.__a)this.__h[k]=v;return s.apply(this,arguments);};x.send=function(){if(!d&&this.__a&&(this.__h.Authorization||this.__h.authorization))f(this.__h);return n.apply(this,arguments);};w.fetch=function(i,t={}){try{const u=typeof i==='string'?i:i?.url||'';if(!d&&/akamai\\.net\\.in/i.test(u)){const c=t?.headers||i?.headers;if(c){const h=c instanceof Headers?Object.fromEntries(c.entries()):{...c};if(h.Authorization||h.authorization)f(h);}}}catch{}return q.apply(this,arguments);};alert('PYQ Hook Armed! Now tap any folder or test.');})();`,
-    bookmarkletLabel:"⚡ PYQ Capture"
+    consoleScript:`(() => {\n  let done = false;\n  const emit = (raw) => {\n    if (done) return;\n    done = true;\n    const h = { ...raw };\n    delete h["Content-Type"]; delete h["content-type"];\n    const j = JSON.stringify(h);\n    try { window.opener && window.opener.postMessage({ type: "PYQ_HEADER_CAPTURE", headers: h }, "*"); } catch {}\n    try { navigator.clipboard.writeText(j); } catch {}\n    console.log("PYQ Headers captured:", j);\n    prompt("PYQ Headers captured (copied):", j);\n  };\n  const oo = XMLHttpRequest.prototype.open, oh = XMLHttpRequest.prototype.setRequestHeader, os = XMLHttpRequest.prototype.send;\n  XMLHttpRequest.prototype.open = function (m, u) { this.__a = /akamai\\.net\\.in/i.test(u); this.__h = {}; return oo.apply(this, arguments); };\n  XMLHttpRequest.prototype.setRequestHeader = function (k, v) { if (this.__a) this.__h[k] = v; return oh.apply(this, arguments); };\n  XMLHttpRequest.prototype.send = function () { if (!done && this.__a && (this.__h.Authorization || this.__h.authorization)) emit(this.__h); return os.apply(this, arguments); };\n  const ofetch = window.fetch;\n  window.fetch = function (input, init = {}) {\n    try {\n      const u = typeof input === "string" ? input : input?.url || "";\n      if (!done && /akamai\\.net\\.in/i.test(u)) {\n        const src = init?.headers || input?.headers;\n        if (src) {\n          const h = src instanceof Headers ? Object.fromEntries(src.entries()) : { ...src };\n          if (h.Authorization || h.authorization) emit(h);\n        }\n      }\n    } catch {}\n    return ofetch.apply(this, arguments);\n  };\n  alert("PYQ Hook Armed! Now tap any folder or test.");\n})();`,
+    bookmarkSteps:[
+      'Tap <code>▶ OPEN LOGIN SITE</code> and log in on <code>app.bewiseclasses.com</code>.',
+      'Edit your <code>pyq</code> bookmark → <b>Select All &amp; Delete</b> the URL box → paste the bookmarklet URL above <i>(verify the very first letters are <code>javascript:</code>)</i> → <b>Save</b>.',
+      'On the logged-in <code>app.bewiseclasses.com</code> tab, tap the address bar → type <code>pyq</code> → tap the <b><code>★ pyq</code> bookmark item</b> (the one with the star icon).',
+      'You will immediately see <code>PYQ Hook Armed! Now tap any folder or test.</code> → tap <b>OK</b>.',
+      'Tap any folder or test on the Bewise page → a <code>PYQ Headers captured (copied):</code> popup appears (and auto-sends back to Abhyas AI).',
+      'Switch back to <b>Abhyas AI</b> (or tap <code>📋 PASTE FROM CLIPBOARD</code> if needed) to save.'
+    ],
+    consoleSteps:[
+      'Click <code>▶ OPEN LOGIN SITE</code> and log in on <code>app.bewiseclasses.com</code>.',
+      'Open DevTools Console (<code>F12</code>, or <code>Cmd+Option+J</code> on Mac / <code>Ctrl+Shift+J</code> on Windows).',
+      'Paste the Console JS above and press <code>Enter</code> <i>(if prompted once, type <code>allow pasting</code> and press <code>Enter</code> first)</i>.',
+      'Tap <b>OK</b> on <code>PYQ Hook Armed! Now tap any folder or test.</code>, then tap any folder or test — headers capture &amp; send back automatically.'
+    ],
+    bookmarkletLabel:"★ pyq"
   }
 };
 
@@ -1886,15 +1926,11 @@ function renderWebviewPane(kind){
             </details>
           `:`
             <div class="wv-script-box">
-              <div class="wv-script-head">
-                <span>STEP 2/3 — AFTER LOGGING IN, RUN BOOKMARKLET (ANDROID) OR CONSOLE (PC):</span>
-                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                  <a class="wv-bookmarklet" href="${makeBookmarkletHref(spec.script)}" title="Drag this to your Bookmarks Bar, then click it after logging in">${esc(spec.bookmarkletLabel)}</a>
-                  <button class="vault-btn" type="button" id="wvCopyBmBtn" style="padding:6px 10px;font-size:10px;flex:0 0 auto">📋 COPY BOOKMARKLET URL</button>
-                  <button class="vault-btn dark" type="button" id="wvCopyScriptBtn" style="padding:6px 10px;font-size:10px;flex:0 0 auto">📋 COPY JS</button>
-                </div>
+              <div class="wv-mode-tabs" role="tablist" aria-label="Capture Method">
+                <button class="wv-mode-tab ${vaultState.captureMode==="bookmark"?"active":""}" type="button" data-wv-mode="bookmark">★ BOOKMARK (ANDROID / CHROME)</button>
+                <button class="wv-mode-tab ${vaultState.captureMode==="console"?"active":""}" type="button" data-wv-mode="console">&gt;_ CONSOLE (PC DEVTOOLS)</button>
               </div>
-              <textarea class="wv-code" id="wvScriptCode" readonly>${esc(spec.script)}</textarea>
+              <div id="wvModePanel"></div>
             </div>
           `}
           <div>
@@ -2025,45 +2061,66 @@ function renderWebviewPane(kind){
     }
   }else{
     appendLog(`Ready to open ${spec.url}`);
-    appendLog("1. Click OPEN LOGIN SITE and log in to your account.");
-    appendLog(kind==="nta"
-      ?"2. Run the copied script in DevTools Console (or click the bookmarklet) — it auto-sends your token back here!"
-      :"2. Run the copied script in DevTools Console (or click the bookmarklet), then tap any folder/test — it auto-sends headers back here!");
+    appendLog("1. Tap OPEN LOGIN SITE and log in to your account.");
+    appendLog("2. Choose Bookmark (Android/Mobile) or Console (PC) below.");
 
-    $("#wvCopyBmBtn",overlay).onclick=async()=>{
-      const bm=makeBookmarkletHref(spec.script);
-      try{
-        await navigator.clipboard.writeText(bm);
-        appendLog("Android Chrome Bookmarklet URL copied! Save it as a bookmark URL, then type its name in Chrome address bar after login.","warn");
-        statusMsg.style.color="var(--green)";
-        statusMsg.textContent="✓ Bookmarklet URL copied! Edit a bookmark → paste in URL.";
-      }catch{
-        prompt("Copy this Bookmarklet URL:",bm);
-      }
+    const renderModePanel=()=>{
+      const mode=vaultState.captureMode==="console"?"console":"bookmark";
+      const isBm=mode==="bookmark";
+      const codeText=isBm?makeBookmarkletHref(spec.script):spec.consoleScript;
+      const steps=isBm?spec.bookmarkSteps:spec.consoleSteps;
+      overlay.querySelectorAll("[data-wv-mode]").forEach(b=>b.classList.toggle("active",b.dataset.wvMode===mode));
+      const panel=$("#wvModePanel",overlay);
+      panel.innerHTML=`
+        <div class="wv-script-head">
+          <span>${isBm?`BOOKMARKLET URL (NAME: "${esc(spec.bookmarkName)}")`:`DEVTOOLS CONSOLE SCRIPT (${esc(spec.siteHost)})`}</span>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            ${isBm?`<a class="wv-bookmarklet" href="${codeText}" title="Drag to Bookmarks Bar on PC">${esc(spec.bookmarkletLabel)}</a>`:""}
+            <button class="vault-btn ${isBm?"":"dark"}" type="button" id="wvCopyModeBtn" style="padding:6px 10px;font-size:10px;flex:0 0 auto">${isBm?"📋 COPY BOOKMARKLET URL":"📋 COPY CONSOLE SCRIPT"}</button>
+          </div>
+        </div>
+        <textarea class="wv-code" id="wvScriptCode" readonly>${esc(codeText)}</textarea>
+        <div class="wv-guide">
+          <b class="gtitle">${isBm?"EXACT BOOKMARK STEPS (ANDROID CHROME)":"EXACT CONSOLE STEPS (PC BROWSER)"}</b>
+          <ol>${steps.map(s=>`<li>${s}</li>`).join("")}</ol>
+        </div>
+      `;
+      $("#wvCopyModeBtn",panel).onclick=async()=>{
+        try{
+          await navigator.clipboard.writeText(codeText);
+          appendLog(isBm?`Copied ${spec.bookmarkName} bookmarklet URL!`:`Copied Console JS script!`,"warn");
+          statusMsg.style.color="var(--green)";
+          statusMsg.textContent=isBm
+            ?`✓ Bookmarklet URL copied! Edit your '${spec.bookmarkName}' bookmark → paste in URL.`
+            :`✓ Console script copied! Paste in ${spec.siteHost} DevTools Console.`;
+        }catch{
+          $("#wvScriptCode",panel).select();
+          document.execCommand("copy");
+        }
+      };
     };
-    $("#wvCopyScriptBtn",overlay).onclick=async()=>{
-      try{
-        await navigator.clipboard.writeText(spec.script);
-        appendLog("Capture script copied to clipboard!","warn");
-        statusMsg.style.color="var(--green)";
-        statusMsg.textContent="✓ Script copied! Paste in the login tab's DevTools Console.";
-      }catch{
-        $("#wvScriptCode",overlay).select();
-        document.execCommand("copy");
-      }
-    };
+
+    overlay.querySelectorAll("[data-wv-mode]").forEach(btn=>btn.onclick=()=>{
+      vaultState.captureMode=btn.dataset.wvMode;
+      renderModePanel();
+    });
+    renderModePanel();
 
     $("#wvActionBtn",overlay).onclick=async()=>{
       markStep(2);
       led.textContent="● LISTENING";
       led.className="vault-pill";
-      try{await navigator.clipboard.writeText(spec.script);appendLog("Auto-copied capture script to clipboard.","warn");}catch{}
+      const activeText=vaultState.captureMode==="console"?spec.consoleScript:makeBookmarkletHref(spec.script);
+      try{
+        await navigator.clipboard.writeText(activeText);
+        appendLog(vaultState.captureMode==="console"?"Auto-copied Console script to clipboard.":"Auto-copied Bookmarklet URL to clipboard.","warn");
+      }catch{}
       vaultState.popupWin=window.open(spec.url,spec.winName,"width=1040,height=760,resizable=yes,scrollbars=yes");
       if(!vaultState.popupWin){
         appendLog("Popup blocked — allow popups for this site and click again.","err");
         return;
       }
-      appendLog(`Opened ${spec.url} — waiting for login + capture script…`);
+      appendLog(`Opened ${spec.url} — waiting for login + capture…`);
       markStep(3);
     };
 

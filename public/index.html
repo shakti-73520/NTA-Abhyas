@@ -193,6 +193,9 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 #pyqPanel{display:none;height:calc(100vh - 70px);min-height:500px}
 #pyqPanel.active{display:block}
 #pyqFrame{width:100%;height:100%;border:0;background:#f5ebd7}
+#neetprepPanel{display:none;height:calc(100vh - 70px);min-height:500px}
+#neetprepPanel.active{display:block}
+#neetprepFrame{width:100%;height:100%;border:0;background:#0a0d16}
 .wrap:has(.pdf-preview){max-width:none;padding-top:16px}
 .pdf-preview{max-width:100%;padding:0}
 .pdf-preview-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding:10px;background:#1e1a17;border:2px solid #1e1a17}
@@ -338,7 +341,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 @media print{
   @page{size:Letter;margin:0}
   body:has(.exam-screen){background:#f5ebd7!important}
-  body:has(.exam-screen)>.topbar,body:has(.exam-screen) #pyqPanel{display:none!important}
+  body:has(.exam-screen)>.topbar,body:has(.exam-screen) #pyqPanel,body:has(.exam-screen) #neetprepPanel{display:none!important}
   body:has(.exam-screen) .wrap{max-width:none;margin:0;padding:0!important}
   .exam-screen,.exam-briefing,.exam-results,.exam-review-card{box-shadow:none!important}
   .exam-no-print,.exam-controls,.exam-palette,.exam-confirm{display:none!important}
@@ -428,6 +431,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
   <div class="module-tabs" role="tablist" aria-label="App">
     <button class="module-tab active" type="button" data-module="abhyas">Abhyas AI</button>
     <button class="module-tab" type="button" data-module="pyq">PYQ</button>
+    <button class="module-tab" type="button" data-module="neetprep">NeetPrep</button>
     <button class="keys-btn" type="button" id="keysBtn" title="Manage NTA Token, ECDH Key &amp; PYQ Login">🔑 KEYS 0/3</button>
   </div>
   <div class="searchbar">
@@ -437,6 +441,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 </div>
 <div class="wrap" id="app"><div class="loading"><div class="spinner"></div>Loading catalog…</div></div>
 <div id="pyqPanel"><iframe id="pyqFrame" title="PYQ Paper Studio" src="/pyq.html"></iframe></div>
+<div id="neetprepPanel"><iframe id="neetprepFrame" title="NeetPrep Offline Dumper &amp; Live Question Bank" src="/neetprep.html"></iframe></div>
 
 <script>
 const state={catalog:[],tab:"full",subject:null,test:null,cbt:null,filter:"all",search:"",module:"abhyas",pdfSettings:{paper:"letter",theme:"retro",fontSize:"medium",showExp:true,showImages:true,showMeta:true,showCode:true,watermark:false,pageNumbers:true,marginNotes:false,order:"end"}};
@@ -2188,13 +2193,18 @@ function selectModule(module){
   document.querySelectorAll(".module-tab").forEach(button=>button.classList.toggle("active",button.dataset.module===module));
   $("#app").style.display=module==="abhyas"?"":"none";
   $("#pyqPanel").classList.toggle("active",module==="pyq");
+  $("#neetprepPanel").classList.toggle("active",module==="neetprep");
   $(".searchbar").style.display=module==="abhyas"?"":"none";
-  if(module==="pyq")fitPyqPanel();
+  if(module==="pyq"||module==="neetprep")fitPyqPanel();
   requestAnimationFrame(()=>updateHorizontalScrollHints());
 }
-function fitPyqPanel(){$("#pyqPanel").style.height=`calc(100dvh - ${$(".topbar").getBoundingClientRect().height}px)`;}
+function fitPyqPanel(){
+  const h=`calc(100dvh - ${$(".topbar").getBoundingClientRect().height}px)`;
+  $("#pyqPanel").style.height=h;
+  $("#neetprepPanel").style.height=h;
+}
 document.querySelectorAll(".module-tab").forEach(button=>button.addEventListener("click",()=>selectModule(button.dataset.module)));
-window.addEventListener("resize",()=>{if(state.module==="pyq")fitPyqPanel();});
+window.addEventListener("resize",()=>{if(state.module==="pyq"||state.module==="neetprep")fitPyqPanel();});
 $("#searchInput").addEventListener("input",e=>{state.search=e.target.value;renderCatalog();});
 bootApp();
 function updateHorizontalScrollHints(root=document){

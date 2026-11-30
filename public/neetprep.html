@@ -1,0 +1,1149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeetPrep Offline Dumper &amp; Live Question Bank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  #__db{height:100%;width:100%;background:#0a0d16;color:#f4efe4;font:13px/1.5 "Space Mono",monospace;display:flex;flex-direction:column;overflow:hidden}
+  #__db .hd{display:flex;gap:10px;align-items:center;padding:10px 14px;background:#141a2b;border-bottom:3px solid #e0b24a;flex-wrap:wrap}
+  #__db .lg{width:38px;height:38px;background:#e0b24a;color:#1a1613;font:900 16px "Pixelify Sans",monospace;display:grid;place-items:center;border:3px solid #1a1613;box-shadow:3px 3px 0 #000;flex-shrink:0}
+  #__db .tt{flex:1;min-width:160px}
+  #__db .tt b{display:block;font:700 15px "Pixelify Sans",monospace;letter-spacing:.06em}
+  #__db .tt small{color:#9aa6c8;font-size:11px}
+  #__db .chip{padding:4px 8px;border:2px solid #e0b24a;background:#26304d;color:#fff;font-size:10px;font-weight:700;white-space:nowrap}
+  #__db .chip.ok{background:#1f6f3a;border-color:#7ee0a0}
+  #__db .chip.bad{background:#b3261e;border-color:#ff9aa5}
+  #__db button{border:3px solid #1a1613;background:#26304d;color:#f4efe4;font:700 12px "Space Mono",monospace;padding:8px 12px;box-shadow:3px 3px 0 #000;cursor:pointer}
+  #__db button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+  #__db button.g{background:#e0b24a;color:#1a1613}#__db button.p{background:#1f6f3a;color:#fff}#__db button.r{background:#b3261e;color:#fff}#__db button.b{background:#1f4e8c;color:#fff}
+  #__db button:disabled{opacity:.45;cursor:not-allowed}
+  #__db .tabs{display:flex;gap:0;padding:0 14px;background:#141a2b;border-bottom:2px solid #e0b24a;flex-wrap:wrap}
+  #__db .tabs button{border-bottom:none;margin-bottom:-2px;background:#0a0d16;color:#9aa6c8}
+  #__db .tabs button.on{background:#e0b24a;color:#1a1613;border-color:#1a1613}
+  #__db .view{display:none;flex:1;flex-direction:column;min-height:0}
+  #__db .view.on{display:flex}
+  #__db .st{padding:8px 14px;background:#0f1422;border-bottom:2px solid #26304d;color:#c9d3ef;white-space:pre-wrap;font-size:12px}
+  #__db .bar{display:flex;gap:8px;padding:10px 14px;background:#141a2b;border-bottom:2px solid #26304d;flex-wrap:wrap;position:relative}
+  #__db .pg{position:absolute;left:0;right:0;top:0;height:4px;background:#0f1422}
+  #__db .pg i{display:block;height:100%;width:0;background:#e0b24a;transition:width .2s}
+  #__db .body{flex:1;min-height:0;overflow-y:auto;padding:14px;background:#0a0d16}
+  #__db .sum{position:sticky;top:-14px;z-index:5;background:#141a2b;border:3px solid #e0b24a;box-shadow:4px 4px 0 #000;padding:12px;margin:0 0 14px;font-size:12px;color:#c9d3ef}
+  #__db .sum .big{font:700 20px "Pixelify Sans",monospace;color:#e0b24a;margin-bottom:4px}
+  #__db .sum .row{display:flex;justify-content:space-between;gap:10px;padding:2px 0;border-bottom:1px dotted #26304d}
+  #__db .sum .row b{color:#f4efe4}
+  #__db .sum .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  #__db .sh{font:700 13px "Pixelify Sans",monospace;color:#1a1613;background:#e0b24a;padding:6px 10px;margin:14px 0 4px;border:2px solid #1a1613;display:flex;justify-content:space-between}
+  #__db .crow{display:flex;justify-content:space-between;gap:10px;padding:5px 10px;border-bottom:1px solid #1d2540;font-size:12px}
+  #__db .crow .cn{flex:1;min-width:0;color:#c9d3ef}
+  #__db .crow .cs{flex:0 0 auto;color:#8f9bc2;text-align:right}
+  #__db .crow .cs.run{color:#e0b24a;font-weight:700}
+  #__db .crow .cs.ok{color:#7ee0a0}
+  #__db .crow .cs.err{color:#ff9aa5}
+  #__db .filterbar{display:flex;gap:6px;padding:10px 14px;background:#0f1422;border-bottom:2px solid #26304d;flex-wrap:wrap;align-items:center}
+  #__db .filterbar select,#__db .filterbar input[type=text]{flex:1;min-width:120px;padding:6px 8px;border:3px solid #1a1613;background:#1a1f33;color:#f4efe4;font:12px "Space Mono",monospace;box-shadow:2px 2px 0 #000}
+  #__db .filterbar label{display:flex;align-items:center;gap:4px;font-size:11px;color:#aab4d4}
+  #__db .results{flex:1;min-height:0;overflow-y:auto;padding:14px;background:#0a0d16}
+  #__db .qrow{background:#fffaf0;color:#1e1a17;border:3px solid #1a1613;box-shadow:6px 6px 0 #000;margin:0 0 14px;padding:12px;cursor:pointer;transition:transform .1s}
+  #__db .qrow:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 #000}
+  #__db .qrow .row-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  #__db .qrow .row-num{font:900 13px "Pixelify Sans",monospace;background:#e0b24a;color:#1a1613;padding:3px 8px;border:2px solid #1a1613}
+  #__db .qrow .row-ch{flex:1;font-size:11px;color:#6b6254}
+  #__db .qrow .row-q{font-size:13px;line-height:1.5;margin:0}
+  #__db .qrow .row-tags{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px}
+  #__db .qrow .row-tags .tag{font-size:9px;padding:2px 6px;border:2px solid #1a1613;background:#fff;color:#1e1a17;text-transform:uppercase;font-weight:700}
+  #__db .qrow .row-tags .tag.gold{background:#e0b24a}
+  #__db .qrow .row-tags .tag.green{background:#7ee0a0}
+  #__db .qrow .row-tags .tag.red{background:#ff9aa5}
+  #__db .qrow .row-tags .tag.blue{background:#a5c8ff}
+  #__db .expand{background:#26304d;color:#e0b24a;border:3px solid #1a1613;font:900 10px "Space Mono",monospace;padding:4px 8px;cursor:pointer;margin-left:auto;box-shadow:2px 2px 0 #000}
+  #__db .opts-preview{list-style:none;padding:0;margin:10px 0 0;display:none}
+  #__db .opts-preview.open{display:block}
+  #__db .opts-preview li{display:flex;margin:4px 0;border:2px solid #bdb4a2;background:#f4eddc;cursor:pointer;transition:transform .1s}
+  #__db .opts-preview li:hover{transform:translate(-1px,-1px);border-color:#e0b24a}
+  #__db .opts-preview li b{flex:0 0 26px;display:grid;place-items:center;background:#1a1613;color:#fff;font-size:11px}
+  #__db .opts-preview li div{flex:1;padding:4px 10px;font-size:12px}
+  #__db .detail{flex:1;min-height:0;overflow-y:auto;padding:14px;background:#0a0d16;display:none}
+  #__db .detail.on{display:block}
+  #__db .detail .back{background:#e0b24a;color:#1a1613;margin-bottom:14px}
+  #__db .more{display:block;margin:6px auto 30px;font-size:13px;padding:10px 22px}
+  #__db .note{text-align:center;color:#8f9bc2;padding:18px;font-size:12px}
+  .qcard{background:#fffaf0;color:#1e1a17;border:3px solid #1a1613;margin:0 0 20px;box-shadow:6px 6px 0 #000;padding:0}
+  .qhd{display:flex;gap:8px;align-items:center;background:#27201c;color:#fff;padding:8px 12px;flex-wrap:wrap}
+  .qn{font:900 14px "Pixelify Sans",monospace;background:#e0b24a;color:#1e1a17;padding:3px 9px;border:2px solid #1a1613}
+  .qs{flex:1;font-size:12px}
+  .tg{font-size:10px;border:2px solid #e0b24a;color:#fff;padding:2px 6px}
+  .tg.red{background:#b3261e;border-color:#b3261e;font-weight:700}
+  .tg.g2{background:#1f6f3a;border-color:#1f6f3a}
+  .qb{padding:14px}
+  .qtext{font-size:14px;line-height:1.6;margin:0 0 12px;color:#1e1a17}
+  .qtext p{margin:0 0 6px}
+  .qtext img{max-width:100%;height:auto}
+  .qtext table{border-collapse:collapse;max-width:100%}
+  .qtext td,.qtext th{border:1px solid #999;padding:4px 8px}
+  .opts{list-style:none;padding:0;margin:0 0 12px}
+  .opts li{display:flex;margin:4px 0;border:2px solid #bdb4a2;background:#f4eddc;cursor:pointer;transition:transform .1s}
+  .opts li:hover{transform:translate(-1px,-1px)}
+  .opts li b{flex:0 0 30px;display:grid;place-items:center;background:#1a1613;color:#fff}
+  .opts li.ok{background:#d9f0de;border-color:#2e8b4a}
+  .opts li.ok b{background:#2e8b4a}
+  .opts li.wrong{background:#ffb4bd;border-color:#b3261e}
+  .opts li.wrong b{background:#b3261e}
+  .opts li div{flex:1;padding:8px 12px}
+  .opts li div p{margin:0}
+  .ex{background:#fcf1cf;border-left:4px solid #d9a93a;padding:10px 12px;margin:0 0 8px;font-size:12px}
+  .ex b{color:#7a6a2c}
+  .ex img{max-width:100%}
+  .mx{background:#eef3fb;border-left:4px solid #1f4e8c;padding:8px 12px;margin:0 0 8px;font-size:11px}
+  .mx div{margin:3px 0}
+  .mx a{color:#1f4e8c;word-break:break-all}
+  .meta{font-size:10px;color:#6b6254;margin-top:8px;padding-top:8px;border-top:1px dotted #b9b09c}
+  .badges{margin-bottom:8px}
+  .badges .tg{color:#1e1a17;background:#fff;border-color:#1a1613}
+  #__pdfm{position:fixed;inset:0;z-index:2147483648;background:#000c;display:none;flex-direction:column;padding:10px;gap:8px}
+  #__pdfm.on{display:flex}
+  #__pdfm .bar{display:flex;gap:8px;background:#141a2b;padding:10px;border:3px solid #e0b24a}
+  #__pdfm iframe{flex:1;background:#fff;border:3px solid #e0b24a}
+  /* Login Panel (independent from NTA & PYQ) */
+  .login-wrap{max-width:860px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+  .panel{border:3px solid #1a1613;border-top:5px solid #e0b24a;background:#141a2b;box-shadow:5px 5px 0 #000}
+  .ph{padding:9px 12px;background:#0f1422;border-bottom:2px solid #26304d;color:#e0b24a;font:700 14px "Pixelify Sans",monospace;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .pb{padding:12px;display:flex;flex-direction:column;gap:10px}
+  .pb p{margin:0;color:#aab4d4;font-size:12px}
+  .mode-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:6px;background:#0a0d16;border:2px solid #26304d}
+  .mode-tab{flex:1 1 160px;padding:7px 10px;border:2px solid #e0b24a;background:#141a2b;color:#f4efe4;font:700 11px "Space Mono",monospace;text-transform:uppercase;cursor:pointer;box-shadow:none}
+  .mode-tab.on{background:#e0b24a;color:#1a1613}
+  .codebox{width:100%;height:78px;padding:8px;background:#0a0d16;color:#7ee0a0;border:2px solid #26304d;font:11px/1.4 "Space Mono",monospace;resize:vertical}
+  .guide{padding:10px 12px;background:#0f1422;border:2px solid #26304d;border-left:4px solid #e0b24a;font-size:11px;line-height:1.55;color:#c9d3ef}
+  .guide ol{padding-left:18px;margin:6px 0 0;display:flex;flex-direction:column;gap:4px}
+  .guide code{padding:1px 4px;background:#1a1f33;border:1px solid #26304d;color:#e0b24a}
+  .hdr-input{width:100%;height:110px;padding:9px;background:#0a0d16;color:#f4efe4;border:3px solid #1a1613;font:12px/1.45 "Space Mono",monospace;resize:vertical}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .bm-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;background:#141a2b;color:#e0b24a;border:2px dashed #e0b24a;font:700 10px "Space Mono",monospace;text-decoration:none;cursor:grab}
+</style>
+</head>
+<body>
+<div id="__db">
+  <div class="hd">
+    <div class="lg">NP</div>
+    <div class="tt"><b>NeetPrep Offline Dumper</b><small>count · dump · live bank · practice</small></div>
+    <span class="chip" id="statusChip">…</span>
+    <button id="loginButton">Login</button>
+  </div>
+  <div class="tabs" id="mainTabs">
+    <button id="tab-dump" class="on">📦 OFFLINE JSON</button>
+    <button id="tab-bank">🎓 LIVE QUESTION BANK</button>
+  </div>
+
+  <!-- LOGIN VIEW (like PYQ Studio, standalone for NeetPrep) -->
+  <div class="view" id="view-login">
+    <div class="body">
+      <div class="login-wrap">
+        <div class="panel">
+          <div class="ph">
+            <span>&gt;_ NeetPrep Login Headers</span>
+            <button class="g" id="openSiteBtn" type="button" style="padding:5px 10px;font-size:11px">▶ OPEN WWW.NEETPREP.COM</button>
+          </div>
+          <div class="pb">
+            <p>Log in on <code>www.neetprep.com</code> and capture your headers, or paste your NeetPrep headers JSON below (saved in this browser only).</p>
+            <div class="mode-tabs" role="tablist" aria-label="Capture Method">
+              <button class="mode-tab on" type="button" data-np-mode="bookmark">★ BOOKMARK (ANDROID / CHROME)</button>
+              <button class="mode-tab" type="button" data-np-mode="console">&gt;_ CONSOLE (PC DEVTOOLS)</button>
+            </div>
+            <div id="npModePanel"></div>
+            <div class="row" style="justify-content:space-between;margin-top:4px">
+              <span style="font-size:11px;font-weight:700;color:#e0b24a">CAPTURED HEADERS JSON:</span>
+              <button id="pasteHeadersBtn" type="button" style="padding:5px 9px;font-size:10px">📋 PASTE FROM CLIPBOARD</button>
+            </div>
+            <textarea class="hdr-input" id="headersInput" placeholder='{"Cookie":"_nee_tprep_payment_session=...","Authorization":"...","x-app-id":"..."}'></textarea>
+            <div class="row">
+              <button class="g" id="saveHeaders" type="button">💾 Save</button>
+              <button class="r" id="clearHeaders" type="button">Clear login</button>
+              <button class="b" id="guestContinueBtn" type="button">Continue (Free Questions)</button>
+              <button id="cancelLogin" type="button">Back</button>
+              <span id="loginMsg" style="font-size:11px;color:#e0b24a"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 1: DUMP -->
+  <div class="view on" id="view-dump">
+    <div class="st" id="st">Ready.</div>
+    <div class="bar">
+      <div class="pg"><i id="bar"></i></div>
+      <button class="p" id="preview">👁 PREVIEW 10</button>
+      <button class="b" id="countall">🔢 COUNT ALL</button>
+      <button class="g" id="start">▶ START FULL DUMP</button>
+      <button id="stop" disabled>■ STOP</button>
+      <button id="dl" disabled>⬇ DOWNLOAD FULL JSON</button>
+      <button id="wipe">🗑 WIPE SAVED</button>
+    </div>
+    <div class="body" id="body"><div style="text-align:center;color:#8f9bc2;padding:40px">Click 🔢 COUNT ALL to see per-chapter totals + estimated JSON size, PREVIEW to sanity-check, or START to dump.</div></div>
+  </div>
+
+  <!-- TAB 2: LIVE BANK (direct from API) -->
+  <div class="view" id="view-bank">
+    <div class="filterbar">
+      <select id="f-sub"><option value="">All Subjects</option></select>
+      <select id="f-ch"><option value="">All Chapters</option></select>
+      <select id="f-subtop"><option value="">All Sub-topics</option></select>
+      <select id="f-type"><option value="">Any Type</option><option value="MCQ-AR">Assertion-Reason</option></select>
+      <select id="f-level"><option value="">Any Level</option><option value="easy">Easy</option><option value="medium">Medium</option></select>
+      <select id="f-year"><option value="">Any Year</option></select>
+      <label><input type="checkbox" id="f-ncert"> NCERT only</label>
+      <input type="text" id="f-search" placeholder="Search loaded questions…">
+      <button class="g" id="f-apply">🔍 LOAD</button>
+      <button id="f-reset">↺ Reset</button>
+    </div>
+    <div class="results" id="results"><div class="note">Loading…</div></div>
+  </div>
+
+  <!-- DETAIL -->
+  <div class="detail" id="detail">
+    <button class="back" id="detail-back">← Back</button>
+    <div id="detail-body"></div>
+  </div>
+
+  <!-- PDF modal -->
+  <div id="__pdfm">
+    <div class="bar">
+      <button id="pdfprint" class="g">🖨️ PRINT / SAVE PDF</button>
+      <button id="pdfcopy">⧉ COPY JSON</button>
+      <button id="pdfcls" class="r" style="margin-left:auto">✕ CLOSE</button>
+    </div>
+    <iframe></iframe>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const STORAGE_KEY = 'neetprepStudioHeaders';
+  const COURSE = btoa('Course:8');
+  const gid = (t, id) => btoa(t + ':' + id);
+  const dec = id => { try { return atob(id).split(':')[1]; } catch(e) { return String(id); } };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const J = JSON.stringify;
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fmtSize = b => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB';
+
+  const root = document.getElementById('__db');
+  const $ = s => root.querySelector(s);
+  const st = t => { $('#st').textContent = t; };
+  const pdfm = document.getElementById('__pdfm');
+  $('#pdfcls').onclick = () => pdfm.classList.remove('on');
+
+  // ---------- LOGIN HEADERS & CAPTURE (like PYQ Studio) ----------
+  const getHeaders = () => {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+    catch { return {}; }
+  };
+  const parseHeaders = (raw) => {
+    try {
+      const obj = typeof raw === 'object' && raw && !Array.isArray(raw) ? raw : JSON.parse(String(raw ?? '').trim());
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+      const valid = Object.entries(obj).some(([k, v]) =>
+        /^(authorization|cookie|x-app-id|x-auth-token)$/i.test(k.trim()) && typeof v === 'string' && v.trim().length > 0
+      );
+      return valid ? obj : null;
+    } catch { return null; }
+  };
+  const updateChip = (ok) => {
+    $('#statusChip').textContent = ok ? '■ LOGIN OK' : '■ NO LOGIN';
+    $('#statusChip').className = `chip ${ok ? 'ok' : 'bad'}`;
+    $('#loginButton').textContent = ok ? 'Change login' : 'Login';
+  };
+
+  let captureMode = 'bookmark';
+  let activeView = 'dump';
+  const NP_BOOKMARK_SCRIPT = `(()=>{let d=0,w=window;if(w.__npH){alert('NeetPrep Hook active — tap any chapter or question!');return;}w.__npH=1;const f=r=>{if(d)return;d=1;const h={...r};delete h['content-type'];delete h['Content-Type'];if(document.cookie&&!h.Cookie&&!h.cookie)h.Cookie=document.cookie;const j=JSON.stringify(h);try{w.opener&&w.opener.postMessage({type:'NEETPREP_HEADER_CAPTURE',headers:h},'*');}catch{}try{navigator.clipboard.writeText(j);}catch{}prompt('NeetPrep Headers captured (copied):',j);};const x=XMLHttpRequest.prototype,o=x.open,s=x.setRequestHeader,n=x.send,q=w.fetch;x.open=function(m,u){this.__a=/\\/graphql/i.test(String(u));this.__h={};return o.apply(this,arguments);};x.setRequestHeader=function(k,v){if(this.__a)this.__h[k]=v;return s.apply(this,arguments);};x.send=function(){if(!d&&this.__a&&(this.__h.Authorization||this.__h.authorization||this.__h['x-app-id']||document.cookie))f(this.__h);return n.apply(this,arguments);};w.fetch=function(i,t={}){try{const u=typeof i==='string'?i:i?.url||'';if(!d&&/\\/graphql/i.test(u)){const c=t?.headers||i?.headers||{};const h=c instanceof Headers?Object.fromEntries(c.entries()):{...c};if(h.Authorization||h.authorization||h['x-app-id']||document.cookie)f(h);}}catch{}return q.apply(this,arguments);};alert('NeetPrep Hook Armed! Tap any chapter or question now.');})();`;
+  const NP_CONSOLE_SCRIPT = `(() => {\n  let done = false;\n  const emit = (raw) => {\n    if (done) return;\n    done = true;\n    const h = { ...raw };\n    delete h["content-type"]; delete h["Content-Type"];\n    if (document.cookie && !h.Cookie && !h.cookie) h.Cookie = document.cookie;\n    const j = JSON.stringify(h);\n    try { window.opener && window.opener.postMessage({ type: "NEETPREP_HEADER_CAPTURE", headers: h }, "*"); } catch {}\n    try { navigator.clipboard.writeText(j); } catch {}\n    console.log("NeetPrep Headers:", j);\n    prompt("NeetPrep Headers captured (copied):", j);\n  };\n  const x = XMLHttpRequest.prototype, o = x.open, s = x.setRequestHeader, n = x.send, q = window.fetch;\n  x.open = function (m, u) { this.__a = /\\/graphql/i.test(String(u)); this.__h = {}; return o.apply(this, arguments); };\n  x.setRequestHeader = function (k, v) { if (this.__a) this.__h[k] = v; return s.apply(this, arguments); };\n  x.send = function () { if (!done && this.__a && (this.__h.Authorization || this.__h.authorization || this.__h["x-app-id"] || document.cookie)) emit(this.__h); return n.apply(this, arguments); };\n  window.fetch = function (i, t = {}) {\n    try {\n      const u = typeof i === "string" ? i : i?.url || "";\n      if (!done && /\\/graphql/i.test(u)) {\n        const c = t?.headers || i?.headers || {};\n        const h = c instanceof Headers ? Object.fromEntries(c.entries()) : { ...c };\n        if (h.Authorization || h.authorization || h["x-app-id"] || document.cookie) emit(h);\n      }\n    } catch {}\n    return q.apply(this, arguments);\n  };\n  alert("NeetPrep Hook Armed! Tap any chapter or question now.");\n})();`;
+  const makeBmUrl = s => 'javascript:' + encodeURI(s).replace(/#/g, '%23');
+
+  const renderNpCaptureMode = () => {
+    const isBm = captureMode === 'bookmark';
+    root.querySelectorAll('[data-np-mode]').forEach(b => b.classList.toggle('on', b.dataset.npMode === captureMode));
+    const code = isBm ? makeBmUrl(NP_BOOKMARK_SCRIPT) : NP_CONSOLE_SCRIPT;
+    const steps = isBm ? [
+      'Tap <code>▶ OPEN WWW.NEETPREP.COM</code> and log in on <code>www.neetprep.com</code>.',
+      'Edit your <code>neetprep</code> bookmark → <b>Select All &amp; Delete</b> the URL box → paste the bookmarklet URL above <i>(verify the very first letters are <code>javascript:</code>)</i> → <b>Save</b>.',
+      'On the logged-in <code>www.neetprep.com</code> tab, tap the address bar → type <code>neetprep</code> → tap the <b><code>★ neetprep</code> bookmark item</b> (with the star icon).',
+      'You will immediately see <code>NeetPrep Hook Armed! Tap any chapter or question now.</code> → tap <b>OK</b>.',
+      'Tap any chapter or question on NeetPrep → a <code>NeetPrep Headers captured (copied):</code> popup appears (and auto-sends back here). <i>(Note: if paid questions use an HttpOnly cookie, also copy <code>Cookie</code> from Network headers if needed.)</i>',
+      'Switch back here (or tap <code>📋 PASTE FROM CLIPBOARD</code>) and click <b>Save</b>.'
+    ] : [
+      'Click <code>▶ OPEN WWW.NEETPREP.COM</code> and log in on <code>www.neetprep.com</code>.',
+      'Open DevTools Console (<code>F12</code>, or <code>Cmd+Option+J</code> on Mac / <code>Ctrl+Shift+J</code> on Windows).',
+      'Paste the Console JS above and press <code>Enter</code>.',
+      'Tap <b>OK</b> on <code>NeetPrep Hook Armed!</code>, then tap any chapter or question — headers capture &amp; send back automatically.'
+    ];
+    $('#npModePanel').innerHTML = `
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <span style="font-size:11px;font-weight:700;color:#c9d3ef">${isBm ? 'BOOKMARKLET URL (NAME: "neetprep")' : 'DEVTOOLS CONSOLE SCRIPT (www.neetprep.com)'}</span>
+        <div class="row">
+          ${isBm ? `<a class="bm-pill" href="${code}" title="Drag to Bookmarks Bar on PC">★ neetprep</a>` : ''}
+          <button id="copyNpCodeBtn" class="${isBm ? 'g' : ''}" type="button" style="padding:5px 9px;font-size:10px">${isBm ? '📋 COPY BOOKMARKLET URL' : '📋 COPY CONSOLE SCRIPT'}</button>
+        </div>
+      </div>
+      <textarea class="codebox" id="npScriptBox" readonly>${esc(code)}</textarea>
+      <div class="guide">
+        <b style="color:#e0b24a">${isBm ? 'EXACT BOOKMARK STEPS (ANDROID CHROME)' : 'EXACT CONSOLE STEPS (PC BROWSER)'}</b>
+        <ol>${steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      </div>
+    `;
+    $('#copyNpCodeBtn').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(code);
+        $('#loginMsg').textContent = isBm ? '✓ Bookmarklet URL copied!' : '✓ Console script copied!';
+      } catch {
+        $('#npScriptBox').select();
+        document.execCommand('copy');
+      }
+    };
+  };
+
+  root.querySelectorAll('[data-np-mode]').forEach(btn => {
+    btn.onclick = () => { captureMode = btn.dataset.npMode; renderNpCaptureMode(); };
+  });
+  renderNpCaptureMode();
+
+  $('#openSiteBtn').onclick = async () => {
+    const activeCode = captureMode === 'console' ? NP_CONSOLE_SCRIPT : makeBmUrl(NP_BOOKMARK_SCRIPT);
+    try { await navigator.clipboard.writeText(activeCode); } catch {}
+    window.open('https://www.neetprep.com', 'neetprepLoginWin', 'width=1040,height=760,resizable=yes,scrollbars=yes');
+  };
+
+  const applyCapturedHeaders = (raw, msg) => {
+    const obj = parseHeaders(raw);
+    if (!obj) {
+      $('#loginMsg').textContent = 'Headers JSON must include Cookie, Authorization, or x-app-id.';
+      return false;
+    }
+    const text = J(obj, null, 2);
+    $('#headersInput').value = text;
+    localStorage.setItem(STORAGE_KEY, J(obj));
+    updateChip(true);
+    $('#loginMsg').textContent = msg || 'Saved ✔';
+    switchTab(activeView === 'login' ? 'dump' : activeView);
+    return true;
+  };
+
+  $('#pasteHeadersBtn').onclick = async () => {
+    try {
+      const clip = (await navigator.clipboard.readText()).trim();
+      if (!clip) { $('#loginMsg').textContent = 'Clipboard is empty.'; return; }
+      applyCapturedHeaders(clip, 'Saved from clipboard ✔');
+    } catch {
+      $('#headersInput').focus();
+      $('#loginMsg').textContent = 'Paste inside the box above and click Save.';
+    }
+  };
+
+  $('#saveHeaders').onclick = () => {
+    applyCapturedHeaders($('#headersInput').value, 'Saved ✔');
+  };
+  $('#clearHeaders').onclick = () => {
+    localStorage.removeItem(STORAGE_KEY);
+    $('#headersInput').value = '';
+    updateChip(false);
+    $('#loginMsg').textContent = 'Login cleared from this browser.';
+  };
+  $('#guestContinueBtn').onclick = () => switchTab('dump');
+  $('#cancelLogin').onclick = () => switchTab('dump');
+  $('#loginButton').onclick = () => {
+    const isLogin = $('#view-login').classList.contains('on');
+    if (isLogin) { switchTab(activeView === 'login' ? 'dump' : activeView); return; }
+    $('#headersInput').value = J(getHeaders(), null, 2);
+    showView('login');
+  };
+
+  window.addEventListener('message', event => {
+    if (event.data?.type === 'NEETPREP_HEADER_CAPTURE' && event.data.headers) {
+      applyCapturedHeaders(event.data.headers, 'Auto-captured & saved ✔');
+    }
+  });
+
+  // ---------- IndexedDB ----------
+  const DB_NAME = 'neetprep_db', DB_STORE = 'chapters';
+  const openDB = () => new Promise((res, rej) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = e => { const db = e.target.result; if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE); };
+    req.onsuccess = e => res(e.target.result); req.onerror = e => rej(e.target.error);
+  });
+  const dbPut = async (key, val) => { const db = await openDB(); return new Promise((res, rej) => { const tx = db.transaction(DB_STORE, 'readwrite'); tx.objectStore(DB_STORE).put(val, key); tx.oncomplete = () => res(); tx.onerror = e => rej(e.target.error); }); };
+  const dbGet = async key => { const db = await openDB(); return new Promise((res, rej) => { const tx = db.transaction(DB_STORE, 'readonly'); const r = tx.objectStore(DB_STORE).get(key); r.onsuccess = () => res(r.result); r.onerror = e => rej(e.target.error); }); };
+  const dbAllKeys = async () => { const db = await openDB(); return new Promise((res, rej) => { const tx = db.transaction(DB_STORE, 'readonly'); const r = tx.objectStore(DB_STORE).getAllKeys(); r.onsuccess = () => res(r.result); r.onerror = e => rej(e.target.error); }); };
+  const dbAll = async () => { const db = await openDB(); return new Promise((res, rej) => { const tx = db.transaction(DB_STORE, 'readonly'); const r = tx.objectStore(DB_STORE).getAll(); r.onsuccess = () => res(r.result); r.onerror = e => rej(e.target.error); }); };
+  const dbClear = async () => { const db = await openDB(); return new Promise((res, rej) => { const tx = db.transaction(DB_STORE, 'readwrite'); tx.objectStore(DB_STORE).clear(); tx.oncomplete = () => res(); tx.onerror = e => rej(e.target.error); }); };
+
+  const gql = async (op, query) => {
+    const r = await fetch(`/api/neetprep?op=${encodeURIComponent(op)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: J({ query, variables: {}, headers: getHeaders() })
+    });
+    let j; try { j = await r.json(); } catch(e) { throw new Error('HTTP ' + r.status + ' non-JSON'); }
+    if (!r.ok && j?.error) throw new Error(j.error);
+    if (j.errors?.length) throw new Error(j.errors.map(e => e.message).join(' | '));
+    return j.data;
+  };
+
+  const QFIELDS = `
+    id questionNum questionTitle options explanationText correctOptionIndex
+    premium question explanationExists ncert explanation paidAccess
+    explanationWithAudio explanationWithoutAudio
+    analytics{correctPercentage option1Percentage option2Percentage option3Percentage option4Percentage}
+    questionDetails(last:5){edges{node{year exam examName}}}
+    topics(first:5){edges{node{id name}}}
+    subTopics(first:10){edges{node{id name}}}
+    ncertSentences(first:50){total edges{comment node{id fullSentenceUrl}}}
+    videoSentences(first:50){total edges{comment node{id timestampStart video{id url name}}}}
+  `;
+
+  const fetchChapterFiltered = async (sid, cid, extraArgs, onPage) => {
+    const all = []; let offset = 0; const PAGE = 50;
+    while (offset < 20000) {
+      const args = [`courseId:${J(COURSE)}`, `subjectId:${J(gid('Subject', sid))}`, `chapterId:${J(gid('Topic', cid))}`, `strict:true`, `first:${PAGE}`, `offset:${offset}`, ...extraArgs];
+      const q = `query Dump{root{allQuestions(${args.join(',')}){totalCount edges{node{${QFIELDS}}} pageInfo{hasNextPage}}}}`;
+      const d = await gql('Dump', q);
+      const aq = d?.root?.allQuestions; if (!aq) break;
+      const edges = aq.edges || []; edges.forEach(e => all.push(e.node));
+      if (onPage) onPage(all.length, aq.totalCount);
+      if (!aq.pageInfo?.hasNextPage || edges.length < PAGE) break;
+      offset += PAGE; await sleep(150);
+    }
+    return all;
+  };
+
+  const fetchFirstN = async (sid, cid, n) => {
+    const args = [`courseId:${J(COURSE)}`, `subjectId:${J(gid('Subject', sid))}`, `chapterId:${J(gid('Topic', cid))}`, `strict:true`, `first:${n}`, `offset:0`];
+    const q = `query Dump{root{allQuestions(${args.join(',')}){totalCount edges{node{${QFIELDS}}}}}}`;
+    const d = await gql('Dump', q);
+    return d?.root?.allQuestions?.edges?.map(e => e.node) || [];
+  };
+
+  const countChapter = async (sid, cid, extra = []) => {
+    const args = [`courseId:${J(COURSE)}`, `subjectId:${J(gid('Subject', sid))}`, `chapterId:${J(gid('Topic', cid))}`, 'strict:true', 'first:1', 'offset:0', ...extra];
+    const d = await gql('Count', `query Count{root{allQuestions(${args.join(', ')}){totalCount}}}`);
+    return d?.root?.allQuestions?.totalCount || 0;
+  };
+
+  const fetchChapterCatalog = async (sid, cid) => {
+    const out = { collections: [], tests: [], sections: [], subTopics: [] };
+    try { const d = await gql('Sets', `query Sets{root{topic(id:${J(gid('Topic', cid))}){questionSets(first:100){edges{node{id name numQuestions}}}}}}`); out.collections = (d.root.topic.questionSets.edges || []).map(e => ({ id: e.node.id, name: String(e.node.name).trim(), numQuestions: e.node.numQuestions })); } catch(e) {}
+    try { const d = await gql('Tests', `query Tests{root{topic(id:${J(gid('Topic', cid))}){tests(first:100){edges{node{id name}}}}}}`); out.tests = (d.root.topic.tests.edges || []).map(e => ({ id: e.node.id, name: String(e.node.name).trim() })); } catch(e) {}
+    try { const d = await gql('Sections', `query Sections{root{topic(id:${J(gid('Topic', cid))}){sections(first:100){edges{node{id name}}}}}}`); out.sections = (d.root.topic.sections.edges || []).map(e => ({ id: e.node.id, name: String(e.node.name).trim() })); } catch(e) {}
+    try { const d = await gql('Subs', `query Subs{root{topic(id:${J(gid('Topic', cid))}){subTopics(first:100){edges{node{id name}}}}}}`); out.subTopics = (d.root.topic.subTopics.edges || []).map(e => ({ id: e.node.id, name: String(e.node.name).trim() })); } catch(e) {}
+    return out;
+  };
+
+  const fixHtmlUrls = (html) => String(html || '').replace(/(src|href)=(["'])\/(?!\/)/gi, '$1=$2https://www.neetprep.com/');
+
+  const normalise = (n, sid, ch) => {
+    const det = n.questionDetails?.edges?.[0]?.node || {};
+    return {
+      id: dec(n.id), rawId: n.id, questionNum: n.questionNum,
+      title: n.questionTitle, options: n.options || [],
+      correctOptionIndex: n.correctOptionIndex,
+      questionHtml: fixHtmlUrls(n.question || ''),
+      explanationHtml: fixHtmlUrls(n.explanation || n.explanationWithoutAudio || ''),
+      explanationText: n.explanationText || '',
+      ncert: !!n.ncert, premium: !!n.premium, paidAccess: !!n.paidAccess,
+      analytics: n.analytics ? { correctPercentage: n.analytics.correctPercentage, option1Percentage: n.analytics.option1Percentage, option2Percentage: n.analytics.option2Percentage, option3Percentage: n.analytics.option3Percentage, option4Percentage: n.analytics.option4Percentage } : null,
+      year: det.year || '', exam: det.exam || det.examName || '',
+      subjectId: sid, chapterId: ch.id, chapterName: ch.name,
+      topics: (n.topics?.edges || []).map(e => ({ id: dec(e.node.id), name: e.node.name })),
+      subTopics: (n.subTopics?.edges || []).map(e => ({ id: dec(e.node.id), name: e.node.name })),
+      ncertLinks: (n.ncertSentences?.edges || []).map(e => ({ id: dec(e.node?.id || ''), fullSentenceUrl: fixHtmlUrls(e.node?.fullSentenceUrl || ''), comment: e.comment || '' })),
+      videoLinks: (n.videoSentences?.edges || []).map(e => ({ id: dec(e.node?.id || ''), timestampStart: e.node?.timestampStart ?? null, videoUrl: e.node?.video?.url || '', videoName: e.node?.video?.name || '', comment: e.comment || '' })),
+      questionType: 'standard', questionLevel: null,
+      collections: [], tests: [], sections: []
+    };
+  };
+
+  function showView(name) {
+    ['login', 'dump', 'bank'].forEach(n => {
+      $('#view-' + n).classList.toggle('on', n === name);
+    });
+    $('#mainTabs').style.display = name === 'login' ? 'none' : '';
+    $('#detail').classList.remove('on');
+    $('#view-bank').style.display = '';
+  }
+
+  function switchTab(name) {
+    activeView = name;
+    showView(name);
+    ['dump', 'bank'].forEach(n => {
+      $('#tab-' + n).classList.toggle('on', n === name);
+    });
+    if (name === 'bank') bankInit();
+  }
+  $('#tab-dump').onclick = () => switchTab('dump');
+  $('#tab-bank').onclick = () => switchTab('bank');
+
+  // ---------- shared card rendering / PDF ----------
+  const mediaBox = q => {
+    const r = [];
+    const lk = u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//, '').slice(0, 75))}</a>`;
+    (q.ncertLinks||[]).forEach(n => {
+      const url = n.fullSentenceUrl?.match(/href="([^"]+)"/)?.[1] || '';
+      const text = n.fullSentenceUrl?.match(/<span>([\s\S]+?)<\/span>/)?.[1] || '';
+      if (url) r.push(`<div><b>[NCERT]</b> ${esc(text)} — ${lk(url)}</div>`);
+    });
+    (q.videoLinks||[]).forEach(v => r.push(`<div><b>[VIDEO]</b> ${esc(v.videoName)} ${v.timestampStart!=null?'@ '+v.timestampStart+'s':''} — ${lk(v.videoUrl)}</div>`));
+    return r.length ? `<div class="mx">${r.join('')}</div>` : '';
+  };
+  const optText = (q, i) => q.questionHtml?.match(new RegExp(`\\(${i+1}\\)\\s*([\\s\\S]*?)(?=<p>\\(|$)`))?.[1]?.replace(/<[^>]+>/g,'').trim() || '';
+  const qCardHtml = (q, n) => {
+    const optsHtml = q.options.map((opt, i) => {
+      const correct = i === q.correctOptionIndex;
+      return `<li class="${correct?'ok':''}"><b>${'ABCD'[i]}</b><div>${esc(optText(q, i))}${correct?' <span style="color:#1b5e32;font-weight:700">✓ CORRECT</span>':''}</div></li>`;
+    }).join('');
+    return `<div class="qcard">
+      <div class="qhd">
+        <span class="qn">Q${n}</span>
+        <span class="qs">${esc(q.chapterName||'')}</span>
+        ${q.ncert?'<span class="tg">NCERT</span>':''}
+        ${q.year||q.exam?`<span class="tg">${esc((q.exam+' '+q.year).trim())}</span>`:''}
+        ${q.questionType==='MCQ-AR'?'<span class="tg">AR</span>':''}
+        ${q.questionLevel?`<span class="tg g2">${esc(q.questionLevel)}</span>`:''}
+        <span class="tg red">ANS ${'ABCD'[q.correctOptionIndex]||'?'}</span>
+      </div>
+      <div class="qb">
+        ${q.subTopics.length?`<div class="badges">${q.subTopics.map(s=>`<span class="tg">${esc(s.name)}</span>`).join('')}</div>`:''}
+        <div class="qtext">${q.questionHtml||esc(q.title||'')}</div>
+        <ul class="opts">${optsHtml}</ul>
+        ${q.explanationHtml||q.explanationText ? `<div class="ex"><b>EXPLANATION:</b><div>${q.explanationHtml||esc(q.explanationText)}</div></div>`:''}
+        ${mediaBox(q)}
+        <div class="meta">${q.analytics?`Correct by students: ${Math.round(parseFloat(q.analytics.correctPercentage))}% · Options: ${['A','B','C','D'].map((l,i)=>l+' '+(q.analytics['option'+(i+1)+'Percentage']||0)+'%').join(' ')}`:'No analytics'}</div>
+      </div>
+    </div>`;
+  };
+  const showPdf = (list, title) => {
+    const cards = list.map((q,i)=>qCardHtml(q,i+1)).join('');
+    const cardCss = document.querySelector('style').textContent.match(/\.qcard[\s\S]*?\.meta\{[^}]+\}/)?.[0] || '';
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title>
+      <style>
+        @page { size: A4; margin: 12mm; }
+        body{margin:0;background:#f5ebd7;color:#1e1a17;font:12px/1.5 "Space Mono",monospace;padding:14px}
+        h1{font:900 20px "Pixelify Sans",monospace;background:#1e1a17;color:#fff;border-top:3px solid #e0b24a;border-bottom:3px solid #e0b24a;padding:12px;margin:0 0 16px}
+        ${cardCss}
+        .mx a{color:#1f4e8c}
+        @media print { body{padding:0} h1{-webkit-print-color-adjust:exact;print-color-adjust:exact} .qcard{box-shadow:none} }
+      </style></head><body>
+      <h1>${esc(title)}</h1>
+      ${cards}
+      </body></html>`;
+    pdfm.querySelector('iframe').srcdoc = html;
+    pdfm.classList.add('on');
+    $('#pdfprint').onclick = () => pdfm.querySelector('iframe').contentWindow.print();
+    $('#pdfcopy').onclick = async () => {
+      try { await navigator.clipboard.writeText(J(list, null, 2)); $('#pdfcopy').textContent = '✓ COPIED'; setTimeout(()=>$('#pdfcopy').textContent='⧉ COPY JSON',1500); }
+      catch(e) { alert('Copy failed'); }
+    };
+  };
+
+  // ---------- PREVIEW 10 ----------
+  $('#preview').onclick = async () => {
+    $('#preview').disabled = true;
+    $('#body').innerHTML = '<div style="text-align:center;color:#8f9bc2;padding:40px">Fetching 10 questions…</div>';
+    st('Preview: fetching 10 questions from Botany › The Living World…');
+    try {
+      const sid = '53', cid = '622', chName = 'The Living World';
+      const raw = await fetchFirstN(sid, cid, 10);
+      const normed = raw.map(n => normalise(n, sid, { id: cid, name: chName }));
+      const qById = new Map(); normed.forEach(q => qById.set(q.id, q));
+
+      st('Preview: mapping type + level…');
+      try { const l = await fetchChapterFiltered(sid, cid, [`questionType:["MCQ-AR"]`]); const s = new Set(l.map(n => dec(n.id))); normed.forEach(q => { q.questionType = s.has(q.id) ? 'MCQ-AR' : 'standard'; }); } catch(e) {}
+      try { const l = await fetchChapterFiltered(sid, cid, [`questionLevel:"easy"`]); l.forEach(n => { const q = qById.get(dec(n.id)); if (q) q.questionLevel = 'easy'; }); } catch(e) {}
+      try { const l = await fetchChapterFiltered(sid, cid, [`questionLevel:"medium"`]); l.forEach(n => { const q = qById.get(dec(n.id)); if (q && !q.questionLevel) q.questionLevel = 'medium'; }); } catch(e) {}
+
+      st(`✓ Preview ready — ${normed.length} questions.`);
+      const cards = normed.map((q,i)=>qCardHtml(q,i+1)).join('');
+      $('#body').innerHTML = `
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+          <button class="g" id="pvpdf">🖨️ SAVE PREVIEW AS PDF</button>
+          <button class="p" id="pvjson">⧉ COPY PREVIEW JSON</button>
+        </div>
+        ${cards}`;
+      $('#pvpdf').onclick = () => showPdf(normed, 'NeetPrep · Preview — Botany › The Living World');
+      $('#pvjson').onclick = async () => { try { await navigator.clipboard.writeText(J(normed, null, 2)); st('✓ Copied preview JSON'); } catch(e) { alert('Copy failed'); } };
+    } catch(e) {
+      st('✕ Preview failed: ' + e.message);
+      $('#body').innerHTML = '<pre style="color:#ff9aa5;white-space:pre-wrap">' + esc(e.stack || e.message) + '</pre>';
+    }
+    $('#preview').disabled = false;
+  };
+
+  // =====================================================
+  // =========== DUMP TAB: progress panel helpers ========
+  // =====================================================
+  let stopFlag = false;
+  let TAX = null;
+  const COUNTS = {};
+  let ESTIMATE = null;
+
+  const setSum = html => { const el = $('#sum'); if (el) el.innerHTML = html; };
+  const sumRow = (k, v) => `<div class="row"><span>${k}</span><b>${v}</b></div>`;
+  const setRow = (cid, text, cls) => {
+    const el = $('#cs-' + cid); if (!el) return;
+    el.textContent = text; el.className = 'cs ' + (cls || '');
+    if (cls === 'run') el.parentElement.scrollIntoView({ block: 'nearest' });
+  };
+  const setSubTotal = (sid, text) => { const el = $('#shc-' + sid); if (el) el.textContent = text; };
+
+  const loadTax = async () => {
+    if (TAX) return true;
+    st('Loading taxonomy…');
+    try {
+      const tx = await gql('Tax', `query Tax{root{course(id:${J(COURSE)}){id name subjects(first:20){edges{node{id name topics(first:200){edges{node{id name}}}}}}}}}`);
+      const subjects = tx.root.course.subjects.edges.map(e => ({ id: dec(e.node.id), name: e.node.name, chapters: (e.node.topics?.edges || []).map(t => ({ id: dec(t.node.id), name: String(t.node.name).trim() })) }));
+      const allChapters = [];
+      subjects.forEach(s => s.chapters.forEach(c => allChapters.push({ sid: s.id, subjectName: s.name, cid: c.id, chapterName: c.name })));
+      TAX = { subjects, allChapters };
+      return true;
+    } catch(e) { st('✕ Taxonomy failed: ' + e.message); return false; }
+  };
+
+  const buildList = () => {
+    const { subjects } = TAX;
+    const html = subjects.map(s => {
+      const sub = s.chapters.reduce((a, c) => a + (COUNTS[c.id] || 0), 0);
+      const hasAny = s.chapters.some(c => COUNTS[c.id] != null);
+      return `<div class="sh"><span>${esc(s.name)}</span><span id="shc-${s.id}">${hasAny ? sub + ' q' : ''}</span></div>` +
+        s.chapters.map(c => `<div class="crow"><span class="cn">${esc(c.name)}</span><span class="cs ${COUNTS[c.id] != null ? 'ok' : ''}" id="cs-${c.id}">${COUNTS[c.id] != null ? COUNTS[c.id] + ' q' : 'waiting'}</span></div>`).join('');
+    }).join('');
+    $('#body').innerHTML = `<div class="sum" id="sum"></div><div id="clist">${html}</div>`;
+    $('#body').scrollTop = 0;
+  };
+
+  const countsComplete = () => TAX && TAX.allChapters.every(c => COUNTS[c.cid] != null);
+  const grandTotal = () => TAX.allChapters.reduce((a, c) => a + (COUNTS[c.cid] || 0), 0);
+
+  const estimateSize = async (total) => {
+    let avg = 0, src = '';
+    try {
+      const chunks = await dbAll(); let n = 0, b = 0;
+      chunks.forEach(c => (c.questions || []).slice(0, 40).forEach(q => { n++; b += J(q).length; }));
+      if (n >= 20) { avg = b / n; src = 'avg of saved questions'; }
+    } catch(e) {}
+    if (!avg) {
+      try {
+        const c = TAX.allChapters.find(x => (COUNTS[x.cid] || 0) >= 10) || TAX.allChapters.find(x => (COUNTS[x.cid] || 0) > 0);
+        if (c) {
+          const raw = await fetchFirstN(c.sid, c.cid, 30);
+          const normed = raw.map(n => normalise(n, c.sid, { id: c.cid, name: c.chapterName }));
+          if (normed.length) { avg = normed.reduce((a, q) => a + J(q).length, 0) / normed.length; src = `avg of ${normed.length}-question live sample`; }
+        }
+      } catch(e) {}
+    }
+    if (!avg) { avg = 3500; src = 'rough default (3.5 KB/question)'; }
+    return { bytes: Math.round(avg * total * 1.03) + 5000, src, total };
+  };
+
+  // ---------- COUNT ALL ----------
+  const countAll = async () => {
+    if (!(await loadTax())) return false;
+    const { allChapters, subjects } = TAX;
+    Object.keys(COUNTS).forEach(k => delete COUNTS[k]);
+    ESTIMATE = null;
+    buildList();
+    let running = 0;
+    for (let i = 0; i < allChapters.length; i++) {
+      if (stopFlag) break;
+      const c = allChapters[i];
+      setRow(c.cid, 'counting…', 'run');
+      try {
+        const n = await countChapter(c.sid, c.cid);
+        COUNTS[c.cid] = n; running += n;
+        setRow(c.cid, n + ' q', 'ok');
+      } catch(e) { setRow(c.cid, 'failed ✗', 'err'); }
+      const sub = subjects.find(s => s.id === c.sid);
+      setSubTotal(c.sid, sub.chapters.reduce((a, x) => a + (COUNTS[x.id] || 0), 0) + ' q');
+      $('#bar').style.width = Math.round((i + 1) / allChapters.length * 100) + '%';
+      st(`Counting [${i + 1}/${allChapters.length}] ${c.subjectName} › ${c.chapterName} — ${running} so far`);
+      setSum(`<div class="big">COUNTING…</div>${sumRow('Chapters counted', (i + 1) + ' / ' + allChapters.length)}${sumRow('Questions so far', running)}`);
+      await sleep(80);
+    }
+    if (stopFlag) { st('■ Counting stopped.'); setSum(`<div class="big">STOPPED</div>${sumRow('Questions counted so far', running)}`); return false; }
+
+    const total = grandTotal();
+    setSum(`<div class="big">${total} questions</div>${sumRow('Estimating JSON size…', '')}`);
+    st(`✓ Counted ${total} questions in ${allChapters.length} chapters. Estimating JSON size…`);
+    ESTIMATE = await estimateSize(total);
+    const perSubj = subjects.map(s => sumRow(esc(s.name), s.chapters.reduce((a, c) => a + (COUNTS[c.id] || 0), 0))).join('');
+    setSum(`<div class="big">✓ ${total} QUESTIONS</div>
+      ${perSubj}
+      ${sumRow('Chapters', allChapters.length)}
+      ${sumRow('Estimated JSON size', '≈ ' + fmtSize(ESTIMATE.bytes))}
+      <div style="color:#8f9bc2;font-size:11px;margin-top:6px">Size is approximate (${esc(ESTIMATE.src)}). Exact size shows after the dump.</div>
+      <div class="btns"><button class="g" id="sum-start">▶ START FULL DUMP</button></div>`);
+    $('#sum-start').onclick = () => $('#start').click();
+    st(`✓ ${total} questions · ${allChapters.length} chapters · ≈ ${fmtSize(ESTIMATE.bytes)} JSON (estimate)`);
+    return true;
+  };
+
+  $('#countall').onclick = async () => {
+    $('#countall').disabled = true; $('#start').disabled = true; $('#stop').disabled = false;
+    stopFlag = false;
+    switchTab('dump');
+    await countAll();
+    $('#countall').disabled = false; $('#start').disabled = false; $('#stop').disabled = true;
+  };
+
+  // ---------- FULL DUMP ----------
+  $('#stop').onclick = () => { stopFlag = true; };
+  $('#wipe').onclick = async () => {
+    if (!confirm('Wipe all saved progress?')) return;
+    await dbClear();
+    window.__FULL_DB__ = null; window.__FULL_BLOB__ = null;
+    st('Cleared. Ready to start fresh.');
+    $('#dl').disabled = true;
+  };
+
+  $('#start').onclick = async () => {
+    $('#start').disabled = true; $('#countall').disabled = true; $('#stop').disabled = false;
+    $('#dl').disabled = true;
+    stopFlag = false;
+    switchTab('dump');
+    if (!(await loadTax())) { $('#start').disabled = false; $('#countall').disabled = false; $('#stop').disabled = true; return; }
+    if (countsComplete()) buildList();
+    else {
+      const ok = await countAll();
+      if (!ok) { $('#start').disabled = false; $('#countall').disabled = false; $('#stop').disabled = true; return; }
+    }
+    await runDump(TAX.subjects, TAX.allChapters);
+    $('#start').disabled = false; $('#countall').disabled = false; $('#stop').disabled = true;
+  };
+
+  const dlJson = () => {
+    if (!window.__FULL_BLOB__) { alert('Run START first.'); return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(window.__FULL_BLOB__);
+    a.download = 'neetprep-full-db-' + new Date().toISOString().slice(0,10) + '.json';
+    a.click();
+  };
+  $('#dl').onclick = dlJson;
+
+  const runDump = async (subjects, allChapters) => {
+    const totalCh = allChapters.length;
+    const grand = grandTotal();
+    let savedQ = 0;
+    const sumLine = (phase, done, extra) => setSum(
+      `<div class="big">${phase}</div>` +
+      sumRow('Chapters', done + ' / ' + totalCh) +
+      sumRow('Questions saved', savedQ + ' / ' + grand) +
+      (extra ? sumRow('Now', esc(extra)) : '') +
+      (ESTIMATE ? sumRow('Est. JSON size', '≈ ' + fmtSize(ESTIMATE.bytes)) : ''));
+
+    let done = 0;
+    for (let i = 0; i < totalCh; i++) {
+      const c = allChapters[i]; if (stopFlag) break;
+      done++;
+      const key = 'ch_' + c.cid;
+      const cached = await dbGet(key);
+      if (cached && cached.questions) {
+        savedQ += cached.questions.length;
+        setRow(c.cid, `cached ✓ ${cached.questions.length} q`, 'ok');
+        $('#bar').style.width = Math.round(done / totalCh * 100 * 0.7) + '%';
+        sumLine('1/2 FETCHING', done, c.chapterName + ' (cached)');
+        st(`Fetching [${done}/${totalCh}] ${c.subjectName} › ${c.chapterName} — cached`);
+        continue;
+      }
+      const expected = COUNTS[c.cid] || 0;
+      setRow(c.cid, `fetching 0/${expected}`, 'run');
+      sumLine('1/2 FETCHING', done - 1, c.chapterName);
+      let raw;
+      try {
+        raw = await fetchChapterFiltered(c.sid, c.cid, [], (got, tot) => {
+          setRow(c.cid, `fetching ${got}/${tot || expected}`, 'run');
+          st(`Fetching [${done}/${totalCh}] ${c.subjectName} › ${c.chapterName} — ${got}/${tot || expected}`);
+        });
+      } catch(e) { setRow(c.cid, 'failed ✗ ' + e.message.slice(0, 40), 'err'); continue; }
+      const normed = raw.map(n => normalise(n, c.sid, c));
+      await dbPut(key, { sid: c.sid, subjectName: c.subjectName, cid: c.cid, chapterName: c.chapterName, count: normed.length, questions: normed, catalog: null });
+      savedQ += normed.length;
+      setRow(c.cid, `saved ✓ ${normed.length} q`, 'ok');
+      $('#bar').style.width = Math.round(done / totalCh * 100 * 0.7) + '%';
+      sumLine('1/2 FETCHING', done, c.chapterName);
+      await sleep(150);
+    }
+
+    done = 0;
+    for (let i = 0; i < totalCh; i++) {
+      const c = allChapters[i]; if (stopFlag) break;
+      done++;
+      const key = 'ch_' + c.cid;
+      const cached = await dbGet(key);
+      if (!cached || !cached.questions) continue;
+      if (cached.catalog) { setRow(c.cid, `done ✓ ${cached.questions.length} q`, 'ok'); $('#bar').style.width = (70 + Math.round(done / totalCh * 30)) + '%'; continue; }
+      setRow(c.cid, 'enriching…', 'run');
+      sumLine('2/2 ENRICHING', done - 1, c.chapterName);
+      st(`Enriching [${done}/${totalCh}] ${c.subjectName} › ${c.chapterName}`);
+      const catalog = await fetchChapterCatalog(c.sid, c.cid);
+      const qById = new Map(); cached.questions.forEach(q => qById.set(q.id, q));
+      try { const l = await fetchChapterFiltered(c.sid, c.cid, [`questionType:["MCQ-AR"]`]); const s = new Set(l.map(n => dec(n.id))); cached.questions.forEach(q => { q.questionType = s.has(q.id) ? 'MCQ-AR' : 'standard'; }); } catch(e) {}
+      try { const l = await fetchChapterFiltered(c.sid, c.cid, [`questionLevel:"easy"`]); l.forEach(n => { const q = qById.get(dec(n.id)); if (q) q.questionLevel = 'easy'; }); } catch(e) {}
+      try { const l = await fetchChapterFiltered(c.sid, c.cid, [`questionLevel:"medium"`]); l.forEach(n => { const q = qById.get(dec(n.id)); if (q && !q.questionLevel) q.questionLevel = 'medium'; }); } catch(e) {}
+      cached.catalog = catalog;
+      cached.questions = Array.from(qById.values());
+      await dbPut(key, cached);
+      setRow(c.cid, `done ✓ ${cached.questions.length} q`, 'ok');
+      $('#bar').style.width = (70 + Math.round(done / totalCh * 30)) + '%';
+      sumLine('2/2 ENRICHING', done, c.chapterName);
+      await sleep(120);
+    }
+
+    st('Assembling final JSON from IndexedDB…');
+    setSum(`<div class="big">ASSEMBLING…</div>${sumRow('Building JSON + measuring size', '')}`);
+    await sleep(30);
+    const allKeys = await dbAllKeys();
+    const allChunks = await dbAll();
+    const chapters = allChunks.map(ch => ({
+      subjectId: ch.sid, subjectName: ch.subjectName, chapterId: ch.cid, chapterName: ch.chapterName,
+      count: ch.count,
+      availableCollections: ch.catalog?.collections || [], availableTests: ch.catalog?.tests || [], availableSections: ch.catalog?.sections || [], availableSubTopics: ch.catalog?.subTopics || [],
+      questions: ch.questions || []
+    }));
+    const totalQ = chapters.reduce((a, c) => a + c.count, 0);
+    const DUMP = { meta: { generatedAt: new Date().toISOString(), courseId: COURSE, totalSubjects: subjects.length, totalChapters: totalCh, chaptersCached: allKeys.length, totalQuestions: totalQ, mode: 'option-A-no-scrape' }, subjects, chapters };
+    const jsonStr = J(DUMP);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    window.__FULL_DB__ = DUMP;
+    window.__FULL_BLOB__ = blob;
+    $('#dl').disabled = false;
+    $('#bar').style.width = '100%';
+
+    const partial = stopFlag || allKeys.length < totalCh;
+    const perSubj = subjects.map(s => {
+      const n = chapters.filter(c => c.subjectId === s.id).reduce((a, c) => a + c.count, 0);
+      return sumRow(esc(s.name), n);
+    }).join('');
+    setSum(`<div class="big">${partial ? '⚠ PARTIAL DUMP' : '✓ DUMP COMPLETE'}</div>
+      ${sumRow('Total questions', totalQ)}
+      ${perSubj}
+      ${sumRow('Chapters saved', allKeys.length + ' / ' + totalCh)}
+      ${sumRow('Exact JSON size', fmtSize(blob.size) + ' (' + blob.size.toLocaleString() + ' bytes)')}
+      ${ESTIMATE ? sumRow('Earlier estimate was', '≈ ' + fmtSize(ESTIMATE.bytes)) : ''}
+      <div class="btns"><button class="g" id="sum-dl">⬇ DOWNLOAD FULL JSON</button></div>`);
+    $('#sum-dl').onclick = dlJson;
+    st(`${partial ? '⚠ Partial' : '✓ DONE'} — ${totalQ} questions · ${allKeys.length}/${totalCh} chapters · ${fmtSize(blob.size)}. Click DOWNLOAD.`);
+  };
+
+  // =====================================================
+  // ======== LIVE QUESTION BANK — DIRECT FROM API =======
+  // =====================================================
+  const PAGE_SZ = 20;
+  const BANK = {
+    list: [], scope: [], si: 0, off: 0, extra: [],
+    total: 0, counted: 0, counting: false,
+    done: false, loading: false, token: 0, inited: false, err: ''
+  };
+  const currentExpanded = new Set();
+  const userAnswers = {};
+  let lastScrollTop = 0;
+
+  const bankInit = async () => {
+    if (BANK.inited) return;
+    $('#results').innerHTML = '<div class="note">Loading subjects…</div>';
+    if (!(await loadTax())) { $('#results').innerHTML = '<div class="note" style="color:#ff9aa5">Could not load subjects from the API. Check your login headers.</div>'; return; }
+    BANK.inited = true;
+    $('#f-sub').innerHTML = '<option value="">All Subjects</option>' + TAX.subjects.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
+    refreshChapterDropdown(false);
+    bankReload();
+  };
+
+  const refreshChapterDropdown = (reload = true) => {
+    const sub = $('#f-sub').value;
+    const chapters = TAX.allChapters.filter(c => !sub || c.sid === sub);
+    $('#f-ch').innerHTML = '<option value="">All Chapters</option>' + chapters.map(c => `<option value="${c.cid}">${esc(c.chapterName)}</option>`).join('');
+    refreshSubTopics();
+    if (reload) bankReload();
+  };
+
+  let subTopToken = 0;
+  const refreshSubTopics = async () => {
+    const cid = $('#f-ch').value;
+    const my = ++subTopToken;
+    $('#f-subtop').innerHTML = '<option value="">All Sub-topics</option>';
+    if (!cid) return;
+    const sid = TAX.allChapters.find(c => c.cid === cid)?.sid;
+    try {
+      const cat = await fetchChapterCatalog(sid, cid);
+      if (my !== subTopToken) return;
+      const uniq = [...new Map(cat.subTopics.map(s => [s.name, s])).values()];
+      $('#f-subtop').innerHTML = '<option value="">All Sub-topics</option>' + uniq.map(s => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('');
+    } catch(e) {}
+  };
+
+  const visible = () => {
+    const subtop = $('#f-subtop').value, year = $('#f-year').value, ncert = $('#f-ncert').checked;
+    const search = $('#f-search').value.toLowerCase().trim();
+    return BANK.list.filter(q =>
+      (!subtop || (q.subTopics || []).some(s => s.name === subtop)) &&
+      (!year || String(q.year) === year) &&
+      (!ncert || q.ncert) &&
+      (!search || (q.title || '').toLowerCase().includes(search) || (q.explanationText || '').toLowerCase().includes(search)));
+  };
+
+  const getScope = () => {
+    const sub = $('#f-sub').value, cid = $('#f-ch').value;
+    return TAX.allChapters.filter(c => cid ? c.cid === cid : (!sub || c.sid === sub));
+  };
+  const getExtra = () => {
+    const type = $('#f-type').value, level = $('#f-level').value, extra = [];
+    if (type) extra.push(`questionType:[${J(type)}]`);
+    if (level) extra.push(`questionLevel:${J(level)}`);
+    return extra;
+  };
+
+  const bankCount = async (my) => {
+    BANK.counting = true;
+    const scope = BANK.scope, extra = BANK.extra;
+    for (let i = 0; i < scope.length; i += 4) {
+      const batch = scope.slice(i, i + 4);
+      const res = await Promise.all(batch.map(c => countChapter(c.sid, c.cid, extra).catch(() => 0)));
+      if (my !== BANK.token) return;
+      BANK.total += res.reduce((a, b) => a + b, 0);
+      BANK.counted += batch.length;
+      renderList();
+      await sleep(40);
+    }
+    if (my !== BANK.token) return;
+    BANK.counting = false;
+    renderList();
+  };
+
+  const bankFetchPage = async () => {
+    while (BANK.si < BANK.scope.length) {
+      const c = BANK.scope[BANK.si];
+      const args = [`courseId:${J(COURSE)}`, `subjectId:${J(gid('Subject', c.sid))}`, `chapterId:${J(gid('Topic', c.cid))}`, 'strict:true', `first:${PAGE_SZ}`, `offset:${BANK.off}`, ...BANK.extra];
+      const d = await gql('Bank', `query Bank{root{allQuestions(${args.join(',')}){totalCount edges{node{${QFIELDS}}} pageInfo{hasNextPage}}}}`);
+      const aq = d?.root?.allQuestions;
+      if (!aq) throw new Error('No data returned for ' + c.chapterName);
+      const edges = aq.edges || [];
+      const hasNext = !!aq.pageInfo?.hasNextPage && edges.length >= PAGE_SZ;
+      if (hasNext) BANK.off += edges.length; else { BANK.si++; BANK.off = 0; }
+      if (edges.length) {
+        const type = $('#f-type').value, level = $('#f-level').value;
+        return edges.map(e => {
+          const x = normalise(e.node, c.sid, { id: c.cid, name: c.chapterName });
+          x.questionType = type || null;
+          x.questionLevel = level || null;
+          return x;
+        });
+      }
+    }
+    return [];
+  };
+
+  const bankReload = () => {
+    BANK.token++;
+    BANK.scope = getScope(); BANK.extra = getExtra();
+    BANK.list = []; BANK.si = 0; BANK.off = 0;
+    BANK.total = 0; BANK.counted = 0; BANK.counting = false;
+    BANK.done = false; BANK.loading = false; BANK.err = '';
+    currentExpanded.clear();
+    renderList();
+    bankCount(BANK.token);
+    bankMore();
+  };
+
+  const bankMore = async () => {
+    if (BANK.loading || BANK.done) return;
+    const my = BANK.token;
+    BANK.loading = true; BANK.err = '';
+    renderList();
+    const startVis = visible().length;
+    let loops = 0;
+    try {
+      while (!BANK.done && loops < 10 && visible().length - startVis < PAGE_SZ) {
+        const items = await bankFetchPage();
+        if (my !== BANK.token) return;
+        BANK.list.push(...items);
+        BANK.done = BANK.si >= BANK.scope.length;
+        loops++;
+        renderList();
+      }
+    } catch(e) {
+      if (my !== BANK.token) return;
+      BANK.err = e.message;
+    }
+    if (my !== BANK.token) return;
+    BANK.loading = false;
+    renderList();
+  };
+
+  const renderRow = q => {
+    const isOpen = currentExpanded.has(q.id);
+    const opts = isOpen ? q.options.map((_, i) => `<li data-idx="${i}"><b>${'ABCD'[i]}</b><div>${esc(optText(q, i) || '(option text)')}</div></li>`).join('') : '';
+    return `<div class="qrow" data-qid="${esc(q.id)}">
+      <div class="row-top">
+        <span class="row-num">Q${q.questionNum || '?'}</span>
+        <span class="row-ch">${esc(q.chapterName)}</span>
+        <button class="expand">${isOpen ? '▲ HIDE' : '▼ OPTIONS'}</button>
+      </div>
+      <p class="row-q">${esc((q.title || '').slice(0, 300))}</p>
+      <div class="row-tags">
+        ${q.ncert ? '<span class="tag gold">NCERT</span>' : ''}
+        ${q.year || q.exam ? `<span class="tag blue">${esc((q.exam + ' ' + q.year).trim())}</span>` : ''}
+        ${q.questionType === 'MCQ-AR' ? '<span class="tag red">AR</span>' : ''}
+        ${q.questionLevel ? `<span class="tag green">${esc(q.questionLevel)}</span>` : ''}
+        ${(q.subTopics || []).slice(0, 2).map(s => `<span class="tag">${esc(s.name)}</span>`).join('')}
+      </div>
+      ${isOpen ? `<ul class="opts-preview open">${opts}</ul>` : ''}
+    </div>`;
+  };
+
+  const syncYearDropdown = () => {
+    const sel = $('#f-year'), cur = sel.value;
+    const years = [...new Set(BANK.list.map(q => String(q.year)).filter(y => y && y !== 'undefined'))].sort().reverse();
+    const sig = years.join(',');
+    if (sel.dataset.sig === sig) return;
+    sel.dataset.sig = sig;
+    sel.innerHTML = '<option value="">Any Year</option>' + years.map(y => `<option${y === cur ? ' selected' : ''}>${esc(y)}</option>`).join('');
+  };
+
+  const renderList = () => {
+    const box = $('#results');
+    const top = box.scrollTop;
+    syncYearDropdown();
+    const vis = visible();
+    const clientFiltered = !!($('#f-subtop').value || $('#f-year').value || $('#f-ncert').checked || $('#f-search').value.trim());
+    let foot = '';
+    if (BANK.err) foot = `<div class="note" style="color:#ff9aa5">✕ ${esc(BANK.err)}</div><button class="more g" data-act="retry">↻ RETRY</button>`;
+    else if (BANK.loading) foot = '<div class="note">⏳ Loading from API…</div>';
+    else if (!BANK.done) foot = `<button class="more g" data-act="more">▼ LOAD MORE</button>`;
+    else if (!vis.length) foot = '<div class="note">No questions match these filters.</div>';
+    else foot = '<div class="note">— end of results —</div>';
+    const n = BANK.scope.length;
+    const totalTxt = BANK.counting
+      ? `${BANK.total}+ (counting ${BANK.counted}/${n} chapters…)`
+      : String(BANK.total);
+    box.innerHTML = `
+      <div style="margin-bottom:14px;color:#aab4d4;font-size:12px">
+        Showing ${vis.length}${clientFiltered ? ' matching' : ''} · loaded ${BANK.list.length} of <b>${totalTxt}</b> available
+        · ${n} chapter${n === 1 ? '' : 's'} in scope
+        ${clientFiltered ? '<br>Sub-topic / year / NCERT / search filter only the loaded questions; press LOAD MORE for more.' : ''}
+      </div>
+      ${vis.map(renderRow).join('')}
+      ${foot}`;
+    box.scrollTop = top;
+  };
+
+  $('#results').onclick = e => {
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    if (act === 'more') { bankMore(); return; }
+    if (act === 'retry') { BANK.err = ''; bankMore(); return; }
+    const row = e.target.closest('.qrow'); if (!row) return;
+    const qid = row.dataset.qid;
+    if (e.target.closest('.expand')) {
+      e.stopPropagation();
+      if (currentExpanded.has(qid)) currentExpanded.delete(qid); else currentExpanded.add(qid);
+      renderList(); return;
+    }
+    const li = e.target.closest('.opts-preview li');
+    if (li) { userAnswers[qid] = parseInt(li.dataset.idx); openDetail(qid); return; }
+    if (e.target.closest('.opts-preview')) return;
+    openDetail(qid);
+  };
+
+  $('#f-sub').onchange = () => refreshChapterDropdown(true);
+  $('#f-ch').onchange = () => { refreshSubTopics(); bankReload(); };
+  $('#f-type').onchange = bankReload;
+  $('#f-level').onchange = bankReload;
+  $('#f-apply').onclick = bankReload;
+  const clientChange = () => { renderList(); if (visible().length < PAGE_SZ) bankMore(); };
+  ['f-subtop', 'f-year', 'f-ncert'].forEach(id => { $('#' + id).onchange = clientChange; });
+  let searchT; $('#f-search').oninput = () => { clearTimeout(searchT); searchT = setTimeout(clientChange, 250); };
+  $('#f-reset').onclick = () => {
+    ['f-sub','f-ch','f-subtop','f-type','f-level','f-year','f-search'].forEach(id => $('#'+id).value = '');
+    $('#f-ncert').checked = false;
+    refreshChapterDropdown(true);
+  };
+
+  const openDetail = (qid) => {
+    const q = BANK.list.find(x => x.id === qid);
+    if (!q) return;
+    lastScrollTop = $('#results').scrollTop;
+    const userAns = userAnswers[qid];
+    const optsHtml = q.options.map((_, i) => {
+      const isCorrect = i === q.correctOptionIndex;
+      const isUserPick = userAns === i;
+      let cls = '';
+      if (isUserPick && !isCorrect) cls = 'wrong';
+      else if (isUserPick && isCorrect) cls = 'ok';
+      else if (isCorrect && userAns !== undefined) cls = 'ok';
+      let marks = '';
+      if (isCorrect && userAns !== undefined) marks += '<span style="color:#1b5e32;font-weight:700"> ✓ CORRECT</span>';
+      if (isUserPick && !isCorrect) marks += '<span style="color:#b3261e;font-weight:700"> ✗ YOUR PICK</span>';
+      return `<li class="${cls}" data-idx="${i}"><b>${'ABCD'[i]}</b><div>${esc(optText(q, i) || '(option text)')}${marks}</div></li>`;
+    }).join('');
+    const subjName = TAX?.subjects.find(s => s.id === q.subjectId)?.name || '';
+    $('#detail-body').innerHTML = `
+      <div class="qcard">
+        <div class="qhd">
+          <span class="qn">Q${q.questionNum || '?'}</span>
+          <span class="qs">${esc((subjName ? subjName + ' › ' : '') + q.chapterName)}</span>
+          ${q.ncert ? '<span class="tg">NCERT</span>' : ''}
+          ${q.year || q.exam ? `<span class="tg">${esc((q.exam + ' ' + q.year).trim())}</span>` : ''}
+          ${q.questionType === 'MCQ-AR' ? '<span class="tg">AR</span>' : ''}
+          ${q.questionLevel ? `<span class="tg g2">${esc(q.questionLevel)}</span>` : ''}
+          ${userAns !== undefined ? `<span class="tg red">ANS ${'ABCD'[q.correctOptionIndex] || '?'}</span>` : ''}
+        </div>
+        <div class="qb">
+          ${(q.subTopics || []).length ? `<div class="badges">${q.subTopics.map(s => `<span class="tg">${esc(s.name)}</span>`).join('')}</div>` : ''}
+          <div class="qtext">${q.questionHtml || esc(q.title || '')}</div>
+          <ul class="opts" id="detail-opts">${optsHtml}</ul>
+          ${userAns !== undefined ? `<div class="ex"><b>EXPLANATION:</b><div>${q.explanationHtml || esc(q.explanationText)}</div></div>` : '<div style="color:#8f9bc2;font-size:12px;padding:10px 0">Select an option to see the explanation.</div>'}
+          ${userAns !== undefined ? mediaBox(q) : ''}
+          <div class="meta">${q.analytics ? `Correct by students: ${Math.round(parseFloat(q.analytics.correctPercentage))}% · Options: ${['A','B','C','D'].map((l,i)=>l+' '+(q.analytics['option'+(i+1)+'Percentage']||0)+'%').join(' ')}` : 'No analytics'}</div>
+        </div>
+      </div>
+    `;
+    $('#detail').classList.add('on');
+    $('#view-bank').style.display = 'none';
+    $('#detail').scrollTop = 0;
+    $('#detail-opts').querySelectorAll('li').forEach(li => {
+      li.onclick = () => {
+        userAnswers[q.id] = parseInt(li.dataset.idx);
+        openDetail(q.id);
+      };
+    });
+    $('#detail-back').onclick = () => {
+      $('#detail').classList.remove('on');
+      $('#view-bank').style.display = '';
+      requestAnimationFrame(() => { $('#results').scrollTop = lastScrollTop; });
+    };
+  };
+
+  async function init() {
+    try {
+      const r = await fetch('/api/neetprep?action=status', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: J({ headers: getHeaders() })
+      });
+      const res = await r.json();
+      updateChip(Boolean(res.hasHeaders));
+      $('#headersInput').value = J(getHeaders(), null, 2);
+      if (res.hasHeaders) switchTab('dump');
+      else showView('login');
+    } catch {
+      updateChip(false);
+      showView('login');
+    }
+  }
+  init();
+})();
+</script>
+</body>
+</html>

@@ -1692,9 +1692,7 @@ const CRED_SPECS={
     addr:"https://abhyas.nta.gov.in",
     winName:"ntaAbhyasLogin",
     placeholder:'Paste NTA token (eyJhbGci...) or run the auto-capture script',
-    script:(()=>{
-      return `(() => {\n  const t = (localStorage.getItem("accessToken@nta") || "").replace(/^"+|"+$/g, "").trim();\n  if (!t) { alert("Please log in to NTA Abhyas first, then run again!"); return; }\n  if (window.opener) { try { window.opener.postMessage({ type: "NTA_TOKEN_CAPTURE", token: t }, "*"); } catch {} }\n  try { navigator.clipboard.writeText(t); } catch {}\n  const d = document.createElement("div");\n  d.style.cssText = "position:fixed;bottom:16px;right:16px;z-index:2147483647;background:#1e1a17;color:#e0b24a;border:3px solid #e0b24a;padding:12px 16px;font:700 12px monospace;box-shadow:4px 4px 0 #000";\n  d.textContent = "✓ NTA Token captured & sent to Abhyas AI!";\n  document.body.appendChild(d);\n  setTimeout(() => d.remove(), 4000);\n})();`;
-    })(),
+    script:`(()=>{const t=(localStorage.getItem('accessToken@nta')||'').replace(/^"+|"+$/g,'').trim();if(!t){alert('Please log in to NTA Abhyas first, then run again!');return;}try{window.opener&&window.opener.postMessage({type:'NTA_TOKEN_CAPTURE',token:t},'*');}catch{}try{navigator.clipboard.writeText(t);}catch{}const d=document.createElement('div');d.style.cssText='position:fixed;bottom:14px;right:14px;z-index:2147483647;background:#1e1a17;color:#e0b24a;border:3px solid #e0b24a;padding:10px 14px;font:700 12px monospace';d.textContent='✓ NTA Token captured & sent!';document.body.appendChild(d);setTimeout(()=>d.remove(),4000);})();`,
     bookmarkletLabel:"⚡ NTA Capture"
   },
   ecdh:{
@@ -1714,14 +1712,14 @@ const CRED_SPECS={
     addr:"https://app.bewiseclasses.com",
     winName:"bewisePyqLogin",
     placeholder:'{"Authorization":"...","User-ID":"..."}',
-    script:`(() => {\n  const API = 'https://bewiseeduplusprivatelimitedapi.akamai.net.in/';\n  let done = false;\n  const emit = (raw) => {\n    if (done) return;\n    done = true;\n    const h = { ...raw }; delete h['Content-Type']; delete h['content-type'];\n    const j = JSON.stringify(h);\n    if (window.opener) { try { window.opener.postMessage({ type: "PYQ_HEADER_CAPTURE", headers: h }, "*"); } catch {} }\n    try { navigator.clipboard.writeText(j); } catch {}\n    const box = document.createElement('div');\n    box.style.cssText = 'position:fixed;inset:auto 16px 16px auto;width:min(420px,92vw);z-index:2147483647;background:#1e1a17;color:#f5ebd7;border:3px solid #e0b24a;padding:12px;font:12px monospace;box-shadow:5px 5px 0 #000;display:flex;flex-direction:column;gap:8px';\n    box.innerHTML = '<b style="color:#e0b24a">✓ PYQ Headers Captured & Sent!</b><textarea style="height:76px;background:#27201c;color:#a7f3d0;border:1px solid #e0b24a;padding:6px;font:11px monospace"></textarea><button style="background:#e0b24a;color:#1e1a17;border:0;padding:6px 10px;font:700 11px monospace;cursor:pointer">Close</button>';\n    const ta = box.querySelector('textarea'); ta.value = j;\n    box.querySelector('button').onclick = () => box.remove();\n    document.body.appendChild(box);\n  };\n  const oo = XMLHttpRequest.prototype.open, oh = XMLHttpRequest.prototype.setRequestHeader, os = XMLHttpRequest.prototype.send;\n  XMLHttpRequest.prototype.open = function (m, u) { this.__a = String(u).startsWith(API); this.__h = {}; return oo.apply(this, arguments); };\n  XMLHttpRequest.prototype.setRequestHeader = function (k, v) { if (this.__a) this.__h[k] = v; return oh.apply(this, arguments); };\n  XMLHttpRequest.prototype.send = function () {\n    if (!done && this.__a && (this.__h.Authorization || this.__h.authorization)) emit(this.__h);\n    return os.apply(this, arguments);\n  };\n  const ofetch = window.fetch;\n  window.fetch = function (input, init = {}) {\n    try {\n      const u = typeof input === 'string' ? input : input?.url || '';\n      if (!done && String(u).startsWith(API) && init?.headers) {\n        const h = init.headers instanceof Headers ? Object.fromEntries(init.headers.entries()) : { ...init.headers };\n        if (h.Authorization || h.authorization) emit(h);\n      }\n    } catch {}\n    return ofetch.apply(this, arguments);\n  };\n  console.log('Hook ready. Now tap any folder or test in the page.');\n})();`,
+    script:`(()=>{let d=0,w=window;if(w.__pqH){alert('PYQ Hook already active — tap any folder or test!');return;}w.__pqH=1;const f=r=>{if(d)return;d=1;const h={...r};delete h['Content-Type'];delete h['content-type'];const j=JSON.stringify(h);try{w.opener&&w.opener.postMessage({type:'PYQ_HEADER_CAPTURE',headers:h},'*');}catch{}try{navigator.clipboard.writeText(j);}catch{}prompt('PYQ Headers captured (copied):',j);};const x=XMLHttpRequest.prototype,o=x.open,s=x.setRequestHeader,n=x.send,q=w.fetch;x.open=function(m,u){this.__a=/akamai\\.net\\.in/i.test(u);this.__h={};return o.apply(this,arguments);};x.setRequestHeader=function(k,v){if(this.__a)this.__h[k]=v;return s.apply(this,arguments);};x.send=function(){if(!d&&this.__a&&(this.__h.Authorization||this.__h.authorization))f(this.__h);return n.apply(this,arguments);};w.fetch=function(i,t={}){try{const u=typeof i==='string'?i:i?.url||'';if(!d&&/akamai\\.net\\.in/i.test(u)){const c=t?.headers||i?.headers;if(c){const h=c instanceof Headers?Object.fromEntries(c.entries()):{...c};if(h.Authorization||h.authorization)f(h);}}}catch{}return q.apply(this,arguments);};alert('PYQ Hook Armed! Now tap any folder or test.');})();`,
     bookmarkletLabel:"⚡ PYQ Capture"
   }
 };
 
 function makeBookmarkletHref(script){
   const compact=script.replace(/\n\s*/g," ");
-  return "javascript:"+encodeURIComponent(compact);
+  return "javascript:"+encodeURI(compact).replace(/#/g,"%23");
 }
 
 function saveCredential(kind,raw){
@@ -1889,10 +1887,11 @@ function renderWebviewPane(kind){
           `:`
             <div class="wv-script-box">
               <div class="wv-script-head">
-                <span>STEP 2/3 — AFTER LOGGING IN, RUN SCRIPT IN CONSOLE OR BOOKMARKLET:</span>
+                <span>STEP 2/3 — AFTER LOGGING IN, RUN BOOKMARKLET (ANDROID) OR CONSOLE (PC):</span>
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                  <a class="wv-bookmarklet" href="${makeBookmarkletHref(spec.script)}" title="Drag this to your Bookmarks Bar, then click it after logging in">${esc(spec.bookmarkletLabel)} (Drag to Bookmarks)</a>
-                  <button class="vault-btn dark" type="button" id="wvCopyScriptBtn" style="padding:6px 10px;font-size:10px;flex:0 0 auto">📋 COPY SCRIPT</button>
+                  <a class="wv-bookmarklet" href="${makeBookmarkletHref(spec.script)}" title="Drag this to your Bookmarks Bar, then click it after logging in">${esc(spec.bookmarkletLabel)}</a>
+                  <button class="vault-btn" type="button" id="wvCopyBmBtn" style="padding:6px 10px;font-size:10px;flex:0 0 auto">📋 COPY BOOKMARKLET URL</button>
+                  <button class="vault-btn dark" type="button" id="wvCopyScriptBtn" style="padding:6px 10px;font-size:10px;flex:0 0 auto">📋 COPY JS</button>
                 </div>
               </div>
               <textarea class="wv-code" id="wvScriptCode" readonly>${esc(spec.script)}</textarea>
@@ -2031,6 +2030,17 @@ function renderWebviewPane(kind){
       ?"2. Run the copied script in DevTools Console (or click the bookmarklet) — it auto-sends your token back here!"
       :"2. Run the copied script in DevTools Console (or click the bookmarklet), then tap any folder/test — it auto-sends headers back here!");
 
+    $("#wvCopyBmBtn",overlay).onclick=async()=>{
+      const bm=makeBookmarkletHref(spec.script);
+      try{
+        await navigator.clipboard.writeText(bm);
+        appendLog("Android Chrome Bookmarklet URL copied! Save it as a bookmark URL, then type its name in Chrome address bar after login.","warn");
+        statusMsg.style.color="var(--green)";
+        statusMsg.textContent="✓ Bookmarklet URL copied! Edit a bookmark → paste in URL.";
+      }catch{
+        prompt("Copy this Bookmarklet URL:",bm);
+      }
+    };
     $("#wvCopyScriptBtn",overlay).onclick=async()=>{
       try{
         await navigator.clipboard.writeText(spec.script);

@@ -382,7 +382,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .vault-meter-row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:700;margin-bottom:7px;flex-wrap:wrap}
 .vault-meter-bar{height:10px;background:#dcc58f;border:2px solid #1e1a17}
 .vault-meter-fill{height:100%;background:#2e8b4a;transition:width .25s}
-.vault-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px}
+.vault-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
 .vault-card{display:flex;flex-direction:column;gap:10px;padding:14px;background:#fffaf0;border:2px solid #1e1a17;border-top:5px solid #e0b24a;box-shadow:4px 4px 0 #dcc58f}
 .vault-card.ready{border-top-color:#2e8b4a}
 .vault-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -432,7 +432,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
     <button class="module-tab active" type="button" data-module="abhyas">Abhyas AI</button>
     <button class="module-tab" type="button" data-module="pyq">PYQ</button>
     <button class="module-tab" type="button" data-module="neetprep">NeetPrep</button>
-    <button class="keys-btn" type="button" id="keysBtn" title="Manage NTA Token, ECDH Key &amp; PYQ Login">🔑 KEYS 0/3</button>
+    <button class="keys-btn" type="button" id="keysBtn" title="Manage NTA Token, ECDH Key, PYQ &amp; NeetPrep Login">🔑 KEYS 0/4</button>
   </div>
   <div class="searchbar">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
@@ -1672,27 +1672,42 @@ function parsePyqHeaders(raw){
   }catch{}
   return null;
 }
+function parseNeetprepHeaders(raw){
+  try{
+    const obj=typeof raw==="object"&&raw&&!Array.isArray(raw)?raw:JSON.parse(String(raw??"").trim());
+    if(!obj||typeof obj!=="object"||Array.isArray(obj))return null;
+    const ok=Object.entries(obj).some(([k,v])=>/^(authorization|cookie|x-app-id|x-auth-token)$/i.test(k.trim())&&typeof v==="string"&&v.trim().length>0);
+    return ok?obj:null;
+  }catch{}
+  return null;
+}
 function getCredentialStatus(){
   const localNta=isValidNtaToken(localStorage.getItem("ntaToken")||"");
   const localEcdh=Boolean(parseEcdhJwk(localStorage.getItem("ntaEcdhKeyJwk")||""));
   const localPyq=Boolean(parsePyqHeaders(localStorage.getItem("pyqStudioHeaders")||""));
+  const localNeetprep=Boolean(parseNeetprepHeaders(localStorage.getItem("neetprepStudioHeaders")||""));
   const nta=serverCreds.serverNtaToken||localNta;
   const ecdh=serverCreds.serverEcdhKey||localEcdh;
   const pyq=localPyq;
-  const count=[nta,ecdh,pyq].filter(Boolean).length;
-  return{nta,ecdh,pyq,localNta,localEcdh,localPyq,count,allReady:count===3};
+  const neetprep=localNeetprep;
+  const count=[nta,ecdh,pyq,neetprep].filter(Boolean).length;
+  return{nta,ecdh,pyq,neetprep,localNta,localEcdh,localPyq,localNeetprep,count,total:4,allReady:count===4};
 }
 function updateKeysBadge(){
   const st=getCredentialStatus();
   const btn=$("#keysBtn");
   if(!btn)return;
-  btn.textContent=`🔑 KEYS ${st.count}/3`;
+  btn.textContent=`🔑 KEYS ${st.count}/${st.total}`;
   btn.classList.toggle("ready",st.allReady);
   btn.classList.toggle("missing",!st.allReady);
 }
 function refreshPyqFrame(){
   const frame=$("#pyqFrame");
   try{frame?.contentWindow?.postMessage({type:"PYQ_REFRESH_AUTH"},location.origin);}catch{}
+}
+function refreshNeetprepFrame(){
+  const frame=$("#neetprepFrame");
+  try{frame?.contentWindow?.postMessage({type:"NEETPREP_REFRESH_AUTH"},location.origin);}catch{}
 }
 
 const CRED_SPECS={
@@ -1759,6 +1774,34 @@ const CRED_SPECS={
       'Tap <b>OK</b> on <code>PYQ Hook Armed! Now tap any folder or test.</code>, then tap any folder or test — headers capture &amp; send back automatically.'
     ],
     bookmarkletLabel:"★ pyq"
+  },
+  neetprep:{
+    num:"04",
+    title:"NeetPrep Login Header",
+    subtitle:"Log in on www.neetprep.com & tap any chapter/question to capture headers",
+    url:"https://www.neetprep.com",
+    addr:"https://www.neetprep.com",
+    siteHost:"www.neetprep.com",
+    bookmarkName:"neetprep",
+    winName:"neetprepLoginWin",
+    placeholder:'{"Cookie":"_nee_tprep_payment_session=...","Authorization":"...","x-app-id":"..."}',
+    script:`(()=>{let d=0,w=window;if(w.__npH){alert('NeetPrep Hook active — tap any chapter or question!');return;}w.__npH=1;const f=r=>{if(d)return;d=1;const h={...r};delete h['content-type'];delete h['Content-Type'];if(document.cookie&&!h.Cookie&&!h.cookie)h.Cookie=document.cookie;const j=JSON.stringify(h);try{w.opener&&w.opener.postMessage({type:'NEETPREP_HEADER_CAPTURE',headers:h},'*');}catch{}try{navigator.clipboard.writeText(j);}catch{}prompt('NeetPrep Headers captured (copied):',j);};const x=XMLHttpRequest.prototype,o=x.open,s=x.setRequestHeader,n=x.send,q=w.fetch;x.open=function(m,u){this.__a=/\\/graphql/i.test(String(u));this.__h={};return o.apply(this,arguments);};x.setRequestHeader=function(k,v){if(this.__a)this.__h[k]=v;return s.apply(this,arguments);};x.send=function(){if(!d&&this.__a&&(this.__h.Authorization||this.__h.authorization||this.__h['x-app-id']||document.cookie))f(this.__h);return n.apply(this,arguments);};w.fetch=function(i,t={}){try{const u=typeof i==='string'?i:i?.url||'';if(!d&&/\\/graphql/i.test(u)){const c=t?.headers||i?.headers||{};const h=c instanceof Headers?Object.fromEntries(c.entries()):{...c};if(h.Authorization||h.authorization||h['x-app-id']||document.cookie)f(h);}}catch{}return q.apply(this,arguments);};alert('NeetPrep Hook Armed! Tap any chapter or question now.');})();`,
+    consoleScript:`(() => {\n  let done = false;\n  const emit = (raw) => {\n    if (done) return;\n    done = true;\n    const h = { ...raw };\n    delete h["content-type"]; delete h["Content-Type"];\n    if (document.cookie && !h.Cookie && !h.cookie) h.Cookie = document.cookie;\n    const j = JSON.stringify(h);\n    try { window.opener && window.opener.postMessage({ type: "NEETPREP_HEADER_CAPTURE", headers: h }, "*"); } catch {}\n    try { navigator.clipboard.writeText(j); } catch {}\n    console.log("NeetPrep Headers:", j);\n    prompt("NeetPrep Headers captured (copied):", j);\n  };\n  const x = XMLHttpRequest.prototype, o = x.open, s = x.setRequestHeader, n = x.send, q = window.fetch;\n  x.open = function (m, u) { this.__a = /\\/graphql/i.test(String(u)); this.__h = {}; return o.apply(this, arguments); };\n  x.setRequestHeader = function (k, v) { if (this.__a) this.__h[k] = v; return s.apply(this, arguments); };\n  x.send = function () { if (!done && this.__a && (this.__h.Authorization || this.__h.authorization || this.__h["x-app-id"] || document.cookie)) emit(this.__h); return n.apply(this, arguments); };\n  window.fetch = function (i, t = {}) {\n    try {\n      const u = typeof i === "string" ? i : i?.url || "";\n      if (!done && /\\/graphql/i.test(u)) {\n        const c = t?.headers || i?.headers || {};\n        const h = c instanceof Headers ? Object.fromEntries(c.entries()) : { ...c };\n        if (h.Authorization || h.authorization || h["x-app-id"] || document.cookie) emit(h);\n      }\n    } catch {}\n    return q.apply(this, arguments);\n  };\n  alert("NeetPrep Hook Armed! Tap any chapter or question now.");\n})();`,
+    bookmarkSteps:[
+      'Tap <code>▶ OPEN LOGIN SITE</code> and log in on <code>www.neetprep.com</code>.',
+      'Edit your <code>neetprep</code> bookmark → <b>Select All &amp; Delete</b> the URL box → paste the bookmarklet URL above <i>(verify the very first letters are <code>javascript:</code>)</i> → <b>Save</b>.',
+      'On the logged-in <code>www.neetprep.com</code> tab, tap the address bar → type <code>neetprep</code> → tap the <b><code>★ neetprep</code> bookmark item</b> (the one with the star icon).',
+      'You will immediately see <code>NeetPrep Hook Armed! Tap any chapter or question now.</code> → tap <b>OK</b>.',
+      'Tap any chapter or question on NeetPrep → a <code>NeetPrep Headers captured (copied):</code> popup appears (and auto-sends back to Abhyas AI).',
+      'Switch back to <b>Abhyas AI</b> (or tap <code>📋 PASTE FROM CLIPBOARD</code> if needed) to save.'
+    ],
+    consoleSteps:[
+      'Click <code>▶ OPEN LOGIN SITE</code> and log in on <code>www.neetprep.com</code>.',
+      'Open DevTools Console (<code>F12</code>, or <code>Cmd+Option+J</code> on Mac / <code>Ctrl+Shift+J</code> on Windows).',
+      'Paste the Console JS above and press <code>Enter</code> <i>(if prompted once, type <code>allow pasting</code> and press <code>Enter</code> first)</i>.',
+      'Tap <b>OK</b> on <code>NeetPrep Hook Armed!</code>, then tap any chapter or question — headers capture &amp; send back automatically.'
+    ],
+    bookmarkletLabel:"★ neetprep"
   }
 };
 
@@ -1781,6 +1824,11 @@ function saveCredential(kind,raw){
     if(!obj)throw new Error("Invalid PYQ headers JSON (must include Authorization).");
     localStorage.setItem("pyqStudioHeaders",JSON.stringify(obj));
     refreshPyqFrame();
+  }else if(kind==="neetprep"){
+    const obj=parseNeetprepHeaders(raw);
+    if(!obj)throw new Error("Invalid NeetPrep headers JSON (must include Cookie, Authorization, or x-app-id).");
+    localStorage.setItem("neetprepStudioHeaders",JSON.stringify(obj));
+    refreshNeetprepFrame();
   }
   updateKeysBadge();
 }
@@ -1789,6 +1837,7 @@ function clearCredential(kind){
   if(kind==="nta")localStorage.removeItem("ntaToken");
   if(kind==="ecdh")localStorage.removeItem("ntaEcdhKeyJwk");
   if(kind==="pyq"){localStorage.removeItem("pyqStudioHeaders");refreshPyqFrame();}
+  if(kind==="neetprep"){localStorage.removeItem("neetprepStudioHeaders");refreshNeetprepFrame();}
   updateKeysBadge();
 }
 
@@ -1800,6 +1849,7 @@ function closeVaultModal({loadApp=false}={}){
   if(loadApp){
     loadCatalog();
     refreshPyqFrame();
+    refreshNeetprepFrame();
   }
 }
 
@@ -1850,26 +1900,29 @@ function renderVaultView(){
   const ecdhPreview=serverCreds.serverEcdhKey?"Configured in server env (ECDH_KEY_JWK)":ecdhObj?`P-256 JWK (${ecdhObj.x.slice(0,12)}…)`:"Not set yet";
   const pyqObj=parsePyqHeaders(localStorage.getItem("pyqStudioHeaders")||"");
   const pyqPreview=pyqObj?`Authorization + ${Object.keys(pyqObj).length} header(s) saved`:"Not set yet";
+  const npObj=parseNeetprepHeaders(localStorage.getItem("neetprepStudioHeaders")||"");
+  const npPreview=npObj?`${Object.keys(npObj).length} header(s) saved`:"Not set yet";
 
   overlay.innerHTML=`<div class="vault-window" role="dialog" aria-modal="true" aria-label="Credential Vault">
     <div class="vault-titlebar">
       <div class="vault-dots"><i></i><i></i><i></i></div>
       <h2>CREDENTIAL VAULT // INITIAL SETUP</h2>
-      <span class="vault-pill ${st.allReady?"ok":"bad"}">${st.count}/3 READY</span>
+      <span class="vault-pill ${st.allReady?"ok":"bad"}">${st.count}/${st.total} READY</span>
       ${!vaultState.isInitialGate?`<button class="vault-btn ghost" type="button" id="vaultCloseBtn" style="padding:5px 9px;font-size:10px">✕ CLOSE</button>`:""}
     </div>
     <div class="vault-body">
       <div class="vault-meter">
         <div class="vault-meter-row">
-          <span>${st.allReady?"✓ ALL 3 CREDENTIALS READY — READY TO LAUNCH":"TAP ANY CREDENTIAL BELOW TO OPEN ITS PIXEL RETRO WEBVIEW CAPTURE"}</span>
-          <span>${Math.round(st.count/3*100)}%</span>
+          <span>${st.allReady?`✓ ALL ${st.total} CREDENTIALS READY — READY TO LAUNCH`:"TAP ANY CREDENTIAL BELOW TO OPEN ITS PIXEL RETRO WEBVIEW CAPTURE"}</span>
+          <span>${Math.round(st.count/st.total*100)}%</span>
         </div>
-        <div class="vault-meter-bar"><div class="vault-meter-fill" style="width:${(st.count/3*100).toFixed(0)}%"></div></div>
+        <div class="vault-meter-bar"><div class="vault-meter-fill" style="width:${(st.count/st.total*100).toFixed(0)}%"></div></div>
       </div>
       <div class="vault-grid">
         ${card("nta",st.nta,serverCreds.serverNtaToken,ntaPreview)}
         ${card("ecdh",st.ecdh,serverCreds.serverEcdhKey,ecdhPreview)}
         ${card("pyq",st.pyq,false,pyqPreview)}
+        ${card("neetprep",st.neetprep,false,npPreview)}
       </div>
     </div>
     <div class="vault-foot">
@@ -1899,7 +1952,7 @@ function renderWebviewPane(kind){
   if(!overlay)return;
   const spec=CRED_SPECS[kind];
   const isEcdh=kind==="ecdh";
-  const currentVal=kind==="nta"?(localStorage.getItem("ntaToken")||""):kind==="ecdh"?(localStorage.getItem("ntaEcdhKeyJwk")||""):(localStorage.getItem("pyqStudioHeaders")||"");
+  const currentVal=kind==="nta"?(localStorage.getItem("ntaToken")||""):kind==="ecdh"?(localStorage.getItem("ntaEcdhKeyJwk")||""):kind==="pyq"?(localStorage.getItem("pyqStudioHeaders")||""):(localStorage.getItem("neetprepStudioHeaders")||"");
 
   overlay.innerHTML=`<div class="vault-window" role="dialog" aria-modal="true" aria-label="${esc(spec.title)} WebView">
     <div class="vault-titlebar">
@@ -2019,7 +2072,7 @@ function renderWebviewPane(kind){
     pasteTimer=setTimeout(()=>{
       const v=input.value.trim();
       if(!v)return;
-      if((kind==="nta"&&isValidNtaToken(v))||(kind==="ecdh"&&parseEcdhJwk(v))||(kind==="pyq"&&parsePyqHeaders(v))){
+      if((kind==="nta"&&isValidNtaToken(v))||(kind==="ecdh"&&parseEcdhJwk(v))||(kind==="pyq"&&parsePyqHeaders(v))||(kind==="neetprep"&&parseNeetprepHeaders(v))){
         completeCapture(v,"Auto-detected valid value");
       }
     },180);
@@ -2153,6 +2206,13 @@ window.addEventListener("message",event=>{
       saveCredential("pyq",data.headers);
       renderVaultView();
     }
+  }else if(data.type==="NEETPREP_HEADER_CAPTURE"&&data.headers){
+    if(vaultState.overlay&&vaultState.activeKind==="neetprep"&&vaultState.overlay.__onCapture){
+      vaultState.overlay.__onCapture(data.headers);
+    }else if(parseNeetprepHeaders(data.headers)){
+      saveCredential("neetprep",data.headers);
+      renderVaultView();
+    }
   }
 });
 
@@ -2164,6 +2224,8 @@ window.addEventListener("focus",async()=>{
     if(vaultState.activeKind==="nta"&&isValidNtaToken(text)&&vaultState.overlay.__onCapture){
       vaultState.overlay.__onCapture(text);
     }else if(vaultState.activeKind==="pyq"&&parsePyqHeaders(text)&&vaultState.overlay.__onCapture){
+      vaultState.overlay.__onCapture(text);
+    }else if(vaultState.activeKind==="neetprep"&&parseNeetprepHeaders(text)&&vaultState.overlay.__onCapture){
       vaultState.overlay.__onCapture(text);
     }
   }catch{}

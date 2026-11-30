@@ -367,6 +367,8 @@
   window.addEventListener('message', event => {
     if (event.data?.type === 'NEETPREP_HEADER_CAPTURE' && event.data.headers) {
       applyCapturedHeaders(event.data.headers, 'Auto-captured & saved ✔');
+    } else if (event.origin === location.origin && event.data?.type === 'NEETPREP_REFRESH_AUTH') {
+      init();
     }
   });
 

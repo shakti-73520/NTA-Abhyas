@@ -2,9 +2,11 @@
   'use strict';
 
   const DB_NAME = 'ntaAbhyasDirectCacheV1';
-  const DB_VER = 1;
+  const DB_VER = 2;
   const STORE_PAPERS = 'papers';
+  const STORE_FAVS = 'favorites';
   const FAV_KEY = 'nta-question-bank-favorites';
+  const FAV_PROG_KEY = 'nta-favorites-progress';
   const SOLVE_KEY = 'nta-qbank-solve-state';
   const HIST_KEY = 'ntaCustomCbtHistory';
 
@@ -40,6 +42,9 @@
         const db = req.result;
         if (!db.objectStoreNames.contains(STORE_PAPERS)) {
           db.createObjectStore(STORE_PAPERS, { keyPath: 'xpath' });
+        }
+        if (!db.objectStoreNames.contains(STORE_FAVS)) {
+          db.createObjectStore(STORE_FAVS, { keyPath: 'key' });
         }
       };
       req.onsuccess = () => resolve(req.result);
@@ -283,6 +288,21 @@
     }
   }
 
+  function isFavorited(...candidates) {
+    const set = getFavoritesSet();
+    return candidates.some(c => c !== undefined && c !== null && c !== '' && set.has(String(c)));
+  }
+
+  function notifyFavoritesChanged(key, active) {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'FAVORITES_UPDATED', key, active }, location.origin);
+      } else {
+        window.postMessage({ type: 'FAVORITES_UPDATED', key, active }, location.origin);
+      }
+    } catch {}
+  }
+
   function toggleFavorite(id) {
     const set = getFavoritesSet();
     const key = String(id);
@@ -290,7 +310,175 @@
     if (active) set.add(key);
     else set.delete(key);
     try { localStorage.setItem(FAV_KEY, JSON.stringify([...set])); } catch {}
+    if (!active) {
+      openDb().then(db => new Promise((res, rej) => {
+        const tx = db.transaction(STORE_FAVS, 'readwrite');
+        tx.objectStore(STORE_FAVS).delete(key);
+        tx.oncomplete = res;
+        tx.onerror = rej;
+      })).catch(() => {});
+    }
+    notifyFavoritesChanged(key, active);
     return active;
+  }
+
+  function normFavoriteRecord(payload) {
+    const src = String(payload?.sourceScreen || 'abhyas');
+    const sourceLabelMap = {
+      qbank: 'Question Bank',
+      abhyas: 'Abhyas AI',
+      cbt: 'CBT Exam',
+      neetprep: 'NeetPrep',
+      pyq: 'PYQ Retro'
+    };
+    const key = String(payload?.key || payload?.id || `${src}:${payload?.question_code || Date.now()}`);
+    const answers = Array.isArray(payload?.answers) ? payload.answers.map((a, idx) => ({
+      code: String(a.code || `OPT-${idx + 1}`),
+      body_html: String(a.body_html ?? a.body ?? ''),
+      is_correct: Boolean(a.is_correct ?? a.correct),
+      explanation_html: String(a.explanation_html ?? a.explanation ?? '')
+    })) : [];
+    const correctAns = answers.find(a => a.is_correct);
+    return {
+      key,
+      id: key,
+      sourceScreen: src,
+      sourceLabel: String(payload?.sourceLabel || sourceLabelMap[src] || src),
+      test_name: String(payload?.test_name || payload?.testName || 'Practice Question'),
+      test_xpath: String(payload?.test_xpath || payload?.xpath || ''),
+      test_id: String(payload?.test_id || payload?.testId || ''),
+      question_code: String(payload?.question_code || ''),
+      sequence_number: Number(payload?.sequence_number ?? payload?.seq ?? 0),
+      subject: String(payload?.subject || '').trim(),
+      section: String(payload?.section || '').trim(),
+      chapter: String(payload?.chapter || '').trim(),
+      category: String(payload?.category || '').trim(),
+      year: String(payload?.year || '').trim(),
+      isPyq: Boolean(payload?.isPyq || src === 'pyq'),
+      positive_marks: Number(payload?.positive_marks ?? payload?.pmarks ?? 4),
+      negative_marks: Number(payload?.negative_marks ?? payload?.nmarks ?? 1),
+      directive_html: String(payload?.directive_html ?? payload?.directive ?? ''),
+      body_html: String(payload?.body_html ?? payload?.body ?? ''),
+      explanation_html: String(payload?.explanation_html ?? payload?.explanation ?? correctAns?.explanation_html ?? ''),
+      mediaHtml: String(payload?.mediaHtml || ''),
+      answers,
+      savedAt: Number(payload?.savedAt) || Date.now()
+    };
+  }
+
+  function toggleFavoriteRecord(payload) {
+    const rec = normFavoriteRecord(payload);
+    const set = getFavoritesSet();
+    const aliases = [rec.key, ...(Array.isArray(payload?.aliases) ? payload.aliases : [])].map(String).filter(Boolean);
+    const currentlyActive = aliases.some(k => set.has(k));
+    const nextActive = !currentlyActive;
+    if (nextActive) {
+      set.add(rec.key);
+    } else {
+      aliases.forEach(k => set.delete(k));
+    }
+    try { localStorage.setItem(FAV_KEY, JSON.stringify([...set])); } catch {}
+
+    openDb().then(db => new Promise((res, rej) => {
+      const tx = db.transaction(STORE_FAVS, 'readwrite');
+      const os = tx.objectStore(STORE_FAVS);
+      if (nextActive) {
+        os.put(rec);
+      } else {
+        aliases.forEach(k => os.delete(k));
+      }
+      tx.oncomplete = res;
+      tx.onerror = rej;
+    })).catch(() => {});
+
+    notifyFavoritesChanged(rec.key, nextActive);
+    return { active: nextActive, record: rec };
+  }
+
+  function getFavoritesProgressMap() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(FAV_PROG_KEY) || '{}');
+      return raw && typeof raw === 'object' ? raw : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function recordFavoriteAttempt(key, isCorrect, code = '') {
+    const k = String(key);
+    const map = getFavoritesProgressMap();
+    const prev = map[k] || { attempts: 0, solved: 0 };
+    const next = {
+      attempts: (Number(prev.attempts) || 0) + 1,
+      solved: (Number(prev.solved) || 0) + (isCorrect ? 1 : 0),
+      lastAt: Date.now()
+    };
+    map[k] = next;
+    try { localStorage.setItem(FAV_PROG_KEY, JSON.stringify(map)); } catch {}
+    // Also mirror to SOLVE_KEY for randomizer priority
+    try {
+      const sm = getSolveStateMap();
+      const solveId = String(code || k);
+      sm[solveId] = isCorrect ? 'correct' : 'wrong';
+      localStorage.setItem(SOLVE_KEY, JSON.stringify(sm));
+    } catch {}
+    return next;
+  }
+
+  async function getAllFavorites() {
+    const idbItems = [];
+    try {
+      const db = await openDb();
+      const rows = await new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_FAVS, 'readonly');
+        const req = tx.objectStore(STORE_FAVS).getAll();
+        req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+        req.onerror = () => reject(req.error);
+      });
+      idbItems.push(...rows);
+    } catch {}
+
+    const byKey = new Map(idbItems.map(item => [String(item.key), item]));
+    const favSet = getFavoritesSet();
+
+    // Hydrate any legacy IDs from FAV_KEY out of cached NTA papers
+    const missingIds = [...favSet].filter(id => !byKey.has(id));
+    if (missingIds.length) {
+      const missingSet = new Set(missingIds);
+      const papers = await getAllCachedPapers();
+      const hydrated = [];
+      for (const paper of papers) {
+        for (const q of (paper.questions || [])) {
+          if (missingSet.has(String(q.id))) {
+            const rec = normFavoriteRecord({ ...q, key: String(q.id), sourceScreen: 'qbank', sourceLabel: 'Question Bank' });
+            byKey.set(rec.key, rec);
+            hydrated.push(rec);
+          }
+        }
+      }
+      if (hydrated.length) {
+        openDb().then(db => new Promise((res, rej) => {
+          const tx = db.transaction(STORE_FAVS, 'readwrite');
+          const os = tx.objectStore(STORE_FAVS);
+          hydrated.forEach(r => os.put(r));
+          tx.oncomplete = res;
+          tx.onerror = rej;
+        })).catch(() => {});
+      }
+    }
+
+    const progMap = getFavoritesProgressMap();
+    const list = [...byKey.values()].filter(item => favSet.size === 0 || favSet.has(String(item.key)) || idbItems.some(r => r.key === item.key));
+    // Reconcile favSet in case user favorited while IDB write completed
+    const activeKeys = getFavoritesSet();
+    const filteredList = list.filter(item => activeKeys.has(String(item.key)));
+    filteredList.forEach(item => {
+      const p = progMap[String(item.key)] || {};
+      item.attempt_count = Number(p.attempts) || 0;
+      item.solved_count = Number(p.solved) || 0;
+    });
+    filteredList.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+    return filteredList;
   }
 
   function getCbtHistory() {
@@ -359,7 +547,7 @@
     if (window.parent && window.parent !== window) {
       window.parent.postMessage({ type: 'SWITCH_MODULE', module }, location.origin);
     } else {
-      const map = { abhyas: '/abhyas', pyq: '/pyq', neetprep: '/neetprep', qbank: '/bank', cbt: '/cbt' };
+      const map = { abhyas: '/abhyas', pyq: '/pyq', neetprep: '/neetprep', qbank: '/bank', cbt: '/cbt', favorites: '/favorites' };
       location.href = map[module] || '/';
     }
   }
@@ -374,7 +562,12 @@
     fetchPapersBatch,
     toMergedQuestion,
     getFavoritesSet,
+    isFavorited,
     toggleFavorite,
+    toggleFavoriteRecord,
+    getAllFavorites,
+    recordFavoriteAttempt,
+    getFavoritesProgressMap,
     getSolveStateMap,
     getSolveState,
     getCbtHistory,

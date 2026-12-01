@@ -21,6 +21,7 @@ window.MathJax = {
 };
 </script>
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<script src="/nta-direct-store.js"></script>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
@@ -37,6 +38,10 @@ window.MathJax = {
   #__db button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
   #__db button.g{background:#e0b24a;color:#1a1613}#__db button.p{background:#1f6f3a;color:#fff}#__db button.r{background:#b3261e;color:#fff}#__db button.b{background:#1f4e8c;color:#fff}
   #__db button:disabled{opacity:.45;cursor:not-allowed}
+  #__db button.np-fav-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 7px!important;border:1px solid #f472b688!important;background:#f472b61a!important;color:#fda4af!important;font:700 11px "Space Mono",monospace!important;box-shadow:none!important;flex:none;line-height:1}
+  #__db button.np-fav-btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.1}
+  #__db button.np-fav-btn.active{background:linear-gradient(135deg,#ec4899,#be185d)!important;color:#fff!important;border-color:#fff!important}
+  #__db button.np-fav-btn.active svg{fill:currentColor}
   #__db .tabs{display:flex;gap:0;padding:0 14px;background:#141a2b;border-bottom:2px solid #e0b24a;flex-wrap:wrap;align-items:center}
   #__db .tabs button{border-bottom:none;margin-bottom:-2px;background:#0a0d16;color:#9aa6c8}
   #__db .tabs button.on{background:#e0b24a;color:#1a1613;border-color:#1a1613}
@@ -1026,8 +1031,42 @@ window.MathJax = {
     };
     return q.__parts;
   };
+  const npFavKey = q => `neetprep:${q.id}`;
+  const toggleNeetprepFav = q => {
+    if (!q || !window.NtaDirectStore) return { active: false };
+    const parts = parseQuestionParts(q);
+    const subjName = TAX?.subjects?.find(s => s.id === q.subjectId)?.name || 'NeetPrep';
+    const fk = npFavKey(q);
+    return window.NtaDirectStore.toggleFavoriteRecord({
+      key: fk,
+      aliases: [fk, `NP-${q.id}`],
+      sourceScreen: 'neetprep',
+      sourceLabel: 'NeetPrep',
+      test_name: `${subjName}${q.chapterName ? ' · ' + q.chapterName : ''}`,
+      question_code: `NP-${q.id}`,
+      sequence_number: Number(q.questionNum) || 0,
+      subject: subjName,
+      section: q.questionType === 'MCQ-AR' ? 'MCQ-AR' : (q.questionLevel || 'NeetPrep'),
+      chapter: String(q.chapterName || ''),
+      category: String(q.questionType || 'NeetPrep'),
+      year: (q.year || q.exam) ? `${q.exam || ''} ${q.year || ''}`.trim() : '',
+      pmarks: 4,
+      nmarks: 1,
+      body_html: parts.stemHtml,
+      explanation_html: getExplanationHtml(q),
+      mediaHtml: mediaBox(q),
+      answers: parts.opts.map((optHtml, idx) => ({
+        code: `NP-${q.id}-${idx + 1}`,
+        body_html: optHtml,
+        is_correct: idx === q.correctOptionIndex
+      }))
+    });
+  };
+  let PREVIEW_LIST = [];
   const qCardHtml = (q, n) => {
     const parts = parseQuestionParts(q);
+    const fk = npFavKey(q);
+    const isFav = window.NtaDirectStore?.isFavorited(fk, `NP-${q.id}`);
     const optsHtml = parts.opts.map((optHtml, i) => {
       const correct = i === q.correctOptionIndex;
       return `<li class="${correct?'ok':''}"><b>${parts.labels[i]}</b><div>${optHtml}${correct?' <span style="color:#1b5e32;font-weight:700">✓ CORRECT</span>':''}</div></li>`;
@@ -1041,6 +1080,7 @@ window.MathJax = {
         ${q.questionType==='MCQ-AR'?'<span class="tg">AR</span>':''}
         ${q.questionLevel?`<span class="tg g2">${esc(q.questionLevel)}</span>`:''}
         <span class="tg red">ANS ${parts.labels[q.correctOptionIndex]||'?'}</span>
+        <button class="np-fav-btn${isFav?' active':''}" type="button" data-np-fav="${esc(q.id)}" title="${isFav?'Remove from favorites':'Add to favorites'}" aria-label="Toggle favorite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg></button>
       </div>
       <div class="qb">
         ${q.subTopics.length?`<div class="badges">${q.subTopics.map(s=>`<span class="tg">${esc(s.name)}</span>`).join('')}</div>`:''}
@@ -1362,6 +1402,7 @@ window.MathJax = {
       try { const l = await fetchChapterFiltered(sid, cid, [`questionLevel:"medium"`]); l.forEach(n => { const q = qById.get(dec(n.id)); if (q && !q.questionLevel) q.questionLevel = 'medium'; }); } catch(e) {}
 
       st(`✓ Preview ready — ${normed.length} questions.`);
+      PREVIEW_LIST = normed;
       const cards = normed.map((q,i)=>qCardHtml(q,i+1)).join('');
       $('#body').innerHTML = `
         <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
@@ -2161,11 +2202,14 @@ window.MathJax = {
     const isOpen = currentExpanded.has(q.id);
     const parts = parseQuestionParts(q);
     const solveState = getSolveState(q.id);
+    const fk = npFavKey(q);
+    const isFav = window.NtaDirectStore?.isFavorited(fk, `NP-${q.id}`);
     const opts = isOpen ? parts.opts.map((optHtml, i) => `<li data-idx="${i}"><b>${parts.labels[i]}</b><div>${optHtml}</div></li>`).join('') : '';
     return `<div class="qrow" data-qid="${esc(q.id)}">
       <div class="row-top">
         <span class="row-num">Q${q.questionNum || '?'}</span>
         <span class="row-ch">${esc(q.chapterName)}</span>
+        <button class="np-fav-btn${isFav ? ' active' : ''}" type="button" data-np-fav="${esc(q.id)}" title="${isFav ? 'Remove from favorites' : 'Add to favorites'}" aria-label="Toggle favorite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg></button>
         <button class="expand">${isOpen ? '▲ HIDE' : '▼ OPTIONS'}</button>
       </div>
       <div class="row-q">${parts.stemHtml}</div>
@@ -2759,6 +2803,14 @@ window.MathJax = {
   };
 
   $('#results').onclick = e => {
+    const favBtn = e.target.closest('[data-np-fav]');
+    if (favBtn) {
+      e.stopPropagation();
+      const q = BANK.list.find(x => x.id === favBtn.dataset.npFav);
+      const res = toggleNeetprepFav(q);
+      favBtn.classList.toggle('active', res.active);
+      return;
+    }
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'more') { bankMore(); return; }
     if (act === 'retry') { BANK.err = ''; bankMore(); return; }
@@ -2827,6 +2879,7 @@ window.MathJax = {
       return `<li class="${cls}" data-idx="${i}"><b>${parts.labels[i]}</b><div>${optHtml}${marks}</div></li>`;
     }).join('');
     const subjName = TAX?.subjects.find(s => s.id === q.subjectId)?.name || '';
+    const dFav = window.NtaDirectStore?.isFavorited(npFavKey(q), `NP-${q.id}`);
     $('#detail-body').innerHTML = `
       <div class="qcard">
         <div class="qhd">
@@ -2837,6 +2890,7 @@ window.MathJax = {
           ${q.questionType === 'MCQ-AR' ? '<span class="tg">AR</span>' : ''}
           ${q.questionLevel ? `<span class="tg g2">${esc(q.questionLevel)}</span>` : ''}
           ${userAns !== undefined ? `<span class="tg red">ANS ${parts.labels[q.correctOptionIndex] || '?'}</span>` : ''}
+          <button class="np-fav-btn${dFav ? ' active' : ''}" type="button" data-np-fav="${esc(q.id)}" title="${dFav ? 'Remove from favorites' : 'Add to favorites'}" aria-label="Toggle favorite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg></button>
         </div>
         <div class="qb">
           ${(q.subTopics || []).length ? `<div class="badges">${q.subTopics.map(s => `<span class="tg">${esc(s.name)}</span>`).join('')}</div>` : ''}
@@ -2937,6 +2991,32 @@ window.MathJax = {
     if (pr) await applyNpRoute(pr.path, pr.search);
     else switchTab('dump', false);
   }
+  $('#detail-body').onclick = e => {
+    const favBtn = e.target.closest('[data-np-fav]');
+    if (!favBtn) return;
+    e.stopPropagation();
+    const q = BANK.list.find(x => x.id === favBtn.dataset.npFav);
+    const res = toggleNeetprepFav(q);
+    favBtn.classList.toggle('active', res.active);
+  };
+  $('#body').addEventListener('click', e => {
+    const favBtn = e.target.closest('[data-np-fav]');
+    if (!favBtn) return;
+    e.stopPropagation();
+    const q = PREVIEW_LIST.find(x => x.id === favBtn.dataset.npFav);
+    const res = toggleNeetprepFav(q);
+    favBtn.classList.toggle('active', res.active);
+  });
+  window.addEventListener('message', ev => {
+    if (ev.origin !== location.origin) return;
+    if (ev.data?.type === 'FAVORITES_UPDATED') {
+      document.querySelectorAll('[data-np-fav]').forEach(btn => {
+        const id = btn.dataset.npFav;
+        const active = window.NtaDirectStore?.isFavorited(`neetprep:${id}`, `NP-${id}`);
+        btn.classList.toggle('active', Boolean(active));
+      });
+    }
+  });
   init();
 })();
 </script>

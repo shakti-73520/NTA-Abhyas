@@ -170,7 +170,6 @@ body.embedded .topbar{display:none}
       <div class="stats" id="stats">Loading live catalog…</div>
       <div class="sync-bar">
         <button class="btn gold" id="syncAllBtn" type="button" disabled>⚡ Sync All Papers</button>
-        <button class="btn" id="favFilterBtn" type="button" title="Toggle Favorites only filter">♥ Favorites</button>
       </div>
     </div>
   </div>
@@ -339,7 +338,6 @@ body.embedded .topbar{display:none}
   let total = 0;
   let typingTimer;
   let scrollTimer;
-  let favOnly = false;
   let favoriteIds = store.getFavoritesSet();
   let allTestSources = [];
   let cachedPapersMap = new Map();
@@ -752,7 +750,7 @@ body.embedded .topbar{display:none}
   }
 
   function hasClientOnlyFilters() {
-    return favOnly || filterSelections.section.size > 0 || filterSelections.category.size > 0 || el('search').value.trim() !== '';
+    return filterSelections.section.size > 0 || filterSelections.category.size > 0 || el('search').value.trim() !== '';
   }
 
   function getScopeSummary() {
@@ -981,7 +979,6 @@ body.embedded .topbar{display:none}
     const xpSel = filterSelections.testXpaths;
 
     filteredQuestions = allQuestions.filter(q => {
-      if (favOnly && !favoriteIds.has(String(q.id))) return false;
       if (subSel.size && !subSel.has(q.subject)) return false;
       if (chSel.size && !chSel.has(q.chapter)) return false;
       if (secSel.size && !secSel.has(q.section)) return false;
@@ -1048,7 +1045,7 @@ body.embedded .topbar{display:none}
 
     total = displayQuestions.length;
     const availTxt = scope.avail > total ? ` (of ~${scope.avail.toLocaleString()} in catalog)` : '';
-    el('resultCount').textContent = `Showing ${total.toLocaleString()} loaded${availTxt}${favOnly ? ' · Favorites' : ''}`;
+    el('resultCount').textContent = `Showing ${total.toLocaleString()} loaded${availTxt}`;
     for (const id of ['filteredCbt', 'filteredPdf']) {
       el(id).disabled = scope.avail === 0 && total === 0;
     }
@@ -1070,12 +1067,14 @@ body.embedded .topbar{display:none}
     }));
     el('list').querySelectorAll('.favorite-toggle').forEach(btn => btn.addEventListener('click', () => {
       const id = btn.dataset.favoriteId;
-      const active = store.toggleFavorite(id);
-      if (active) favoriteIds.add(String(id)); else favoriteIds.delete(String(id));
-      btn.classList.toggle('active', active);
-      btn.title = `${active ? 'Remove from' : 'Add to'} favorites`;
+      const q = allQuestions.find(x => String(x.id) === String(id));
+      const res = q
+        ? store.toggleFavoriteRecord({ ...q, key: String(q.id), sourceScreen: 'qbank', sourceLabel: 'Question Bank' })
+        : { active: store.toggleFavorite(id) };
+      favoriteIds = store.getFavoritesSet();
+      btn.classList.toggle('active', res.active);
+      btn.title = `${res.active ? 'Remove from' : 'Add to'} favorites`;
       btn.setAttribute('aria-label', btn.title);
-      if (favOnly && !active) applyFiltersAndRender(false);
     }));
     if (window.MathJax?.typesetPromise) MathJax.typesetPromise([el('list')]).catch(() => {});
   }
@@ -1099,8 +1098,6 @@ body.embedded .topbar{display:none}
   function resetAllFilters() {
     filterKeys.forEach(k => filterSelections[k].clear());
     el('search').value = '';
-    favOnly = false;
-    el('favFilterBtn').classList.remove('gold');
     randomMode = false;
     bankRandomSeed = 1;
     offset = 0;
@@ -1122,7 +1119,6 @@ body.embedded .topbar{display:none}
     }
     if (chs.length === 1) return `Abhyas · ${chs[0]}`;
     if (subs.length && subs.length <= 3) return `Abhyas · ${subs.join(' + ')}`;
-    if (favOnly) return 'Abhyas · Favorites Mix';
     return `Abhyas Question Bank`;
   }
 
@@ -1178,7 +1174,6 @@ body.embedded .topbar{display:none}
     if (filterSelections.category.size) tags.push(`<span class="npgen-pill">Type: ${escapeHtml([...filterSelections.category].join(', '))}</span>`);
     if (filterSelections.testCategory.size) tags.push(`<span class="npgen-pill">${filterSelections.testCategory.size} Formats</span>`);
     if (filterSelections.testXpaths.size) tags.push(`<span class="npgen-pill">${filterSelections.testXpaths.size} Papers</span>`);
-    if (favOnly) tags.push(`<span class="npgen-pill">♥ Favorites Only</span>`);
     if (el('search').value.trim()) tags.push(`<span class="npgen-pill">Search: ${escapeHtml(el('search').value.trim())}</span>`);
     el('qbgen-scope-tags').innerHTML = tags.join('');
     el('qbgen-anslast-st').textContent = el('qbgen-anslast').checked ? 'ON' : 'OFF';
@@ -1381,12 +1376,6 @@ body.embedded .topbar{display:none}
   }
 
   el('syncAllBtn').addEventListener('click', toggleSyncAll);
-  el('favFilterBtn').addEventListener('click', () => {
-    favOnly = !favOnly;
-    el('favFilterBtn').classList.toggle('gold', favOnly);
-    offset = 0;
-    applyFiltersAndRender(false);
-  });
   el('f-random').addEventListener('click', bankRandomize);
   el('f-serial').addEventListener('click', () => {
     randomMode = false;
@@ -1437,6 +1426,14 @@ body.embedded .topbar{display:none}
     if (event.origin !== location.origin || !event.data) return;
     if (event.data.type === 'NTA_REFRESH_AUTH') {
       init();
+    } else if (event.data.type === 'FAVORITES_UPDATED') {
+      favoriteIds = store.getFavoritesSet();
+      el('list').querySelectorAll('.favorite-toggle').forEach(btn => {
+        const active = favoriteIds.has(String(btn.dataset.favoriteId));
+        btn.classList.toggle('active', active);
+        btn.title = `${active ? 'Remove from' : 'Add to'} favorites`;
+        btn.setAttribute('aria-label', btn.title);
+      });
     } else if (event.data.type === 'QBANK_SOLVE_UPDATED') {
       if (randomMode) applyFiltersAndRender(false);
     } else if (event.data.type === 'QBANK_REROLL_PDF' && event.data.reqId) {

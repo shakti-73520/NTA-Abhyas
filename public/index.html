@@ -11,6 +11,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="/nta-direct-store.js"></script>
 <style>
 :root {
   --bg: #0b1220;
@@ -197,9 +198,13 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 #neetprepPanel.active{display:block}
 #neetprepPanel.maximized{position:fixed;inset:0;width:100vw;height:100dvh!important;z-index:1600}
 #neetprepFrame{width:100%;height:100%;border:0;background:#0a0d16}
-#qbankPanel,#cbtPanel{display:none;height:calc(100vh - 70px);min-height:500px}
-#qbankPanel.active,#cbtPanel.active{display:block}
-#qbankFrame,#cbtFrame{width:100%;height:100%;border:0;background:#0b1220}
+#qbankPanel,#cbtPanel,#favoritesPanel{display:none;height:calc(100vh - 70px);min-height:500px}
+#qbankPanel.active,#cbtPanel.active,#favoritesPanel.active{display:block}
+#qbankFrame,#cbtFrame,#favoritesFrame{width:100%;height:100%;border:0;background:#0b1220}
+.fav-q-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 7px;border:1px solid #f472b688;background:#f472b61a;color:#fda4af;font:700 11px "Space Mono","Courier New",monospace;cursor:pointer;line-height:1;flex:none}
+.fav-q-btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.1}
+.fav-q-btn.active{background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;border-color:#fff}
+.fav-q-btn.active svg{fill:currentColor}
 .wrap:has(.pdf-preview){max-width:none;padding-top:16px}
 .pdf-preview{max-width:100%;padding:0}
 .pdf-preview-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding:10px;background:#1e1a17;border:2px solid #1e1a17}
@@ -280,6 +285,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .exam-section-tabs button{flex:0 0 auto;padding:6px 9px;background:#f4eddc;font-size:10px}
 .exam-section-tabs button.active{background:#e0b24a}
 .exam-question-head,.exam-palette-head{padding:9px 11px;background:#27201c;color:#fff;border-bottom:2px solid #1e1a17;font:700 13px "Pixelify Sans","Courier New",monospace}
+.exam-question-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .exam-question-body{min-width:0;width:100%;max-width:100%;padding:14px;font-size:14px;font-weight:700;line-height:1.6;overflow-wrap:normal;word-break:normal}
 .exam-question-body.has-x-overflow,.exam-directive.has-x-overflow,.exam-option span.has-x-overflow,.exam-review-question.has-x-overflow,.exam-review-choice>span.has-x-overflow,.exam-review-explanation>div.has-x-overflow{position:relative;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#d9a93a #fffaf0}
 .exam-question-body img,.exam-option img,.exam-review-card img{max-width:100%!important;height:auto}
@@ -462,6 +468,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
     <button class="module-tab" type="button" data-module="neetprep">NeetPrep</button>
     <button class="module-tab" type="button" data-module="qbank">Question Bank</button>
     <button class="module-tab" type="button" data-module="cbt">CBT Builder</button>
+    <button class="module-tab" type="button" data-module="favorites">♥ Favorites</button>
     <button class="keys-btn" type="button" id="keysBtn" title="Manage NTA Token, ECDH Key, PYQ &amp; Optional NeetPrep Login">🔑 KEYS 0/3</button>
   </div>
   <div class="searchbar">
@@ -474,10 +481,11 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 <div id="neetprepPanel"><iframe id="neetprepFrame" title="NeetPrep Offline Dumper &amp; Live Question Bank" src="/neetprep.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="qbankPanel"><iframe id="qbankFrame" title="Abhyas Question Bank" src="/bank.html"></iframe></div>
 <div id="cbtPanel"><iframe id="cbtFrame" title="Custom CBT Builder" src="/cbt.html"></iframe></div>
+<div id="favoritesPanel"><iframe id="favoritesFrame" title="Saved Favorite Questions" src="/favorites.html"></iframe></div>
 
 <script>
 const state={catalog:[],tab:"full",subject:null,test:null,cbt:null,filter:"all",search:"",module:"abhyas",restoringRoute:false,pdfSettings:{paper:"letter",theme:"retro",fontSize:"medium",showExp:true,showImages:true,showMeta:true,showCode:true,watermark:false,pageNumbers:true,marginNotes:false,order:"end"}};
-const lastModuleRoutes={abhyas:"/abhyas",pyq:"/pyq",neetprep:"/neetprep",qbank:"/bank",cbt:"/cbt"};
+const lastModuleRoutes={abhyas:"/abhyas",pyq:"/pyq",neetprep:"/neetprep",qbank:"/bank",cbt:"/cbt",favorites:"/favorites"};
 function setAppRoute(url,{replace=false}={}){
   if(!url||state.restoringRoute)return;
   const normalized=url.startsWith("/")?url:"/"+url;
@@ -744,6 +752,35 @@ function renderTest(xpath,data,initialFilter="all"){
     renderQuestions();
   };
   $("#qlist").addEventListener("click",event=>{
+    const favBtn=event.target.closest("[data-abhyas-fav]");
+    if(favBtn){
+      event.stopPropagation();
+      const qIdx=Number(favBtn.dataset.abhyasFav);
+      const q=state.test?.merged?.[qIdx];
+      if(!q)return;
+      const key=`${state.test.xpath}#${q.question_code||(qIdx+1)}`;
+      const res=window.NtaDirectStore.toggleFavoriteRecord({
+        key,
+        aliases:[key,q.question_code].filter(Boolean),
+        sourceScreen:"abhyas",
+        sourceLabel:"Abhyas AI",
+        test_name:state.test.test?.testName||"Abhyas Test",
+        test_xpath:state.test.xpath||"",
+        question_code:q.question_code||"",
+        sequence_number:q.seq||(qIdx+1),
+        subject:q.subject||q.section||"",
+        section:q.section||"",
+        chapter:q.chapter||"",
+        category:q.category||"",
+        pmarks:q.pmarks??4,
+        nmarks:q.nmarks??1,
+        body:q.body||"",
+        answers:q.answers||[]
+      });
+      favBtn.classList.toggle("active",res.active);
+      favBtn.title=res.active?"Remove from favorites":"Add to favorites";
+      return;
+    }
     const choice=event.target.closest("[data-question-index][data-option-index]");
     if(!choice||!state.test.retroOrder)return;
     const questionIndex=Number(choice.dataset.questionIndex);
@@ -793,6 +830,8 @@ function renderQuestions(){
       return `<div class="${classes.join(" ")}${retroOrder?" answer-choice":""}" ${attrs}><span class="lab">${esc(lab)}</span><div class="option-content">${inlineImgs(answer.body)}</div>${mark}</div>`;
     }).join("");
     const exp=(!retroOrder||answered)&&correct?.explanation?`<div class="exp"><h4>DETAILED SOLUTION</h4><div class="exp-content">${inlineImgs(correct.explanation)}</div></div>`:"";
+    const favKey=`${state.test.xpath}#${q.question_code||idx}`;
+    const isFav=window.NtaDirectStore?.isFavorited(favKey,q.question_code);
     return `<article class="q" data-sec="${esc(q.section)}">
       <header class="qhead">
         <span class="qnum">Q${String(idx).padStart(2,"0")}</span>
@@ -802,6 +841,7 @@ function renderQuestions(){
         <span class="badge pos">+${esc(q.pmarks||0)}</span>
         <span class="badge neg">−${esc(q.nmarks||0)}</span>
         <span class="badge code">${esc(q.question_code||"")}</span>
+        <button class="fav-q-btn${isFav?" active":""}" type="button" data-abhyas-fav="${idx-1}" title="${isFav?"Remove from favorites":"Add to favorites"}" aria-label="Toggle favorite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg></button>
       </header>
       <div class="qbody">${inlineImgs(q.body)}</div>
       <div class="opts">${opts}</div>
@@ -832,7 +872,7 @@ function exitCbtScreen(){
   const returnUrl=state.cbt?.returnUrl;
   state.cbt=null;
   if(returnUrl){location.href=returnUrl;return;}
-  if(returnModule==="neetprep"||returnModule==="qbank"||returnModule==="cbt"){
+  if(returnModule==="neetprep"||returnModule==="qbank"||returnModule==="cbt"||returnModule==="favorites"){
     selectModule(returnModule,{syncUrl:true});
     if(state.catalog?.length)renderCatalog();
     else $("#app").innerHTML="";
@@ -1042,7 +1082,7 @@ function renderCbtWorkspace(){
     <div class="exam-progress"><i style="width:${Math.round(answered/Math.max(1,cbt.merged.length)*100)}%"></i></div>
     <div class="exam-layout"><section class="exam-question-panel">
       <nav class="exam-section-tabs">${sectionTabs}</nav>
-      <div class="exam-question-head">QUESTION ${String(cbt.index+1).padStart(2,"0")} · ${esc(sectionName)} · +${esc(q.pmarks||0)} / −${esc(q.nmarks||0)}${cbt.marked.has(cbt.index)?' · ★ MARKED FOR REVIEW':""}</div>
+      <div class="exam-question-head"><span>QUESTION ${String(cbt.index+1).padStart(2,"0")} · ${esc(sectionName)} · +${esc(q.pmarks||0)} / −${esc(q.nmarks||0)}${cbt.marked.has(cbt.index)?' · ★ MARKED FOR REVIEW':""}</span>${(()=>{const fk=q.id||`${cbt.xpath||cbt.test.testName}#${q.question_code||(cbt.index+1)}`;const fOn=window.NtaDirectStore?.isFavorited(fk,q.question_code);return `<button class="fav-q-btn${fOn?" active":""}" type="button" data-exam-action="toggle-fav" title="${fOn?"Remove from favorites":"Add to favorites"}" aria-label="Toggle favorite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg>${fOn?" Saved":" Favorite"}</button>`;})()}</div>
       <div class="exam-question-body">${inlineImgs(q.body)}</div><div class="exam-option-list">${opts||'<p class="cbt-muted">This question has no answer choices.</p>'}</div>
       <p class="cbt-muted" style="padding:0 14px 10px" role="status">${esc(cbt.storageWarning||cbt.message)}</p>
       <div class="exam-controls">
@@ -1081,6 +1121,34 @@ function handleCbtClick(event){
   const cbt=state.cbt;if(!cbt)return;
   const action=event.target.closest("[data-exam-action]")?.dataset.examAction;
   if(action==="fullscreen"){toggleCbtFullscreen();return}
+  if(action==="toggle-fav"){
+    const q=cbt.merged[cbt.index];
+    if(q&&window.NtaDirectStore){
+      const key=q.id||`${cbt.xpath||cbt.test.testName}#${q.question_code||(cbt.index+1)}`;
+      window.NtaDirectStore.toggleFavoriteRecord({
+        key,
+        aliases:[key,q.question_code].filter(Boolean),
+        sourceScreen:"cbt",
+        sourceLabel:"CBT Exam",
+        test_name:cbt.test?.testName||"CBT Exam",
+        test_xpath:cbt.xpath||"",
+        question_code:q.question_code||"",
+        sequence_number:q.seq||(cbt.index+1),
+        subject:q.subject||q.section||"",
+        section:q.section||"",
+        chapter:q.chapter||"",
+        category:q.category||"",
+        isPyq:Boolean(q.isPyq||q.category==="PYQ"),
+        pmarks:q.pmarks??4,
+        nmarks:q.nmarks??1,
+        directive:q.directive||"",
+        body:q.body||"",
+        answers:q.answers||[]
+      });
+      renderCbtWorkspace();
+    }
+    return;
+  }
   if(action==="exit"){if(cbt.phase==="running")cbt.modal="exit";else{exitCbtScreen();return}renderCbtWorkspace();return}
   if(action==="submit"){openCbtSubmit();return}
   if(action==="cancel-modal"){cbt.modal=null;renderCbtWorkspace();return}
@@ -1210,7 +1278,9 @@ function renderCbtResults(){
     }).join("");
     const status=selected===null?"UNANSWERED":question.answers?.[selected]?.correct?"CORRECT":"INCORRECT";
     const directive=question.directive?`<div class="exam-directive">${inlineImgs(question.directive)}</div>`:"";
-    return`<article class="exam-review-card"><header class="qhd"><span class="qn">Q${String(index+1).padStart(2,"0")}</span><span class="qs">${esc(question.section||"General")} › ${esc(cbt.test.testName)}</span><span class="tg red">${esc(status)}</span>${cbt.marked.has(index)?'<span class="tg">REVIEW</span>':""}<span class="tg">+${esc(question.pmarks||0)} / −${esc(question.nmarks||0)}</span></header><div class="exam-review-body">${directive}<div class="exam-review-question">${inlineImgs(question.body)}</div><ul class="exam-review-options">${choices}</ul>${answer?.explanation?`<section class="exam-review-explanation"><h4>▶ DETAILED SOLUTION</h4><div>${inlineImgs(answer.explanation)}</div></section>`:""}</div></article>`;
+    const fk=question.id||`${cbt.xpath||cbt.test.testName}#${question.question_code||(index+1)}`;
+    const isFav=window.NtaDirectStore?.isFavorited(fk,question.question_code);
+    return`<article class="exam-review-card"><header class="qhd"><span class="qn">Q${String(index+1).padStart(2,"0")}</span><span class="qs">${esc(question.section||"General")} › ${esc(cbt.test.testName)}</span><span class="tg red">${esc(status)}</span>${cbt.marked.has(index)?'<span class="tg">REVIEW</span>':""}<span class="tg">+${esc(question.pmarks||0)} / −${esc(question.nmarks||0)}</span><button class="fav-q-btn${isFav?" active":""}" type="button" data-exam-action="toggle-review-fav" data-rev-idx="${index}" title="${isFav?"Remove from favorites":"Add to favorites"}" aria-label="Toggle favorite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg></button></header><div class="exam-review-body">${directive}<div class="exam-review-question">${inlineImgs(question.body)}</div><ul class="exam-review-options">${choices}</ul>${answer?.explanation?`<section class="exam-review-explanation"><h4>▶ DETAILED SOLUTION</h4><div>${inlineImgs(answer.explanation)}</div></section>`:""}</div></article>`;
   }).join("");
   $("#app").innerHTML=`<main class="exam-screen">
     <header class="exam-top"><h2>CBT RESULT · ${esc(cbt.test.testName)}</h2><span class="cbt-muted">${cbt.expired?"TIME EXPIRED":"TEST SUBMITTED"}</span><button class="btn ghost exam-no-print" data-exam-action="print">▤ Print / Save PDF</button><button class="btn green exam-no-print" data-exam-action="back">Back to tests</button></header>
@@ -1224,6 +1294,36 @@ function renderCbtResults(){
   const app=$("#app");
   app.onchange=event=>{if(event.target.id==="examReviewFilter"){cbt.reviewFilter=event.target.value;renderCbtResults()}};
   app.onclick=async event=>{
+    const revFav=event.target.closest('[data-exam-action="toggle-review-fav"]');
+    if(revFav&&window.NtaDirectStore){
+      const idx=Number(revFav.dataset.revIdx);
+      const q=cbt.merged[idx];
+      if(!q)return;
+      const key=q.id||`${cbt.xpath||cbt.test.testName}#${q.question_code||(idx+1)}`;
+      const res=window.NtaDirectStore.toggleFavoriteRecord({
+        key,
+        aliases:[key,q.question_code].filter(Boolean),
+        sourceScreen:"cbt",
+        sourceLabel:"CBT Exam",
+        test_name:cbt.test?.testName||"CBT Exam",
+        test_xpath:cbt.xpath||"",
+        question_code:q.question_code||"",
+        sequence_number:q.seq||(idx+1),
+        subject:q.subject||q.section||"",
+        section:q.section||"",
+        chapter:q.chapter||"",
+        category:q.category||"",
+        isPyq:Boolean(q.isPyq||q.category==="PYQ"),
+        pmarks:q.pmarks??4,
+        nmarks:q.nmarks??1,
+        directive:q.directive||"",
+        body:q.body||"",
+        answers:q.answers||[]
+      });
+      revFav.classList.toggle("active",res.active);
+      revFav.title=res.active?"Remove from favorites":"Add to favorites";
+      return;
+    }
     const action=event.target.closest("[data-exam-action]")?.dataset.examAction;
     if(action==="print"){if(document.fonts?.ready)await document.fonts.ready;window.print()}
     if(action==="back"){exitCbtScreen()}
@@ -2712,6 +2812,10 @@ window.addEventListener("message",event=>{
     openExternalPdfModal(data.test,data.merged,data.opts||{},{canReroll:Boolean(data.canReroll),sourceWindow:event.source});
   }else if(event.origin===location.origin&&data.type==="SWITCH_MODULE"&&data.module){
     selectModule(data.module,{syncUrl:true});
+  }else if(event.origin===location.origin&&data.type==="FAVORITES_UPDATED"){
+    ["#favoritesFrame","#qbankFrame","#pyqFrame","#neetprepFrame"].forEach(sel=>{
+      try{$(sel)?.contentWindow?.postMessage({type:"FAVORITES_UPDATED",key:data.key,active:data.active},location.origin);}catch{}
+    });
   }
 });
 
@@ -2797,6 +2901,11 @@ async function applyRouteFromUrl(){
       selectModule("cbt",{syncUrl:false});
       return;
     }
+    if(pathname.startsWith("/favorites")){
+      lastModuleRoutes.favorites=pathname+search;
+      selectModule("favorites",{syncUrl:false});
+      return;
+    }
     selectModule("abhyas",{syncUrl:false});
     await applyAbhyasRoute(pathname,search);
   }finally{
@@ -2847,6 +2956,12 @@ async function bootApp(){
     if(st.allReady)loadCatalog({render:false});
     return;
   }
+  if(pathname.startsWith("/favorites")){
+    lastModuleRoutes.favorites=pathname+search;
+    selectModule("favorites",{syncUrl:false});
+    if(st.allReady)loadCatalog({render:false});
+    return;
+  }
   if(new URLSearchParams(search).get("externalCbt")==="1"){
     try{
       const saved=JSON.parse(sessionStorage.getItem("externalCbtLaunch")||"null");
@@ -2875,8 +2990,12 @@ function selectModule(module,{syncUrl=true}={}){
   $("#neetprepPanel").classList.toggle("active",module==="neetprep");
   $("#qbankPanel").classList.toggle("active",module==="qbank");
   $("#cbtPanel").classList.toggle("active",module==="cbt");
+  $("#favoritesPanel").classList.toggle("active",module==="favorites");
   $(".searchbar").style.display=module==="abhyas"?"":"none";
-  if(module==="pyq"||module==="neetprep"||module==="qbank"||module==="cbt")fitPyqPanel();
+  if(module==="pyq"||module==="neetprep"||module==="qbank"||module==="cbt"||module==="favorites")fitPyqPanel();
+  if(module==="favorites"){
+    try{$("#favoritesFrame")?.contentWindow?.postMessage({type:"FAVORITES_UPDATED"},location.origin);}catch{}
+  }
   if(syncUrl&&!vaultState.overlay)setAppRoute(lastModuleRoutes[module]||`/${module}`);
   requestAnimationFrame(()=>updateHorizontalScrollHints());
 }
@@ -2886,9 +3005,10 @@ function fitPyqPanel(){
   $("#neetprepPanel").style.height=h;
   $("#qbankPanel").style.height=h;
   $("#cbtPanel").style.height=h;
+  $("#favoritesPanel").style.height=h;
 }
 document.querySelectorAll(".module-tab").forEach(button=>button.addEventListener("click",()=>selectModule(button.dataset.module)));
-window.addEventListener("resize",()=>{if(state.module==="pyq"||state.module==="neetprep"||state.module==="qbank"||state.module==="cbt")fitPyqPanel();});
+window.addEventListener("resize",()=>{if(state.module==="pyq"||state.module==="neetprep"||state.module==="qbank"||state.module==="cbt"||state.module==="favorites")fitPyqPanel();});
 $("#searchInput").addEventListener("input",e=>{state.search=e.target.value;renderCatalog();});
 bootApp();
 function updateHorizontalScrollHints(root=document){

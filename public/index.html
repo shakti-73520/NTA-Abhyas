@@ -448,7 +448,24 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 <div id="neetprepPanel"><iframe id="neetprepFrame" title="NeetPrep Offline Dumper &amp; Live Question Bank" src="/neetprep.html" allow="fullscreen" allowfullscreen></iframe></div>
 
 <script>
-const state={catalog:[],tab:"full",subject:null,test:null,cbt:null,filter:"all",search:"",module:"abhyas",pdfSettings:{paper:"letter",theme:"retro",fontSize:"medium",showExp:true,showImages:true,showMeta:true,showCode:true,watermark:false,pageNumbers:true,marginNotes:false,order:"end"}};
+const state={catalog:[],tab:"full",subject:null,test:null,cbt:null,filter:"all",search:"",module:"abhyas",restoringRoute:false,pdfSettings:{paper:"letter",theme:"retro",fontSize:"medium",showExp:true,showImages:true,showMeta:true,showCode:true,watermark:false,pageNumbers:true,marginNotes:false,order:"end"}};
+const lastModuleRoutes={abhyas:"/abhyas",pyq:"/pyq",neetprep:"/neetprep"};
+function setAppRoute(url,{replace=false}={}){
+  if(!url||state.restoringRoute)return;
+  const normalized=url.startsWith("/")?url:"/"+url;
+  const current=location.pathname+location.search;
+  if(normalized===current)return;
+  try{
+    if(replace)history.replaceState(null,"",normalized);
+    else history.pushState(null,"",normalized);
+  }catch{}
+}
+function currentAbhyasRoute(){
+  if(state.tab==="chapterwise"){
+    return state.subject?`/abhyas/chapterwise/${encodeURIComponent(state.subject.toLowerCase())}`:"/abhyas/chapterwise";
+  }
+  return "/abhyas";
+}
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -493,23 +510,31 @@ function ntaHeaders(){
   return headers;
 }
 
-async function loadCatalog(){
-  $("#app").innerHTML=`<div class="loading"><div class="spinner"></div>Loading catalog…</div>`;
+async function loadCatalog({render=true}={}){
+  if(render)$("#app").innerHTML=`<div class="loading"><div class="spinner"></div>Loading catalog…</div>`;
   try{
     const r=await fetch("/api/catalog",{headers:ntaHeaders()});
     const d=await r.json();
     if(d.error||!d.tests)throw new Error(d.error||d.detail||"catalog failed");
     state.catalog=d.tests;
-    renderCatalog();
+    if(render)renderCatalog();
+    return true;
   }catch(e){
-    $("#app").innerHTML=`<div class="loading" style="color:var(--red)">❌ ${esc(e.message)}<div style="margin-top:14px;"><button class="btn" id="openVaultFromErr">🔑 Open Credential Vault</button></div></div>`;
-    $("#openVaultFromErr")?.addEventListener("click",()=>openVaultModal({isInitialGate:false}));
+    if(render){
+      $("#app").innerHTML=`<div class="loading" style="color:var(--red)">❌ ${esc(e.message)}<div style="margin-top:14px;"><button class="btn" id="openVaultFromErr">🔑 Open Credential Vault</button></div></div>`;
+      $("#openVaultFromErr")?.addEventListener("click",()=>openVaultModal({isInitialGate:false}));
+    }
+    return false;
   }
 }
 
 function renderCatalog(){
   if(state.cbt?.timer)clearInterval(state.cbt.timer);
   state.cbt=null;
+  state.test=null;
+  const r=currentAbhyasRoute();
+  lastModuleRoutes.abhyas=r;
+  if(state.module==="abhyas"&&!vaultState.overlay)setAppRoute(r);
   const full=state.catalog.filter(t=>t.category==="full-test");
   const cw=state.catalog.filter(t=>/chapterwise/i.test(t.category||""));
   const q=state.search.toLowerCase();
@@ -580,16 +605,22 @@ function bindCatalog(){
   const zb=$("#zipBtn");if(zb)zb.onclick=()=>openZipModal();
 }
 
-async function openTest(xpath,cbtMode=false){
+async function openTest(xpath,cbtMode=false,{filter="all",pdf=false}={}){
   if(state.cbt?.timer)clearInterval(state.cbt.timer);
   state.cbt=null;
+  const targetUrl=cbtMode?`/abhyas/cbt?xpath=${encodeURIComponent(xpath)}`:pdf?`/abhyas/pdf?xpath=${encodeURIComponent(xpath)}`:`/abhyas/test?xpath=${encodeURIComponent(xpath)}${filter&&filter!=="all"?`&filter=${encodeURIComponent(filter)}`:""}`;
+  lastModuleRoutes.abhyas=targetUrl;
+  if(state.module==="abhyas"&&!vaultState.overlay)setAppRoute(targetUrl);
   $("#app").innerHTML=`<div class="loading"><div class="spinner"></div>🔐 Decrypting test…</div>`;
   try{
     const r=await fetch("/api/test?xpath="+encodeURIComponent(xpath),{headers:ntaHeaders()});
     const data=await r.json();
     if(data.error)throw new Error(data.error+(data.detail?": "+data.detail:""));
     if(cbtMode)renderCbt(xpath,data);
-    else renderTest(xpath,data);
+    else{
+      renderTest(xpath,data,filter);
+      if(pdf)openPdfPreview();
+    }
   }catch(e){
     $("#app").innerHTML=`<div class="loading" style="color:var(--red)">❌ ${esc(e.message)}</div>
       <div style="text-align:center;margin-top:16px;"><button class="btn ghost" onclick="renderCatalog()">← Back</button></div>`;
@@ -650,10 +681,13 @@ function mergeTest(data){
   return qs.map((q,i)=>{const s=byCode[q.question_code]||{};return{...q,section:s.section||"",seq:s.sequenceNumber??(i+1)};}).sort((a,b)=>(a.seq||0)-(b.seq||0));
 }
 
-function renderTest(xpath,data){
-  const test=state.catalog.find(t=>t.xpath===xpath);
+function renderTest(xpath,data,initialFilter="all"){
+  const test=state.catalog.find(t=>t.xpath===xpath)||{testName:"Practice Test",maxMarks:0,durationMinutes:0};
   const merged=mergeTest(data);
-  state.test={test,merged,filter:"all",retroOrder:false,answersByQuestion:{},xpath,data};
+  state.test={test,merged,filter:initialFilter||"all",retroOrder:false,answersByQuestion:{},xpath,data};
+  const testUrl=`/abhyas/test?xpath=${encodeURIComponent(xpath)}${state.test.filter!=="all"?`&filter=${encodeURIComponent(state.test.filter)}`:""}`;
+  lastModuleRoutes.abhyas=testUrl;
+  if(state.module==="abhyas"&&!vaultState.overlay)setAppRoute(testUrl,{replace:true});
   const secs=[...new Set(merged.map(q=>q.section).filter(Boolean))];
   const secCounts={};merged.forEach(q=>secCounts[q.section||"Other"]=(secCounts[q.section||"Other"]||0)+1);
   const summary=Object.entries(secCounts).map(([s,c])=>`${s} ${c}`).join(" · ");
@@ -668,8 +702,8 @@ function renderTest(xpath,data){
   </div>
   <p style="color:var(--muted);font-size:.85em;margin-bottom:16px;">${merged.length} Qs · ${test.maxMarks} marks · ${fmtMin(test.durationMinutes)} · ${summary}</p>
   <div class="filters" id="filters">
-    <button class="chip active" data-f="all">All (${merged.length})</button>
-    ${secs.map(s=>`<button class="chip" data-f="${esc(s)}">${esc(s)} (${secCounts[s]})</button>`).join("")}
+    <button class="chip ${state.test.filter==='all'?'active':''}" data-f="all">All (${merged.length})</button>
+    ${secs.map(s=>`<button class="chip ${state.test.filter===s?'active':''}" data-f="${esc(s)}">${esc(s)} (${secCounts[s]})</button>`).join("")}
   </div>
   <div class="qlist" id="qlist"></div>`;
   $("#app").innerHTML=html;
@@ -697,6 +731,9 @@ function renderTest(xpath,data){
   $$("#filters .chip").forEach(b=>b.onclick=()=>{
     state.test.filter=b.dataset.f;
     $$("#filters .chip").forEach(x=>x.classList.toggle("active",x===b));
+    const u=`/abhyas/test?xpath=${encodeURIComponent(xpath)}${state.test.filter!=="all"?`&filter=${encodeURIComponent(state.test.filter)}`:""}`;
+    lastModuleRoutes.abhyas=u;
+    if(state.module==="abhyas")setAppRoute(u,{replace:true});
     renderQuestions();
   });
   setTimeout(()=>{try{MathJax.typesetPromise([$("#qlist")]);}catch(e){}},300);
@@ -1377,7 +1414,10 @@ function buildPrintHTML(merged,test,settings){
 
 /* ============ FULL-PAGE PDF PREVIEW ============ */
 function openPdfPreview(){
-  const {merged,test}=state.test;
+  const {merged,test,xpath}=state.test;
+  const pdfUrl=`/abhyas/pdf?xpath=${encodeURIComponent(xpath)}`;
+  lastModuleRoutes.abhyas=pdfUrl;
+  if(state.module==="abhyas"&&!vaultState.overlay)setAppRoute(pdfUrl);
   const settings={...state.pdfSettings,paper:"letter",theme:"retro",order:"end",showExp:true,premiumRetro:true};
   $("#app").innerHTML=`<div class="pdf-preview">
     <div class="pdf-preview-toolbar">
@@ -1850,9 +1890,12 @@ function closeVaultModal({loadApp=false}={}){
   if(vaultState.popupWin&&!vaultState.popupWin.closed){try{vaultState.popupWin.close();}catch{}}
   vaultState.popupWin=null;
   vaultState.activeKind=null;
+  const ret=vaultState.returnRoute;
   if(vaultState.overlay){vaultState.overlay.remove();vaultState.overlay=null;}
+  if(location.pathname==="/keys")setAppRoute(ret||lastModuleRoutes[state.module]||"/abhyas",{replace:true});
   if(loadApp){
-    loadCatalog();
+    if(state.module==="abhyas")applyAbhyasRoute(location.pathname,location.search);
+    else loadCatalog({render:false});
     refreshPyqFrame();
     refreshNeetprepFrame();
   }
@@ -1863,6 +1906,8 @@ function openVaultModal({isInitialGate=false}={}){
   vaultState.isInitialGate=isInitialGate;
   vaultState.activeKind=null;
   vaultState.autoLaunched=false;
+  if(location.pathname!=="/keys")vaultState.returnRoute=location.pathname+location.search;
+  if(!isInitialGate)setAppRoute("/keys");
   const overlay=document.createElement("div");
   overlay.className="vault-overlay";
   vaultState.overlay=overlay;
@@ -2232,6 +2277,9 @@ window.addEventListener("message",event=>{
       saveCredential("neetprep",data.headers);
       renderVaultView();
     }
+  }else if(event.origin===location.origin&&data.type==="ROUTE_SYNC"&&data.path){
+    if(data.module==="pyq"||data.module==="neetprep")lastModuleRoutes[data.module]=data.path;
+    if(state.module===data.module&&!vaultState.overlay)setAppRoute(data.path,{replace:Boolean(data.replace)});
   }else if(event.origin===location.origin&&data.type==="NEETPREP_SET_MAXIMIZED"){
     const panel=$("#neetprepPanel");
     const want=Boolean(data.maximized);
@@ -2268,6 +2316,60 @@ window.addEventListener("focus",async()=>{
   }catch{}
 });
 
+function parseSubjectSlug(slug){
+  const s=decodeURIComponent(slug||"").toLowerCase();
+  return s==="biology"?"Biology":s==="physics"?"Physics":s==="chemistry"?"Chemistry":null;
+}
+
+async function applyAbhyasRoute(pathname,search=""){
+  const p=new URLSearchParams(search);
+  const xpath=p.get("xpath");
+  if((pathname==="/abhyas/test"||pathname==="/abhyas/cbt"||pathname==="/abhyas/pdf")&&xpath){
+    if(!state.catalog.length)await loadCatalog({render:false});
+    await openTest(xpath,pathname==="/abhyas/cbt",{filter:p.get("filter")||"all",pdf:pathname==="/abhyas/pdf"});
+    return;
+  }
+  const cwMatch=pathname.match(/^\/abhyas\/chapterwise(?:\/([^/]+))?$/);
+  if(cwMatch){
+    state.tab="chapterwise";
+    state.subject=cwMatch[1]?parseSubjectSlug(cwMatch[1]):null;
+  }else{
+    state.tab="full";
+    state.subject=null;
+  }
+  if(!state.catalog.length)await loadCatalog({render:true});
+  else renderCatalog();
+}
+
+async function applyRouteFromUrl(){
+  state.restoringRoute=true;
+  try{
+    const pathname=location.pathname||"/";
+    const search=location.search||"";
+    if(pathname==="/keys"){
+      openVaultModal({isInitialGate:false});
+      return;
+    }
+    if(vaultState.overlay)closeVaultModal({loadApp:false});
+    if(pathname.startsWith("/pyq")){
+      lastModuleRoutes.pyq=pathname+search;
+      selectModule("pyq",{syncUrl:false});
+      try{$("#pyqFrame")?.contentWindow?.postMessage({type:"PYQ_NAVIGATE",path:pathname,search},location.origin);}catch{}
+      return;
+    }
+    if(pathname.startsWith("/neetprep")){
+      lastModuleRoutes.neetprep=pathname+search;
+      selectModule("neetprep",{syncUrl:false});
+      try{$("#neetprepFrame")?.contentWindow?.postMessage({type:"NEETPREP_NAVIGATE",path:pathname,search},location.origin);}catch{}
+      return;
+    }
+    selectModule("abhyas",{syncUrl:false});
+    await applyAbhyasRoute(pathname,search);
+  }finally{
+    state.restoringRoute=false;
+  }
+}
+
 async function bootApp(){
   try{
     const r=await fetch("/api/status");
@@ -2279,15 +2381,36 @@ async function bootApp(){
   }catch{}
   updateKeysBadge();
   const st=getCredentialStatus();
+  const pathname=location.pathname||"/";
+  const search=location.search||"";
+
+  if(pathname==="/keys"){
+    if(st.allReady)loadCatalog({render:true});
+    openVaultModal({isInitialGate:false});
+    return;
+  }
+  if(pathname.startsWith("/pyq")){
+    lastModuleRoutes.pyq=pathname+search;
+    selectModule("pyq",{syncUrl:false});
+    if(st.allReady)loadCatalog({render:false});
+    return;
+  }
+  if(pathname.startsWith("/neetprep")){
+    lastModuleRoutes.neetprep=pathname+search;
+    selectModule("neetprep",{syncUrl:false});
+    if(st.allReady)loadCatalog({render:false});
+    return;
+  }
   if(st.allReady){
-    loadCatalog();
+    await applyRouteFromUrl();
   }else{
     openVaultModal({isInitialGate:true});
   }
 }
 
+window.addEventListener("popstate",()=>applyRouteFromUrl());
 $("#keysBtn").addEventListener("click",()=>openVaultModal({isInitialGate:false}));
-function selectModule(module){
+function selectModule(module,{syncUrl=true}={}){
   state.module=module;
   document.querySelectorAll(".module-tab").forEach(button=>button.classList.toggle("active",button.dataset.module===module));
   $("#app").style.display=module==="abhyas"?"":"none";
@@ -2295,6 +2418,7 @@ function selectModule(module){
   $("#neetprepPanel").classList.toggle("active",module==="neetprep");
   $(".searchbar").style.display=module==="abhyas"?"":"none";
   if(module==="pyq"||module==="neetprep")fitPyqPanel();
+  if(syncUrl&&!vaultState.overlay)setAppRoute(lastModuleRoutes[module]||`/${module}`);
   requestAnimationFrame(()=>updateHorizontalScrollHints());
 }
 function fitPyqPanel(){

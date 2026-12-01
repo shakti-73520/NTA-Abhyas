@@ -322,6 +322,14 @@
 
   let captureMode = 'bookmark';
   let activeView = 'dump';
+  let restoringRoute = false;
+  let lastDetailQid = null;
+  const syncNpRoute = (path, replace = false) => {
+    if (restoringRoute) return;
+    if (window.parent && window.parent !== window) {
+      try { window.parent.postMessage({ type: 'ROUTE_SYNC', module: 'neetprep', path, replace }, location.origin); } catch {}
+    }
+  };
   const NP_BOOKMARK_SCRIPT = `(()=>{let d=0,w=window;if(w.__npH){alert('NeetPrep Hook active — tap any chapter or question!');return;}w.__npH=1;const f=r=>{if(d)return;d=1;const h={...r};delete h['content-type'];delete h['Content-Type'];if(document.cookie&&!h.Cookie&&!h.cookie)h.Cookie=document.cookie;const j=JSON.stringify(h);try{w.opener&&w.opener.postMessage({type:'NEETPREP_HEADER_CAPTURE',headers:h},'*');}catch{}try{navigator.clipboard.writeText(j);}catch{}prompt('NeetPrep Headers captured (copied):',j);};const x=XMLHttpRequest.prototype,o=x.open,s=x.setRequestHeader,n=x.send,q=w.fetch;x.open=function(m,u){this.__a=/\\/graphql/i.test(String(u));this.__h={};return o.apply(this,arguments);};x.setRequestHeader=function(k,v){if(this.__a)this.__h[k]=v;return s.apply(this,arguments);};x.send=function(){if(!d&&this.__a&&(this.__h.Authorization||this.__h.authorization||this.__h['x-app-id']||document.cookie))f(this.__h);return n.apply(this,arguments);};w.fetch=function(i,t={}){try{const u=typeof i==='string'?i:i?.url||'';if(!d&&/\\/graphql/i.test(u)){const c=t?.headers||i?.headers||{};const h=c instanceof Headers?Object.fromEntries(c.entries()):{...c};if(h.Authorization||h.authorization||h['x-app-id']||document.cookie)f(h);}}catch{}return q.apply(this,arguments);};alert('NeetPrep Hook Armed! Tap any chapter or question now.');})();`;
   const NP_CONSOLE_SCRIPT = `(() => {\n  let done = false;\n  const emit = (raw) => {\n    if (done) return;\n    done = true;\n    const h = { ...raw };\n    delete h["content-type"]; delete h["Content-Type"];\n    if (document.cookie && !h.Cookie && !h.cookie) h.Cookie = document.cookie;\n    const j = JSON.stringify(h);\n    try { window.opener && window.opener.postMessage({ type: "NEETPREP_HEADER_CAPTURE", headers: h }, "*"); } catch {}\n    try { navigator.clipboard.writeText(j); } catch {}\n    console.log("NeetPrep Headers:", j);\n    prompt("NeetPrep Headers captured (copied):", j);\n  };\n  const x = XMLHttpRequest.prototype, o = x.open, s = x.setRequestHeader, n = x.send, q = window.fetch;\n  x.open = function (m, u) { this.__a = /\\/graphql/i.test(String(u)); this.__h = {}; return o.apply(this, arguments); };\n  x.setRequestHeader = function (k, v) { if (this.__a) this.__h[k] = v; return s.apply(this, arguments); };\n  x.send = function () { if (!done && this.__a && (this.__h.Authorization || this.__h.authorization || this.__h["x-app-id"] || document.cookie)) emit(this.__h); return n.apply(this, arguments); };\n  window.fetch = function (i, t = {}) {\n    try {\n      const u = typeof i === "string" ? i : i?.url || "";\n      if (!done && /\\/graphql/i.test(u)) {\n        const c = t?.headers || i?.headers || {};\n        const h = c instanceof Headers ? Object.fromEntries(c.entries()) : { ...c };\n        if (h.Authorization || h.authorization || h["x-app-id"] || document.cookie) emit(h);\n      }\n    } catch {}\n    return q.apply(this, arguments);\n  };\n  alert("NeetPrep Hook Armed! Tap any chapter or question now.");\n})();`;
   const makeBmUrl = s => 'javascript:' + encodeURI(s).replace(/#/g, '%23');
@@ -421,6 +429,7 @@
     if (isLogin) { switchTab(activeView === 'login' ? 'dump' : activeView); return; }
     $('#headersInput').value = J(getHeaders(), null, 2);
     showView('login');
+    syncNpRoute('/neetprep/login');
   };
 
   window.addEventListener('message', event => {
@@ -430,6 +439,8 @@
       init();
     } else if (event.origin === location.origin && event.data?.type === 'NEETPREP_MAXIMIZE_SYNC') {
       syncMaxUi(Boolean(event.data.maximized));
+    } else if (event.origin === location.origin && event.data?.type === 'NEETPREP_NAVIGATE') {
+      applyNpRoute(event.data.path, event.data.search || '');
     }
   });
 
@@ -540,12 +551,14 @@
     $('#view-bank').style.display = '';
   }
 
-  function switchTab(name) {
+  function switchTab(name, sync = true) {
     activeView = name;
+    lastDetailQid = null;
     showView(name);
     ['dump', 'bank'].forEach(n => {
       $('#tab-' + n).classList.toggle('on', n === name);
     });
+    if (sync) syncNpRoute(name === 'bank' ? buildBankRoute() : '/neetprep');
     if (name === 'bank') bankInit();
   }
   $('#tab-dump').onclick = () => switchTab('dump');
@@ -1149,7 +1162,53 @@
     if (!multi) BANK.randomMode = false;
   };
 
-  const bankInit = async () => {
+  const fetchSingleQuestion = async (qid) => {
+    const d = await gql('SingleQ', `query SingleQ{root{question(id:${J(gid('Question', qid))}){${QFIELDS}}}}`);
+    const n = d?.root?.question;
+    if (!n) throw new Error('Question not found');
+    const topic = n.topics?.edges?.[0]?.node;
+    const ch = { id: topic ? dec(topic.id) : '', name: topic?.name || 'Question' };
+    return normalise(n, '', ch);
+  };
+
+  const buildBankRoute = () => {
+    const q = new URLSearchParams();
+    if (SEL.sub.size) q.set('sub', [...SEL.sub].join(','));
+    if (SEL.ch.size) q.set('ch', [...SEL.ch].join(','));
+    if (SEL.subtop.size) q.set('subtop', [...SEL.subtop].join('||'));
+    if (SEL.type.size) q.set('type', [...SEL.type].join(','));
+    if (SEL.level.size) q.set('level', [...SEL.level].join(','));
+    if (SEL.year.size) q.set('year', [...SEL.year].join(','));
+    if ($('#f-ncert').checked) q.set('ncert', '1');
+    const s = $('#f-search').value.trim();
+    if (s) q.set('q', s);
+    if (BANK.randomMode) q.set('random', '1');
+    const visLen = visible().length;
+    if (visLen > PAGE_SZ) q.set('limit', String(visLen));
+    const str = q.toString();
+    return str ? `/neetprep/bank?${str}` : '/neetprep/bank';
+  };
+
+  const applyBankParams = async (search = '') => {
+    const p = new URLSearchParams(search);
+    Object.values(SEL).forEach(set => set.clear());
+    (p.get('sub') || '').split(',').filter(Boolean).forEach(v => SEL.sub.add(v));
+    (p.get('ch') || '').split(',').filter(Boolean).forEach(v => SEL.ch.add(v));
+    (p.get('subtop') || '').split('||').filter(Boolean).forEach(v => SEL.subtop.add(v));
+    (p.get('type') || '').split(',').filter(Boolean).forEach(v => SEL.type.add(v));
+    (p.get('level') || '').split(',').filter(Boolean).forEach(v => SEL.level.add(v));
+    (p.get('year') || '').split(',').filter(Boolean).forEach(v => SEL.year.add(v));
+    $('#f-ncert').checked = p.get('ncert') === '1';
+    $('#f-search').value = p.get('q') || '';
+    const wantRandom = p.get('random') === '1';
+    const wantLimit = Math.max(PAGE_SZ, Number(p.get('limit')) || PAGE_SZ);
+    await bankInit({ autoLoad: false });
+    ['ms-sub', 'ms-type', 'ms-level', 'ms-year'].forEach(renderMsel);
+    refreshChapterDropdown(false);
+    bankReload(wantRandom, wantLimit);
+  };
+
+  const bankInit = async ({ autoLoad = true } = {}) => {
     if (BANK.inited) return;
     $('#results').innerHTML = '<div class="note">Loading subjects…</div>';
     if (!(await loadTax())) { $('#results').innerHTML = '<div class="note" style="color:#ff9aa5">Could not load subjects from the API. Check your login headers.</div>'; return; }
@@ -1180,7 +1239,7 @@
       onChange: () => clientChange()
     });
     refreshChapterDropdown(false);
-    bankReload(false);
+    if (autoLoad) bankReload(false);
   };
 
   const refreshChapterDropdown = (reload = true) => {
@@ -1493,6 +1552,7 @@
     BANK.loading = false;
     BANK.loadProgress = null;
     renderList();
+    if (activeView === 'bank' && !lastDetailQid) syncNpRoute(buildBankRoute(), true);
   };
 
   const renderRow = q => {
@@ -1586,6 +1646,7 @@
     renderList();
     const curVis = visible().length;
     if (curVis < PAGE_SZ) bankMore(PAGE_SZ - curVis);
+    else if (activeView === 'bank' && !lastDetailQid) syncNpRoute(buildBankRoute(), true);
   };
   $('#f-ncert').onchange = clientChange;
   let searchT; $('#f-search').oninput = () => { clearTimeout(searchT); searchT = setTimeout(clientChange, 250); };
@@ -1597,10 +1658,17 @@
     refreshChapterDropdown(true);
   };
 
-  const openDetail = (qid) => {
+  const openDetail = (qid, sync = true) => {
     const q = BANK.list.find(x => x.id === qid);
     if (!q) return;
+    lastDetailQid = qid;
     lastScrollTop = $('#results').scrollTop;
+    if (sync) {
+      const bankUrl = buildBankRoute();
+      const qIdx = bankUrl.indexOf('?');
+      const qs = qIdx >= 0 ? bankUrl.slice(qIdx) : '';
+      syncNpRoute(`/neetprep/question/${encodeURIComponent(qid)}${qs}`, false);
+    }
     const parts = parseQuestionParts(q);
     const userAns = userAnswers[qid];
     const optsHtml = parts.opts.map((optHtml, i) => {
@@ -1643,16 +1711,70 @@
     $('#detail-opts').querySelectorAll('li').forEach(li => {
       li.onclick = () => {
         recordSolve(q, parseInt(li.dataset.idx));
-        openDetail(q.id);
+        openDetail(q.id, false);
       };
     });
     $('#detail-back').onclick = () => {
+      lastDetailQid = null;
       $('#detail').classList.remove('on');
       $('#view-bank').style.display = '';
       renderList();
+      syncNpRoute(buildBankRoute(), false);
       requestAnimationFrame(() => { $('#results').scrollTop = lastScrollTop; });
     };
   };
+
+  async function applyNpRoute(pathname, search = '') {
+    if (!pathname || !pathname.startsWith('/neetprep')) return;
+    restoringRoute = true;
+    try {
+      if (pathname === '/neetprep/login') {
+        $('#headersInput').value = J(getHeaders(), null, 2);
+        showView('login');
+        return;
+      }
+      const qm = pathname.match(/^\/neetprep\/question\/([^/]+)$/);
+      if (qm) {
+        const qid = decodeURIComponent(qm[1]);
+        activeView = 'bank';
+        showView('bank');
+        ['dump', 'bank'].forEach(n => $('#tab-' + n).classList.toggle('on', n === 'bank'));
+        if (!BANK.inited) await applyBankParams(search);
+        if (!BANK.list.some(x => x.id === qid)) {
+          try {
+            const single = await fetchSingleQuestion(qid);
+            BANK.list.unshift(single);
+            BANK.seenIds.add(single.id);
+          } catch {}
+        }
+        if (BANK.list.some(x => x.id === qid)) {
+          openDetail(qid, false);
+          return;
+        }
+      }
+      if (pathname === '/neetprep/bank') {
+        activeView = 'bank';
+        lastDetailQid = null;
+        showView('bank');
+        ['dump', 'bank'].forEach(n => $('#tab-' + n).classList.toggle('on', n === 'bank'));
+        if (search) await applyBankParams(search);
+        else await bankInit();
+        return;
+      }
+      switchTab('dump', false);
+    } finally {
+      restoringRoute = false;
+    }
+  }
+
+  function getParentNpRoute() {
+    try {
+      if (window.parent && window.parent !== window && window.parent.location.pathname.startsWith('/neetprep')) {
+        return { path: window.parent.location.pathname, search: window.parent.location.search };
+      }
+    } catch {}
+    return null;
+  }
 
   async function init() {
     try {
@@ -1667,7 +1789,9 @@
     } catch {
       updateChip(false);
     }
-    switchTab('dump');
+    const pr = getParentNpRoute();
+    if (pr) await applyNpRoute(pr.path, pr.search);
+    else switchTab('dump', false);
   }
   init();
 })();

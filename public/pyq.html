@@ -191,8 +191,11 @@ body:has(#cbtView.on)>.hd{display:none}
 const $=id=>document.getElementById(id);
 const storageKey="pyqStudioHeaders";
 const known=new Map();
-let entries=[],manual=[],folders=[{id:"-1",name:"Root"}],currentTest=null,currentMode="1",currentCbt=null;
+let entries=[],manual=[],folders=[{id:"-1",name:"Root"}],currentTest=null,currentMode="1",currentCbt=null,restoringRoute=false;
 const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+function currentFolderRoute(){const cur=folders[folders.length-1]?.id||"-1";return cur==="-1"?"/pyq":`/pyq/folder/${encodeURIComponent(cur)}`}
+function previewQuery(){const q=new URLSearchParams();if($("mode").value&&$("mode").value!=="1")q.set("mode",$("mode").value);if($("ansAtLast").checked)q.set("ansAtLast","1");const s=q.toString();return s?`?${s}`:""}
+function syncPyqRoute(path,replace=false){if(restoringRoute)return;if(window.parent&&window.parent!==window){try{window.parent.postMessage({type:"ROUTE_SYNC",module:"pyq",path,replace},location.origin)}catch{}}}
 const headers=()=>{try{return JSON.parse(localStorage.getItem(storageKey)||"{}")}catch{return {}}};
 async function api(action,data={}){
   const response=await fetch(`/api/pyq?action=${encodeURIComponent(action)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...data,headers:headers()})});
@@ -205,7 +208,7 @@ function show(view){for(const id of ["loginView","catalogView","previewView","cb
 function updateChip(ok){$("statusChip").textContent=ok?"■ LOGIN OK":"■ NO LOGIN";$("statusChip").className=`chip ${ok?"ok":"bad"}`;$("loginButton").textContent=ok?"Change login":"Login"}
 function rowsOf(value){const out=[],seen=new Set();(function walk(node){if(Array.isArray(node)){node.forEach(walk);return}if(!node||typeof node!=="object")return;const title=node.Title||node.title||node.name;if(node.id!==undefined&&typeof title==="string"&&title){if(!seen.has(node.id)){seen.add(node.id);out.push(node)}return}Object.values(node).forEach(walk)})(value);return out}
 function normalize(row){const title=String(row.Title||row.title||row.name).trim(),type=String(row.material_type||row.type||""),tid=Number(row.quiz_title_id)>0?String(row.quiz_title_id):"";const item={key:`f${row.id}`,id:String(row.id),tid,title,kind:tid||/test/i.test(type)?"test":"folder",info:type,durationMinutes:Number(row.duration_minutes??row.durationMinutes??row.time_limit_minutes)||0};known.set(item.key,item);return item}
-async function loadFolder(parent){setStatus("Loading list…");$("testList").innerHTML='<div class="empty">Loading…</div>';try{const all=[],seen=new Set();for(let page=0;page<12;page++){const data=await api("list",{parent,start:page?all.length:0});const rows=rowsOf(data).filter(row=>!seen.has(row.id));if(!rows.length)break;rows.forEach(row=>{seen.add(row.id);all.push(row)})}entries=all.map(normalize);renderList();setStatus(`${entries.length} items`)}catch(error){$("testList").innerHTML=`<div class="empty">${escapeHtml(error.message)}</div>`;setStatus(`List failed: ${error.message}`)}}
+async function loadFolder(parent,sync=true){if(sync)syncPyqRoute(parent==="-1"?"/pyq":`/pyq/folder/${encodeURIComponent(parent)}`);setStatus("Loading list…");$("testList").innerHTML='<div class="empty">Loading…</div>';try{const all=[],seen=new Set();for(let page=0;page<12;page++){const data=await api("list",{parent,start:page?all.length:0});const rows=rowsOf(data).filter(row=>!seen.has(row.id));if(!rows.length)break;rows.forEach(row=>{seen.add(row.id);all.push(row)})}entries=all.map(normalize);renderList();setStatus(`${entries.length} items`)}catch(error){$("testList").innerHTML=`<div class="empty">${escapeHtml(error.message)}</div>`;setStatus(`List failed: ${error.message}`)}}
 function renderList(){const term=$("search").value.toLowerCase();const list=[...manual,...entries].filter(item=>!term||item.title.toLowerCase().includes(term));$("backFolder").style.display=folders.length>1?"":"none";$("crumb").textContent=folders.map(folder=>folder.name).join(" › ");$("testList").innerHTML=list.length?list.map(item=>`<div class="item ${item.kind==="folder"?"folder":""}" role="group"><button class="item-open" type="button" data-key="${escapeHtml(item.key)}"><span class="tag">${item.kind==="folder"?"DIR":"TEST"}</span><span class="txt"><b>${escapeHtml(item.title)}</b><small>${item.kind==="folder"?"Folder":`Test ID ${escapeHtml(item.tid)}${item.extra?` · ${escapeHtml(item.extra)}`:""}`}</small></span><span aria-hidden="true">›</span></button>${item.kind==="test"?'<button class="print-launch" type="button" data-print-key aria-label="Print this test" title="Print this test"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/><path d="M17 11h.01"/></svg></button><button class="cbt-launch" type="button" data-cbt-key aria-label="Start this test in CBT mode">▣ CBT</button>':""}</div>`).join(""):'<div class="empty">NO TESTS YET<br>Save login, tap PYQ PAPERS,<br>or use the ID box.</div>'}
 function parseIds(value){const ids=[];for(const token of value.split(/[ ,]+/).filter(Boolean)){const range=token.match(/^(\d+)-(\d+)$/);if(range){for(let id=Number(range[1]);id<=Math.min(Number(range[2]),Number(range[1])+200);id++)ids.push(String(id))}else if(/^\d+$/.test(token))ids.push(token)}return ids}
 function imageProxy(source){if(/^data:/i.test(source))return source;const url=/^https?:/i.test(source)?source:new URL(source,"https://app.bewiseclasses.com").href;return`/api/pyq?action=image&url=${encodeURIComponent(url)}`}
@@ -348,13 +351,14 @@ img{max-width:100%;height:auto;vertical-align:middle}
 }
 .test+.test{break-before:page}`;
 function effectivePaperMode(mode,ansAtLast){return mode==="1"&&!ansAtLast?"3":mode}
-function updatePreview(){if(!currentTest)return;currentMode=$("mode").value;const ansAtLast=$("ansAtLast").checked,outputMode=effectivePaperMode(currentMode,ansAtLast);$("paperFrame").srcdoc=makePaper(currentTest,outputMode,ansAtLast);$("ansAtLastState").textContent=ansAtLast?"ON":"OFF";$("printPaper").disabled=$("downloadHtml").disabled=$("openHtml").disabled=false;const layout=currentMode==="2"?"paper only":ansAtLast&&currentMode==="1"?"interactive practice · answers at the end when printed":"answers and explanations with each question";$("previewStatus").textContent=`${currentTest.qs.length} questions · ${layout} · Letter paper · zero margins`}
-async function openTest(id,title,cbtMode=false,durationMinutes=0){
+function updatePreview(){if(!currentTest)return;currentMode=$("mode").value;const ansAtLast=$("ansAtLast").checked,outputMode=effectivePaperMode(currentMode,ansAtLast);$("paperFrame").srcdoc=makePaper(currentTest,outputMode,ansAtLast);$("ansAtLastState").textContent=ansAtLast?"ON":"OFF";$("printPaper").disabled=$("downloadHtml").disabled=$("openHtml").disabled=false;const layout=currentMode==="2"?"paper only":ansAtLast&&currentMode==="1"?"interactive practice · answers at the end when printed":"answers and explanations with each question";$("previewStatus").textContent=`${currentTest.qs.length} questions · ${layout} · Letter paper · zero margins`;if($("previewView").classList.contains("on")&&currentTest?.t?.id)syncPyqRoute(`/pyq/preview/${encodeURIComponent(currentTest.t.id)}${previewQuery()}`,true)}
+async function openTest(id,title,cbtMode=false,durationMinutes=0,presetMode=null,presetAnsAtLast=null){
   show(cbtMode?"cbtView":"previewView");
-  if(cbtMode)$("cbtMount").innerHTML=`<div class="empty">Loading ${escapeHtml(title)} for CBT…</div>`;
-  else{$("previewStatus").textContent=`Loading ${title}…`;$("printPaper").disabled=$("downloadHtml").disabled=$("openHtml").disabled=true;$("ansAtLast").checked=false}
+  if(cbtMode){syncPyqRoute(`/pyq/cbt/${encodeURIComponent(id)}`);$("cbtMount").innerHTML=`<div class="empty">Loading ${escapeHtml(title)} for CBT…</div>`}
+  else{if(presetMode)$("mode").value=presetMode;if(presetAnsAtLast!==null)$("ansAtLast").checked=presetAnsAtLast;syncPyqRoute(`/pyq/preview/${encodeURIComponent(id)}${previewQuery()}`);$("previewStatus").textContent=`Loading ${title}…`;$("printPaper").disabled=$("downloadHtml").disabled=$("openHtml").disabled=true;if(presetAnsAtLast===null)$("ansAtLast").checked=false}
   try{
     currentTest=await api("test",{id});
+    if(currentTest?.t&&!currentTest.t.id)currentTest.t.id=id;
     if(cbtMode)launchPyqCbt(currentTest,title,durationMinutes,id);
     else updatePreview();
   }catch(error){
@@ -467,7 +471,7 @@ function renderPyqInstructions(){
     </section>${cbt.modal==="discardDraft"?'<div class="exam-confirm"><section class="exam-confirm-box" role="dialog" aria-modal="true"><h3>Start a new attempt?</h3><p>This replaces the saved answers and timer for this test.</p><div class="exam-actions"><button class="btn ghost" data-cbt-action="cancel-discard">Keep saved attempt</button><button class="btn green" data-cbt-action="confirm-discard">Discard and start</button></div></section></div>':""}</main>`;
   const mount=$("cbtMount");
   mount.onchange=event=>{if(event.target.id==="pyqCbtConsent"){cbt.consentRead=event.target.checked;mount.querySelectorAll('[data-cbt-action="start"],[data-cbt-action="resume"],[data-cbt-action="discard-draft"]').forEach(button=>button.disabled=!event.target.checked)}};
-  mount.onclick=event=>{const action=event.target.closest("[data-cbt-action]")?.dataset.cbtAction;if(action==="exit"){currentCbt=null;show("catalogView")}if(action==="start")startPyqCbt(false);if(action==="resume")startPyqCbt(true);if(action==="discard-draft"){cbt.modal="discardDraft";renderPyqInstructions()}if(action==="cancel-discard"){cbt.modal=null;renderPyqInstructions()}if(action==="confirm-discard"){clearPyqCbtDraft();cbt.resumeDraft=null;cbt.modal=null;startPyqCbt(false)}};
+  mount.onclick=event=>{const action=event.target.closest("[data-cbt-action]")?.dataset.cbtAction;if(action==="exit"){currentCbt=null;show("catalogView");syncPyqRoute(currentFolderRoute())}if(action==="start")startPyqCbt(false);if(action==="resume")startPyqCbt(true);if(action==="discard-draft"){cbt.modal="discardDraft";renderPyqInstructions()}if(action==="cancel-discard"){cbt.modal=null;renderPyqInstructions()}if(action==="confirm-discard"){clearPyqCbtDraft();cbt.resumeDraft=null;cbt.modal=null;startPyqCbt(false)}};
 }
 function startPyqCbt(resumeSaved=false){
   const cbt=currentCbt,draft=resumeSaved?cbt.resumeDraft:null;
@@ -518,11 +522,11 @@ function pyqCbtModal(){
 function handlePyqCbtClick(event){
   const cbt=currentCbt;if(!cbt)return;
   const action=event.target.closest("[data-cbt-action]")?.dataset.cbtAction;
-  if(action==="exit"){if(cbt.phase==="running"){cbt.modal="exit";renderPyqCbtWorkspace()}else{currentCbt=null;show("catalogView")}return}
+  if(action==="exit"){if(cbt.phase==="running"){cbt.modal="exit";renderPyqCbtWorkspace()}else{currentCbt=null;show("catalogView");syncPyqRoute(currentFolderRoute())}return}
   if(action==="fullscreen"){const screen=$("cbtMount").querySelector(".exam-screen");if(document.fullscreenElement===screen)document.exitFullscreen();else if(screen.classList.contains("fullscreen-fallback"))screen.classList.remove("fullscreen-fallback");else if(screen.requestFullscreen)screen.requestFullscreen().catch(()=>screen.classList.add("fullscreen-fallback"));else screen.classList.add("fullscreen-fallback");return}
   if(action==="submit"){openPyqSubmit();return}
   if(action==="cancel"){cbt.modal=null;renderPyqCbtWorkspace();return}
-  if(action==="confirm-exit"){if(cbt.timer)clearInterval(cbt.timer);clearPyqCbtDraft();currentCbt=null;show("catalogView");return}
+  if(action==="confirm-exit"){if(cbt.timer)clearInterval(cbt.timer);clearPyqCbtDraft();currentCbt=null;show("catalogView");syncPyqRoute(currentFolderRoute());return}
   if(action==="confirm-submit"){submitPyqCbt(false);return}
   const option=event.target.closest("[data-pyq-choice]");
   if(option){const choice=Number(option.dataset.pyqChoice),correct=answer(cbt.questions[cbt.index],options(cbt.questions[cbt.index])).indexes,selected=cbt.answers[cbt.index];cbt.answers[cbt.index]=correct.length>1?(selected.includes(choice)?selected.filter(value=>value!==choice):[...selected,choice]):[choice];cbt.message="";savePyqCbtDraft();renderPyqCbtWorkspace();return}
@@ -581,7 +585,7 @@ function renderPyqCbtResults(){
       <div class="exam-actions exam-no-print"><label>Question analysis <select id="pyqReviewFilter"><option value="all">All questions</option><option value="wrong" ${cbt.filter==="wrong"?"selected":""}>Incorrect only</option><option value="blank" ${cbt.filter==="blank"?"selected":""}>Unanswered only</option><option value="correct" ${cbt.filter==="correct"?"selected":""}>Correct only</option><option value="marked" ${cbt.filter==="marked"?"selected":""}>Marked for review</option></select></label></div>
       <section id="pyqCbtReview">${cards||'<p class="exam-muted">No questions match this filter.</p>'}</section>
     </section></main>`;
-  const mount=$("cbtMount");mount.onchange=event=>{if(event.target.id==="pyqReviewFilter"){cbt.filter=event.target.value;renderPyqCbtResults()}};mount.onclick=async event=>{const action=event.target.closest("[data-cbt-action]")?.dataset.cbtAction;if(action==="print"){if(document.fonts?.ready)await document.fonts.ready;window.print()}if(action==="back"){currentCbt=null;show("catalogView")}};
+  const mount=$("cbtMount");mount.onchange=event=>{if(event.target.id==="pyqReviewFilter"){cbt.filter=event.target.value;renderPyqCbtResults()}};mount.onclick=async event=>{const action=event.target.closest("[data-cbt-action]")?.dataset.cbtAction;if(action==="print"){if(document.fonts?.ready)await document.fonts.ready;window.print()}if(action==="back"){currentCbt=null;show("catalogView");syncPyqRoute(currentFolderRoute())}};
 }
 function submitPyqCbt(expired){
   const cbt=currentCbt;if(!cbt||cbt.submitted)return;
@@ -593,20 +597,70 @@ $("pyqFolder").onclick=()=>{folders=[{id:"-1",name:"Root"},{id:"59981",name:"PYQ
 $("rootFolder").onclick=()=>{folders=[{id:"-1",name:"Root"}];entries=[];loadFolder("-1")};
 $("backFolder").onclick=()=>{if(folders.length>1)folders.pop();entries=[];loadFolder(folders[folders.length-1].id)};
 $("findTests").onclick=async()=>{const ids=parseIds($("testIds").value);if(!ids.length){setStatus("Type test IDs first.");return}setStatus("Searching test IDs…");try{const found=await api("find",{ids:ids.join(",")});for(const test of found){if(manual.some(item=>item.tid===test.id))continue;const item={key:`m${test.id}`,id:test.id,tid:test.id,title:test.title,kind:"test",durationMinutes:Number(test.duration_minutes??test.durationMinutes??test.time_limit_minutes)||0,extra:`${test.q??"?"} Qs · ${test.marks??"?"} marks`};known.set(item.key,item);manual.push(item)}manual.sort((a,b)=>a.title.localeCompare(b.title,undefined,{numeric:true}));renderList();setStatus(`Found ${found.length} test(s)`)}catch(error){setStatus(`Search failed: ${error.message}`)}};
-$("loginButton").onclick=()=>{const isVisible=$("loginView").classList.contains("on");show(isVisible?"catalogView":"loginView");$("headersInput").value=JSON.stringify(headers(),null,2)};
+$("loginButton").onclick=()=>{const isVisible=$("loginView").classList.contains("on");show(isVisible?"catalogView":"loginView");syncPyqRoute(isVisible?currentFolderRoute():"/pyq/login");$("headersInput").value=JSON.stringify(headers(),null,2)};
 $("saveHeaders").onclick=async()=>{try{const value=JSON.parse($("headersInput").value);if(!value||Array.isArray(value)||typeof value!=="object"||!Object.keys(value).some(key=>key.toLowerCase()==="authorization"))throw new Error("Headers JSON must include Authorization.");localStorage.setItem(storageKey,JSON.stringify(value));const result=await api("status");updateChip(result.hasHeaders);$("loginMsg").textContent="Saved ✔";show("catalogView");loadFolder("-1")}catch(error){$("loginMsg").textContent=error.message}};
-$("clearHeaders").onclick=()=>{localStorage.removeItem(storageKey);updateChip(false);$("headersInput").value="";$("loginMsg").textContent="Login cleared from this browser.";entries=[];manual=[];renderList();show("loginView")};
-$("cancelLogin").onclick=()=>show("catalogView");
+$("clearHeaders").onclick=()=>{localStorage.removeItem(storageKey);updateChip(false);$("headersInput").value="";$("loginMsg").textContent="Login cleared from this browser.";entries=[];manual=[];renderList();show("loginView");syncPyqRoute("/pyq/login")};
+$("cancelLogin").onclick=()=>{show("catalogView");syncPyqRoute(currentFolderRoute())};
 $("copyPyqActualLink").onclick=async()=>{const u="https://app.bewiseclasses.com/new-courses/107-free-neet-previous-year-papers-online-cbt-mode-100-free-practice-tests";try{await navigator.clipboard.writeText(u);$("loginMsg").textContent="Actual link copied ✔";}catch{prompt("Copy this link:",u);}};
-$("backToTests").onclick=()=>{show("catalogView");currentTest=null;currentCbt=null};
+$("backToTests").onclick=()=>{show("catalogView");currentTest=null;currentCbt=null;syncPyqRoute(currentFolderRoute())};
 $("mode").onchange=updatePreview;
 $("ansAtLast").onchange=updatePreview;
 $("printPaper").onclick=async()=>{const frame=$("paperFrame");if(frame.contentDocument.fonts?.ready)await frame.contentDocument.fonts.ready;frame.contentWindow.focus();frame.contentWindow.print()};
 function snapshot(){const ansAtLast=$("ansAtLast").checked;return makePaper(currentTest,effectivePaperMode($("mode").value,ansAtLast),ansAtLast)}
 $("downloadHtml").onclick=()=>{const blob=new Blob([snapshot()],{type:"text/html"});const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download=`${String(currentTest.t?.title||"paper").replace(/[^\w-]+/g,"_")}.html`;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)};
 $("openHtml").onclick=()=>window.open(URL.createObjectURL(new Blob([snapshot()],{type:"text/html"})),"_blank");
-async function init(){try{const result=await api("status");updateChip(result.hasHeaders);if(result.hasHeaders)loadFolder("-1");else show("loginView")}catch{updateChip(false);show("loginView")}}
-window.addEventListener("message",event=>{if(event.origin===location.origin&&event.data?.type==="PYQ_REFRESH_AUTH"){init();}});
+async function applyPyqRoute(pathname,search=""){
+  if(!pathname||!pathname.startsWith("/pyq"))return;
+  restoringRoute=true;
+  try{
+    if(pathname==="/pyq/login"){show("loginView");$("headersInput").value=JSON.stringify(headers(),null,2);return}
+    if(currentCbt?.timer){clearInterval(currentCbt.timer);currentCbt=null}
+    const pm=pathname.match(/^\/pyq\/preview\/([^/]+)$/);
+    if(pm){
+      const tid=decodeURIComponent(pm[1]);
+      const q=new URLSearchParams(search);
+      const mode=q.get("mode")||"1";
+      const ansAtLast=q.get("ansAtLast")==="1";
+      await openTest(tid,`Test ${tid}`,false,0,mode,ansAtLast);
+      return;
+    }
+    const cm=pathname.match(/^\/pyq\/cbt\/([^/]+)$/);
+    if(cm){
+      const tid=decodeURIComponent(cm[1]);
+      await openTest(tid,`Test ${tid}`,true,0);
+      return;
+    }
+    show("catalogView");
+    const fm=pathname.match(/^\/pyq\/folder\/([^/]+)$/);
+    if(fm){
+      const fid=decodeURIComponent(fm[1]);
+      folders=fid==="59981"?[{id:"-1",name:"Root"},{id:"59981",name:"PYQ"}]:[{id:"-1",name:"Root"},{id:fid,name:`Folder ${fid}`}];
+      entries=[];
+      await loadFolder(fid,false);
+      return;
+    }
+    folders=[{id:"-1",name:"Root"}];entries=[];
+    await loadFolder("-1",false);
+  }finally{restoringRoute=false}
+}
+function getParentPyqRoute(){try{if(window.parent&&window.parent!==window&&window.parent.location.pathname.startsWith("/pyq"))return{path:window.parent.location.pathname,search:window.parent.location.search}}catch{}return null}
+async function init(){
+  try{
+    const result=await api("status");updateChip(result.hasHeaders);
+    const pr=getParentPyqRoute();
+    if(result.hasHeaders){
+      if(pr)await applyPyqRoute(pr.path,pr.search);
+      else{show("catalogView");await loadFolder("-1",false)}
+    }else{
+      show("loginView");
+    }
+  }catch{updateChip(false);show("loginView")}
+}
+window.addEventListener("message",event=>{
+  if(event.origin!==location.origin)return;
+  if(event.data?.type==="PYQ_REFRESH_AUTH")init();
+  if(event.data?.type==="PYQ_NAVIGATE")applyPyqRoute(event.data.path,event.data.search||"");
+});
 init();
 function updateHorizontalScrollHints(root=document){
   const selector=".exam-question-body,.exam-directive,.exam-review-body .dir,.exam-option span,.exam-review-question,.exam-review-choice>span,.exam-review-explanation>div,.qt,.dir,.o li>div,.exb,.rich-table-scroll";

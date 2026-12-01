@@ -1,5 +1,28 @@
 const BASE = "https://www.neetprep.com";
 const UA = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36";
+let anonCookie = "";
+let anonCookieAt = 0;
+
+async function getAnonCookie() {
+  if (anonCookie && Date.now() - anonCookieAt < 600000) return anonCookie;
+  try {
+    const r = await fetch(BASE, {
+      headers: { "User-Agent": UA, "Accept-Language": "en-IN,en;q=0.9" },
+      signal: AbortSignal.timeout(8000)
+    });
+    const setCookies = typeof r.headers.getSetCookie === "function"
+      ? r.headers.getSetCookie()
+      : (r.headers.get("set-cookie") ? [r.headers.get("set-cookie")] : []);
+    const pairs = setCookies
+      .map((c) => String(c).split(";")[0].trim())
+      .filter(Boolean);
+    if (pairs.length) {
+      anonCookie = pairs.join("; ");
+      anonCookieAt = Date.now();
+    }
+  } catch {}
+  return anonCookie;
+}
 
 function parseBody(req) {
   if (!req.body) return {};
@@ -17,6 +40,7 @@ function sanitizeHeaders(raw) {
   const out = {
     "Content-Type": "application/json",
     Accept: "application/json",
+    "Accept-Language": "en-IN,en;q=0.9",
     Origin: BASE,
     Referer: `${BASE}/`,
     "User-Agent": UA
@@ -59,9 +83,15 @@ export default async function handler(req, res) {
   }
 
   try {
+    const reqHeaders = sanitizeHeaders(body.headers);
+    const hasCookie = Object.keys(reqHeaders).some((k) => k.toLowerCase() === "cookie");
+    if (!hasCookie) {
+      const c = await getAnonCookie();
+      if (c) reqHeaders.Cookie = c;
+    }
     const upstream = await fetch(`${BASE}/graphql/${encodeURIComponent(op)}`, {
       method: "POST",
-      headers: sanitizeHeaders(body.headers),
+      headers: reqHeaders,
       body: JSON.stringify({ query: body.query, variables: body.variables || {} }),
       signal: AbortSignal.timeout(25000)
     });

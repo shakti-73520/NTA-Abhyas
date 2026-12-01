@@ -420,6 +420,9 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .wv-guide b.gtitle{display:block;margin-bottom:6px;font:700 12px "Pixelify Sans","Courier New",monospace;letter-spacing:.03em;text-transform:uppercase}
 .wv-guide ol{padding-left:18px;margin:0;display:flex;flex-direction:column;gap:4px}
 .wv-guide code{padding:1px 4px;background:#f4eddc;border:1px solid #bdb4a2;font-weight:700}
+.wv-copy-link{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:8px 10px;background:#fcf1cf;border:2px solid #1e1a17;border-left:4px solid #e0b24a;color:#1e1a17;font:700 11px/1.45 "Space Mono","Courier New",monospace;text-align:left;cursor:pointer;word-break:break-all;box-shadow:2px 2px 0 #dcc58f}
+.wv-copy-link:hover,.wv-copy-link:focus-visible{background:#f4eddc;outline:2px solid #1e1a17;outline-offset:2px}
+.wv-copy-link .cltag{flex:0 0 auto;padding:3px 7px;background:#1e1a17;color:#e0b24a;font-size:10px;white-space:nowrap}
 .wv-input{width:100%;height:84px;padding:9px;background:#fffaf0;color:#1e1a17;border:2px solid #1e1a17;box-shadow:inset 3px 3px 0 #f4eddc;font:12px/1.45 "Space Mono","Courier New",monospace;resize:vertical}
 .wv-bookmarklet{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;background:#27201c;color:#e0b24a;border:2px dashed #e0b24a;font:700 10px "Space Mono","Courier New",monospace;text-decoration:none;cursor:grab}
 @media(max-width:600px){.vault-grid{grid-template-columns:1fr}.wv-step{border-right:0;border-bottom:1px solid #bdb4a2}}
@@ -1753,6 +1756,7 @@ const CRED_SPECS={
     subtitle:"Log in on app.bewiseclasses.com & tap any folder/test to capture headers",
     url:"https://app.bewiseclasses.com",
     addr:"https://app.bewiseclasses.com",
+    actualLink:"https://app.bewiseclasses.com/new-courses/107-free-neet-previous-year-papers-online-cbt-mode-100-free-practice-tests",
     siteHost:"app.bewiseclasses.com",
     bookmarkName:"pyq",
     winName:"bewisePyqLogin",
@@ -1976,6 +1980,7 @@ function renderWebviewPane(kind){
           <div class="wv-step" id="wvStep4">4. AUTO-FILL &amp; SAVE</div>
         </div>
         <div class="wv-pane">
+          ${spec.actualLink?`<button class="wv-copy-link" type="button" id="wvActualLinkBtn"><span>Actual link: ${esc(spec.actualLink)}</span><span class="cltag" id="wvActualLinkTag">📋 TAP TO COPY</span></button>`:""}
           <div class="wv-terminal" id="wvLog"></div>
           ${isEcdh?`
             <details style="border:1px solid #bdb4a2;padding:8px;background:#f4eddc">
@@ -2064,6 +2069,19 @@ function renderWebviewPane(kind){
   };
 
   $("#wvBackBtn",overlay).onclick=()=>{vaultState.activeKind=null;renderVaultView();};
+  $("#wvActualLinkBtn",overlay)?.addEventListener("click",async()=>{
+    const tag=$("#wvActualLinkTag",overlay);
+    try{
+      await navigator.clipboard.writeText(spec.actualLink);
+      if(tag)tag.textContent="✓ COPIED";
+      appendLog("Copied actual link: "+spec.actualLink,"warn");
+      statusMsg.style.color="var(--green)";
+      statusMsg.textContent="✓ Actual PYQ link copied to clipboard!";
+      setTimeout(()=>{if(tag)tag.textContent="📋 TAP TO COPY";},1800);
+    }catch{
+      prompt("Copy this link:",spec.actualLink);
+    }
+  });
   $("#wvSaveBtn",overlay).onclick=()=>completeCapture(input.value,"Manual save");
 
   let pasteTimer=null;

@@ -256,9 +256,9 @@
     } catch { return null; }
   };
   const updateChip = (ok) => {
-    $('#statusChip').textContent = ok ? '■ LOGIN OK' : '■ NO LOGIN';
-    $('#statusChip').className = `chip ${ok ? 'ok' : 'bad'}`;
-    $('#loginButton').textContent = ok ? 'Change login' : 'Login';
+    $('#statusChip').textContent = ok ? '■ LOGIN OK' : '■ FREE MODE';
+    $('#statusChip').className = `chip ${ok ? 'ok' : ''}`;
+    $('#loginButton').textContent = ok ? 'Change login' : 'Login (Explanations)';
   };
 
   let captureMode = 'bookmark';
@@ -1137,12 +1137,10 @@
       const res = await r.json();
       updateChip(Boolean(res.hasHeaders));
       $('#headersInput').value = J(getHeaders(), null, 2);
-      if (res.hasHeaders) switchTab('dump');
-      else showView('login');
     } catch {
       updateChip(false);
-      showView('login');
     }
+    switchTab('dump');
   }
   init();
 })();

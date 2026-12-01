@@ -432,7 +432,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
     <button class="module-tab active" type="button" data-module="abhyas">Abhyas AI</button>
     <button class="module-tab" type="button" data-module="pyq">PYQ</button>
     <button class="module-tab" type="button" data-module="neetprep">NeetPrep</button>
-    <button class="keys-btn" type="button" id="keysBtn" title="Manage NTA Token, ECDH Key, PYQ &amp; NeetPrep Login">🔑 KEYS 0/4</button>
+    <button class="keys-btn" type="button" id="keysBtn" title="Manage NTA Token, ECDH Key, PYQ &amp; Optional NeetPrep Login">🔑 KEYS 0/3</button>
   </div>
   <div class="searchbar">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
@@ -1690,8 +1690,8 @@ function getCredentialStatus(){
   const ecdh=serverCreds.serverEcdhKey||localEcdh;
   const pyq=localPyq;
   const neetprep=localNeetprep;
-  const count=[nta,ecdh,pyq,neetprep].filter(Boolean).length;
-  return{nta,ecdh,pyq,neetprep,localNta,localEcdh,localPyq,localNeetprep,count,total:4,allReady:count===4};
+  const count=[nta,ecdh,pyq].filter(Boolean).length;
+  return{nta,ecdh,pyq,neetprep,localNta,localEcdh,localPyq,localNeetprep,count,total:3,allReady:count===3};
 }
 function updateKeysBadge(){
   const st=getCredentialStatus();
@@ -1777,8 +1777,8 @@ const CRED_SPECS={
   },
   neetprep:{
     num:"04",
-    title:"NeetPrep Login Header",
-    subtitle:"Log in on www.neetprep.com & tap any chapter/question to capture headers",
+    title:"NeetPrep Login (Optional)",
+    subtitle:"Optional — only needed for Explanations & paid questions (questions & dump work free)",
     url:"https://www.neetprep.com",
     addr:"https://www.neetprep.com",
     siteHost:"www.neetprep.com",
@@ -1875,14 +1875,14 @@ function renderVaultView(){
     return;
   }
 
-  const card=(id,ready,serverConfigured,previewVal)=>{
+  const card=(id,ready,serverConfigured,previewVal,optional=false)=>{
     const spec=CRED_SPECS[id];
-    const badgeText=serverConfigured?"✓ SERVER ENV":ready?"✓ SAVED":"● MISSING";
-    const badgeCls=ready?"ok":"bad";
+    const badgeText=serverConfigured?"✓ SERVER ENV":ready?"✓ SAVED":optional?"OPTIONAL":"● MISSING";
+    const badgeCls=ready?"ok":optional?"":"bad";
     const btnText=ready?(id==="ecdh"?"↻ REGENERATE":"↻ UPDATE"):(id==="ecdh"?"⚡ GENERATE KEY":"⚡ OPEN LOGIN WEBVIEW");
     return `<article class="vault-card ${ready?"ready":""}">
       <div class="vault-card-top">
-        <span class="vault-card-num">CREDENTIAL ${spec.num}</span>
+        <span class="vault-card-num">CREDENTIAL ${spec.num}${optional?" · OPTIONAL":""}</span>
         <span class="vault-pill ${badgeCls}">${badgeText}</span>
       </div>
       <h3>${esc(spec.title)}</h3>
@@ -1901,19 +1901,19 @@ function renderVaultView(){
   const pyqObj=parsePyqHeaders(localStorage.getItem("pyqStudioHeaders")||"");
   const pyqPreview=pyqObj?`Authorization + ${Object.keys(pyqObj).length} header(s) saved`:"Not set yet";
   const npObj=parseNeetprepHeaders(localStorage.getItem("neetprepStudioHeaders")||"");
-  const npPreview=npObj?`${Object.keys(npObj).length} header(s) saved`:"Not set yet";
+  const npPreview=npObj?`${Object.keys(npObj).length} header(s) saved (Explanations enabled)`:"Free mode active (optional — add for explanations)";
 
   overlay.innerHTML=`<div class="vault-window" role="dialog" aria-modal="true" aria-label="Credential Vault">
     <div class="vault-titlebar">
       <div class="vault-dots"><i></i><i></i><i></i></div>
       <h2>CREDENTIAL VAULT // INITIAL SETUP</h2>
-      <span class="vault-pill ${st.allReady?"ok":"bad"}">${st.count}/${st.total} READY</span>
+      <span class="vault-pill ${st.allReady?"ok":"bad"}">${st.count}/${st.total} REQUIRED</span>
       ${!vaultState.isInitialGate?`<button class="vault-btn ghost" type="button" id="vaultCloseBtn" style="padding:5px 9px;font-size:10px">✕ CLOSE</button>`:""}
     </div>
     <div class="vault-body">
       <div class="vault-meter">
         <div class="vault-meter-row">
-          <span>${st.allReady?`✓ ALL ${st.total} CREDENTIALS READY — READY TO LAUNCH`:"TAP ANY CREDENTIAL BELOW TO OPEN ITS PIXEL RETRO WEBVIEW CAPTURE"}</span>
+          <span>${st.allReady?`✓ ALL ${st.total} REQUIRED CREDENTIALS READY — READY TO LAUNCH`:"TAP ANY CREDENTIAL BELOW TO OPEN ITS PIXEL RETRO WEBVIEW CAPTURE"}</span>
           <span>${Math.round(st.count/st.total*100)}%</span>
         </div>
         <div class="vault-meter-bar"><div class="vault-meter-fill" style="width:${(st.count/st.total*100).toFixed(0)}%"></div></div>
@@ -1922,7 +1922,7 @@ function renderVaultView(){
         ${card("nta",st.nta,serverCreds.serverNtaToken,ntaPreview)}
         ${card("ecdh",st.ecdh,serverCreds.serverEcdhKey,ecdhPreview)}
         ${card("pyq",st.pyq,false,pyqPreview)}
-        ${card("neetprep",st.neetprep,false,npPreview)}
+        ${card("neetprep",st.neetprep,false,npPreview,true)}
       </div>
     </div>
     <div class="vault-foot">

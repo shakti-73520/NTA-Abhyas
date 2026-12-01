@@ -1240,6 +1240,19 @@ function submitCbt(expired){
   cbt.submitted=true;cbt.expired=expired;cbt.phase="done";
   if(cbt.timer)clearInterval(cbt.timer);
   clearCbtDraft();
+  try{
+    const solveMap=JSON.parse(localStorage.getItem("nta-qbank-solve-state")||"{}");
+    const nextSolve=(solveMap&&typeof solveMap==="object")?solveMap:{};
+    cbt.merged.forEach((q,idx)=>{
+      const sel=cbt.answers[idx];
+      if(sel===null||sel===undefined)return;
+      const code=String(q.question_code||q.id||"").trim();
+      if(!code)return;
+      nextSolve[code]=Boolean(q.answers?.[sel]?.correct)?"correct":"wrong";
+    });
+    localStorage.setItem("nta-qbank-solve-state",JSON.stringify(nextSolve));
+    try{$("#qbankFrame")?.contentWindow?.postMessage({type:"QBANK_SOLVE_UPDATED"},location.origin);}catch{}
+  }catch{}
   if(cbt.recordHistory){
     try{
       const r=getCbtResults();
@@ -1682,42 +1695,56 @@ function openCbtReviewPdfModal(){
   refresh();
 }
 
-function openExternalPdfModal(testObj,merged){
+function openExternalPdfModal(testObj,merged,opts={},extra={}){
   if(!Array.isArray(merged)||!merged.length){
     alert("No questions available to export as PDF.");
     return;
   }
-  const safeTest={
-    testName:String(testObj?.testName||`Question Bank (${merged.length} Qs)`),
-    durationMinutes:Number(testObj?.durationMinutes)||0,
-    maxMarks:Number(testObj?.maxMarks)||merged.reduce((s,q)=>s+(Number(q.pmarks)||4),0)
+  let curMerged=merged;
+  const makeSafeTest=(t,list)=>({
+    testName:String(t?.testName||`Question Bank (${list.length} Qs)`),
+    durationMinutes:Number(t?.durationMinutes)||0,
+    maxMarks:Number(t?.maxMarks)||list.reduce((s,q)=>s+(Number(q.pmarks)||4),0)
+  });
+  let curTest=makeSafeTest(testObj,curMerged);
+  const initOrder=opts.order==="inline"?"inline":(opts.ansAtLast===false?"inline":"end");
+  const settings={
+    ...state.pdfSettings,
+    paper:opts.paper==="a4"?"a4":"letter",
+    theme:opts.theme==="web"?"web":"retro",
+    order:initOrder,
+    showExp:opts.showExp!==false,
+    showImages:opts.showImages!==false,
+    showMeta:opts.showMeta!==false,
+    premiumRetro:opts.premiumRetro!==false
   };
-  const settings={...state.pdfSettings,paper:"letter",theme:"retro",order:"end",showExp:true,showImages:true,showMeta:true,premiumRetro:true};
+  const canReroll=Boolean(extra?.canReroll&&extra?.sourceWindow);
   const overlay=document.createElement("div");
   overlay.className="modal-overlay";
   overlay.innerHTML=`
     <div class="modal cbt-pdf-modal" role="dialog" aria-modal="true" aria-labelledby="extPdfModalTitle">
       <div class="modal-head">
         <div>
-          <h2 id="extPdfModalTitle">🖨 ${esc(safeTest.testName)}</h2>
+          <h2 id="extPdfModalTitle">🖨 ${esc(curTest.testName)}</h2>
           <div class="sub" id="extPdfSub"></div>
         </div>
         <button class="close-btn" type="button" id="extPdfClose" aria-label="Close">✕</button>
       </div>
       <div class="pdf-preview-toolbar">
         <select class="preview-select" id="extPdfPaper" title="Paper Size">
-          <option value="letter">US Letter (Edge-to-Edge)</option>
-          <option value="a4">A4 Paper</option>
+          <option value="letter"${settings.paper==="letter"?" selected":""}>US Letter (Edge-to-Edge)</option>
+          <option value="a4"${settings.paper==="a4"?" selected":""}>A4 Paper</option>
         </select>
         <select class="preview-select" id="extPdfTheme" title="PDF Style Theme">
-          <option value="retro">Retro Manuscript</option>
-          <option value="web">Dark Web UI</option>
+          <option value="retro"${settings.theme==="retro"?" selected":""}>Retro Manuscript</option>
+          <option value="web"${settings.theme==="web"?" selected":""}>Dark Web UI</option>
         </select>
-        <label class="preview-toggle" title="Include explanations"><input id="extPdfExp" type="checkbox" checked>EXP</label>
-        <label class="preview-toggle" title="Put answer key & solutions at the end"><input id="extPdfEnd" type="checkbox" checked>ANS END</label>
-        <label class="preview-toggle" title="Premium pixel-retro styling"><input id="extPdfRetro" type="checkbox" checked>RETRO</label>
-        <label class="preview-toggle" title="Include images"><input id="extPdfImg" type="checkbox" checked>IMG</label>
-        <label class="preview-toggle" title="Include section, marks & chapter"><input id="extPdfMeta" type="checkbox" checked>META</label>
+        <label class="preview-toggle" title="Include explanations"><input id="extPdfExp" type="checkbox"${settings.showExp?" checked":""}>EXP</label>
+        <label class="preview-toggle" title="Put answer key & solutions at the end"><input id="extPdfEnd" type="checkbox"${settings.order==="end"?" checked":""}>ANS END</label>
+        <label class="preview-toggle" title="Premium pixel-retro styling"><input id="extPdfRetro" type="checkbox"${settings.premiumRetro?" checked":""}>RETRO</label>
+        <label class="preview-toggle" title="Include images"><input id="extPdfImg" type="checkbox"${settings.showImages?" checked":""}>IMG</label>
+        <label class="preview-toggle" title="Include section, marks & chapter"><input id="extPdfMeta" type="checkbox"${settings.showMeta?" checked":""}>META</label>
+        ${canReroll?`<button class="btn" type="button" id="extPdfRand" style="background:#7650a4;color:#fff;border-color:#1e1a17">🎲 RANDOMIZE</button>`:""}
         <button class="btn" type="button" id="extPdfDownload">⬇ Download PDF</button>
         <button class="btn green" type="button" id="extPdfPrint">🖨 Print / Save PDF</button>
       </div>
@@ -1732,9 +1759,11 @@ function openExternalPdfModal(testObj,merged){
   const retroChk=overlay.querySelector("#extPdfRetro");
   const imgChk=overlay.querySelector("#extPdfImg");
   const metaChk=overlay.querySelector("#extPdfMeta");
+  const titleEl=overlay.querySelector("#extPdfModalTitle");
   const subEl=overlay.querySelector("#extPdfSub");
   const dlBtn=overlay.querySelector("#extPdfDownload");
   const printBtn=overlay.querySelector("#extPdfPrint");
+  const randBtn=overlay.querySelector("#extPdfRand");
   const refresh=()=>{
     settings.paper=paperSel.value;
     settings.theme=themeSel.value;
@@ -1743,11 +1772,35 @@ function openExternalPdfModal(testObj,merged){
     settings.premiumRetro=retroChk.checked;
     settings.showImages=imgChk.checked;
     settings.showMeta=metaChk.checked;
-    subEl.textContent=`${merged.length} questions · ${settings.paper.toUpperCase()} · ${settings.theme==="retro"?"Pixel Retro":"Dark Web"} · ${settings.order==="end"?"Answers at End":"Answers Inline"}`;
-    frame.srcdoc=buildPrintHTML(merged,safeTest,settings);
+    titleEl.textContent=`🖨 ${curTest.testName}`;
+    subEl.textContent=`${curMerged.length} questions · ${settings.paper.toUpperCase()} · ${settings.theme==="retro"?"Pixel Retro":"Dark Web"} · ${settings.order==="end"?"Answers at End":"Answers Inline"}`;
+    frame.srcdoc=buildPrintHTML(curMerged,curTest,settings);
   };
   [paperSel,themeSel,expChk,endChk,retroChk,imgChk,metaChk].forEach(el=>el.onchange=refresh);
-  const close=()=>overlay.remove();
+  let rerollReqId="";
+  const onRerollMessage=ev=>{
+    if(ev.origin!==location.origin||ev.data?.type!=="QBANK_REROLL_PDF_RESULT"||ev.data.reqId!==rerollReqId)return;
+    if(randBtn){randBtn.disabled=false;randBtn.textContent="🎲 RANDOMIZE";}
+    if(ev.data.error){alert("Randomize failed: "+ev.data.error);return;}
+    if(Array.isArray(ev.data.merged)&&ev.data.merged.length){
+      curMerged=ev.data.merged;
+      curTest=makeSafeTest(ev.data.test||curTest,curMerged);
+      refresh();
+    }
+  };
+  if(canReroll)window.addEventListener("message",onRerollMessage);
+  if(randBtn){
+    randBtn.onclick=()=>{
+      rerollReqId="rr-"+Date.now()+"-"+Math.random().toString(36).slice(2,7);
+      randBtn.disabled=true;
+      randBtn.textContent="⏳ SAMPLING…";
+      extra.sourceWindow.postMessage({type:"QBANK_REROLL_PDF",reqId:rerollReqId},location.origin);
+    };
+  }
+  const close=()=>{
+    if(canReroll)window.removeEventListener("message",onRerollMessage);
+    overlay.remove();
+  };
   overlay.querySelector("#extPdfClose").onclick=close;
   overlay.onclick=e=>{if(e.target===overlay)close();};
   printBtn.onclick=async()=>{
@@ -1764,7 +1817,7 @@ function openExternalPdfModal(testObj,merged){
     dlBtn.disabled=true;
     dlBtn.textContent="⏳ Generating…";
     try{
-      await generatePdfBlob(merged,safeTest,settings,true,(page,total)=>{dlBtn.textContent=`⏳ Page ${page}/${total}`;});
+      await generatePdfBlob(curMerged,curTest,settings,true,(page,total)=>{dlBtn.textContent=`⏳ Page ${page}/${total}`;});
     }catch(error){
       alert("PDF generation failed: "+error.message);
     }finally{
@@ -2656,7 +2709,7 @@ window.addEventListener("message",event=>{
   }else if(event.origin===location.origin&&data.type==="EXTERNAL_LAUNCH_CBT"&&Array.isArray(data.merged)){
     launchExternalCbt(data.test,data.merged,{returnModule:data.returnModule||"abhyas",xpath:data.xpath,storageKey:data.storageKey,recordHistory:Boolean(data.recordHistory)});
   }else if(event.origin===location.origin&&data.type==="EXTERNAL_OPEN_PDF"&&Array.isArray(data.merged)){
-    openExternalPdfModal(data.test,data.merged);
+    openExternalPdfModal(data.test,data.merged,data.opts||{},{canReroll:Boolean(data.canReroll),sourceWindow:event.source});
   }else if(event.origin===location.origin&&data.type==="SWITCH_MODULE"&&data.module){
     selectModule(data.module,{syncUrl:true});
   }

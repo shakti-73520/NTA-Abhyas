@@ -5,6 +5,7 @@
   const DB_VER = 1;
   const STORE_PAPERS = 'papers';
   const FAV_KEY = 'nta-question-bank-favorites';
+  const SOLVE_KEY = 'nta-qbank-solve-state';
   const HIST_KEY = 'ntaCustomCbtHistory';
 
   let dbPromise = null;
@@ -325,12 +326,29 @@
     }
   }
 
-  function openInParentPdf({ test, merged }) {
+  function getSolveStateMap() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(SOLVE_KEY) || '{}');
+      return raw && typeof raw === 'object' ? raw : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function getSolveState(id, code) {
+    const map = getSolveStateMap();
+    const s = (code && map[String(code)]) || (id && map[String(id)]);
+    return s === 'correct' || s === 'wrong' ? s : 'new';
+  }
+
+  function openInParentPdf({ test, merged, opts, canReroll = false }) {
     if (window.parent && window.parent !== window) {
       window.parent.postMessage({
         type: 'EXTERNAL_OPEN_PDF',
         test,
-        merged
+        merged,
+        opts: opts || {},
+        canReroll: Boolean(canReroll)
       }, location.origin);
     } else {
       alert('Open inside the main Abhyas AI shell header to use PDF export.');
@@ -357,6 +375,8 @@
     toMergedQuestion,
     getFavoritesSet,
     toggleFavorite,
+    getSolveStateMap,
+    getSolveState,
     getCbtHistory,
     launchInParentCbt,
     openInParentPdf,

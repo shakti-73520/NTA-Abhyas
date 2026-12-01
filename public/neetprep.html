@@ -6,6 +6,21 @@
 <title>NeetPrep Offline Dumper &amp; Live Question Bank</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script>
+window.MathJax = {
+  loader: { load: ['[tex]/mhchem'] },
+  tex: {
+    packages: { '[+]': ['mhchem'] },
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true,
+    processEnvironments: true
+  },
+  svg: { fontCache: 'global' },
+  startup: { typeset: false }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
@@ -73,7 +88,11 @@
   #__db .qrow .row-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
   #__db .qrow .row-num{font:900 13px "Pixelify Sans",monospace;background:#e0b24a;color:#1a1613;padding:3px 8px;border:2px solid #1a1613}
   #__db .qrow .row-ch{flex:1;font-size:11px;color:#6b6254}
-  #__db .qrow .row-q{font-size:13px;line-height:1.5;margin:0}
+  #__db .qrow .row-q{font-size:13px;line-height:1.5;margin:0;max-height:165px;overflow-x:auto;overflow-y:hidden}
+  #__db .qrow .row-q p{margin:0 0 4px}
+  #__db .qrow .row-q img{max-width:100%;max-height:110px;height:auto}
+  #__db .qrow .row-q table{border-collapse:collapse;max-width:100%;font-size:11px}
+  #__db .qrow .row-q td,#__db .qrow .row-q th{border:1px solid #999;padding:2px 6px}
   #__db .qrow .row-tags{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px}
   #__db .qrow .row-tags .tag{font-size:9px;padding:2px 6px;border:2px solid #1a1613;background:#fff;color:#1e1a17;text-transform:uppercase;font-weight:700}
   #__db .qrow .row-tags .tag.gold{background:#e0b24a}
@@ -86,12 +105,17 @@
   #__db .opts-preview li{display:flex;margin:4px 0;border:2px solid #bdb4a2;background:#f4eddc;cursor:pointer;transition:transform .1s}
   #__db .opts-preview li:hover{transform:translate(-1px,-1px);border-color:#e0b24a}
   #__db .opts-preview li b{flex:0 0 26px;display:grid;place-items:center;background:#1a1613;color:#fff;font-size:11px}
-  #__db .opts-preview li div{flex:1;padding:4px 10px;font-size:12px}
+  #__db .opts-preview li div{flex:1;min-width:0;padding:4px 10px;font-size:12px;overflow-x:auto;overflow-y:hidden}
+  #__db .opts-preview li div p{margin:0}
   #__db .detail{flex:1;min-height:0;overflow-y:auto;padding:14px;background:#0a0d16;display:none}
   #__db .detail.on{display:block}
   #__db .detail .back{background:#e0b24a;color:#1a1613;margin-bottom:14px}
   #__db .more{display:block;margin:6px auto 30px;font-size:13px;padding:10px 22px}
   #__db .note{text-align:center;color:#8f9bc2;padding:18px;font-size:12px}
+  mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
+  mjx-container[jax="SVG"]{display:inline-block;line-height:normal}
+  mjx-container[jax="SVG"][display="true"]{display:block;margin:8px 0}
+  mjx-merror{font-size:12px;background:#fff3cd;color:#7a2e2e;padding:1px 4px;border:1px solid #d9a93a}
   .qcard{background:#fffaf0;color:#1e1a17;border:3px solid #1a1613;margin:0 0 20px;box-shadow:6px 6px 0 #000;padding:0}
   .qhd{display:flex;gap:8px;align-items:center;background:#27201c;color:#fff;padding:8px 12px;flex-wrap:wrap}
   .qn{font:900 14px "Pixelify Sans",monospace;background:#e0b24a;color:#1e1a17;padding:3px 9px;border:2px solid #1a1613}
@@ -100,7 +124,7 @@
   .tg.red{background:#b3261e;border-color:#b3261e;font-weight:700}
   .tg.g2{background:#1f6f3a;border-color:#1f6f3a}
   .qb{padding:14px}
-  .qtext{font-size:14px;line-height:1.6;margin:0 0 12px;color:#1e1a17}
+  .qtext{font-size:14px;line-height:1.6;margin:0 0 12px;color:#1e1a17;min-width:0;overflow-x:auto;overflow-y:hidden}
   .qtext p{margin:0 0 6px}
   .qtext img{max-width:100%;height:auto}
   .qtext table{border-collapse:collapse;max-width:100%}
@@ -113,10 +137,11 @@
   .opts li.ok b{background:#2e8b4a}
   .opts li.wrong{background:#ffb4bd;border-color:#b3261e}
   .opts li.wrong b{background:#b3261e}
-  .opts li div{flex:1;padding:8px 12px}
+  .opts li div{flex:1;min-width:0;padding:8px 12px;overflow-x:auto;overflow-y:hidden}
   .opts li div p{margin:0}
   .opts li div img,#__db .opts-preview li div img{max-width:100%;height:auto}
-  .ex{background:#fcf1cf;border-left:4px solid #d9a93a;padding:10px 12px;margin:0 0 8px;font-size:12px}
+  .ex{background:#fcf1cf;border-left:4px solid #d9a93a;padding:10px 12px;margin:0 0 8px;font-size:12px;min-width:0;overflow-x:auto;overflow-y:hidden}
+  .ex p{margin:4px 0}
   .ex b{color:#7a6a2c}
   .ex img{max-width:100%}
   .mx{background:#eef3fb;border-left:4px solid #1f4e8c;padding:8px 12px;margin:0 0 8px;font-size:11px}
@@ -565,6 +590,84 @@
   $('#tab-bank').onclick = () => switchTab('bank');
 
   // ---------- shared card rendering / PDF ----------
+  let __mjQueue = Promise.resolve();
+  let __mjHooked = false;
+  const __mjPending = new Set();
+  const typesetMath = (el) => {
+    if (!el) return;
+    const run = () => {
+      const mj = window.MathJax;
+      if (!mj) return;
+      const start = mj.startup?.promise || Promise.resolve();
+      __mjQueue = __mjQueue.then(() => start).then(() => {
+        if (!el.isConnected) return;
+        mj.typesetClear?.([el]);
+        return mj.typesetPromise?.([el]);
+      }).catch(() => {});
+    };
+    if (window.MathJax?.startup?.promise) {
+      run();
+    } else {
+      __mjPending.add(el);
+      if (!__mjHooked) {
+        __mjHooked = true;
+        document.getElementById('MathJax-script')?.addEventListener('load', () => {
+          const list = [...__mjPending];
+          __mjPending.clear();
+          list.forEach(node => { if (node.isConnected) typesetMath(node); });
+        }, { once: true });
+      }
+    }
+  };
+  const balanceTexBraces = (tex) => {
+    let out = '', depth = 0, bs = 0;
+    for (let i = 0; i < tex.length; i++) {
+      const ch = tex[i];
+      const escaped = bs % 2 === 1;
+      bs = ch === '\\' ? bs + 1 : 0;
+      if (!escaped) {
+        if (ch === '{') { depth++; out += ch; continue; }
+        if (ch === '}') {
+          if (depth > 0) { depth--; out += ch; }
+          continue;
+        }
+      }
+      out += ch;
+    }
+    return depth > 0 ? out + '}'.repeat(depth) : out;
+  };
+  const normalizeMathDom = (rootEl) => {
+    if (!rootEl) return;
+    rootEl.querySelectorAll('script, style, iframe, object, embed').forEach(el => el.remove());
+    rootEl.querySelectorAll('*').forEach(el => {
+      [...el.attributes].forEach(attr => {
+        const name = attr.name.toLowerCase();
+        if (name.startsWith('on') || ((name === 'href' || name === 'src') && /^\s*javascript:/i.test(attr.value))) {
+          el.removeAttribute(attr.name);
+        }
+      });
+    });
+    const doc = rootEl.ownerDocument || document;
+    const walk = doc.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walk.nextNode())) {
+      const v = node.nodeValue;
+      if (!v || (!v.includes('\\(') && !v.includes('\\['))) continue;
+      node.nodeValue = v.replace(/\\\(([\s\S]*?)\\\)|\\\[([\s\S]*?)\\\]/g, (m, inl, disp) =>
+        inl !== undefined ? `\\(${balanceTexBraces(inl)}\\)` : `\\[${balanceTexBraces(disp)}\\]`
+      );
+    }
+  };
+  const getExplanationHtml = (q) => {
+    if (q.__expHtml !== undefined) return q.__expHtml;
+    const raw = q.explanationHtml || esc(q.explanationText || '');
+    if (!raw) { q.__expHtml = ''; return ''; }
+    const doc = new DOMParser().parseFromString(`<div>${raw}</div>`, 'text/html');
+    const root = doc.body.firstElementChild;
+    normalizeMathDom(root);
+    q.__expHtml = root.innerHTML.trim() || raw;
+    return q.__expHtml;
+  };
   const mediaBox = q => {
     const r = [];
     const lk = u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//, '').slice(0, 75))}</a>`;
@@ -582,6 +685,7 @@
     const count = (q.options || []).length || 4;
     const doc = new DOMParser().parseFromString(`<div>${rawHtml}</div>`, 'text/html');
     const rootEl = doc.body.firstElementChild;
+    normalizeMathDom(rootEl);
     const stripMarker = (html, num) => {
       const tmp = document.createElement('div');
       tmp.innerHTML = html;
@@ -714,7 +818,7 @@
         ${q.subTopics.length?`<div class="badges">${q.subTopics.map(s=>`<span class="tg">${esc(s.name)}</span>`).join('')}</div>`:''}
         <div class="qtext">${parts.stemHtml}</div>
         <ul class="opts">${optsHtml}</ul>
-        ${q.explanationHtml||q.explanationText ? `<div class="ex"><b>EXPLANATION:</b><div>${q.explanationHtml||esc(q.explanationText)}</div></div>`:''}
+        ${getExplanationHtml(q) ? `<div class="ex"><b>EXPLANATION:</b><div>${getExplanationHtml(q)}</div></div>`:''}
         ${mediaBox(q)}
         <div class="meta">${q.analytics?`Correct by students: ${Math.round(parseFloat(q.analytics.correctPercentage))}% · Options: ${['A','B','C','D'].map((l,i)=>l+' '+(q.analytics['option'+(i+1)+'Percentage']||0)+'%').join(' ')}`:'No analytics'}</div>
       </div>
@@ -723,21 +827,35 @@
   const showPdf = (list, title) => {
     const cards = list.map((q,i)=>qCardHtml(q,i+1)).join('');
     const cardCss = document.querySelector('style').textContent.match(/\.qcard[\s\S]*?\.meta\{[^}]+\}/)?.[0] || '';
+    const mjCss = 'mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle} mjx-container[jax="SVG"]{display:inline-block;line-height:normal} mjx-container[jax="SVG"][display="true"]{display:block;margin:8px 0} mjx-merror{font-size:12px;background:#fff3cd;color:#7a2e2e;padding:1px 4px;border:1px solid #d9a93a}';
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title>
+      <script>
+      window.MathJax={loader:{load:['[tex]/mhchem']},tex:{packages:{'[+]':['mhchem']},inlineMath:[['$','$'],['\\\\(','\\\\)']],displayMath:[['$$','$$'],['\\\\[','\\\\]']],processEscapes:true,processEnvironments:true},svg:{fontCache:'global'}};
+      <\/script>
+      <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"><\/script>
       <style>
         @page { size: A4; margin: 12mm; }
         body{margin:0;background:#f5ebd7;color:#1e1a17;font:12px/1.5 "Space Mono",monospace;padding:14px}
         h1{font:900 20px "Pixelify Sans",monospace;background:#1e1a17;color:#fff;border-top:3px solid #e0b24a;border-bottom:3px solid #e0b24a;padding:12px;margin:0 0 16px}
         ${cardCss}
+        ${mjCss}
         .mx a{color:#1f4e8c}
         @media print { body{padding:0} h1{-webkit-print-color-adjust:exact;print-color-adjust:exact} .qcard{box-shadow:none} }
       </style></head><body>
       <h1>${esc(title)}</h1>
       ${cards}
       </body></html>`;
-    pdfm.querySelector('iframe').srcdoc = html;
+    const frame = pdfm.querySelector('iframe');
+    frame.srcdoc = html;
     pdfm.classList.add('on');
-    $('#pdfprint').onclick = () => pdfm.querySelector('iframe').contentWindow.print();
+    $('#pdfprint').onclick = async () => {
+      const win = frame.contentWindow;
+      try {
+        await win.MathJax?.startup?.promise;
+        await win.MathJax?.typesetPromise?.();
+      } catch (_) {}
+      win.print();
+    };
     $('#pdfcopy').onclick = async () => {
       try { await navigator.clipboard.writeText(J(list, null, 2)); $('#pdfcopy').textContent = '✓ COPIED'; setTimeout(()=>$('#pdfcopy').textContent='⧉ COPY JSON',1500); }
       catch(e) { alert('Copy failed'); }
@@ -768,6 +886,7 @@
           <button class="p" id="pvjson">⧉ COPY PREVIEW JSON</button>
         </div>
         ${cards}`;
+      typesetMath($('#body'));
       $('#pvpdf').onclick = () => showPdf(normed, 'NeetPrep · Preview — Botany › The Living World');
       $('#pvjson').onclick = async () => { try { await navigator.clipboard.writeText(J(normed, null, 2)); st('✓ Copied preview JSON'); } catch(e) { alert('Copy failed'); } };
     } catch(e) {
@@ -1566,7 +1685,7 @@
         <span class="row-ch">${esc(q.chapterName)}</span>
         <button class="expand">${isOpen ? '▲ HIDE' : '▼ OPTIONS'}</button>
       </div>
-      <p class="row-q">${esc(parts.stemText.slice(0, 300))}</p>
+      <div class="row-q">${parts.stemHtml}</div>
       <div class="row-tags">
         ${solveState === 'correct' ? '<span class="tag green">✓ SOLVED</span>' : solveState === 'wrong' ? '<span class="tag red">✗ WRONG BEFORE</span>' : ''}
         ${q.ncert ? '<span class="tag gold">NCERT</span>' : ''}
@@ -1615,6 +1734,7 @@
       ${vis.map(renderRow).join('')}
       ${foot}`;
     box.scrollTop = top;
+    typesetMath(box);
   };
 
   $('#results').onclick = e => {
@@ -1699,7 +1819,7 @@
           ${(q.subTopics || []).length ? `<div class="badges">${q.subTopics.map(s => `<span class="tg">${esc(s.name)}</span>`).join('')}</div>` : ''}
           <div class="qtext">${parts.stemHtml}</div>
           <ul class="opts" id="detail-opts">${optsHtml}</ul>
-          ${userAns !== undefined ? `<div class="ex"><b>EXPLANATION:</b><div>${q.explanationHtml || esc(q.explanationText)}</div></div>` : '<div style="color:#8f9bc2;font-size:12px;padding:10px 0">Select an option to see the explanation.</div>'}
+          ${userAns !== undefined && getExplanationHtml(q) ? `<div class="ex"><b>EXPLANATION:</b><div>${getExplanationHtml(q)}</div></div>` : (userAns !== undefined ? '' : '<div style="color:#8f9bc2;font-size:12px;padding:10px 0">Select an option to see the explanation.</div>')}
           ${userAns !== undefined ? mediaBox(q) : ''}
           <div class="meta">${q.analytics ? `Correct by students: ${Math.round(parseFloat(q.analytics.correctPercentage))}% · Options: ${['A','B','C','D'].map((l,i)=>l+' '+(q.analytics['option'+(i+1)+'Percentage']||0)+'%').join(' ')}` : 'No analytics'}</div>
         </div>
@@ -1708,6 +1828,7 @@
     $('#detail').classList.add('on');
     $('#view-bank').style.display = 'none';
     $('#detail').scrollTop = 0;
+    typesetMath($('#detail-body'));
     $('#detail-opts').querySelectorAll('li').forEach(li => {
       li.onclick = () => {
         recordSolve(q, parseInt(li.dataset.idx));

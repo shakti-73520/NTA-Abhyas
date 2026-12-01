@@ -529,7 +529,8 @@
         const el = blocks[start + k];
         const txt = (el?.textContent || '').trim();
         const num = k + 1;
-        if (!new RegExp(`^(?:\\(${num}\\)|${num}[.)])\\s*\\S`).test(txt)) { ok = false; break; }
+        const hasBody = /\S/.test(txt.replace(new RegExp(`^(?:\\(${num}\\)|${num}[.)])`), '')) || Boolean(el?.querySelector('img'));
+        if (!new RegExp(`^(?:\\(${num}\\)|${num}[.)])`).test(txt) || !hasBody) { ok = false; break; }
         picked.push(el);
       }
       if (ok) {
@@ -595,12 +596,28 @@
       }
     }
 
+    if (!extracted) {
+      const ols = [...rootEl.querySelectorAll('ol')];
+      for (let oi = ols.length - 1; oi >= 0; oi--) {
+        const items = [...ols[oi].children].filter(el => el.tagName === 'LI');
+        if (items.length === count) {
+          extracted = items.map(el => el.innerHTML.trim());
+          ols[oi].remove();
+          break;
+        }
+      }
+    }
+
     const stemHtml = rootEl.innerHTML.trim() || rawHtml;
     const stemText = (rootEl.textContent || q.title || '').replace(/\s+/g, ' ').trim();
+    const labels = extracted
+      ? (q.options || []).map((_, i) => 'ABCD'[i] || String(i + 1))
+      : (q.options || []).map((_, i) => String(i + 1));
     q.__parts = {
       stemHtml,
       stemText,
-      opts: extracted || (q.options || []).map((_, i) => `Option ${'ABCD'[i] || i + 1}`)
+      labels,
+      opts: extracted || (q.options || []).map((_, i) => `Option ${i + 1}`)
     };
     return q.__parts;
   };
@@ -608,7 +625,7 @@
     const parts = parseQuestionParts(q);
     const optsHtml = parts.opts.map((optHtml, i) => {
       const correct = i === q.correctOptionIndex;
-      return `<li class="${correct?'ok':''}"><b>${'ABCD'[i]}</b><div>${optHtml}${correct?' <span style="color:#1b5e32;font-weight:700">✓ CORRECT</span>':''}</div></li>`;
+      return `<li class="${correct?'ok':''}"><b>${parts.labels[i]}</b><div>${optHtml}${correct?' <span style="color:#1b5e32;font-weight:700">✓ CORRECT</span>':''}</div></li>`;
     }).join('');
     return `<div class="qcard">
       <div class="qhd">
@@ -618,7 +635,7 @@
         ${q.year||q.exam?`<span class="tg">${esc((q.exam+' '+q.year).trim())}</span>`:''}
         ${q.questionType==='MCQ-AR'?'<span class="tg">AR</span>':''}
         ${q.questionLevel?`<span class="tg g2">${esc(q.questionLevel)}</span>`:''}
-        <span class="tg red">ANS ${'ABCD'[q.correctOptionIndex]||'?'}</span>
+        <span class="tg red">ANS ${parts.labels[q.correctOptionIndex]||'?'}</span>
       </div>
       <div class="qb">
         ${q.subTopics.length?`<div class="badges">${q.subTopics.map(s=>`<span class="tg">${esc(s.name)}</span>`).join('')}</div>`:''}
@@ -1089,7 +1106,7 @@
   const renderRow = q => {
     const isOpen = currentExpanded.has(q.id);
     const parts = parseQuestionParts(q);
-    const opts = isOpen ? parts.opts.map((optHtml, i) => `<li data-idx="${i}"><b>${'ABCD'[i]}</b><div>${optHtml}</div></li>`).join('') : '';
+    const opts = isOpen ? parts.opts.map((optHtml, i) => `<li data-idx="${i}"><b>${parts.labels[i]}</b><div>${optHtml}</div></li>`).join('') : '';
     return `<div class="qrow" data-qid="${esc(q.id)}">
       <div class="row-top">
         <span class="row-num">Q${q.questionNum || '?'}</span>
@@ -1191,7 +1208,7 @@
       let marks = '';
       if (isCorrect && userAns !== undefined) marks += '<span style="color:#1b5e32;font-weight:700"> ✓ CORRECT</span>';
       if (isUserPick && !isCorrect) marks += '<span style="color:#b3261e;font-weight:700"> ✗ YOUR PICK</span>';
-      return `<li class="${cls}" data-idx="${i}"><b>${'ABCD'[i]}</b><div>${optHtml}${marks}</div></li>`;
+      return `<li class="${cls}" data-idx="${i}"><b>${parts.labels[i]}</b><div>${optHtml}${marks}</div></li>`;
     }).join('');
     const subjName = TAX?.subjects.find(s => s.id === q.subjectId)?.name || '';
     $('#detail-body').innerHTML = `
@@ -1203,7 +1220,7 @@
           ${q.year || q.exam ? `<span class="tg">${esc((q.exam + ' ' + q.year).trim())}</span>` : ''}
           ${q.questionType === 'MCQ-AR' ? '<span class="tg">AR</span>' : ''}
           ${q.questionLevel ? `<span class="tg g2">${esc(q.questionLevel)}</span>` : ''}
-          ${userAns !== undefined ? `<span class="tg red">ANS ${'ABCD'[q.correctOptionIndex] || '?'}</span>` : ''}
+          ${userAns !== undefined ? `<span class="tg red">ANS ${parts.labels[q.correctOptionIndex] || '?'}</span>` : ''}
         </div>
         <div class="qb">
           ${(q.subTopics || []).length ? `<div class="badges">${q.subTopics.map(s => `<span class="tg">${esc(s.name)}</span>`).join('')}</div>` : ''}

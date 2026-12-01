@@ -270,7 +270,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .exam-briefing ol{padding-left:22px;line-height:1.9}
 .exam-consent{display:flex;align-items:flex-start;gap:9px;margin-top:14px;padding:11px;background:#f4eddc;border:1px solid #1e1a17;font-size:12px}
 .exam-consent input{accent-color:#2e8b4a;margin-top:2px}
-.exam-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px}
+.exam-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
 .exam-layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px;padding:12px;align-items:start;min-width:0}
 .exam-question-panel,.exam-palette{min-width:0;max-width:100%;border:2px solid #1e1a17;background:#fffaf0;box-shadow:3px 3px #dcc58f}
 .exam-section-tabs{position:sticky;top:74px;z-index:5;display:flex;gap:6px;overflow:auto;padding:8px;background:#27201c}
@@ -330,6 +330,22 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .exam-review-explanation{margin:0 0 12px;border:1px solid #1e1a17;border-left:4px solid #d9a93a;background:#fcf1cf}
 .exam-review-explanation h4{padding:5px 9px;background:#1e1a17;color:#e0b24a;font:700 14px "Pixelify Sans","Courier New",monospace}
 .exam-review-explanation>div{width:100%;max-width:100%;padding:9px 11px;font-size:13px;line-height:1.55;overflow-wrap:normal;word-break:normal}
+.exam-review-pdf-btn{flex:0 0 auto!important;display:inline-flex;align-items:center;gap:6px;padding:7px 11px!important;background:#27201c!important;color:#e0b24a!important;border:2px solid #1e1a17!important;box-shadow:3px 3px 0 #000!important}
+.exam-review-pdf-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:square;stroke-linejoin:miter}
+.cbt-pdf-modal{width:min(1040px,100%)!important;max-height:94dvh!important;background:#fffaf0!important;color:#1e1a17!important;border:3px solid #1e1a17!important;border-top:7px solid #e0b24a!important;box-shadow:7px 7px 0 #000!important}
+.cbt-pdf-modal .modal-head{background:#27201c;color:#fff;border-bottom:2px solid #1e1a17;padding:10px 14px}
+.cbt-pdf-modal .modal-head h2{color:#e0b24a;font:700 16px "Pixelify Sans","Courier New",monospace}
+.cbt-pdf-modal .modal-head .sub{color:#cfc6b2}
+.cbt-pdf-modal .close-btn{background:#b3261e;color:#fff;border:2px solid #1e1a17;font-weight:700;box-shadow:2px 2px 0 #000}
+.cbt-pdf-modal .pdf-preview-toolbar{margin:0;border:0;border-bottom:2px solid #1e1a17;gap:6px;padding:8px 10px}
+.cbt-pdf-modal .preview-select{padding:5px 8px;background:#27201c;border:1px solid #e0b24a;color:#fff;font:700 10px "Space Mono","Courier New",monospace;cursor:pointer}
+.cbt-pdf-modal .pdf-preview-frame{flex:1;height:min(68dvh,720px);min-height:360px;border:0}
+.pg .tg.pick-status{background:#27201c;border-color:#e0b24a;font-weight:700}
+.pg .tg.pick-status.ok{background:#2e8b4a;border-color:#2e8b4a}
+.pg .tg.pick-status.bad{background:#b3261e;border-color:#b3261e}
+.pg .o li.wrong-pick{background:#f8dfd8;border:.6mm solid #b3261e}
+.pg .o li.wrong-pick>b{background:#b3261e;color:#fff}
+.pg .cr.wrong-cr{display:inline-block;background:#b3261e;color:#fff}
 .np-audio-player{width:100%;max-width:420px;height:36px;margin:6px 0;display:block}
 .np-media-box{margin-top:8px;padding:8px 10px;background:#eef3fb;border-left:4px solid #1f4e8c;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
 .np-media-box div{margin:3px 0}
@@ -841,6 +857,7 @@ function launchExternalCbt(test,merged,opts={}){
     returnModule:opts.returnModule||null,
     returnUrl:opts.returnUrl||null,
     answers:Array(merged.length).fill(null),
+    pendingChoice:null,
     marked:new Set(),
     visited:new Set(),
     times:Array(merged.length).fill(0),
@@ -868,7 +885,7 @@ function renderCbt(xpath,data){
   if(!merged.length){$("#app").innerHTML='<div class="loading" style="color:var(--red)">This test has no questions to start in CBT mode.</div>';return}
   const durationMinutes=Number(test.durationMinutes);
   const duration=Number.isFinite(durationMinutes)&&durationMinutes>0?Math.round(durationMinutes*60):0;
-  state.cbt={test,merged,xpath,data,storageKey:`abhyas-cbt:${xpath}`,answers:Array(merged.length).fill(null),marked:new Set(),visited:new Set(),times:Array(merged.length).fill(0),index:0,section:"all",duration,remaining:duration,startedAt:0,questionStartedAt:0,timer:null,submitted:false,reviewFilter:"all",message:"",storageWarning:"",consentRead:false};
+  state.cbt={test,merged,xpath,data,storageKey:`abhyas-cbt:${xpath}`,answers:Array(merged.length).fill(null),pendingChoice:null,marked:new Set(),visited:new Set(),times:Array(merged.length).fill(0),index:0,section:"all",duration,remaining:duration,startedAt:0,questionStartedAt:0,timer:null,submitted:false,reviewFilter:"all",message:"",storageWarning:"",consentRead:false};
   state.cbt.resumeDraft=readCbtDraft(state.cbt);
   bindCbtKeyboard();
   renderCbtInstructions();
@@ -916,7 +933,7 @@ function renderCbtInstructions(){
       <p>${cbt.merged.length} questions · ${esc(cbt.test.maxMarks||"—")} marks · ${cbt.duration?esc(fmtMin(Math.ceil(cbt.duration/60))):"No timer"} · ${new Set(cbt.merged.map(q=>q.section||"General")).size} sections</p>
       <ol>
         <li>Your timer starts after you confirm the instructions. It submits automatically when time runs out.</li>
-        <li>Select an answer, then use <b>Save &amp; Next</b>. <b>Next</b> can move past unanswered questions.</li>
+        <li>Select an answer, then click <b>Save &amp; Next</b> (or <b>Save &amp; mark</b>) to record it. Moving via <b>Next</b> or the question palette without saving leaves the question unanswered.</li>
         <li><b>Clear</b> removes your current answer. Review actions mark questions for later.</li>
         <li>Use the section tabs or question palette to jump between questions. Your answers remain saved while this page is open.</li>
         <li>Submitting ends the test and opens your score, answer review, and printable Letter report.</li>
@@ -961,6 +978,7 @@ function startCbt(resumeSaved=false){
     cbt.remaining=cbt.duration;
   }
   cbt.phase="running";
+  cbt.pendingChoice=cbt.answers[cbt.index];
   cbt.questionStartedAt=Date.now();
   cbt.visited.add(cbt.index);
   renderCbtWorkspace();
@@ -1002,7 +1020,8 @@ function renderCbtWorkspace(){
   cbt.visited.add(cbt.index);
   const q=cbt.merged[cbt.index],sections=[...new Set(cbt.merged.map(item=>item.section||"General"))];
   const visible=cbt.section==="all"?cbt.merged.map((item,index)=>index):cbt.merged.map((item,index)=>(item.section||"General")===cbt.section?index:-1).filter(index=>index>=0);
-  const selected=cbt.answers[cbt.index];
+  const selected=cbt.pendingChoice!==undefined?cbt.pendingChoice:cbt.answers[cbt.index];
+  const savedAnswer=cbt.answers[cbt.index];
   const sectionName=q.section||"General";
   const opts=(q.answers||[]).map((answer,index)=>`<button class="exam-option ${selected===index?"selected":""}" type="button" data-exam-choice="${index}" aria-pressed="${selected===index}"><b>${esc(optionLabel(answer,index))}</b><span>${inlineImgs(answer.body)}</span></button>`).join("");
   const answered=cbt.answers.filter(value=>value!==null).length;
@@ -1020,7 +1039,7 @@ function renderCbtWorkspace(){
       <p class="cbt-muted" style="padding:0 14px 10px" role="status">${esc(cbt.storageWarning||cbt.message)}</p>
       <div class="exam-controls">
         <button class="btn ghost" data-exam-action="previous" ${cbt.index===0?"disabled":""}>← Previous</button>
-        <button class="btn" data-exam-action="clear" ${selected===null?"disabled":""}>Clear response</button>
+        <button class="btn" data-exam-action="clear" ${selected===null&&savedAnswer===null?"disabled":""}>Clear response</button>
         <button class="btn review" data-exam-action="save-review">${cbt.marked.has(cbt.index)?"Unmark":"Save & mark"} for review</button>
         <button class="btn review" data-exam-action="mark-next">Mark for review &amp; Next</button>
         <button class="btn primary" data-exam-action="save-next">Save &amp; Next</button>
@@ -1060,24 +1079,35 @@ function handleCbtClick(event){
   if(action==="confirm-exit"){if(cbt.timer)clearInterval(cbt.timer);clearCbtDraft();exitCbtScreen();return}
   if(action==="confirm-submit"){submitCbt(false);return}
   const choice=event.target.closest("[data-exam-choice]");
-  if(choice){cbt.answers[cbt.index]=Number(choice.dataset.examChoice);cbt.message="";saveCbtDraft();renderCbtWorkspace();return}
+  if(choice){
+    cbt.pendingChoice=Number(choice.dataset.examChoice);
+    cbt.message=cbt.pendingChoice!==cbt.answers[cbt.index]?"Option selected — tap Save & Next to record it (navigating via Next/Palette leaves it unanswered).":"";
+    renderCbtWorkspace();
+    return;
+  }
   const goto=event.target.closest("[data-exam-goto]");
   if(goto){goCbtQuestion(Number(goto.dataset.examGoto));return}
   const section=event.target.closest("[data-exam-section]");
   if(section){cbt.section=section.dataset.examSection;const first=cbt.section==="all"?cbt.index:cbt.merged.findIndex(q=>(q.section||"General")===cbt.section);if(first>=0)goCbtQuestion(first);else renderCbtWorkspace();return}
   if(action==="previous"){goCbtQuestion(cbt.index-1);return}
   if(action==="next"){advanceCbt();return}
-  if(action==="clear"){cbt.answers[cbt.index]=null;cbt.message="Response cleared.";saveCbtDraft();renderCbtWorkspace();return}
+  if(action==="clear"){cbt.pendingChoice=null;cbt.answers[cbt.index]=null;cbt.message="Response cleared.";saveCbtDraft();renderCbtWorkspace();return}
   if(action==="save-review"){
-    if(cbt.answers[cbt.index]===null){cbt.message="Select an answer before saving this question for review.";renderCbtWorkspace();return}
+    const pick=cbt.pendingChoice!==undefined?cbt.pendingChoice:cbt.answers[cbt.index];
+    if(pick===null){cbt.message="Select an answer before saving this question for review.";renderCbtWorkspace();return}
+    cbt.answers[cbt.index]=pick;
+    cbt.pendingChoice=pick;
     cbt.marked.has(cbt.index)?cbt.marked.delete(cbt.index):cbt.marked.add(cbt.index);
     cbt.message=cbt.marked.has(cbt.index)?"Answer saved and marked for review.":"Review mark removed.";
     saveCbtDraft();renderCbtWorkspace();return;
   }
   if(action==="mark-next"){cbt.marked.add(cbt.index);saveCbtDraft();moveCbtNext();return}
   if(action==="save-next"){
-    if(cbt.answers[cbt.index]===null){cbt.message="Choose an answer first, or use Next to leave this question unanswered.";renderCbtWorkspace();return}
-    cbt.message="";moveCbtNext();return;
+    const pick=cbt.pendingChoice!==undefined?cbt.pendingChoice:cbt.answers[cbt.index];
+    if(pick===null){cbt.message="Choose an answer first, or use Next to leave this question unanswered.";renderCbtWorkspace();return}
+    cbt.answers[cbt.index]=pick;
+    cbt.pendingChoice=pick;
+    cbt.message="";saveCbtDraft();moveCbtNext();return;
   }
 }
 
@@ -1092,21 +1122,21 @@ function advanceCbt(){if(state.cbt?.index<state.cbt.merged.length-1)goCbtQuestio
 function goCbtQuestion(index){
   const cbt=state.cbt;
   if(!cbt||index<0||index>=cbt.merged.length)return;
-  captureCbtAnswer();
-  accountCbtTime();cbt.index=index;cbt.visited.add(index);cbt.message="";
+  accountCbtTime();
+  cbt.index=index;
+  cbt.pendingChoice=cbt.answers[index];
+  cbt.visited.add(index);
+  cbt.message="";
   saveCbtDraft();
   renderCbtWorkspace();
 }
 
 function captureCbtAnswer(){
-  const cbt=state.cbt;if(!cbt)return;
-  const choice=$("#app").querySelector(".exam-option.selected");
-  if(choice)cbt.answers[cbt.index]=Number(choice.dataset.examChoice);
+  // Selection is only persisted when Save & Next or Save & mark is pressed.
 }
 
 function openCbtSubmit(){
   if(!state.cbt||state.cbt.submitted)return;
-  captureCbtAnswer();
   saveCbtDraft();
   state.cbt.modal="submit";renderCbtWorkspace();
 }
@@ -1179,7 +1209,7 @@ function renderCbtResults(){
     <section class="exam-results"><h3>Performance analysis</h3><p>${cbt.merged.length} questions · Time used ${cbtFormatTime(result.elapsed)} · Marked for review ${cbt.marked.size}</p>
       <div class="exam-result-metrics"><div><b>${result.score}</b>Score / ${result.maximum}</div><div><b>${result.correct}</b>Correct</div><div><b>${result.wrong}</b>Incorrect</div><div><b>${result.blank}</b>Unanswered</div><div><b>${result.accuracy}%</b>Accuracy</div></div>
       <div class="exam-analysis"><section><h4>BY SECTION</h4>${cbtPerformanceRows("section")}</section><section><h4>BY CHAPTER</h4>${cbtPerformanceRows("chapter")}</section></div>
-      <div class="exam-actions exam-no-print"><label>Question analysis <select id="examReviewFilter"><option value="all">All questions</option><option value="wrong" ${cbt.reviewFilter==="wrong"?"selected":""}>Incorrect only</option><option value="blank" ${cbt.reviewFilter==="blank"?"selected":""}>Unanswered only</option><option value="correct" ${cbt.reviewFilter==="correct"?"selected":""}>Correct only</option><option value="marked" ${cbt.reviewFilter==="marked"?"selected":""}>Marked for review</option></select></label></div>
+      <div class="exam-actions exam-no-print"><button class="btn exam-review-pdf-btn" type="button" data-exam-action="open-review-pdf" aria-label="Export Question Analysis as PDF" title="Open PDF dialog with all NTA Abhyas options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/><path d="M17 11h.01"/></svg><span>PDF</span></button><label>Question analysis <select id="examReviewFilter"><option value="all">All questions</option><option value="wrong" ${cbt.reviewFilter==="wrong"?"selected":""}>Incorrect only</option><option value="blank" ${cbt.reviewFilter==="blank"?"selected":""}>Unanswered only</option><option value="correct" ${cbt.reviewFilter==="correct"?"selected":""}>Correct only</option><option value="marked" ${cbt.reviewFilter==="marked"?"selected":""}>Marked for review</option></select></label></div>
       <section id="examReviewList">${cards||'<p class="cbt-muted">No questions match this filter.</p>'}</section>
     </section>
   </main>`;
@@ -1189,6 +1219,7 @@ function renderCbtResults(){
     const action=event.target.closest("[data-exam-action]")?.dataset.examAction;
     if(action==="print"){if(document.fonts?.ready)await document.fonts.ready;window.print()}
     if(action==="back"){exitCbtScreen()}
+    if(action==="open-review-pdf"){openCbtReviewPdfModal()}
   };
   setTimeout(()=>{try{MathJax.typesetPromise([app]);}catch(e){}},0);
 }
@@ -1350,23 +1381,32 @@ function buildBodyWeb(merged,test,settings){
     </svg>`;
 
   const qHTML=merged.map((q,i)=>{
+    const qNum=q.__pdfNum||i+1;
+    const pick=settings.showMyPicks&&q.__cbtPick?q.__cbtPick:null;
     const answers=q.answers||[];
     const correct=answers.find(a=>a.correct);
     const cls=subClass(q.section);
-    const opts=answers.map(a=>{
+    const opts=answers.map((a,optIdx)=>{
       const lab=a.code?a.code.split("-").pop().toUpperCase():"";
-      return `<div class="opt ${inline&&a.correct?'correct':''}"><span class="lab">(${esc(lab)})</span>${body(a.body)}</div>`;
+      const isCorr=Boolean(a.correct);
+      const isChosen=pick&&pick.selected===optIdx;
+      const showRight=(inline||pick)&&isCorr;
+      const showWrong=pick&&isChosen&&!isCorr;
+      const tag=showRight?' ✓':showWrong?' ✕ MY PICK':'';
+      return `<div class="opt ${showRight?'correct':''}" style="${showWrong?'background:rgba(239,68,68,.15);border-left-color:#ef4444;':''}"><span class="lab">(${esc(lab)})</span>${body(a.body)}${tag}</div>`;
     }).join("");
     const exp=inline&&settings.showExp&&correct?.explanation?`<div class="exp"><h4>💡 EXPLANATION</h4>${body(correct.explanation)}</div>`:"";
+    const pickBadge=pick?`<span class="badge ${pick.status==='CORRECT'?'pos':pick.status==='INCORRECT'?'neg':''}">${esc(pick.status)}</span>`:"";
     const meta=settings.showMeta?`
+        ${pickBadge}
         ${q.section?`<span class="badge ${cls}">${esc(q.section)}</span>`:''}
         ${q.category?`<span class="badge">${esc(q.category)}</span>`:''}
         ${q.chapter?`<span class="badge">📖 ${esc(q.chapter)}</span>`:''}
         <span class="badge pos">+${esc(q.pmarks||0)}</span>
         <span class="badge neg">${esc(q.nmarks||0)}</span>
-        <span class="badge code">${esc(q.question_code||"")}</span>`:"";
+        <span class="badge code">${esc(q.question_code||"")}</span>`:pickBadge;
     return `<div class="q blk">
-      <div class="qhead"><span class="qnum">Q${i+1}.</span>${meta}</div>
+      <div class="qhead"><span class="qnum">Q${qNum}.</span>${meta}</div>
       <div class="qbody">${body(q.body)}</div>
       <div class="opts">${opts}</div>
       ${exp}
@@ -1403,20 +1443,31 @@ function buildBodyRetro(merged,test,settings){
   const body=h=>settings.showImages?inlineImgs(h):noImg(h);
 
   const qHTML=merged.map((q,i)=>{
+    const qNum=q.__pdfNum||i+1;
+    const pick=settings.showMyPicks&&q.__cbtPick?q.__cbtPick:null;
     const answers=q.answers||[];
     const correctAns=answers.find(a=>a.correct);
     const options=answers.map((answer,index)=>{
       const label=optionLabel(answer,index);
-      return `<li class="${inline&&answer.correct?"k inline-correct":""}"><b>${esc(label)}</b><div>${body(answer.body)}${inline&&answer.correct?'<span class="cr">✓ CORRECT</span>':""}</div></li>`;
+      const isCorr=Boolean(answer.correct);
+      const isChosen=pick&&pick.selected===index;
+      const showRight=(inline||pick)&&isCorr;
+      const showWrong=pick&&isChosen&&!isCorr;
+      const liCls=[showRight?"k inline-correct":"",showWrong?"wrong-pick":""].filter(Boolean).join(" ");
+      const crSpan=showRight?'<span class="cr">✓ CORRECT</span>':showWrong?'<span class="cr wrong-cr">✕ YOUR ANSWER</span>':"";
+      return `<li class="${liCls}"><b>${esc(label)}</b><div>${body(answer.body)}${crSpan}</div></li>`;
     }).join("");
-    const answerTag=`<span class="tg red ans ${inline?"inline-answer":""}">ANS ${esc(answerLabel(q))}</span>`;
+    const answerTag=pick
+      ?`<span class="tg pick-status ${pick.status==="CORRECT"?"ok":pick.status==="INCORRECT"?"bad":""}">${esc(pick.status)}</span>`
+      :`<span class="tg red ans ${inline?"inline-answer":""}">ANS ${esc(answerLabel(q))}</span>`;
     const explanation=inline&&settings.showExp&&correctAns?.explanation
       ?`<div class="ex"><div class="exh">DETAILED SOLUTION</div><div class="exb">${body(correctAns.explanation)}</div></div>`:"";
     const meta=settings.showMeta?`<div class="question-meta">Section: ${esc(q.section||"—")} · Marks: +${esc(q.pmarks||0)} / −${esc(q.nmarks||0)}${q.chapter?` · ${esc(q.chapter)}`:""}</div>`:"";
     return `<article class="q blk">
-      <header class="qhd"><span class="qn">Q${String(i+1).padStart(2,"0")}</span>
+      <header class="qhd"><span class="qn">Q${String(qNum).padStart(2,"0")}</span>
         ${settings.showMeta&&q.section?`<span class="tg">${esc(q.section)}</span>`:""}
         <span class="qs">${esc(q.chapter||q.category||test.testName)}</span>
+        ${pick&&pick.marked?'<span class="tg">REVIEW</span>':""}
         ${settings.showMeta?`<span class="tg">+${esc(q.pmarks||0)} / −${esc(q.nmarks||0)}</span>`:""}
         ${answerTag}
       </header>
@@ -1451,12 +1502,12 @@ function answerLabel(question){
 
 function buildAnswerTail(merged,settings){
   if(settings.order!=="end")return"";
-  const key=merged.map((question,index)=>`<div class="key-item"><i>Q${String(index+1).padStart(2,"0")}</i><b>${esc(answerLabel(question))}</b></div>`).join("");
+  const key=merged.map((question,index)=>`<div class="key-item"><i>Q${String(question.__pdfNum||index+1).padStart(2,"0")}</i><b>${esc(answerLabel(question))}</b></div>`).join("");
   const explanations=settings.showExp?merged.map((question,index)=>{
     const correct=(question.answers||[]).find(answer=>answer.correct);
     if(!correct?.explanation)return"";
     const explanation=settings.showImages?inlineImgs(correct.explanation):(correct.explanation||"").replace(/<img[^>]*>/gi,"[image]");
-    return `<article class="q blk"><header class="qhd"><span class="qn">Q${String(index+1).padStart(2,"0")}</span><span class="qs">${esc(question.chapter||question.section||"Explanation")}</span><span class="tg red">ANS ${esc(answerLabel(question))}</span></header><div class="qb"><div class="ex"><div class="exh">DETAILED SOLUTION</div><div class="exb">${explanation}</div></div></div></article>`;
+    return `<article class="q blk"><header class="qhd"><span class="qn">Q${String(question.__pdfNum||index+1).padStart(2,"0")}</span><span class="qs">${esc(question.chapter||question.section||"Explanation")}</span><span class="tg red">ANS ${esc(answerLabel(question))}</span></header><div class="qb"><div class="ex"><div class="exh">DETAILED SOLUTION</div><div class="exb">${explanation}</div></div></div></article>`;
   }).join(""):"";
   const keyTitle=`<div class="band blk"><span>ANSWER KEY</span><small>${merged.length} questions</small></div>`;
   const explainTitle=settings.showExp?`<div class="band blk"><span>DETAILED SOLUTIONS</span><small>${merged.filter(question=>(question.answers||[]).some(answer=>answer.correct&&answer.explanation)).length} available</small></div>`:"";
@@ -1472,12 +1523,142 @@ function buildPrintHTML(merged,test,settings){
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(test.testName)}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <script>MathJax={tex:{inlineMath:[['$','$'],['\\\\(','\\\\)']],displayMath:[['$$','$$']]}};<\/script>
+    <script>MathJax={loader:{load:['[tex]/mhchem']},tex:{packages:{'[+]':['mhchem']},inlineMath:[['$','$'],['\\\\(','\\\\)']],displayMath:[['$$','$$'],['\\\\[','\\\\]']],processEscapes:true},svg:{fontCache:'global'}};<\/script>
     <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"><\/script>
     <style>
       @page { size: ${settings.paper}; margin: 0; }
       html,body{margin:0;padding:0;width:100%;background:${bg};-webkit-print-color-adjust:exact;print-color-adjust:exact;}
     </style></head><body class="pdf-output">${buildBody(merged,test,settings)}</body></html>`;
+}
+
+function openCbtReviewPdfModal(){
+  const cbt=state.cbt;
+  if(!cbt||!cbt.submitted)return;
+  const settings={...state.pdfSettings,paper:"letter",theme:"retro",order:"end",showExp:true,showImages:true,showMeta:true,premiumRetro:true,showMyPicks:true};
+  let scopeFilter=cbt.reviewFilter||"all";
+  const getScopedData=()=>{
+    const items=cbt.merged.map((question,index)=>{
+      const selected=cbt.answers[index];
+      const isCorrect=selected!==null&&Boolean(question.answers?.[selected]?.correct);
+      const statusKey=selected===null?"blank":isCorrect?"correct":"wrong";
+      const status=selected===null?"UNANSWERED":isCorrect?"CORRECT":"INCORRECT";
+      return {question,index,selected,statusKey,status,marked:cbt.marked.has(index)};
+    }).filter(entry=>{
+      if(scopeFilter==="all")return true;
+      if(scopeFilter==="marked")return entry.marked;
+      return entry.statusKey===scopeFilter;
+    }).map(entry=>({...entry.question,__pdfNum:entry.index+1,__cbtPick:{selected:entry.selected,status:entry.status,marked:entry.marked}}));
+    const filterLabel={all:"All Questions",wrong:"Incorrect Only",blank:"Unanswered Only",correct:"Correct Only",marked:"Marked for Review"}[scopeFilter]||"All Questions";
+    return {
+      scoped:items,
+      testObj:{
+        testName:`${cbt.test.testName} — ${filterLabel}`,
+        durationMinutes:Math.ceil((cbt.duration||0)/60),
+        maxMarks:items.reduce((s,q)=>s+(Number(q.pmarks)||0),0)
+      }
+    };
+  };
+  const overlay=document.createElement("div");
+  overlay.className="modal-overlay";
+  overlay.innerHTML=`
+    <div class="modal cbt-pdf-modal" role="dialog" aria-modal="true" aria-labelledby="cbtPdfModalTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="cbtPdfModalTitle">🖨 PDF Export · Question Analysis</h2>
+          <div class="sub" id="cbtPdfSub"></div>
+        </div>
+        <button class="close-btn" type="button" id="cbtPdfClose" aria-label="Close">✕</button>
+      </div>
+      <div class="pdf-preview-toolbar">
+        <select class="preview-select" id="cbtPdfScope" title="Question Analysis Filter">
+          <option value="all">All questions</option>
+          <option value="wrong">Incorrect only</option>
+          <option value="blank">Unanswered only</option>
+          <option value="correct">Correct only</option>
+          <option value="marked">Marked for review</option>
+        </select>
+        <select class="preview-select" id="cbtPdfPaper" title="Paper Size">
+          <option value="letter">US Letter (Edge-to-Edge)</option>
+          <option value="a4">A4 Paper</option>
+        </select>
+        <select class="preview-select" id="cbtPdfTheme" title="PDF Style Theme">
+          <option value="retro">Retro Manuscript</option>
+          <option value="web">Dark Web UI</option>
+        </select>
+        <label class="preview-toggle" title="Include explanations"><input id="cbtPdfExp" type="checkbox" checked>EXP</label>
+        <label class="preview-toggle" title="Put answer key & solutions at the end"><input id="cbtPdfEnd" type="checkbox" checked>ANS END</label>
+        <label class="preview-toggle" title="Premium pixel-retro styling"><input id="cbtPdfRetro" type="checkbox" checked>RETRO</label>
+        <label class="preview-toggle" title="Include images"><input id="cbtPdfImg" type="checkbox" checked>IMG</label>
+        <label class="preview-toggle" title="Include section, marks & chapter"><input id="cbtPdfMeta" type="checkbox" checked>META</label>
+        <label class="preview-toggle" title="Include your CBT answer picks & status badges"><input id="cbtPdfPicks" type="checkbox" checked>MY PICKS</label>
+        <button class="btn" type="button" id="cbtPdfDownload">⬇ Download PDF</button>
+        <button class="btn green" type="button" id="cbtPdfPrint">🖨 Print / Save PDF</button>
+      </div>
+      <iframe class="pdf-preview-frame" id="cbtPdfFrame" title="Question Analysis PDF Preview"></iframe>
+    </div>`;
+  document.body.appendChild(overlay);
+  const frame=overlay.querySelector("#cbtPdfFrame");
+  const scopeSel=overlay.querySelector("#cbtPdfScope");
+  const paperSel=overlay.querySelector("#cbtPdfPaper");
+  const themeSel=overlay.querySelector("#cbtPdfTheme");
+  const expChk=overlay.querySelector("#cbtPdfExp");
+  const endChk=overlay.querySelector("#cbtPdfEnd");
+  const retroChk=overlay.querySelector("#cbtPdfRetro");
+  const imgChk=overlay.querySelector("#cbtPdfImg");
+  const metaChk=overlay.querySelector("#cbtPdfMeta");
+  const picksChk=overlay.querySelector("#cbtPdfPicks");
+  const subEl=overlay.querySelector("#cbtPdfSub");
+  const dlBtn=overlay.querySelector("#cbtPdfDownload");
+  const printBtn=overlay.querySelector("#cbtPdfPrint");
+  scopeSel.value=scopeFilter;
+
+  const refresh=()=>{
+    scopeFilter=scopeSel.value;
+    settings.paper=paperSel.value;
+    settings.theme=themeSel.value;
+    settings.showExp=expChk.checked;
+    settings.order=endChk.checked?"end":"inline";
+    settings.premiumRetro=retroChk.checked;
+    settings.showImages=imgChk.checked;
+    settings.showMeta=metaChk.checked;
+    settings.showMyPicks=picksChk.checked;
+    const {scoped,testObj}=getScopedData();
+    subEl.textContent=`${scoped.length} of ${cbt.merged.length} questions · ${settings.paper.toUpperCase()} · ${settings.theme==="retro"?"Pixel Retro":"Dark Web"} · ${settings.order==="end"?"Answers at End":"Answers Inline"}`;
+    dlBtn.disabled=!scoped.length;
+    printBtn.disabled=!scoped.length;
+    frame.srcdoc=scoped.length
+      ?buildPrintHTML(scoped,testObj,settings)
+      :`<!doctype html><html><body style="margin:0;padding:40px;font-family:'Space Mono',monospace;background:#f5ebd7;color:#1e1a17;text-align:center">No questions match this filter.</body></html>`;
+  };
+  [scopeSel,paperSel,themeSel,expChk,endChk,retroChk,imgChk,metaChk,picksChk].forEach(el=>el.onchange=refresh);
+  const close=()=>overlay.remove();
+  overlay.querySelector("#cbtPdfClose").onclick=close;
+  overlay.onclick=e=>{if(e.target===overlay)close();};
+  printBtn.onclick=async()=>{
+    const win=frame.contentWindow;
+    try{
+      if(frame.contentDocument?.fonts?.ready)await frame.contentDocument.fonts.ready;
+      await win.MathJax?.startup?.promise;
+      await win.MathJax?.typesetPromise?.();
+    }catch{}
+    win.focus();
+    win.print();
+  };
+  dlBtn.onclick=async()=>{
+    const {scoped,testObj}=getScopedData();
+    if(!scoped.length)return;
+    dlBtn.disabled=true;
+    dlBtn.textContent="⏳ Generating…";
+    try{
+      await generatePdfBlob(scoped,testObj,settings,true,(page,total)=>{dlBtn.textContent=`⏳ Page ${page}/${total}`;});
+    }catch(error){
+      alert("PDF generation failed: "+error.message);
+    }finally{
+      dlBtn.disabled=false;
+      dlBtn.textContent="⬇ Download PDF";
+    }
+  };
+  refresh();
 }
 
 /* ============ FULL-PAGE PDF PREVIEW ============ */

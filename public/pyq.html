@@ -65,7 +65,7 @@ iframe.paper{flex:1;width:100%;border:0;border-top:2px solid var(--ink);backgrou
 .exam-briefing ol{padding-left:22px;line-height:1.9}
 .exam-consent{display:flex;align-items:flex-start;gap:9px;margin-top:14px;padding:11px;background:var(--tan);border:1px solid var(--ink);font-size:12px}
 .exam-consent input{accent-color:var(--green);margin-top:2px}
-.exam-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px}
+.exam-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
 .exam-screen .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border:2px solid var(--ink);background:var(--tan);color:var(--ink);box-shadow:3px 3px 0 var(--ink);font-family:inherit;font-size:.85em;font-weight:600;letter-spacing:normal;text-transform:none;cursor:pointer;text-decoration:none}
 .exam-screen .btn:active{transform:translate(3px,3px);box-shadow:none}
 .exam-screen .btn:disabled{opacity:.5;cursor:default}
@@ -147,6 +147,19 @@ iframe.paper{flex:1;width:100%;border:0;border-top:2px solid var(--ink);backgrou
 .exam-confirm-box{width:min(440px,100%);padding:18px;border:3px solid var(--ink);border-top:7px solid var(--gold);background:var(--card);box-shadow:6px 6px #000}
 .exam-confirm-box h3{margin-bottom:9px;font:700 19px "Pixelify Sans","Courier New",monospace}
 .exam-muted{color:var(--mut);font-size:11px}
+.exam-review-pdf-btn{flex:0 0 auto!important;display:inline-flex;align-items:center;gap:6px;padding:7px 11px!important;background:var(--ink2)!important;color:var(--gold)!important;border:2px solid var(--ink)!important;box-shadow:3px 3px 0 #000!important}
+.exam-review-pdf-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:square;stroke-linejoin:miter}
+.modal-overlay{position:fixed;inset:0;z-index:2050;background:rgba(30,26,23,.82);display:grid;place-items:center;padding:12px}
+.cbt-pdf-modal{width:min(1040px,100%);max-height:94dvh;display:flex;flex-direction:column;background:var(--card);color:var(--ink);border:3px solid var(--ink);border-top:7px solid var(--gold);box-shadow:7px 7px 0 #000;overflow:hidden}
+.cbt-pdf-modal .modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:var(--ink2);color:#fff;border-bottom:2px solid var(--ink)}
+.cbt-pdf-modal .modal-head h2{margin:0;color:var(--gold);font:700 16px "Pixelify Sans","Courier New",monospace}
+.cbt-pdf-modal .modal-head .sub{font-size:11px;color:#cfc6b2;margin-top:2px}
+.cbt-pdf-modal .close-btn{padding:4px 9px;background:var(--red);color:#fff;border:2px solid var(--ink);font-weight:700;box-shadow:2px 2px 0 #000}
+.cbt-pdf-modal .pdf-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;background:var(--ink);border-bottom:2px solid var(--ink)}
+.cbt-pdf-modal .preview-select{padding:5px 8px;background:var(--ink2);border:1px solid var(--gold);color:#fff;font:700 10px "Space Mono","Courier New",monospace;cursor:pointer}
+.cbt-pdf-modal .preview-toggle{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;background:var(--ink2);border:1px solid var(--gold);color:#fff;font:700 10px "Space Mono","Courier New",monospace;cursor:pointer}
+.cbt-pdf-modal .preview-toggle input{width:14px;height:14px;margin:0;accent-color:var(--green)}
+.cbt-pdf-modal iframe{width:100%;height:min(68dvh,720px);min-height:360px;border:0;background:var(--cream)}
 @media(max-width:850px){.exam-layout{grid-template-columns:1fr}.exam-palette{position:static;order:-1;max-height:none}.exam-palette-grid{grid-template-columns:repeat(8,minmax(0,1fr));max-height:210px;overflow:auto}}
 @media(max-width:700px){.hd{flex-wrap:wrap}.title{min-width:60%}.bar>*{min-width:100%}.toolbar>*{flex:1}.exam-layout{grid-template-columns:1fr}.exam-palette{position:static;order:-1;max-height:none}.exam-palette-grid{grid-template-columns:repeat(8,minmax(0,1fr));max-height:210px;overflow:auto}.exam-briefing,.exam-results{margin:9px;padding:12px}.item{padding:8px;gap:6px}.item-open{gap:6px;padding-right:0}.item .txt small{font-size:8px}.cbt-launch,.print-launch{position:static;transform:none;flex:none}.cbt-launch{padding:6px}.print-launch{width:32px;height:32px;padding:5px}}
 body:has(#cbtView.on)>.hd{display:none}
@@ -220,47 +233,64 @@ function options(question){const output=[];for(let i=1;i<=10;i++){let html=clean
 function answer(question,choices){const raw=String(question.answer??"").split(/[,\s]+/).filter(Boolean);const indexes=[...new Set(raw.map(value=>{const option=value.match(/^option[-_]([1-9]\d*)$/i);if(option)return Number(option[1]);if(/^\d+$/.test(value))return Number(value);const label=value.match(/^(?:option[-_])?([A-J])$/i);if(label)return label[1].toUpperCase().charCodeAt(0)-64;return 0}).filter(index=>index>0&&index<=10))];return{indexes,label:indexes.length?indexes.map(letter).join(", "):raw.join(", ")||"—"}}
 function solution(question){return clean(question.solution_text)+[question.solution_image_1,question.solution_image_2].filter(Boolean).map(url=>`<img src="${escapeHtml(imageProxy(url))}">`).join("")}
 function solutionBox(question,className=""){const content=solution(question);return`<div class="ex ${className}"><div class="exh">▶ DETAILED SOLUTION</div><div class="exb">${has(content)?content:"<i>Not provided.</i>"}</div></div>`}
-function questionCard(question,index,testTitle,sectionTitle,inline,interactive){
+function questionCard(question,index,testTitle,sectionTitle,inline,interactive,opts={}){
+  const qNum=question.__pdfNum||index;
+  const showExp=opts.showExp!==false;
+  const showImages=opts.showImages!==false;
+  const showMeta=opts.showMeta!==false;
+  const pick=opts.showMyPicks&&question.__cbtPick?question.__cbtPick:null;
+  const cleanRich=h=>showImages?h:String(h||"").replace(/<img[^>]*>/gi,"[image]");
   const choices=options(question),key=answer(question,choices);
-  const questionImages=[1,2,3].map(i=>question[`image_link_${i}`]).filter(Boolean).map(url=>`<img class="qi" src="${escapeHtml(imageProxy(url))}">`).join("");
+  const questionImages=showImages?[1,2,3].map(i=>question[`image_link_${i}`]).filter(Boolean).map(url=>`<img class="qi" src="${escapeHtml(imageProxy(url))}">`).join(""):"";
   const optionHtml=choices.map(choice=>{
     const correct=key.indexes.includes(choice.index);
-    const classes=[correct?"k":"",interactive?"practice-option":""].filter(Boolean).join(" ");
+    const isChosen=pick&&pick.selected.includes(choice.index);
+    const showWrong=pick&&isChosen&&!correct;
+    const classes=[correct?"k":"",interactive?"practice-option":"",showWrong?"wrong-pick":""].filter(Boolean).join(" ");
     const attrs=interactive?` role="button" tabindex="0" aria-pressed="false" data-option-index="${choice.index}"`:"";
-    return`<li${classes?` class="${classes}"`:""}${attrs}><b>${letter(choice.index)}</b><div>${choice.html}${correct?'<span class="cr">✓ CORRECT</span>':""}</div></li>`;
+    const cr=correct?'<span class="cr">✓ CORRECT</span>':showWrong?'<span class="cr wrong-cr">✕ YOUR ANSWER</span>':"";
+    return`<li${classes?` class="${classes}"`:""}${attrs}><b>${letter(choice.index)}</b><div>${cleanRich(choice.html)}${cr}</div></li>`;
   }).join("");
-  const exp=inline?solutionBox(question,"inl"):interactive?solutionBox(question,"practice-ex"):"";
-  return`<article class="q" data-question-index="${index}"><header class="qhd"><span class="qn">Q${String(index).padStart(2,"0")}</span><span class="qs">${escapeHtml(sectionTitle)} › ${escapeHtml(testTitle)}</span><span class="tg">+${Number(question.positive_marks)||0} / −${Number(question.negative_marks)||0}</span><span class="tg red ans">ANS ${escapeHtml(key.label)}</span></header><div class="qb">${has(clean(question.directive))?`<div class="dir">${clean(question.directive)}</div>`:""}<div class="qt">${clean(question.question)}${questionImages}</div><ul class="o">${optionHtml}</ul>${exp}<div class="meta">Difficulty: ${["—","Easy","Medium","Hard"][Number(question.difficulty_level)]||"—"} · Marks: +${Number(question.positive_marks)||0} / −${Number(question.negative_marks)||0} · Section: ${escapeHtml(sectionTitle)}</div></div></article>`;
+  const exp=inline&&showExp?solutionBox(question,"inl"):interactive&&showExp?solutionBox(question,"practice-ex"):"";
+  const pickTg=pick?`<span class="tg" style="background:${pick.status==="CORRECT"?"#2e8b4a":pick.status==="INCORRECT"?"#b3261e":"#27201c"}">${escapeHtml(pick.status)}</span>`:"";
+  return`<article class="q" data-question-index="${qNum}"><header class="qhd"><span class="qn">Q${String(qNum).padStart(2,"0")}</span><span class="qs">${escapeHtml(sectionTitle)} › ${escapeHtml(testTitle)}</span>${pick&&pick.marked?'<span class="tg">REVIEW</span>':""}${showMeta?`<span class="tg">+${Number(question.positive_marks)||0} / −${Number(question.negative_marks)||0}</span>`:""}${pickTg}<span class="tg red ans">ANS ${escapeHtml(key.label)}</span></header><div class="qb">${has(clean(question.directive))?`<div class="dir">${cleanRich(clean(question.directive))}</div>`:""}<div class="qt">${cleanRich(clean(question.question))}${questionImages}</div><ul class="o">${optionHtml}</ul>${exp}${showMeta?`<div class="meta">Difficulty: ${["—","Easy","Medium","Hard"][Number(question.difficulty_level)]||"—"} · Marks: +${Number(question.positive_marks)||0} / −${Number(question.negative_marks)||0} · Section: ${escapeHtml(sectionTitle)}</div>`:""}</div></article>`;
 }
-function makePaper(data,mode,interactive=false){
-  const title=String(data.t?.title||"Test").replace(/^\s*\d+\.\s*/,""),sections=new Map();
+function makePaper(data,mode,interactive=false,opts={}){
+  const title=String(opts.title||data.t?.title||"Test").replace(/^\s*\d+\.\s*/,""),sections=new Map();
+  const showExp=opts.showExp!==false;
+  const showImages=opts.showImages!==false;
+  const paperSize=opts.paper==="a4"?"A4":"Letter";
+  const premiumOff=opts.premiumRetro===false;
   for(const question of data.qs||[]){const key=String(question.section_id??"other");if(!sections.has(key))sections.set(key,[]);sections.get(key).push(question)}
   let number=0;
   const groups=[...sections.values()].map((questions,index)=>{
-    questions.forEach(question=>question.__number=++number);
+    questions.forEach(question=>question.__number=question.__pdfNum||(++number));
     const found=(data.secs||[]).find(section=>String(section.section_id)===String(questions[0]?.section_id));
     return{title:String(found?.section_title||`Section ${index+1}`).replace(/\s*\d+$/,""),questions};
   });
   const when=new Date().toLocaleString("en-GB");
   let html=`<main class="test"><header class="hdr"><div class="lab">PYQ PAPER STUDIO // PREVIOUS YEAR PAPER ARCHIVE</div><h1>${escapeHtml(title.toUpperCase())}</h1><div class="sub">Exported: ${escapeHtml(when)} · ${data.qs.length} questions</div><div class="bd"><span class="b t">TOTAL: ${data.qs.length}</span>${groups.map(group=>`<span class="b ${subjectClass(group.title)}">${escapeHtml(group.title)}: ${group.questions.length}</span>`).join("")}<span class="b gen">MARKS: ${escapeHtml(data.t?.marks??"—")}</span></div></header>`;
   for(const group of groups){
-    html+=`<div class="band ${subjectClass(group.title)}"><span>${escapeHtml(group.title)}</span><small>${group.questions.length} questions</small></div>${group.questions.map(question=>questionCard(question,question.__number,title,group.title,mode==="3",interactive)).join("")}`;
+    html+=`<div class="band ${subjectClass(group.title)}"><span>${escapeHtml(group.title)}</span><small>${group.questions.length} questions</small></div>${group.questions.map(question=>questionCard(question,question.__number,title,group.title,mode==="3",interactive,opts)).join("")}`;
   }
   if(mode==="1"){
     html+=`<section class="tail"><div class="band gen brk"><span>ANSWER KEY</span><small>${escapeHtml(title)}</small></div>`;
     for(const group of groups){
       html+=`<div class="band ${subjectClass(group.title)}"><span>${escapeHtml(group.title)}</span><small>${group.questions.length} Qs</small></div><div class="key">${group.questions.map(question=>`<div><i>${String(question.__number).padStart(2,"0")}</i><b>${escapeHtml(answer(question,options(question)).label)}</b></div>`).join("")}</div>`;
     }
-    html+=`<div class="band gen brk"><span>DETAILED SOLUTIONS</span><small>${escapeHtml(title)}</small></div>`;
-    for(const group of groups){
-      html+=`<div class="band ${subjectClass(group.title)}"><span>${escapeHtml(group.title)}</span><small>${group.questions.length} Qs</small></div>${group.questions.map(question=>`<article class="q"><header class="qhd"><span class="qn">Q${String(question.__number).padStart(2,"0")}</span><span class="qs">${escapeHtml(group.title)} › ${escapeHtml(title)}</span><span class="tg red">ANS ${escapeHtml(answer(question,options(question)).label)}</span></header><div class="qb">${solutionBox(question)}</div></article>`).join("")}`;
+    if(showExp){
+      html+=`<div class="band gen brk"><span>DETAILED SOLUTIONS</span><small>${escapeHtml(title)}</small></div>`;
+      for(const group of groups){
+        html+=`<div class="band ${subjectClass(group.title)}"><span>${escapeHtml(group.title)}</span><small>${group.questions.length} Qs</small></div>${group.questions.map(question=>`<article class="q"><header class="qhd"><span class="qn">Q${String(question.__number).padStart(2,"0")}</span><span class="qs">${escapeHtml(group.title)} › ${escapeHtml(title)}</span><span class="tg red">ANS ${escapeHtml(answer(question,options(question)).label)}</span></header><div class="qb">${showImages?solutionBox(question):solutionBox(question).replace(/<img[^>]*>/gi,"[image]")}</div></article>`).join("")}`;
+      }
     }
     html+="</section>";
   }
-  const bodyClasses=[mode==="3"?"sol":"",`mode-${mode}`,interactive?"practice":""].filter(Boolean).join(" ");
+  const bodyClasses=[mode==="3"?"sol":"",`mode-${mode}`,interactive?"practice":"",opts.showMyPicks?"show-picks":"",premiumOff?"premium-off":""].filter(Boolean).join(" ");
+  const extraCss=`@page{size:${paperSize};margin:0}.show-picks .o li.k{background:#d9f0de;border:2px solid #2e8b4a}.show-picks .o li.k>b{background:#2e8b4a;color:#fff}.show-picks .o li.k .cr{display:inline-block}.o li.wrong-pick{background:#f8dfd8;border:2px solid #b3261e}.o li.wrong-pick>b{background:#b3261e;color:#fff}.cr.wrong-cr{display:inline-block;background:#b3261e;color:#fff}.premium-off .band,.premium-off .qhd,.premium-off .exh,.premium-off .hdr{background:#fffaf0!important;color:#1e1a17!important}.premium-off .o li>b{background:#f4eddc;color:#1e1a17}`;
   const practiceScript=interactive?`<script>(function(){const root=document.querySelector(".wrap");function selectOption(option){if(!document.body.classList.contains("practice"))return;const question=option.closest(".q");if(!question||question.classList.contains("answered"))return;question.classList.add("answered");question.querySelectorAll(".practice-option").forEach(choice=>{choice.setAttribute("aria-disabled","true");choice.setAttribute("aria-pressed",choice===option?"true":"false");choice.tabIndex=-1;if(choice===option&&!choice.classList.contains("k"))choice.classList.add("wrong")})}root.addEventListener("click",event=>{const option=event.target.closest(".practice-option");if(option)selectOption(option)});root.addEventListener("keydown",event=>{if((event.key==="Enter"||event.key===" ")&&event.target.matches(".practice-option")){event.preventDefault();selectOption(event.target)}})})();<\/script>`:"";
   const overflowHintScript=`<script>(function(){const root=document.querySelector(".wrap"),selector=".qt,.dir,.o li>div,.exb,.rich-table-scroll";function update(){root.querySelectorAll(selector).forEach(node=>node.classList.toggle("has-x-overflow",node.clientWidth>0&&node.scrollWidth>node.clientWidth+3))}const observer=new MutationObserver(()=>requestAnimationFrame(update));observer.observe(root,{childList:true,subtree:true,characterData:true});window.addEventListener("resize",update);window.addEventListener("load",update,true);document.fonts?.ready.then(update);update()})();<\/script>`;
-  return`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"><style>${paperCss}</style></head><body class="${bodyClasses}"><div class="wrap">${html}</div>${overflowHintScript}${practiceScript}</body></html>`;
+  return`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"><style>${paperCss}${extraCss}</style></head><body class="${bodyClasses}"><div class="wrap">${html}</div>${overflowHintScript}${practiceScript}</body></html>`;
 }
 const paperCss=`@page{size:Letter;margin:0}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -437,7 +467,7 @@ function launchPyqCbt(data,title,listedMinutes=0,storageId=""){
   if(!questions.length){$("cbtMount").innerHTML='<div class="empty">This test has no questions to start in CBT mode.</div>';return}
   const sections=[...new Set(questions.map((question,index)=>pyqSection(question,index)))];
   const duration=pyqCbtDuration(data,listedMinutes);
-  currentCbt={data,title:String(data.t?.title||title),questions,sections,storageKey:`pyq-cbt:${storageId}`,answers:questions.map(()=>[]),marked:new Set(),visited:new Set(),times:questions.map(()=>0),index:0,section:"all",duration,remaining:duration,startedAt:0,questionStartedAt:0,timer:null,phase:"instructions",modal:null,filter:"all",consentRead:false,storageWarning:""};
+  currentCbt={data,title:String(data.t?.title||title),questions,sections,storageKey:`pyq-cbt:${storageId}`,answers:questions.map(()=>[]),pending:[],marked:new Set(),visited:new Set(),times:questions.map(()=>0),index:0,section:"all",duration,remaining:duration,startedAt:0,questionStartedAt:0,timer:null,phase:"instructions",modal:null,filter:"all",consentRead:false,storageWarning:""};
   currentCbt.resumeDraft=readPyqCbtDraft(currentCbt);
   if(!window.__pyqCbtKeysBound){window.__pyqCbtKeysBound=true;document.addEventListener("keydown",event=>{if(!currentCbt||currentCbt.phase!=="running"||currentCbt.submitted)return;if(currentCbt.modal){if(event.key==="Escape"){currentCbt.modal=null;renderPyqCbtWorkspace()}return}if(event.target.matches("input,textarea,select"))return;if(event.key==="ArrowRight"){event.preventDefault();advancePyqCbt()}if(event.key==="ArrowLeft"){event.preventDefault();goPyqCbt(currentCbt.index-1)}if(event.key==="Enter"&&event.altKey){event.preventDefault();openPyqSubmit()}if(event.key==="Escape"&&$("cbtMount").querySelector(".exam-screen.fullscreen-fallback"))$("cbtMount").querySelector(".exam-screen").classList.remove("fullscreen-fallback")})}
   renderPyqInstructions();
@@ -464,7 +494,7 @@ function renderPyqInstructions(){
     :`<button class="btn green" data-cbt-action="start" ${cbt.consentRead?"":"disabled"}>Start test</button>`;
   $("cbtMount").innerHTML=`<main class="exam-screen"><header class="exam-top"><h2>▣ CBT · ${escapeHtml(cbt.title)}</h2><button class="btn ghost exam-no-print" data-cbt-action="exit">← Exit CBT</button></header>
     <section class="exam-briefing"><h3>Before you begin</h3><p>${cbt.questions.length} questions · ${escapeHtml(cbt.data.t?.marks??"—")} marks · ${cbt.duration?`${Math.ceil(cbt.duration/60)} minutes`:"No timer"} · ${cbt.sections.length} sections</p>
-      <ol><li>The timer starts after you confirm the instructions and submits automatically when it reaches zero.</li><li>Select an answer and use <b>Save &amp; Next</b>; use <b>Next</b> to skip a question.</li><li><b>Clear response</b> removes your answer. Save/mark actions flag questions for review.</li><li>Use section tabs or the question palette to navigate. Use arrow keys for previous/next and Alt+Enter to review submission.</li><li>After submission, review your score, correct answers, explanations, and print a Letter-size PDF report.</li></ol>
+      <ol><li>The timer starts after you confirm the instructions and submits automatically when it reaches zero.</li><li>Select an answer and use <b>Save &amp; Next</b> (or <b>Save &amp; mark</b>) to record it; moving via <b>Next</b> or the palette without saving leaves it unanswered.</li><li><b>Clear response</b> removes your answer. Save/mark actions flag questions for review.</li><li>Use section tabs or the question palette to navigate. Use arrow keys for previous/next and Alt+Enter to review submission.</li><li>After submission, review your score, correct answers, explanations, and print a Letter-size PDF report.</li></ol>
       ${cbt.resumeDraft?'<p class="exam-muted">A saved attempt is available. The exam timer continues while you are away; choose Resume or start fresh.</p>':""}${cbt.storageWarning?`<p class="exam-muted">${escapeHtml(cbt.storageWarning)}</p>`:""}
       <label class="exam-consent"><input id="pyqCbtConsent" type="checkbox" ${cbt.consentRead?"checked":""}><span>I have read and understood the instructions. I’m ready to begin this test.</span></label>
       <div class="exam-actions"><button class="btn ghost" data-cbt-action="exit">Back to tests</button>${startControls}</div>
@@ -477,7 +507,7 @@ function startPyqCbt(resumeSaved=false){
   const cbt=currentCbt,draft=resumeSaved?cbt.resumeDraft:null;
   if(draft){cbt.answers=draft.answers;cbt.marked=new Set(draft.marked||[]);cbt.visited=new Set(draft.visited||[]);cbt.times=draft.times;cbt.index=draft.index;cbt.section=draft.section||"all";cbt.startedAt=draft.startedAt;cbt.remaining=cbt.duration?Math.max(0,cbt.duration-Math.floor((Date.now()-cbt.startedAt)/1000)):0;cbt.resumeDraft=null}
   else{clearPyqCbtDraft();cbt.startedAt=Date.now();cbt.remaining=cbt.duration}
-  cbt.phase="running";cbt.questionStartedAt=Date.now();cbt.visited.add(cbt.index);
+  cbt.phase="running";cbt.pending=[...(cbt.answers[cbt.index]||[])];cbt.questionStartedAt=Date.now();cbt.visited.add(cbt.index);
   renderPyqCbtWorkspace();if(cbt.duration){if(cbt.remaining===0)submitPyqCbt(true);else cbt.timer=setInterval(updatePyqTimer,1000)}
   savePyqCbtDraft();
 }
@@ -494,7 +524,7 @@ function pyqCbtStatus(index){const cbt=currentCbt,hasAnswer=cbt.answers[index].l
 function renderPyqCbtWorkspace(){
   const cbt=currentCbt;if(!cbt||cbt.submitted)return;
   cbt.visited.add(cbt.index);
-  const question=cbt.questions[cbt.index],section=pyqSection(question,cbt.index),selected=cbt.answers[cbt.index],key=answer(question,options(question));
+  const question=cbt.questions[cbt.index],section=pyqSection(question,cbt.index),saved=cbt.answers[cbt.index],selected=Array.isArray(cbt.pending)?cbt.pending:saved,key=answer(question,options(question));
   const visible=cbt.section==="all"?cbt.questions.map((_,index)=>index):cbt.questions.map((item,index)=>pyqSection(item,index)===cbt.section?index:-1).filter(index=>index>=0);
   const optionsHtml=options(question).map(choice=>`<button class="exam-option ${selected.includes(choice.index)?"selected":""}" type="button" data-pyq-choice="${choice.index}" aria-pressed="${selected.includes(choice.index)}"><b>${letter(choice.index)}</b><span>${choice.html}</span></button>`).join("");
   const answered=cbt.answers.filter(value=>value.length).length,sections=["all",...cbt.sections];
@@ -508,7 +538,7 @@ function renderPyqCbtWorkspace(){
       <div class="exam-question-head">QUESTION ${String(cbt.index+1).padStart(2,"0")} · ${escapeHtml(section)} · +${Number(question.positive_marks)||0} / −${Number(question.negative_marks)||0}${cbt.marked.has(cbt.index)?" · ★ MARKED FOR REVIEW":""}</div>
       ${has(clean(question.directive))?`<div class="exam-question-body">${clean(question.directive)}</div>`:""}<div class="exam-question-body">${clean(question.question)}${[1,2,3].map(i=>question[`image_link_${i}`]).filter(Boolean).map(url=>`<img src="${escapeHtml(imageProxy(url))}">`).join("")}</div>
       <div class="exam-option-list">${optionsHtml||'<p class="exam-muted">No answer choices were supplied.</p>'}</div><p class="exam-muted" style="padding:0 14px 10px" role="status">${escapeHtml(cbt.storageWarning||cbt.message||"")}</p>
-      <div class="exam-controls"><button class="btn ghost" data-cbt-action="previous" ${cbt.index===0?"disabled":""}>← Previous</button><button class="btn" data-cbt-action="clear" ${selected.length?"":"disabled"}>Clear response</button><button class="btn review" data-cbt-action="save-review">${cbt.marked.has(cbt.index)?"Unmark":"Save & mark"} for review</button><button class="btn review" data-cbt-action="mark-next">Mark for review &amp; Next</button><button class="btn primary" data-cbt-action="save-next">Save &amp; Next</button><button class="btn ghost" data-cbt-action="next" ${cbt.index===cbt.questions.length-1?"disabled":""}>Next →</button></div>
+      <div class="exam-controls"><button class="btn ghost" data-cbt-action="previous" ${cbt.index===0?"disabled":""}>← Previous</button><button class="btn" data-cbt-action="clear" ${selected.length||saved.length?"":"disabled"}>Clear response</button><button class="btn review" data-cbt-action="save-review">${cbt.marked.has(cbt.index)?"Unmark":"Save & mark"} for review</button><button class="btn review" data-cbt-action="mark-next">Mark for review &amp; Next</button><button class="btn primary" data-cbt-action="save-next">Save &amp; Next</button><button class="btn ghost" data-cbt-action="next" ${cbt.index===cbt.questions.length-1?"disabled":""}>Next →</button></div>
     </section><aside class="exam-palette"><div class="exam-palette-head">QUESTION PALETTE <small> · ${answered}/${cbt.questions.length} ANSWERED · ${cbt.marked.size} REVIEW</small>
       <div class="exam-palette-legend"><span><i class="answered"></i>Answered</span><span><i class="blank"></i>Not answered</span><span><i class="review"></i>Review</span><span><i class="both"></i>Answered + review</span><span><i></i>Not visited</span></div></div>
       <div class="exam-palette-grid">${grid}</div><div class="exam-palette-foot">${answered} answered · ${cbt.questions.length-answered} unanswered<button class="btn green" style="width:100%;margin-top:8px" data-cbt-action="submit">Review &amp; submit</button></div>
@@ -529,25 +559,23 @@ function handlePyqCbtClick(event){
   if(action==="confirm-exit"){if(cbt.timer)clearInterval(cbt.timer);clearPyqCbtDraft();currentCbt=null;show("catalogView");syncPyqRoute(currentFolderRoute());return}
   if(action==="confirm-submit"){submitPyqCbt(false);return}
   const option=event.target.closest("[data-pyq-choice]");
-  if(option){const choice=Number(option.dataset.pyqChoice),correct=answer(cbt.questions[cbt.index],options(cbt.questions[cbt.index])).indexes,selected=cbt.answers[cbt.index];cbt.answers[cbt.index]=correct.length>1?(selected.includes(choice)?selected.filter(value=>value!==choice):[...selected,choice]):[choice];cbt.message="";savePyqCbtDraft();renderPyqCbtWorkspace();return}
+  if(option){const choice=Number(option.dataset.pyqChoice),correct=answer(cbt.questions[cbt.index],options(cbt.questions[cbt.index])).indexes,selected=Array.isArray(cbt.pending)?cbt.pending:cbt.answers[cbt.index];cbt.pending=correct.length>1?(selected.includes(choice)?selected.filter(value=>value!==choice):[...selected,choice]):[choice];cbt.message=JSON.stringify(cbt.pending)!==JSON.stringify(cbt.answers[cbt.index])?"Option selected — tap Save & Next to record it (navigating via Next/Palette leaves it unanswered).":"";renderPyqCbtWorkspace();return}
   const goto=event.target.closest("[data-pyq-goto]");if(goto){goPyqCbt(Number(goto.dataset.pyqGoto));return}
   const section=event.target.closest("[data-pyq-section]");if(section){cbt.section=section.dataset.pyqSection;const first=cbt.section==="all"?cbt.index:cbt.questions.findIndex((q,index)=>pyqSection(q,index)===cbt.section);if(first>=0)goPyqCbt(first);else renderPyqCbtWorkspace();return}
   if(action==="previous"){goPyqCbt(cbt.index-1);return}
   if(action==="next"){advancePyqCbt();return}
-  if(action==="clear"){cbt.answers[cbt.index]=[];cbt.message="Response cleared.";savePyqCbtDraft();renderPyqCbtWorkspace();return}
-  if(action==="save-review"){if(!cbt.answers[cbt.index].length){cbt.message="Select an answer before saving this question for review.";renderPyqCbtWorkspace();return}cbt.marked.has(cbt.index)?cbt.marked.delete(cbt.index):cbt.marked.add(cbt.index);cbt.message="Response saved.";savePyqCbtDraft();renderPyqCbtWorkspace();return}
+  if(action==="clear"){cbt.pending=[];cbt.answers[cbt.index]=[];cbt.message="Response cleared.";savePyqCbtDraft();renderPyqCbtWorkspace();return}
+  if(action==="save-review"){const pick=Array.isArray(cbt.pending)?cbt.pending:cbt.answers[cbt.index];if(!pick.length){cbt.message="Select an answer before saving this question for review.";renderPyqCbtWorkspace();return}cbt.answers[cbt.index]=[...pick];cbt.pending=[...pick];cbt.marked.has(cbt.index)?cbt.marked.delete(cbt.index):cbt.marked.add(cbt.index);cbt.message=cbt.marked.has(cbt.index)?"Answer saved and marked for review.":"Review mark removed.";savePyqCbtDraft();renderPyqCbtWorkspace();return}
   if(action==="mark-next"){cbt.marked.add(cbt.index);savePyqCbtDraft();movePyqNext();return}
-  if(action==="save-next"){if(!cbt.answers[cbt.index].length){cbt.message="Choose an answer first, or use Next to skip.";renderPyqCbtWorkspace();return}movePyqNext()}
+  if(action==="save-next"){const pick=Array.isArray(cbt.pending)?cbt.pending:cbt.answers[cbt.index];if(!pick.length){cbt.message="Choose an answer first, or use Next to skip.";renderPyqCbtWorkspace();return}cbt.answers[cbt.index]=[...pick];cbt.pending=[...pick];cbt.message="";savePyqCbtDraft();movePyqNext()}
 }
 function movePyqNext(){if(currentCbt.index>=currentCbt.questions.length-1){openPyqSubmit();return}goPyqCbt(currentCbt.index+1)}
 function advancePyqCbt(){if(currentCbt.index<currentCbt.questions.length-1)goPyqCbt(currentCbt.index+1)}
 function capturePyqCbtAnswer(){
-  const cbt=currentCbt;if(!cbt)return;
-  const choices=[...$("cbtMount").querySelectorAll(".exam-option.selected")].map(option=>Number(option.dataset.pyqChoice));
-  if(choices.length)cbt.answers[cbt.index]=choices;
+  // Selection is only persisted when Save & Next or Save & mark is pressed.
 }
-function goPyqCbt(index){const cbt=currentCbt;if(!cbt||index<0||index>=cbt.questions.length)return;capturePyqCbtAnswer();accountPyqCbtTime();cbt.index=index;cbt.visited.add(index);cbt.message="";savePyqCbtDraft();renderPyqCbtWorkspace()}
-function openPyqSubmit(){if(!currentCbt||currentCbt.submitted)return;capturePyqCbtAnswer();savePyqCbtDraft();currentCbt.modal="submit";renderPyqCbtWorkspace()}
+function goPyqCbt(index){const cbt=currentCbt;if(!cbt||index<0||index>=cbt.questions.length)return;accountPyqCbtTime();cbt.index=index;cbt.pending=[...(cbt.answers[index]||[])];cbt.visited.add(index);cbt.message="";savePyqCbtDraft();renderPyqCbtWorkspace()}
+function openPyqSubmit(){if(!currentCbt||currentCbt.submitted)return;savePyqCbtDraft();currentCbt.modal="submit";renderPyqCbtWorkspace()}
 function pyqCbtCorrect(question,selected){const expected=answer(question,options(question)).indexes;return expected.length===selected.length&&expected.every(value=>selected.includes(value))}
 function pyqCbtResult(){
   const cbt=currentCbt;let correct=0,wrong=0,blank=0,score=0,maximum=0;
@@ -582,14 +610,47 @@ function renderPyqCbtResults(){
     <section class="exam-results"><h3>Performance analysis</h3><p>${cbt.questions.length} questions · Time used ${pyqFormatTime(result.elapsed)} · Marked for review ${cbt.marked.size}</p>
       <div class="exam-result-metrics"><div><b>${result.score}</b>Score / ${result.maximum}</div><div><b>${result.correct}</b>Correct</div><div><b>${result.wrong}</b>Incorrect</div><div><b>${result.blank}</b>Unanswered</div><div><b>${result.accuracy}%</b>Accuracy</div></div>
       <div class="exam-analysis"><section><h4>BY SECTION</h4>${pyqCbtPerformance()}</section></div>
-      <div class="exam-actions exam-no-print"><label>Question analysis <select id="pyqReviewFilter"><option value="all">All questions</option><option value="wrong" ${cbt.filter==="wrong"?"selected":""}>Incorrect only</option><option value="blank" ${cbt.filter==="blank"?"selected":""}>Unanswered only</option><option value="correct" ${cbt.filter==="correct"?"selected":""}>Correct only</option><option value="marked" ${cbt.filter==="marked"?"selected":""}>Marked for review</option></select></label></div>
+      <div class="exam-actions exam-no-print"><button class="btn exam-review-pdf-btn" type="button" data-cbt-action="open-review-pdf" aria-label="Export Question Analysis as PDF" title="Open PDF dialog with all options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/><path d="M17 11h.01"/></svg><span>PDF</span></button><label>Question analysis <select id="pyqReviewFilter"><option value="all">All questions</option><option value="wrong" ${cbt.filter==="wrong"?"selected":""}>Incorrect only</option><option value="blank" ${cbt.filter==="blank"?"selected":""}>Unanswered only</option><option value="correct" ${cbt.filter==="correct"?"selected":""}>Correct only</option><option value="marked" ${cbt.filter==="marked"?"selected":""}>Marked for review</option></select></label></div>
       <section id="pyqCbtReview">${cards||'<p class="exam-muted">No questions match this filter.</p>'}</section>
     </section></main>`;
-  const mount=$("cbtMount");mount.onchange=event=>{if(event.target.id==="pyqReviewFilter"){cbt.filter=event.target.value;renderPyqCbtResults()}};mount.onclick=async event=>{const action=event.target.closest("[data-cbt-action]")?.dataset.cbtAction;if(action==="print"){if(document.fonts?.ready)await document.fonts.ready;window.print()}if(action==="back"){currentCbt=null;show("catalogView");syncPyqRoute(currentFolderRoute())}};
+  const mount=$("cbtMount");mount.onchange=event=>{if(event.target.id==="pyqReviewFilter"){cbt.filter=event.target.value;renderPyqCbtResults()}};mount.onclick=async event=>{const action=event.target.closest("[data-cbt-action]")?.dataset.cbtAction;if(action==="open-review-pdf"){openPyqReviewPdfModal();return}if(action==="print"){if(document.fonts?.ready)await document.fonts.ready;window.print()}if(action==="back"){currentCbt=null;show("catalogView");syncPyqRoute(currentFolderRoute())}};
+}
+function openPyqReviewPdfModal(){
+  const cbt=currentCbt;if(!cbt||!cbt.submitted)return;
+  let scopeFilter=cbt.filter||"all";
+  const settings={paper:"letter",order:"end",showExp:true,showImages:true,showMeta:true,premiumRetro:true,showMyPicks:true};
+  const buildScoped=()=>{
+    const qs=cbt.questions.map((question,index)=>{
+      const selected=cbt.answers[index]||[],status=!selected.length?"blank":pyqCbtCorrect(question,selected)?"correct":"wrong";
+      const label=!selected.length?"UNANSWERED":status==="correct"?"CORRECT":"INCORRECT";
+      return{question,index,selected,status,label,marked:cbt.marked.has(index)};
+    }).filter(e=>scopeFilter==="all"||(scopeFilter==="marked"?e.marked:e.status===scopeFilter)).map(e=>({...e.question,__pdfNum:e.index+1,__cbtPick:{selected:e.selected,status:e.label,marked:e.marked}}));
+    const filterName={all:"All Questions",wrong:"Incorrect Only",blank:"Unanswered Only",correct:"Correct Only",marked:"Marked for Review"}[scopeFilter]||"All Questions";
+    const totalMarks=qs.reduce((s,q)=>s+(Number(q.positive_marks)||0),0);
+    return{qs,data:{t:{title:`${cbt.title} — ${filterName}`,marks:totalMarks},qs,secs:cbt.data?.secs||[]},filterName};
+  };
+  const overlay=document.createElement("div");overlay.className="modal-overlay";
+  overlay.innerHTML=`<div class="cbt-pdf-modal" role="dialog" aria-modal="true"><div class="modal-head"><div><h2>🖨 PDF Export · Question Analysis</h2><div class="sub" id="pyqPdfSub"></div></div><button class="close-btn" type="button" id="pyqPdfClose">✕</button></div><div class="pdf-bar"><select class="preview-select" id="pyqPdfScope"><option value="all">All questions</option><option value="wrong">Incorrect only</option><option value="blank">Unanswered only</option><option value="correct">Correct only</option><option value="marked">Marked for review</option></select><select class="preview-select" id="pyqPdfPaper"><option value="letter">US Letter (Edge-to-Edge)</option><option value="a4">A4 Paper</option></select><label class="preview-toggle"><input id="pyqPdfExp" type="checkbox" checked>EXP</label><label class="preview-toggle"><input id="pyqPdfEnd" type="checkbox" checked>ANS END</label><label class="preview-toggle"><input id="pyqPdfRetro" type="checkbox" checked>RETRO</label><label class="preview-toggle"><input id="pyqPdfImg" type="checkbox" checked>IMG</label><label class="preview-toggle"><input id="pyqPdfMeta" type="checkbox" checked>META</label><label class="preview-toggle"><input id="pyqPdfPicks" type="checkbox" checked>MY PICKS</label><button class="btn" type="button" id="pyqPdfDl">⬇ HTML</button><button class="btn green" type="button" id="pyqPdfPrint">🖨 Print / Save PDF</button></div><iframe id="pyqPdfFrame" title="PYQ Analysis PDF Preview"></iframe></div>`;
+  document.body.appendChild(overlay);
+  const frame=overlay.querySelector("#pyqPdfFrame"),scopeSel=overlay.querySelector("#pyqPdfScope"),paperSel=overlay.querySelector("#pyqPdfPaper"),expChk=overlay.querySelector("#pyqPdfExp"),endChk=overlay.querySelector("#pyqPdfEnd"),retroChk=overlay.querySelector("#pyqPdfRetro"),imgChk=overlay.querySelector("#pyqPdfImg"),metaChk=overlay.querySelector("#pyqPdfMeta"),picksChk=overlay.querySelector("#pyqPdfPicks"),sub=overlay.querySelector("#pyqPdfSub"),dl=overlay.querySelector("#pyqPdfDl"),pr=overlay.querySelector("#pyqPdfPrint");
+  scopeSel.value=scopeFilter;let lastHtml="";
+  const refresh=()=>{
+    scopeFilter=scopeSel.value;settings.paper=paperSel.value;settings.showExp=expChk.checked;settings.order=endChk.checked?"end":"inline";settings.premiumRetro=retroChk.checked;settings.showImages=imgChk.checked;settings.showMeta=metaChk.checked;settings.showMyPicks=picksChk.checked;
+    const{qs,data}=buildScoped();
+    sub.textContent=`${qs.length} of ${cbt.questions.length} questions · ${settings.paper.toUpperCase()} · Options 1,2,3,4 · ${settings.order==="end"?"Answers at End":"Answers Inline"}`;
+    dl.disabled=pr.disabled=!qs.length;
+    lastHtml=qs.length?makePaper(data,settings.order==="end"?"1":"3",false,settings):`<!doctype html><html><body style="margin:0;padding:40px;font-family:'Space Mono',monospace;background:#f5ebd7;color:#1e1a17;text-align:center">No questions match this filter.</body></html>`;
+    frame.srcdoc=lastHtml;
+  };
+  [scopeSel,paperSel,expChk,endChk,retroChk,imgChk,metaChk,picksChk].forEach(el=>el.onchange=refresh);
+  overlay.querySelector("#pyqPdfClose").onclick=()=>overlay.remove();
+  overlay.onclick=e=>{if(e.target===overlay)overlay.remove()};
+  dl.onclick=()=>{if(!lastHtml)return;const b=new Blob([lastHtml],{type:"text/html"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`${String(cbt.title||"pyq-analysis").replace(/[^\w-]+/g,"_")}.html`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
+  pr.onclick=async()=>{if(frame.contentDocument?.fonts?.ready)await frame.contentDocument.fonts.ready;frame.contentWindow.focus();frame.contentWindow.print()};
+  refresh();
 }
 function submitPyqCbt(expired){
   const cbt=currentCbt;if(!cbt||cbt.submitted)return;
-  capturePyqCbtAnswer();
   accountPyqCbtTime();cbt.submitted=true;cbt.expired=expired;cbt.phase="done";if(cbt.timer)clearInterval(cbt.timer);clearPyqCbtDraft();renderPyqCbtResults();
 }
 $("search").addEventListener("input",renderList);

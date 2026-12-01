@@ -22,9 +22,13 @@
   #__db button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
   #__db button.g{background:#e0b24a;color:#1a1613}#__db button.p{background:#1f6f3a;color:#fff}#__db button.r{background:#b3261e;color:#fff}#__db button.b{background:#1f4e8c;color:#fff}
   #__db button:disabled{opacity:.45;cursor:not-allowed}
-  #__db .tabs{display:flex;gap:0;padding:0 14px;background:#141a2b;border-bottom:2px solid #e0b24a;flex-wrap:wrap}
+  #__db .tabs{display:flex;gap:0;padding:0 14px;background:#141a2b;border-bottom:2px solid #e0b24a;flex-wrap:wrap;align-items:center}
   #__db .tabs button{border-bottom:none;margin-bottom:-2px;background:#0a0d16;color:#9aa6c8}
   #__db .tabs button.on{background:#e0b24a;color:#1a1613;border-color:#1a1613}
+  #__db .tabs button.tab-max{margin-left:auto;margin-bottom:0;border:2px solid #e0b24a;background:#26304d;color:#e0b24a;padding:5px 8px;display:inline-flex;align-items:center;justify-content:center;box-shadow:2px 2px 0 #000}
+  #__db .tabs button.tab-max.on{background:#e0b24a;color:#1a1613}
+  #__db .tabs button.tab-max svg{width:15px;height:15px;display:block}
+  #__db.maximized .hd{display:none}
   #__db .view{display:none;flex:1;flex-direction:column;min-height:0}
   #__db .view.on{display:flex}
   #__db .st{padding:8px 14px;background:#0f1422;border-bottom:2px solid #26304d;color:#c9d3ef;white-space:pre-wrap;font-size:12px}
@@ -154,6 +158,9 @@
   <div class="tabs" id="mainTabs">
     <button id="tab-dump" class="on">📦 OFFLINE JSON</button>
     <button id="tab-bank">🎓 LIVE QUESTION BANK</button>
+    <button id="maxScreenBtn" class="tab-max" type="button" title="Maximize screen" aria-label="Maximize screen" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>
+    </button>
   </div>
 
   <!-- LOGIN VIEW (like PYQ Studio, standalone for NeetPrep) -->
@@ -257,6 +264,40 @@
   const st = t => { $('#st').textContent = t; };
   const pdfm = document.getElementById('__pdfm');
   $('#pdfcls').onclick = () => pdfm.classList.remove('on');
+
+  // ---------- MAXIMIZE / RESTORE SCREEN ----------
+  let isMaximized = false;
+  const EXPAND_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>';
+  const RESTORE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/></svg>';
+  const syncMaxUi = (next) => {
+    isMaximized = Boolean(next);
+    root.classList.toggle('maximized', isMaximized);
+    const btn = $('#maxScreenBtn');
+    if (!btn) return;
+    btn.classList.toggle('on', isMaximized);
+    btn.setAttribute('aria-pressed', String(isMaximized));
+    btn.title = isMaximized ? 'Restore screen' : 'Maximize screen';
+    btn.setAttribute('aria-label', btn.title);
+    btn.innerHTML = isMaximized ? RESTORE_SVG : EXPAND_SVG;
+  };
+  const setMaximized = async (next) => {
+    syncMaxUi(next);
+    if (window.parent && window.parent !== window) {
+      try { window.parent.postMessage({ type: 'NEETPREP_SET_MAXIMIZED', maximized: isMaximized }, location.origin); } catch {}
+    } else {
+      try {
+        if (isMaximized && !document.fullscreenElement) await document.documentElement.requestFullscreen?.();
+        else if (!isMaximized && document.fullscreenElement) await document.exitFullscreen?.();
+      } catch {}
+    }
+  };
+  $('#maxScreenBtn').onclick = () => setMaximized(!isMaximized);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isMaximized && !document.fullscreenElement) setMaximized(false);
+  });
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && window.parent === window && isMaximized) syncMaxUi(false);
+  });
 
   // ---------- LOGIN HEADERS & CAPTURE (like PYQ Studio) ----------
   const getHeaders = () => {
@@ -387,6 +428,8 @@
       applyCapturedHeaders(event.data.headers, 'Auto-captured & saved ✔');
     } else if (event.origin === location.origin && event.data?.type === 'NEETPREP_REFRESH_AUTH') {
       init();
+    } else if (event.origin === location.origin && event.data?.type === 'NEETPREP_MAXIMIZE_SYNC') {
+      syncMaxUi(Boolean(event.data.maximized));
     }
   });
 

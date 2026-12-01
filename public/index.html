@@ -195,6 +195,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 #pyqFrame{width:100%;height:100%;border:0;background:#f5ebd7}
 #neetprepPanel{display:none;height:calc(100vh - 70px);min-height:500px}
 #neetprepPanel.active{display:block}
+#neetprepPanel.maximized{position:fixed;inset:0;width:100vw;height:100dvh!important;z-index:1600}
 #neetprepFrame{width:100%;height:100%;border:0;background:#0a0d16}
 .wrap:has(.pdf-preview){max-width:none;padding-top:16px}
 .pdf-preview{max-width:100%;padding:0}
@@ -444,7 +445,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 </div>
 <div class="wrap" id="app"><div class="loading"><div class="spinner"></div>Loading catalog…</div></div>
 <div id="pyqPanel"><iframe id="pyqFrame" title="PYQ Paper Studio" src="/pyq.html"></iframe></div>
-<div id="neetprepPanel"><iframe id="neetprepFrame" title="NeetPrep Offline Dumper &amp; Live Question Bank" src="/neetprep.html"></iframe></div>
+<div id="neetprepPanel"><iframe id="neetprepFrame" title="NeetPrep Offline Dumper &amp; Live Question Bank" src="/neetprep.html" allow="fullscreen" allowfullscreen></iframe></div>
 
 <script>
 const state={catalog:[],tab:"full",subject:null,test:null,cbt:null,filter:"all",search:"",module:"abhyas",pdfSettings:{paper:"letter",theme:"retro",fontSize:"medium",showExp:true,showImages:true,showMeta:true,showCode:true,watermark:false,pageNumbers:true,marginNotes:false,order:"end"}};
@@ -2230,6 +2231,24 @@ window.addEventListener("message",event=>{
     }else if(parseNeetprepHeaders(data.headers)){
       saveCredential("neetprep",data.headers);
       renderVaultView();
+    }
+  }else if(event.origin===location.origin&&data.type==="NEETPREP_SET_MAXIMIZED"){
+    const panel=$("#neetprepPanel");
+    const want=Boolean(data.maximized);
+    panel?.classList.toggle("maximized",want);
+    try{
+      if(want&&!document.fullscreenElement)panel?.requestFullscreen?.().catch(()=>{});
+      else if(!want&&document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});
+    }catch{}
+  }
+});
+
+document.addEventListener("fullscreenchange",()=>{
+  if(!document.fullscreenElement){
+    const panel=$("#neetprepPanel");
+    if(panel?.classList.contains("maximized")){
+      panel.classList.remove("maximized");
+      try{$("#neetprepFrame")?.contentWindow?.postMessage({type:"NEETPREP_MAXIMIZE_SYNC",maximized:false},location.origin);}catch{}
     }
   }
 });

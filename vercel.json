@@ -7,15 +7,9 @@
     }
   },
   "rewrites": [
-    { "source": "/api/status", "destination": "/api/status" },
-    { "source": "/api/test", "destination": "/api/test" },
-    { "source": "/api/catalog", "destination": "/api/catalog" },
-    { "source": "/api/img", "destination": "/api/img" },
-    { "source": "/api/pyq", "destination": "/api/pyq" },
-    { "source": "/api/neetprep", "destination": "/api/neetprep" },
-    { "source": "/pyq.html", "destination": "/public/pyq.html" },
-    { "source": "/neetprep.html", "destination": "/public/neetprep.html" },
-    { "source": "/index.html", "destination": "/public/index.html" },
-    { "source": "/(.*)", "destination": "/public/index.html" }
+    {
+      "source": "/((?!api/|pyq\\.html$|neetprep\\.html$|index\\.html$).*)",
+      "destination": "/index.html"
+    }
   ]
 }

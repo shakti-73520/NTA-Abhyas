@@ -1228,15 +1228,16 @@
     });
   };
 
-  const visible = () => {
+  const getClientPred = () => {
     const ncert = $('#f-ncert').checked;
     const search = $('#f-search').value.toLowerCase().trim();
-    return BANK.list.filter(q =>
+    return q =>
       (!SEL.subtop.size || (q.subTopics || []).some(s => SEL.subtop.has(s.name))) &&
       (!SEL.year.size || SEL.year.has(String(q.year))) &&
       (!ncert || q.ncert) &&
-      (!search || (q.title || '').toLowerCase().includes(search) || (q.explanationText || '').toLowerCase().includes(search)));
+      (!search || (q.title || '').toLowerCase().includes(search) || (q.explanationText || '').toLowerCase().includes(search));
   };
+  const visible = () => BANK.list.filter(getClientPred());
 
   const getScope = () => {
     if (SEL.ch.size) return TAX.allChapters.filter(c => SEL.ch.has(c.cid));
@@ -1326,32 +1327,41 @@
     return [];
   };
 
-  const bankFetchRandomBatch = async () => {
+  const bankFetchRandomBatch = async (batchTarget = PAGE_SZ) => {
+    const want = Math.max(1, batchTarget);
+    const matches = getClientPred();
     const batchSeen = new Set(BANK.seenIds);
     const newPool = [], wrongPool = [], correctPool = [];
-    const targetNewQuota = Math.floor(PAGE_SZ * 0.85);
-    const targetWrongQuota = Math.round(PAGE_SZ * 0.13);
-    const targetCorrectQuota = Math.max(1, PAGE_SZ - targetNewQuota - targetWrongQuota);
+    const targetNewQuota = Math.round(want * 0.85);
+    const targetWrongQuota = Math.round(want * 0.13);
+    const targetCorrectQuota = Math.max(want >= 25 ? 1 : 0, want - targetNewQuota - targetWrongQuota);
 
     const pushCand = (q) => {
       if (batchSeen.has(q.id)) return false;
       batchSeen.add(q.id);
+      if (!matches(q)) return false;
       const st = getSolveState(q.id);
       if (st === 'wrong') wrongPool.push(q);
       else if (st === 'correct') correctPool.push(q);
       else newPool.push(q);
       return true;
     };
-    while (BANK.reserve.length) pushCand(BANK.reserve.pop());
+    const leftoverReserve = [];
+    while (BANK.reserve.length) {
+      const q = BANK.reserve.pop();
+      if (!pushCand(q) && !BANK.seenIds.has(q.id)) leftoverReserve.push(q);
+    }
 
-    for (let round = 0; round < 8; round++) {
+    const maxRounds = Math.max(10, Math.ceil(want / 12) + 6);
+    for (let round = 0; round < maxRounds; round++) {
       const totalCand = newPool.length + wrongPool.length + correctPool.length;
-      if (newPool.length >= targetNewQuota && totalCand >= PAGE_SZ) break;
+      if (newPool.length >= targetNewQuota && totalCand >= want) break;
       const avail = BANK.tasks.filter(t => !t.done && t.totalCount !== 0);
       if (!avail.length) break;
       const pickN = Math.min(avail.length, 5);
       const picked = shuffleArr([...avail]).slice(0, pickN);
-      const perTask = Math.max(12, Math.ceil((PAGE_SZ * 1.4) / picked.length));
+      const remainingNeed = Math.max(12, want - totalCand);
+      const perTask = Math.min(50, Math.max(12, Math.ceil((remainingNeed * 1.4) / picked.length)));
 
       await Promise.all(picked.map(async t => {
         if (t.totalCount === null) {
@@ -1388,7 +1398,7 @@
     const pickedWrong = wrongPool.splice(0, targetWrongQuota);
     const pickedCorrect = correctPool.splice(0, targetCorrectQuota);
 
-    let need = PAGE_SZ - (pickedNew.length + pickedWrong.length + pickedCorrect.length);
+    let need = want - (pickedNew.length + pickedWrong.length + pickedCorrect.length);
     if (need > 0 && newPool.length) {
       const extra = newPool.splice(0, need);
       pickedNew.push(...extra);
@@ -1404,13 +1414,13 @@
       pickedCorrect.push(...extra);
     }
 
-    BANK.reserve = [...newPool, ...wrongPool, ...correctPool];
+    BANK.reserve = [...leftoverReserve, ...newPool, ...wrongPool, ...correctPool];
     const finalBatch = [...pickedNew, ...pickedWrong, ...pickedCorrect];
     finalBatch.forEach(q => BANK.seenIds.add(q.id));
     return finalBatch;
   };
 
-  const bankReload = (random = false) => {
+  const bankReload = (random = false, targetCount = PAGE_SZ) => {
     BANK.token++;
     BANK.randomMode = Boolean(random) && totalTickedCount() > 1;
     BANK.scope = getScope();
@@ -1423,11 +1433,12 @@
     updateRandomBtn();
     renderList();
     bankCount(BANK.token);
-    bankMore();
+    bankMore(targetCount);
   };
 
   const bankRandomize = () => {
     if (totalTickedCount() <= 1) return;
+    const keepCount = Math.max(PAGE_SZ, visible().length);
     BANK.token++;
     BANK.randomMode = true;
     BANK.list = [];
@@ -1442,28 +1453,35 @@
     updateRandomBtn();
     renderList();
     if (!BANK.counting && BANK.counted < BANK.tasks.length) bankCount(BANK.token);
-    bankMore();
+    bankMore(keepCount);
   };
 
-  const bankMore = async () => {
+  const bankMore = async (addTarget = PAGE_SZ) => {
     if (BANK.loading || BANK.done) return;
     const my = BANK.token;
-    BANK.loading = true; BANK.err = '';
-    renderList();
     const startVis = visible().length;
+    const goalVis = startVis + Math.max(1, addTarget);
+    BANK.loading = true; BANK.err = '';
+    BANK.loadProgress = { added: 0, want: Math.max(1, addTarget) };
+    renderList();
     let loops = 0;
+    let emptyStreak = 0;
     try {
-      while (!BANK.done && loops < 6 && visible().length - startVis < PAGE_SZ) {
-        const items = BANK.randomMode ? await bankFetchRandomBatch() : await bankFetchSerialPage();
+      while (!BANK.done && loops < 80 && visible().length < goalVis) {
+        const stillNeed = Math.max(1, goalVis - visible().length);
+        const items = BANK.randomMode ? await bankFetchRandomBatch(stillNeed) : await bankFetchSerialPage();
         if (my !== BANK.token) return;
+        if (items.length) emptyStreak = 0;
+        else emptyStreak++;
         BANK.list.push(...items);
         if (BANK.randomMode) {
           const rank = (q) => { const s = getSolveState(q.id); return s === 'new' ? 0 : s === 'wrong' ? 1 : 2; };
           BANK.list.sort((a, b) => rank(a) - rank(b));
-          BANK.done = (!BANK.tasks.some(t => !t.done && t.totalCount !== 0) && !BANK.reserve.length) || !items.length;
+          BANK.done = (!BANK.tasks.some(t => !t.done && t.totalCount !== 0) && !BANK.reserve.length) || emptyStreak >= 4;
         } else {
           BANK.done = BANK.si >= BANK.tasks.length;
         }
+        BANK.loadProgress = { added: Math.max(0, visible().length - startVis), want: Math.max(1, addTarget) };
         loops++;
         renderList();
       }
@@ -1473,6 +1491,7 @@
     }
     if (my !== BANK.token) return;
     BANK.loading = false;
+    BANK.loadProgress = null;
     renderList();
   };
 
@@ -1518,7 +1537,7 @@
     const clientFiltered = !!(SEL.subtop.size || SEL.year.size || $('#f-ncert').checked || $('#f-search').value.trim());
     let foot = '';
     if (BANK.err) foot = `<div class="note" style="color:#ff9aa5">✕ ${esc(BANK.err)}</div><button class="more g" data-act="retry">↻ RETRY</button>`;
-    else if (BANK.loading) foot = '<div class="note">⏳ Loading 50 questions from API…</div>';
+    else if (BANK.loading) foot = `<div class="note">⏳ Loading questions…${BANK.loadProgress ? ` (${BANK.loadProgress.added}/${BANK.loadProgress.want} in list)` : ''}</div>`;
     else if (!BANK.done) foot = `<button class="more g" data-act="more">▼ LOAD MORE 50</button>`;
     else if (!vis.length) foot = '<div class="note">No questions match these filters.</div>';
     else foot = '<div class="note">— end of results —</div>';
@@ -1565,7 +1584,8 @@
   const clientChange = () => {
     updateRandomBtn();
     renderList();
-    if (visible().length < PAGE_SZ) bankMore();
+    const curVis = visible().length;
+    if (curVis < PAGE_SZ) bankMore(PAGE_SZ - curVis);
   };
   $('#f-ncert').onchange = clientChange;
   let searchT; $('#f-search').oninput = () => { clearTimeout(searchT); searchT = setTimeout(clientChange, 250); };

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<script>MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$']]},svg:{fontCache:'global'}};</script>
+<script>MathJax={loader:{load:['[tex]/mhchem']},tex:{packages:{'[+]':['mhchem']},inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],processEscapes:true},svg:{fontCache:'global'}};</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -330,6 +330,10 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .exam-review-explanation{margin:0 0 12px;border:1px solid #1e1a17;border-left:4px solid #d9a93a;background:#fcf1cf}
 .exam-review-explanation h4{padding:5px 9px;background:#1e1a17;color:#e0b24a;font:700 14px "Pixelify Sans","Courier New",monospace}
 .exam-review-explanation>div{width:100%;max-width:100%;padding:9px 11px;font-size:13px;line-height:1.55;overflow-wrap:normal;word-break:normal}
+.np-audio-player{width:100%;max-width:420px;height:36px;margin:6px 0;display:block}
+.np-media-box{margin-top:8px;padding:8px 10px;background:#eef3fb;border-left:4px solid #1f4e8c;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.np-media-box div{margin:3px 0}
+.np-media-box a{color:#1f4e8c;word-break:break-all}
 .exam-analysis{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin:12px 0}
 .exam-analysis section{padding:9px;background:#f4eddc;border:2px solid #1e1a17}
 .exam-analysis h4{margin-bottom:6px;font:700 12px "Pixelify Sans","Courier New",monospace}
@@ -353,6 +357,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
   .qlist .qbody img,.qlist .opt img,.qlist .exp img,.exam-question-body img,.exam-option img,.exam-review-card img{max-width:100%!important;height:auto}
   .exam-review-card,.exam-review-choice,.exam-review-explanation,.qlist .q{break-inside:auto!important;page-break-inside:auto!important;overflow:visible!important}
   .exam-question-body,.exam-directive,.exam-option span,.exam-review-question,.exam-review-choice>span,.exam-review-explanation>div,.qlist .qbody,.qlist .option-content,.qlist .exp-content,.rich-table-scroll{max-height:none!important;overflow:visible!important}
+  .np-audio-player{display:none!important}
   .rich-table-scroll{width:auto}
   .rich-table-scroll table{width:100%!important;max-width:100%!important;table-layout:fixed!important}
   .rich-table-scroll td,.rich-table-scroll th,th,td,th *,td *{min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:break-word!important}
@@ -477,12 +482,13 @@ function inlineImgs(html){
   if(!html)return"";
   let h=html.replace(/(<img[^>]*?src=["'])([^"']+)(["'])/gi,(m,p,u,q)=>{
     let path=u;
-    if(!/^data:/i.test(u)){
+    if(!/^data:/i.test(u)&&!u.startsWith("/api/")){
       if(/^https?:/i.test(u))path=u;
       else if(u.startsWith("/"))path=u;
       else path="/"+u;
+      return p+"/api/img?u="+encodeURIComponent(path)+q;
     }
-    return p+"/api/img?u="+encodeURIComponent(path)+q;
+    return p+u+q;
   });
   h=h.replace(/<img([^>]*?)>/gi,(m,attrs)=>{
     let a=attrs;
@@ -783,6 +789,72 @@ function renderQuestions(){
   setTimeout(()=>{try{MathJax.typesetPromise([el]);}catch(e){}},200);
 }
 
+function bindCbtKeyboard(){
+  if(state.cbtKeyboardBound)return;
+  state.cbtKeyboardBound=true;
+  document.addEventListener("keydown",event=>{
+    if(!state.cbt||state.cbt.submitted||state.cbt.phase!=="running")return;
+    if(state.cbt.modal){if(event.key==="Escape"){state.cbt.modal=null;renderCbtWorkspace()}return}
+    if(event.target.matches("input,textarea,select"))return;
+    if(event.key==="ArrowRight"){event.preventDefault();advanceCbt()}
+    if(event.key==="ArrowLeft"){event.preventDefault();goCbtQuestion(state.cbt.index-1)}
+    if(event.key==="Enter"&&event.altKey){event.preventDefault();openCbtSubmit()}
+    if(event.key==="Escape"&&$("#examScreen")?.classList.contains("fullscreen-fallback"))exitCbtFullscreen();
+  });
+}
+
+function exitCbtScreen(){
+  const returnModule=state.cbt?.returnModule;
+  const returnUrl=state.cbt?.returnUrl;
+  state.cbt=null;
+  if(returnUrl){location.href=returnUrl;return;}
+  if(returnModule==="neetprep"){selectModule("neetprep",{syncUrl:true});return;}
+  renderCatalog();
+}
+
+function launchExternalCbt(test,merged,opts={}){
+  if(!Array.isArray(merged)||!merged.length){
+    alert("No questions available to launch in CBT mode.");
+    return;
+  }
+  const safeTest={
+    testName:String(test?.testName||"NeetPrep Custom CBT"),
+    durationMinutes:Number(test?.durationMinutes)||0,
+    maxMarks:Number(test?.maxMarks)||merged.reduce((s,q)=>s+(Number(q.pmarks)||4),0)
+  };
+  const duration=Number.isFinite(safeTest.durationMinutes)&&safeTest.durationMinutes>0?Math.round(safeTest.durationMinutes*60):0;
+  if(vaultState.overlay)closeVaultModal({loadApp:false});
+  selectModule("abhyas",{syncUrl:false});
+  state.cbt={
+    test:safeTest,
+    merged,
+    xpath:opts.xpath||`neetprep:${Date.now()}`,
+    data:null,
+    storageKey:opts.storageKey||`neetprep-cbt:${test?.id||"custom"}`,
+    returnModule:opts.returnModule||null,
+    returnUrl:opts.returnUrl||null,
+    answers:Array(merged.length).fill(null),
+    marked:new Set(),
+    visited:new Set(),
+    times:Array(merged.length).fill(0),
+    index:0,
+    section:"all",
+    duration,
+    remaining:duration,
+    startedAt:0,
+    questionStartedAt:0,
+    timer:null,
+    submitted:false,
+    reviewFilter:"all",
+    message:"",
+    storageWarning:"",
+    consentRead:false
+  };
+  state.cbt.resumeDraft=readCbtDraft(state.cbt);
+  bindCbtKeyboard();
+  renderCbtInstructions();
+}
+
 function renderCbt(xpath,data){
   const test=state.catalog.find(item=>item.xpath===xpath)||{testName:"Practice Test",durationMinutes:0,maxMarks:0};
   const merged=mergeTest(data);
@@ -791,18 +863,7 @@ function renderCbt(xpath,data){
   const duration=Number.isFinite(durationMinutes)&&durationMinutes>0?Math.round(durationMinutes*60):0;
   state.cbt={test,merged,xpath,data,storageKey:`abhyas-cbt:${xpath}`,answers:Array(merged.length).fill(null),marked:new Set(),visited:new Set(),times:Array(merged.length).fill(0),index:0,section:"all",duration,remaining:duration,startedAt:0,questionStartedAt:0,timer:null,submitted:false,reviewFilter:"all",message:"",storageWarning:"",consentRead:false};
   state.cbt.resumeDraft=readCbtDraft(state.cbt);
-  if(!state.cbtKeyboardBound){
-    state.cbtKeyboardBound=true;
-    document.addEventListener("keydown",event=>{
-      if(!state.cbt||state.cbt.submitted||state.cbt.phase!=="running")return;
-      if(state.cbt.modal){if(event.key==="Escape"){state.cbt.modal=null;renderCbtWorkspace()}return}
-      if(event.target.matches("input,textarea,select"))return;
-      if(event.key==="ArrowRight"){event.preventDefault();advanceCbt()}
-      if(event.key==="ArrowLeft"){event.preventDefault();goCbtQuestion(state.cbt.index-1)}
-      if(event.key==="Enter"&&event.altKey){event.preventDefault();openCbtSubmit()}
-      if(event.key==="Escape"&&$("#examScreen")?.classList.contains("fullscreen-fallback"))exitCbtFullscreen();
-    });
-  }
+  bindCbtKeyboard();
   renderCbtInstructions();
 }
 
@@ -864,7 +925,7 @@ function renderCbtInstructions(){
   app.onchange=event=>{if(event.target.id==="examConsent"){cbt.consentRead=event.target.checked;app.querySelectorAll('[data-exam-action="begin"],[data-exam-action="resume"],[data-exam-action="discard-draft"]').forEach(button=>button.disabled=!event.target.checked)}};
   app.onclick=event=>{
     const action=event.target.closest("[data-exam-action]")?.dataset.examAction;
-    if(action==="exit")renderCatalog();
+    if(action==="exit"){exitCbtScreen();return;}
     if(action==="begin")startCbt(false);
     if(action==="resume")startCbt(true);
     if(action==="discard-draft"){cbt.modal="discardDraft";renderCbtInstructions()}
@@ -986,10 +1047,10 @@ function handleCbtClick(event){
   const cbt=state.cbt;if(!cbt)return;
   const action=event.target.closest("[data-exam-action]")?.dataset.examAction;
   if(action==="fullscreen"){toggleCbtFullscreen();return}
-  if(action==="exit"){if(cbt.phase==="running")cbt.modal="exit";else{renderCatalog();return}renderCbtWorkspace();return}
+  if(action==="exit"){if(cbt.phase==="running")cbt.modal="exit";else{exitCbtScreen();return}renderCbtWorkspace();return}
   if(action==="submit"){openCbtSubmit();return}
   if(action==="cancel-modal"){cbt.modal=null;renderCbtWorkspace();return}
-  if(action==="confirm-exit"){if(cbt.timer)clearInterval(cbt.timer);clearCbtDraft();state.cbt=null;renderCatalog();return}
+  if(action==="confirm-exit"){if(cbt.timer)clearInterval(cbt.timer);clearCbtDraft();exitCbtScreen();return}
   if(action==="confirm-submit"){submitCbt(false);return}
   const choice=event.target.closest("[data-exam-choice]");
   if(choice){cbt.answers[cbt.index]=Number(choice.dataset.examChoice);cbt.message="";saveCbtDraft();renderCbtWorkspace();return}
@@ -1120,7 +1181,7 @@ function renderCbtResults(){
   app.onclick=async event=>{
     const action=event.target.closest("[data-exam-action]")?.dataset.examAction;
     if(action==="print"){if(document.fonts?.ready)await document.fonts.ready;window.print()}
-    if(action==="back"){state.cbt=null;renderCatalog()}
+    if(action==="back"){exitCbtScreen()}
   };
   setTimeout(()=>{try{MathJax.typesetPromise([app]);}catch(e){}},0);
 }
@@ -2288,6 +2349,8 @@ window.addEventListener("message",event=>{
       if(want&&!document.fullscreenElement)panel?.requestFullscreen?.().catch(()=>{});
       else if(!want&&document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});
     }catch{}
+  }else if(event.origin===location.origin&&data.type==="NEETPREP_LAUNCH_CBT"&&Array.isArray(data.merged)){
+    launchExternalCbt(data.test,data.merged,{returnModule:"neetprep",xpath:data.xpath,storageKey:data.storageKey});
   }
 });
 
@@ -2400,6 +2463,17 @@ async function bootApp(){
     selectModule("neetprep",{syncUrl:false});
     if(st.allReady)loadCatalog({render:false});
     return;
+  }
+  if(new URLSearchParams(search).get("externalCbt")==="1"){
+    try{
+      const saved=JSON.parse(sessionStorage.getItem("externalCbtLaunch")||"null");
+      sessionStorage.removeItem("externalCbtLaunch");
+      if(saved&&Array.isArray(saved.merged)&&saved.merged.length){
+        launchExternalCbt(saved.test,saved.merged,{returnUrl:saved.returnUrl||"/neetprep/bank",xpath:saved.xpath,storageKey:saved.storageKey});
+        if(st.allReady)loadCatalog({render:false});
+        return;
+      }
+    }catch{}
   }
   if(st.allReady){
     await applyRouteFromUrl();

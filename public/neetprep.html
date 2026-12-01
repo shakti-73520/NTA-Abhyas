@@ -147,13 +147,56 @@ window.MathJax = {
   .mx{background:#eef3fb;border-left:4px solid #1f4e8c;padding:8px 12px;margin:0 0 8px;font-size:11px}
   .mx div{margin:3px 0}
   .mx a{color:#1f4e8c;word-break:break-all}
+  .np-audio{width:100%;max-width:420px;height:36px;margin:6px 0;display:block}
   .meta{font-size:10px;color:#6b6254;margin-top:8px;padding-top:8px;border-top:1px dotted #b9b09c}
   .badges{margin-bottom:8px}
   .badges .tg{color:#1e1a17;background:#fff;border-color:#1a1613}
   #__pdfm{position:fixed;inset:0;z-index:2147483648;background:#000c;display:none;flex-direction:column;padding:10px;gap:8px}
   #__pdfm.on{display:flex}
-  #__pdfm .bar{display:flex;gap:8px;background:#141a2b;padding:10px;border:3px solid #e0b24a}
+  #__pdfm .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#141a2b;padding:10px;border:3px solid #e0b24a}
+  #__pdfm .np-pdf-sw{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;background:#27201c;color:#e0b24a;border:2px solid #e0b24a;box-shadow:3px 3px 0 #000;font:700 11px "Space Mono",monospace;cursor:pointer;text-transform:uppercase}
+  #__pdfm .np-pdf-sw input{accent-color:#e0b24a;width:15px;height:15px;margin:0;cursor:pointer}
+  #__pdfm .np-pdf-sw b{color:#fff}
+  #__pdfm .np-pdf-meta{font:11px "Space Mono",monospace;color:#aab4d4;margin-left:4px}
   #__pdfm iframe{flex:1;background:#fff;border:3px solid #e0b24a}
+  .bank-status-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding:10px 12px;background:#141a2b;border:3px solid #1a1613;border-top:4px solid #e0b24a;box-shadow:4px 4px 0 #000}
+  .bank-status-info{flex:1 1 260px;min-width:0;color:#aab4d4;font-size:12px;line-height:1.5}
+  .bank-status-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .np-retro-btn{padding:8px 12px;border:3px solid #1a1613;font:700 11px "Space Mono",monospace;text-transform:uppercase;letter-spacing:.04em;box-shadow:3px 3px 0 #000;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .np-retro-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+  .np-pdf-btn{background:#2e8b4a;color:#fff;border-color:#1a1613}
+  .np-cbt-btn{background:#27201c;color:#e0b24a;border:2px solid #e0b24a}
+  /* Pixel Retro Export & CBT Builder Dialog */
+  #__npgen{position:fixed;inset:0;z-index:2147483647;background:rgba(10,13,22,.84);display:none;place-items:center;padding:12px}
+  #__npgen.on{display:grid}
+  .npgen-box{width:min(680px,100%);max-height:92dvh;display:flex;flex-direction:column;background:#fffaf0;color:#1e1a17;border:3px solid #1a1613;border-top:7px solid #e0b24a;box-shadow:7px 7px 0 #000}
+  .npgen-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#27201c;color:#fff;border-bottom:3px solid #1a1613}
+  .npgen-hd b{font:700 17px/1.1 "Pixelify Sans",monospace;color:#e0b24a;letter-spacing:.04em}
+  .npgen-mode-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;background:#141a2b;border-bottom:2px solid #1a1613}
+  .npgen-tab{flex:1 1 150px;padding:7px 10px;border:2px solid #e0b24a;background:#27201c;color:#f4efe4;font:700 11px "Space Mono",monospace;cursor:pointer;box-shadow:2px 2px 0 #000;text-transform:uppercase}
+  .npgen-tab.on{background:#e0b24a;color:#1a1613}
+  .npgen-body{flex:1;min-height:0;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:#f5ebd7}
+  .npgen-card{background:#fffaf0;border:2px solid #1e1a17;border-top:4px solid #d9a93a;box-shadow:3px 3px 0 #dcc58f;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+  .npgen-lbl{font:700 11px "Space Mono",monospace;color:#27201c;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .npgen-avail{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .npgen-big{font:700 22px "Pixelify Sans",monospace;color:#1e1a17}
+  .npgen-chips{display:flex;gap:5px;flex-wrap:wrap}
+  .npgen-chip{padding:4px 8px;border:2px solid #1e1a17;background:#f4eddc;color:#1e1a17;font:700 11px "Space Mono",monospace;cursor:pointer;box-shadow:2px 2px 0 #1e1a17}
+  .npgen-chip.on,.npgen-chip:hover{background:#e0b24a}
+  .npgen-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .npgen-row input[type=number],.npgen-row input[type=text],.npgen-row select{padding:7px 9px;border:2px solid #1e1a17;background:#fff;color:#1e1a17;font:700 12px "Space Mono",monospace;box-shadow:2px 2px 0 #dcc58f}
+  .npgen-row input[type=number]{width:105px}
+  .npgen-row input[type=text]{flex:1;min-width:180px}
+  .npgen-row select{flex:1;min-width:160px}
+  .npgen-sw{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:2px solid #1e1a17;background:#27201c;color:#e0b24a;box-shadow:3px 3px 0 #000;font:700 11px "Space Mono",monospace;cursor:pointer;text-transform:uppercase}
+  .npgen-sw input{accent-color:#e0b24a;width:15px;height:15px;margin:0;cursor:pointer}
+  .npgen-sw b{color:#fff}
+  .npgen-chk{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:2px solid #1e1a17;background:#f4eddc;color:#1e1a17;font:700 11px "Space Mono",monospace;cursor:pointer}
+  .npgen-chk input{accent-color:#1e1a17;width:14px;height:14px;margin:0}
+  .npgen-dist{display:flex;gap:5px;flex-wrap:wrap;padding:7px;background:#f4eddc;border:1px dashed #8a7e68;font-size:11px}
+  .npgen-pill{padding:2px 7px;background:#27201c;color:#e0b24a;border:1px solid #1e1a17;font:700 10px "Space Mono",monospace}
+  .npgen-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#141a2b;border-top:3px solid #1a1613;color:#aab4d4;font-size:11px}
+  .npgen-prog{flex:1 1 200px;min-width:0;color:#e0b24a;font-weight:700}
   /* Login Panel (independent from NTA & PYQ) */
   .login-wrap{max-width:860px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:12px}
   .panel{border:3px solid #1a1613;border-top:5px solid #e0b24a;background:#141a2b;box-shadow:5px 5px 0 #000}
@@ -265,10 +308,138 @@ window.MathJax = {
   <div id="__pdfm">
     <div class="bar">
       <button id="pdfprint" class="g">🖨️ PRINT / SAVE PDF</button>
-      <button id="pdfcopy">⧉ COPY JSON</button>
+      <label class="np-pdf-sw" title="Interactive practice on screen + Answer Key and Detailed Solutions at end when printed">
+        <input id="pdfAnsLast" type="checkbox">
+        <span>AnsAtLast</span>
+        <b id="pdfAnsLastState">OFF</b>
+      </label>
+      <button id="pdfRand" class="p" type="button" style="display:none">🎲 RANDOMIZE</button>
+      <button id="pdfdl" type="button">↓ HTML</button>
+      <button id="pdftab" type="button">↗ TAB</button>
+      <button id="pdfcopy" type="button">⧉ COPY JSON</button>
+      <span id="pdfmeta" class="np-pdf-meta"></span>
       <button id="pdfcls" class="r" style="margin-left:auto">✕ CLOSE</button>
     </div>
     <iframe></iframe>
+  </div>
+
+  <!-- Pixel Retro Generator Dialog (PDF & CBT) -->
+  <div id="__npgen" role="dialog" aria-modal="true" aria-labelledby="npgen-hd-title">
+    <div class="npgen-box">
+      <div class="npgen-hd">
+        <b id="npgen-hd-title">🖨️ RETRO PAPER &amp; CBT BUILDER</b>
+        <button id="npgen-close" class="r" type="button" style="padding:5px 10px;font-size:11px">✕ CLOSE</button>
+      </div>
+      <div class="npgen-mode-tabs">
+        <button id="npgen-tab-pdf" class="npgen-tab on" type="button">🖨️ RETRO PDF PAPER</button>
+        <button id="npgen-tab-cbt" class="npgen-tab" type="button">▣ OPEN IN CBT EXAM</button>
+      </div>
+      <div class="npgen-body">
+        <div class="npgen-card">
+          <div class="npgen-avail">
+            <div>
+              <div class="npgen-lbl">Total Available In Active Filters</div>
+              <div class="npgen-big" id="npgen-avail-num">0 available</div>
+            </div>
+            <div style="text-align:right;font-size:11px;color:#6b6254" id="npgen-scope-meta"></div>
+          </div>
+          <div class="npgen-dist" id="npgen-scope-tags"></div>
+        </div>
+
+        <div class="npgen-card">
+          <div class="npgen-lbl">
+            <span>How Many Questions To Pick?</span>
+            <button id="npgen-reroll" type="button" style="background:#7650a4;color:#fff;padding:5px 10px;font-size:11px;border:2px solid #1e1a17;box-shadow:2px 2px 0 #000">🎲 RANDOMIZE</button>
+          </div>
+          <div class="npgen-row">
+            <input id="npgen-count" type="number" min="1" max="5000" value="50" aria-label="Question count">
+            <div class="npgen-chips" id="npgen-presets">
+              <button type="button" class="npgen-chip" data-n="10">10</button>
+              <button type="button" class="npgen-chip" data-n="20">20</button>
+              <button type="button" class="npgen-chip" data-n="45">45</button>
+              <button type="button" class="npgen-chip" data-n="50">50</button>
+              <button type="button" class="npgen-chip" data-n="90">90</button>
+              <button type="button" class="npgen-chip" data-n="180">180</button>
+              <button type="button" class="npgen-chip" data-n="max">ALL</button>
+            </div>
+          </div>
+          <div class="npgen-row">
+            <select id="npgen-order" title="Sampling Strategy">
+              <option value="balanced">🎲 Balanced Random (Equal Subj / Ch / Sub-topic)</option>
+              <option value="serial">📄 Serial Order (Loaded First)</option>
+            </select>
+            <select id="npgen-prio" title="Question Solve Priority">
+              <option value="priority">🎯 Priority: Unseen 85% · Wrong 13% · Solved 2%</option>
+              <option value="pure">🔀 Pure Random Mix (All Equal Chance)</option>
+              <option value="unseen">✨ Unseen + Wrong Only</option>
+            </select>
+          </div>
+          <div class="npgen-row">
+            <select id="npgen-group" title="Paper / Exam Grouping">
+              <option value="subject">📚 Group by Subject Sections (Physics / Chem / Bio)</option>
+              <option value="chapter">🗂 Group by Chapter Sections</option>
+              <option value="mixed">🌪 Mixed Shuffled Order</option>
+            </select>
+          </div>
+          <div class="npgen-lbl" style="font-size:10px;color:#5d5446">
+            <span>Proportional Random Split Preview (<span id="npgen-seed-lbl">Seed #1</span>)</span>
+          </div>
+          <div class="npgen-dist" id="npgen-split-preview"></div>
+        </div>
+
+        <div class="npgen-card" id="npgen-pdf-opts">
+          <div class="npgen-lbl">NTA Abhyas–Style Pixel Retro PDF Options</div>
+          <div class="npgen-row">
+            <input id="npgen-title" type="text" placeholder="Paper Title">
+          </div>
+          <div class="npgen-row">
+            <label class="npgen-sw" title="When ON: interactive practice on screen; prints Blank Paper + Answer Key & Detailed Solutions at end">
+              <input id="npgen-anslast" type="checkbox">
+              <span>AnsAtLast</span>
+              <b id="npgen-anslast-st">OFF</b>
+            </label>
+            <label class="npgen-chk"><input id="npgen-exp" type="checkbox" checked> Detailed Solutions</label>
+            <label class="npgen-chk"><input id="npgen-media" type="checkbox" checked> Audio / NCERT / Video / Stats</label>
+          </div>
+          <div class="npgen-row">
+            <select id="npgen-paper">
+              <option value="letter">US Letter (Edge-to-Edge · NTA Abhyas Style)</option>
+              <option value="a4">A4 Paper</option>
+            </select>
+            <input id="npgen-marks" type="text" value="4 / -1" style="flex:0 0 110px;min-width:90px" title="Positive / Negative marks display">
+          </div>
+        </div>
+
+        <div class="npgen-card" id="npgen-cbt-opts" style="display:none">
+          <div class="npgen-lbl">CBT Exam Settings (Opens in NTA Abhyas CBT Engine)</div>
+          <div class="npgen-row">
+            <input id="npgen-cbt-title" type="text" placeholder="CBT Exam Title">
+          </div>
+          <div class="npgen-row">
+            <select id="npgen-cbt-dur">
+              <option value="auto">⏱ Auto Timer (1 min / question)</option>
+              <option value="200">⏱ 200 min (NEET Full Mock)</option>
+              <option value="180">⏱ 180 min (3 Hours)</option>
+              <option value="60">⏱ 60 min (1 Hour)</option>
+              <option value="45">⏱ 45 min</option>
+              <option value="30">⏱ 30 min</option>
+              <option value="0">⏱ No Timer (Untimed Practice)</option>
+              <option value="custom">⏱ Custom Minutes…</option>
+            </select>
+            <input id="npgen-cbt-custom-min" type="number" min="1" max="600" value="60" style="display:none;width:90px" title="Custom minutes">
+            <select id="npgen-cbt-marks">
+              <option value="4:1">Marks: +4 / −1 (NEET)</option>
+              <option value="4:0">Marks: +4 / 0 (No Negative)</option>
+              <option value="1:0">Marks: +1 / 0</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="npgen-ft">
+        <div class="npgen-prog" id="npgen-prog">Ready to build.</div>
+        <button id="npgen-go" type="button" class="g" style="padding:9px 16px;font-size:12px">🖨️ GENERATE RETRO PDF</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -553,6 +724,7 @@ window.MathJax = {
       correctOptionIndex: n.correctOptionIndex,
       questionHtml: fixHtmlUrls(n.question || ''),
       explanationHtml: fixHtmlUrls(n.explanation || n.explanationWithoutAudio || ''),
+      explanationWithAudioHtml: fixHtmlUrls(n.explanationWithAudio || ''),
       explanationText: n.explanationText || '',
       ncert: !!n.ncert, premium: !!n.premium, paidAccess: !!n.paidAccess,
       analytics: n.analytics ? { correctPercentage: n.analytics.correctPercentage, option1Percentage: n.analytics.option1Percentage, option2Percentage: n.analytics.option2Percentage, option3Percentage: n.analytics.option3Percentage, option4Percentage: n.analytics.option4Percentage } : null,
@@ -658,26 +830,82 @@ window.MathJax = {
       );
     }
   };
+  const extractAudioUrls = (q) => {
+    if (q.__audioUrls) return q.__audioUrls;
+    const urls = [];
+    const seen = new Set();
+    const pushUrl = (u) => {
+      const s = fixHtmlUrls(String(u || '').trim());
+      if (!s || seen.has(s) || /^\s*javascript:/i.test(s)) return;
+      seen.add(s);
+      urls.push(s);
+    };
+    [q.explanationWithAudioHtml, q.explanationHtml].forEach(html => {
+      if (!html) return;
+      const doc = new DOMParser().parseFromString(`<div>${html}</div>`, 'text/html');
+      doc.querySelectorAll('audio, audio source').forEach(el => pushUrl(el.getAttribute('src')));
+      doc.querySelectorAll('a[href]').forEach(a => {
+        const href = a.getAttribute('href') || '';
+        if (/\.(mp3|m4a|wav|ogg|aac|opus)(\?|$)|audio/i.test(href)) pushUrl(href);
+      });
+    });
+    q.__audioUrls = urls;
+    return urls;
+  };
   const getExplanationHtml = (q) => {
     if (q.__expHtml !== undefined) return q.__expHtml;
-    const raw = q.explanationHtml || esc(q.explanationText || '');
+    const raw = q.explanationHtml || q.explanationWithAudioHtml || esc(q.explanationText || '');
     if (!raw) { q.__expHtml = ''; return ''; }
     const doc = new DOMParser().parseFromString(`<div>${raw}</div>`, 'text/html');
-    const root = doc.body.firstElementChild;
-    normalizeMathDom(root);
-    q.__expHtml = root.innerHTML.trim() || raw;
+    const rootEl = doc.body.firstElementChild;
+    normalizeMathDom(rootEl);
+    rootEl.querySelectorAll('audio').forEach(a => { a.setAttribute('controls', ''); a.classList.add('np-audio'); });
+    q.__expHtml = rootEl.innerHTML.trim() || raw;
     return q.__expHtml;
   };
-  const mediaBox = q => {
+  const fmtTs = (sec) => {
+    const n = Math.max(0, Math.floor(Number(sec) || 0));
+    const m = Math.floor(n / 60), s = n % 60;
+    return m ? `${m}m ${String(s).padStart(2, '0')}s (${n}s)` : `${n}s`;
+  };
+  const mediaBox = (q, cls = 'mx') => {
     const r = [];
-    const lk = u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https?:\/\//, '').slice(0, 75))}</a>`;
-    (q.ncertLinks||[]).forEach(n => {
-      const url = n.fullSentenceUrl?.match(/href="([^"]+)"/)?.[1] || '';
-      const text = n.fullSentenceUrl?.match(/<span>([\s\S]+?)<\/span>/)?.[1] || '';
-      if (url) r.push(`<div><b>[NCERT]</b> ${esc(text)} — ${lk(url)}</div>`);
+    const lk = u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u)}</a>`;
+    extractAudioUrls(q).forEach((u, idx) => {
+      r.push(`<div><b>🔊 [AUDIO${idx ? ' ' + (idx + 1) : ''}]</b> <audio controls preload="none" class="np-audio" src="${esc(u)}"></audio><div>Link: ${lk(u)}</div></div>`);
     });
-    (q.videoLinks||[]).forEach(v => r.push(`<div><b>[VIDEO]</b> ${esc(v.videoName)} ${v.timestampStart!=null?'@ '+v.timestampStart+'s':''} — ${lk(v.videoUrl)}</div>`));
-    return r.length ? `<div class="mx">${r.join('')}</div>` : '';
+    (q.ncertLinks||[]).forEach(n => {
+      const url = fixHtmlUrls(n.fullSentenceUrl?.match(/href=["']([^"']+)["']/i)?.[1] || '');
+      const text = n.fullSentenceUrl?.match(/<span[^>]*>([\s\S]+?)<\/span>/i)?.[1]?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() || '';
+      const comment = n.comment ? ` <i>(${esc(n.comment)})</i>` : '';
+      if (url || text) r.push(`<div><b>📖 [NCERT]</b> ${esc(text)}${comment}${url ? ' — ' + lk(url) : ''}</div>`);
+    });
+    (q.videoLinks||[]).forEach(v => {
+      const url = fixHtmlUrls(v.videoUrl || '');
+      const ts = v.timestampStart != null ? ` @ ${fmtTs(v.timestampStart)}` : '';
+      const comment = v.comment ? ` <i>(${esc(v.comment)})</i>` : '';
+      if (url || v.videoName) r.push(`<div><b>🎬 [VIDEO]</b> ${esc(v.videoName || 'Video Explanation')}${esc(ts)}${comment}${url ? ' — ' + lk(url) : ''}</div>`);
+    });
+    return r.length ? `<div class="${cls}">${r.join('')}</div>` : '';
+  };
+  const analyticsText = (q) => q.analytics
+    ? `Correct by students: ${Math.round(parseFloat(q.analytics.correctPercentage))}% · Options: ${['A','B','C','D'].map((l,i)=>l+' '+(q.analytics['option'+(i+1)+'Percentage']||0)+'%').join(' ')}`
+    : '';
+  const buildCbtExplanationHtml = (q) => {
+    const parts = [];
+    const exp = getExplanationHtml(q);
+    if (exp) parts.push(`<div>${exp}</div>`);
+    const med = mediaBox(q, 'np-media-box');
+    if (med) parts.push(med);
+    const metaBits = [];
+    if (q.ncert) metaBits.push('NCERT');
+    if (q.year || q.exam) metaBits.push(`${q.exam || ''} ${q.year || ''}`.trim());
+    if (q.questionLevel) metaBits.push(`Level: ${q.questionLevel}`);
+    if ((q.subTopics || []).length) metaBits.push(`Sub-topics: ${q.subTopics.map(s => s.name).join(', ')}`);
+    const stLine = analyticsText(q);
+    if (stLine) metaBits.push(stLine);
+    if (metaBits.length) parts.push(`<div class="np-media-box" style="border-left-color:#d9a93a;background:#f7f1e1">${esc(metaBits.join(' · '))}</div>`);
+    return parts.join('');
   };
   const parseQuestionParts = (q) => {
     if (q.__parts) return q.__parts;
@@ -824,40 +1052,295 @@ window.MathJax = {
       </div>
     </div>`;
   };
-  const showPdf = (list, title) => {
-    const cards = list.map((q,i)=>qCardHtml(q,i+1)).join('');
-    const cardCss = document.querySelector('style').textContent.match(/\.qcard[\s\S]*?\.meta\{[^}]+\}/)?.[0] || '';
-    const mjCss = 'mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle} mjx-container[jax="SVG"]{display:inline-block;line-height:normal} mjx-container[jax="SVG"][display="true"]{display:block;margin:8px 0} mjx-merror{font-size:12px;background:#fff3cd;color:#7a2e2e;padding:1px 4px;border:1px solid #d9a93a}';
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title>
-      <script>
-      window.MathJax={loader:{load:['[tex]/mhchem']},tex:{packages:{'[+]':['mhchem']},inlineMath:[['$','$'],['\\\\(','\\\\)']],displayMath:[['$$','$$'],['\\\\[','\\\\]']],processEscapes:true,processEnvironments:true},svg:{fontCache:'global'}};
-      <\/script>
+  const buildNeetprepPaperHtml = (list, opts = {}) => {
+    const title = opts.title || 'NeetPrep Question Paper';
+    const ansAtLast = Boolean(opts.ansAtLast);
+    const showExp = opts.showExp !== false;
+    const showMedia = opts.showMedia !== false;
+    const paperSize = opts.paper === 'a4' ? 'A4' : 'Letter';
+    const groupMode = opts.groupMode || 'subject';
+    const marksStr = String(opts.marksStr || '4 / -1');
+    const [posM, negM] = marksStr.split('/').map(s => s.trim().replace(/^[-+−]/, '') || '0');
+    const subjLookup = sid => (typeof TAX !== 'undefined' && TAX?.subjects?.find(s => s.id === sid)?.name) || 'General';
+    const subCls = name => /phys/i.test(name) ? 'phy' : /chem/i.test(name) ? 'chem' : /bio|bot|zoo/i.test(name) ? 'bio' : 'gen';
+
+    const iconsSvg = `<svg width="100%" height="56" viewBox="0 0 1000 56" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path d="M50,8 Q70,28 50,48 Q30,28 50,8" stroke="#e0b24a" stroke-width="4" fill="none"/><path d="M40,14 L60,14 M40,24 L60,24 M40,34 L60,34 M40,42 L60,42" stroke="#e0b24a" stroke-width="3" fill="none"/><path d="M250,48 Q250,28 270,18 Q290,28 290,48" fill="#2e8b4a" stroke="#d9a93a" stroke-width="3"/><path d="M270,48 L270,23" stroke="#d9a93a" stroke-width="3"/><path d="M330,18 L350,18 L360,48 L320,48 Z" fill="#e0b24a" stroke="#1e1a17" stroke-width="3"/><path d="M850,14 L880,14 L880,48 L850,48 Z" fill="#e0b24a" stroke="#1e1a17" stroke-width="3"/><path d="M865,14 L865,48" stroke="#1e1a17" stroke-width="3"/><path d="M950,48 L970,48 M960,48 L960,28 L950,14 L940,14 L940,28 Z" fill="#e0b24a" stroke="#1e1a17" stroke-width="3"/></svg>`;
+
+    const groupsMap = new Map();
+    if (groupMode === 'mixed') {
+      groupsMap.set('MIXED PRACTICE', list);
+    } else {
+      list.forEach(q => {
+        const gName = groupMode === 'chapter' ? (q.chapterName || 'Chapter') : subjLookup(q.subjectId);
+        if (!groupsMap.has(gName)) groupsMap.set(gName, []);
+        groupsMap.get(gName).push(q);
+      });
+    }
+    const groups = [...groupsMap.entries()].map(([name, qs]) => ({ name, qs }));
+    let qNum = 0;
+    groups.forEach(g => g.qs.forEach(q => { q.__paperNum = ++qNum; }));
+
+    const subjCountsMap = new Map();
+    list.forEach(q => {
+      const sn = subjLookup(q.subjectId);
+      subjCountsMap.set(sn, (subjCountsMap.get(sn) || 0) + 1);
+    });
+
+    const renderSolutionBlock = (q, extraCls = '') => {
+      if (!showExp && !showMedia) return '';
+      const exp = showExp ? getExplanationHtml(q) : '';
+      const med = showMedia ? mediaBox(q) : '';
+      if (!exp && !med) return '';
+      return `<div class="ex ${extraCls}"><div class="exh">▶ DETAILED SOLUTION &amp; REFERENCES</div><div class="exb">${exp || (showExp ? '<i>Text explanation not provided.</i>' : '')}${med}</div></div>`;
+    };
+
+    const renderCard = (q, sectionName) => {
+      const n = q.__paperNum;
+      const parts = parseQuestionParts(q);
+      const ansLabel = parts.labels[q.correctOptionIndex] || '?';
+      const inlineMode = !ansAtLast;
+      const interactive = ansAtLast;
+      const optsHtml = parts.opts.map((optHtml, i) => {
+        const correct = i === q.correctOptionIndex;
+        const cls = [correct ? 'k' : '', inlineMode && correct ? 'inline-correct' : '', interactive ? 'practice-option' : ''].filter(Boolean).join(' ');
+        const attrs = interactive ? ` role="button" tabindex="0" aria-pressed="false"` : '';
+        return `<li${cls ? ` class="${cls}"` : ''}${attrs}><b>${esc(parts.labels[i] || String(i + 1))}</b><div>${optHtml}${correct ? '<span class="cr">✓ CORRECT</span>' : ''}</div></li>`;
+      }).join('');
+      const solBlock = inlineMode
+        ? renderSolutionBlock(q, 'inl')
+        : (showExp || showMedia ? renderSolutionBlock(q, 'practice-ex') : '');
+      const stTxt = showMedia ? analyticsText(q) : '';
+      const subTags = (q.subTopics || []).slice(0, 3).map(s => `<span class="tg light">${esc(s.name)}</span>`).join('');
+      return `<article class="q blk" data-question-index="${n}">
+        <header class="qhd">
+          <span class="qn">Q${String(n).padStart(2, '0')}</span>
+          <span class="qs">${esc((subjLookup(q.subjectId) + ' › ' + (q.chapterName || sectionName)).replace(/^General › /, ''))}</span>
+          ${q.ncert ? '<span class="tg">NCERT</span>' : ''}
+          ${q.year || q.exam ? `<span class="tg">${esc((q.exam + ' ' + q.year).trim())}</span>` : ''}
+          ${q.questionType === 'MCQ-AR' ? '<span class="tg">AR</span>' : ''}
+          ${q.questionLevel ? `<span class="tg g2">${esc(q.questionLevel)}</span>` : ''}
+          <span class="tg">+${esc(posM)} / −${esc(negM)}</span>
+          <span class="tg red ans ${inlineMode ? 'inline-answer' : ''}">ANS ${esc(ansLabel)}</span>
+        </header>
+        <div class="qb">
+          ${subTags ? `<div class="badges">${subTags}</div>` : ''}
+          <div class="qt">${parts.stemHtml}</div>
+          <ul class="o">${optsHtml}</ul>
+          ${solBlock}
+          <div class="question-meta">Q#${esc(q.questionNum || q.id)} · ${esc(subjLookup(q.subjectId))} · ${esc(q.chapterName || '—')}${stTxt ? ' · ' + esc(stTxt) : ''}</div>
+        </div>
+      </article>`;
+    };
+
+    const bodySections = groups.map(g =>
+      `<div class="band blk ${subCls(g.name)}"><span>${esc(g.name)}</span><small>${g.qs.length} question${g.qs.length === 1 ? '' : 's'}</small></div>` +
+      g.qs.map(q => renderCard(q, g.name)).join('')
+    ).join('');
+
+    let tailHtml = '';
+    if (ansAtLast) {
+      const keySection = groups.map(g =>
+        `<div class="band blk ${subCls(g.name)}"><span>${esc(g.name)}</span><small>${g.qs.length} Qs</small></div>` +
+        `<div class="answer-key blk">${g.qs.map(q => {
+          const parts = parseQuestionParts(q);
+          return `<div class="key-item"><i>Q${String(q.__paperNum).padStart(2, '0')}</i><b>${esc(parts.labels[q.correctOptionIndex] || '?')}</b></div>`;
+        }).join('')}</div>`
+      ).join('');
+      const solSection = (showExp || showMedia) ? `<div class="band blk brk"><span>DETAILED SOLUTIONS &amp; MEDIA LINKS</span><small>${list.length} questions</small></div>` + groups.map(g =>
+        `<div class="band blk ${subCls(g.name)}"><span>${esc(g.name)}</span><small>${g.qs.length} Qs</small></div>` +
+        g.qs.map(q => {
+          const parts = parseQuestionParts(q);
+          const ansLabel = parts.labels[q.correctOptionIndex] || '?';
+          const sol = renderSolutionBlock(q) || '<div class="ex"><div class="exb"><i>Explanation not provided.</i></div></div>';
+          const stTxt = showMedia ? analyticsText(q) : '';
+          return `<article class="q blk"><header class="qhd"><span class="qn">Q${String(q.__paperNum).padStart(2, '0')}</span><span class="qs">${esc(q.chapterName || g.name)}</span>${q.year || q.exam ? `<span class="tg">${esc((q.exam + ' ' + q.year).trim())}</span>` : ''}<span class="tg red">ANS ${esc(ansLabel)}</span></header><div class="qb">${sol}<div class="question-meta">${esc(subjLookup(q.subjectId))} · ${esc(q.chapterName || '—')}${stTxt ? ' · ' + esc(stTxt) : ''}</div></div></article>`;
+        }).join('')
+      ).join('') : '';
+      tailHtml = `<section class="tail"><div class="band blk brk"><span>ANSWER KEY</span><small>${esc(title)}</small></div>${keySection}${solSection}</section>`;
+    }
+
+    const totalMarks = list.length * (Number(posM) || 4);
+    const when = new Date().toLocaleString('en-GB');
+    const paperCss = `
+      @page{size:${paperSize};margin:0}
+      *{box-sizing:border-box}
+      html,body{margin:0;padding:0;width:100%;background:#f5ebd7;color:#1e1a17;font-family:"Space Mono","Courier New",monospace;font-size:13px;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      .wrap{padding:12mm 11mm}
+      .pg{width:100%}
+      .blk{margin:0 0 12px;break-inside:avoid;page-break-inside:avoid}
+      .brk{break-before:page;page-break-before:always}
+      .header-box{margin:0 0 14px;padding:10px;background:#1e1a17;border-top:5px solid #e0b24a;border-bottom:5px solid #e0b24a}
+      .pixel-art{display:flex;justify-content:space-between;padding:5px;background:#27201c;border:2px solid #d9a93a}
+      .lab{padding:8px 4px 0;color:#e0b24a;font-size:10px;letter-spacing:.12em}
+      .header-top{padding:5px 4px 3px;color:#fff;font:700 24px/1.12 "Pixelify Sans","Courier New",monospace;letter-spacing:.04em;overflow-wrap:anywhere}
+      .header-sub{padding:3px 4px;color:#cfc6b2;font-size:11px}
+      .bd{display:flex;flex-wrap:wrap;gap:5px;padding:6px 4px 2px}
+      .bd .b{padding:3px 7px;border:1px solid #d9a93a;background:#27201c;color:#fff;font:700 10px "Space Mono",monospace;text-transform:uppercase}
+      .bd .b.t{background:#e0b24a;color:#1e1a17}
+      .band{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 10px;padding:8px 12px;background:#1e1a17;color:#fff;border-left:5px solid #e0b24a;font:700 16px "Pixelify Sans","Courier New",monospace;letter-spacing:.06em;text-transform:uppercase;break-after:avoid}
+      .band.phy{border-left-color:#3b82f6}.band.chem{border-left-color:#f59e0b}.band.bio{border-left-color:#10b981}
+      .band small{font:11px "Space Mono",monospace;color:#cfc6b2;text-transform:none;letter-spacing:0}
+      .q{margin:0 0 12px;border:2px solid #1e1a17;border-top:5px solid #d9a93a;background:#fffaf0;box-shadow:3px 3px 0 #dcc58f}
+      .qhd{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;background:#27201c;color:#fff;border-bottom:2px solid #1e1a17;break-after:avoid}
+      .qn{padding:3px 8px;background:#e0b24a;color:#1e1a17;font:700 14px "Pixelify Sans","Courier New",monospace}
+      .qs{flex:1;min-width:0;font:12px "Space Mono",monospace;overflow-wrap:anywhere}
+      .tg{padding:2px 6px;border:1px solid #d9a93a;color:#fff;font:10px "Space Mono",monospace;white-space:nowrap}
+      .tg.red{background:#b3261e;border-color:#b3261e;font-weight:700}
+      .tg.g2{background:#1f6f3a;border-color:#1f6f3a}
+      .tg.light{color:#1e1a17;background:#fff;border-color:#1e1a17}
+      .tg.ans{display:none}.tg.ans.inline-answer{display:inline-block}
+      .qb{padding:12px 14px 10px;min-width:0}
+      .badges{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+      .qt{margin-bottom:10px;font-weight:700;font-size:14px;line-height:1.55;min-width:0;overflow-wrap:anywhere}
+      .qt p{margin:0 0 6px}
+      .qb img,.qb svg{max-width:100%!important;height:auto!important;vertical-align:middle}
+      table{width:100%!important;max-width:100%;border-collapse:collapse;table-layout:fixed;overflow-wrap:anywhere}
+      th,td{border:1px solid #999;padding:4px 6px;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+      .o{list-style:none;padding:0;margin:0}
+      .o li{display:flex;align-items:stretch;margin:0 0 7px;border:1px solid #bdb4a2;background:#f4eddc;font-size:13px;break-inside:avoid}
+      .o li>b{display:flex;flex:0 0 34px;align-items:center;justify-content:center;background:#1e1a17;color:#e0b24a;font:700 13px "Pixelify Sans","Courier New",monospace}
+      .o li>div{flex:1;min-width:0;padding:8px 10px;overflow-x:auto;overflow-y:hidden;overflow-wrap:anywhere}
+      .o li p{margin:0}
+      .cr{display:none;margin-left:8px;padding:2px 6px;background:#2e8b4a;color:#fff;font:700 10px "Space Mono",monospace;white-space:nowrap}
+      .o li.inline-correct{background:#d9f0de;border:2px solid #2e8b4a}.o li.inline-correct>b{background:#2e8b4a;color:#fff}.o li.inline-correct .cr{display:inline-block}
+      .ex{margin:10px 0 8px;border:1px solid #1e1a17;border-left:4px solid #d9a93a;background:#fcf1cf}
+      .exh{padding:5px 9px;background:#1e1a17;color:#e0b24a;font:700 13px "Pixelify Sans","Courier New",monospace;letter-spacing:.04em;break-after:avoid}
+      .exb{padding:9px 11px;font-size:12.5px;line-height:1.55;min-width:0;overflow-wrap:anywhere}
+      .exb p{margin:4px 0}
+      .mx{background:#eef3fb;border-left:4px solid #1f4e8c;padding:7px 10px;margin:8px 0 0;font-size:11px;overflow-wrap:anywhere}
+      .mx div{margin:3px 0}
+      .mx a{color:#1f4e8c;word-break:break-all}
+      .np-audio{width:100%;max-width:400px;height:34px;margin:4px 0;display:block}
+      .answer-key{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin-bottom:12px}
+      .key-item{border:2px solid #1e1a17;background:#f4eddc;text-align:center;break-inside:avoid}
+      .key-item i,.key-item b{display:block}
+      .key-item i{padding:3px 0;background:#27201c;color:#e0b24a;font:normal 10px "Space Mono",monospace}
+      .key-item b{padding:5px 0;font:700 14px "Pixelify Sans",monospace}
+      .question-meta{margin-top:8px;padding-top:6px;border-top:1px dotted #b9b09c;font-size:10px;color:#6b6254}
+      .practice .practice-option{cursor:pointer}.practice .practice-option:hover,.practice .practice-option:focus-visible{outline:2px solid #d9a93a;outline-offset:2px}
+      .practice .ex.practice-ex{display:none}.practice .q.answered .ex.practice-ex{display:block}
+      .practice .q.answered .tg.ans{display:inline-block}
+      .practice .q.answered .o li.k{background:#d9f0de;border:2px solid #2e8b4a}.practice .q.answered .o li.k>b{background:#2e8b4a;color:#fff}.practice .q.answered .o li.k .cr{display:inline-block}
+      .practice .q.answered .o li.wrong{background:#f8dfd8;border:2px solid #b3261e}.practice .q.answered .o li.wrong>b{background:#b3261e;color:#fff}
+      mjx-container{max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle}
+      mjx-container[jax="SVG"]{display:inline-block;line-height:normal}
+      mjx-container[jax="SVG"][display="true"]{display:block;margin:8px 0}
+      mjx-merror{font-size:12px;background:#fff3cd;color:#7a2e2e;padding:1px 4px;border:1px solid #d9a93a}
+      @media print{
+        .wrap{padding:6mm 7mm}
+        .q,.q .blk,.o li,.ex{break-inside:auto!important;page-break-inside:auto!important;overflow:visible!important}
+        .qb,.qt,.o li>div,.exb{max-height:none!important;overflow:visible!important}
+        .np-audio{display:none!important}
+        .practice .q.answered .tg.ans{display:none!important}
+        .practice .q.answered .o li.k,.practice .q.answered .o li.wrong{background:#f4eddc!important;border:1px solid #bdb4a2!important}
+        .practice .q.answered .o li.k>b,.practice .q.answered .o li.wrong>b{background:#1e1a17!important;color:#e0b24a!important}
+        .practice .q.answered .o li.k .cr{display:none!important}
+        .practice .ex.practice-ex{display:none!important}
+      }
+    `;
+
+    const practiceScript = ansAtLast ? `<script>(function(){var r=document.querySelector(".wrap");function pick(o){if(!document.body.classList.contains("practice"))return;var q=o.closest(".q");if(!q||q.classList.contains("answered"))return;q.classList.add("answered");q.querySelectorAll(".practice-option").forEach(function(c){c.setAttribute("aria-disabled","true");c.setAttribute("aria-pressed",c===o?"true":"false");c.tabIndex=-1;if(c===o&&!c.classList.contains("k"))c.classList.add("wrong")})}r.addEventListener("click",function(e){var o=e.target.closest(".practice-option");if(o)pick(o)});r.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches(".practice-option")){e.preventDefault();pick(e.target)}})})();<\/script>` : '';
+
+    return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title>
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+      <script>window.MathJax={loader:{load:['[tex]/mhchem']},tex:{packages:{'[+]':['mhchem']},inlineMath:[['$','$'],['\\\\(','\\\\)']],displayMath:[['$$','$$'],['\\\\[','\\\\]']],processEscapes:true,processEnvironments:true},svg:{fontCache:'global'}};<\/script>
       <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"><\/script>
-      <style>
-        @page { size: A4; margin: 12mm; }
-        body{margin:0;background:#f5ebd7;color:#1e1a17;font:12px/1.5 "Space Mono",monospace;padding:14px}
-        h1{font:900 20px "Pixelify Sans",monospace;background:#1e1a17;color:#fff;border-top:3px solid #e0b24a;border-bottom:3px solid #e0b24a;padding:12px;margin:0 0 16px}
-        ${cardCss}
-        ${mjCss}
-        .mx a{color:#1f4e8c}
-        @media print { body{padding:0} h1{-webkit-print-color-adjust:exact;print-color-adjust:exact} .qcard{box-shadow:none} }
-      </style></head><body>
-      <h1>${esc(title)}</h1>
-      ${cards}
-      </body></html>`;
+      <style>${paperCss}</style>
+    </head><body class="${ansAtLast ? 'practice' : ''}"><div class="wrap"><main class="pg">
+      <header class="header-box blk">
+        <div class="pixel-art">${iconsSvg}</div>
+        <div class="lab">NEETPREP STUDIO // RETRO QUESTION PAPER</div>
+        <div class="header-top">${esc(title)}</div>
+        <div class="header-sub">${list.length} questions · ${totalMarks} marks · +${esc(posM)} / −${esc(negM)} · ${ansAtLast ? 'Practice + Answer Key & Solutions at End' : 'Answers & Explanations Inline'} · Generated ${esc(when)}</div>
+        <div class="bd"><span class="b t">TOTAL: ${list.length}</span>${[...subjCountsMap.entries()].map(([s, c]) => `<span class="b">${esc(s)}: ${c}</span>`).join('')}</div>
+      </header>
+      ${bodySections}
+      ${tailHtml}
+      <div class="band blk"><span>END OF PAPER</span><small>${list.length} questions</small></div>
+    </main></div>${practiceScript}</body></html>`;
+  };
+
+  let __pdfState = null;
+  const showPdf = (list, title, opts = {}) => {
+    __pdfState = {
+      list,
+      opts: {
+        title: title || 'NeetPrep Question Paper',
+        ansAtLast: Boolean(opts.ansAtLast),
+        showExp: opts.showExp !== false,
+        showMedia: opts.showMedia !== false,
+        paper: opts.paper || 'letter',
+        groupMode: opts.groupMode || 'subject',
+        marksStr: opts.marksStr || '4 / -1',
+        rerollFn: typeof opts.rerollFn === 'function' ? opts.rerollFn : null
+      }
+    };
     const frame = pdfm.querySelector('iframe');
-    frame.srcdoc = html;
+    const ansChk = $('#pdfAnsLast');
+    const ansSt = $('#pdfAnsLastState');
+    const randBtn = $('#pdfRand');
+    const metaEl = $('#pdfmeta');
+    const renderFrame = () => {
+      const stObj = __pdfState;
+      if (!stObj) return;
+      if (ansChk) ansChk.checked = stObj.opts.ansAtLast;
+      if (ansSt) ansSt.textContent = stObj.opts.ansAtLast ? 'ON' : 'OFF';
+      if (randBtn) randBtn.style.display = stObj.opts.rerollFn ? '' : 'none';
+      if (metaEl) metaEl.textContent = `${stObj.list.length} Qs · ${stObj.opts.paper.toUpperCase()} · AnsAtLast ${stObj.opts.ansAtLast ? 'ON' : 'OFF'}`;
+      frame.srcdoc = buildNeetprepPaperHtml(stObj.list, stObj.opts);
+    };
+    if (ansChk) ansChk.onchange = () => {
+      if (!__pdfState) return;
+      __pdfState.opts.ansAtLast = ansChk.checked;
+      renderFrame();
+    };
+    if (randBtn) randBtn.onclick = async () => {
+      if (!__pdfState?.opts.rerollFn) return;
+      randBtn.disabled = true;
+      const oldTxt = randBtn.textContent;
+      randBtn.textContent = '⏳ SAMPLING…';
+      try {
+        const nextList = await __pdfState.opts.rerollFn();
+        if (nextList && nextList.length) {
+          __pdfState.list = nextList;
+          renderFrame();
+        }
+      } catch (err) {
+        alert('Randomize failed: ' + err.message);
+      } finally {
+        randBtn.disabled = false;
+        randBtn.textContent = oldTxt;
+      }
+    };
+    renderFrame();
     pdfm.classList.add('on');
     $('#pdfprint').onclick = async () => {
       const win = frame.contentWindow;
       try {
+        if (frame.contentDocument?.fonts?.ready) await frame.contentDocument.fonts.ready;
         await win.MathJax?.startup?.promise;
         await win.MathJax?.typesetPromise?.();
       } catch (_) {}
+      win.focus();
       win.print();
     };
+    const getHtmlSnap = () => __pdfState ? buildNeetprepPaperHtml(__pdfState.list, __pdfState.opts) : '';
+    $('#pdfdl').onclick = () => {
+      const blob = new Blob([getHtmlSnap()], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${String(__pdfState?.opts.title || 'neetprep-paper').replace(/[^\w-]+/g, '_')}.html`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+    };
+    $('#pdftab').onclick = () => {
+      const blob = new Blob([getHtmlSnap()], { type: 'text/html' });
+      const u = URL.createObjectURL(blob);
+      window.open(u, '_blank');
+    };
     $('#pdfcopy').onclick = async () => {
-      try { await navigator.clipboard.writeText(J(list, null, 2)); $('#pdfcopy').textContent = '✓ COPIED'; setTimeout(()=>$('#pdfcopy').textContent='⧉ COPY JSON',1500); }
+      try { await navigator.clipboard.writeText(J(__pdfState?.list || list, null, 2)); $('#pdfcopy').textContent = '✓ COPIED'; setTimeout(()=>$('#pdfcopy').textContent='⧉ COPY JSON',1500); }
       catch(e) { alert('Copy failed'); }
     };
   };
@@ -1726,10 +2209,16 @@ window.MathJax = {
       ? `${BANK.total}+ (counting ${BANK.counted}/${totalTasks}…)`
       : String(BANK.total);
     box.innerHTML = `
-      <div style="margin-bottom:14px;color:#aab4d4;font-size:12px">
-        Showing ${vis.length}${clientFiltered ? ' matching' : ''} · loaded ${BANK.list.length} of <b>${totalTxt}</b> available
-        · ${n} chapter${n === 1 ? '' : 's'} · <b>${BANK.randomMode ? '🎲 RANDOM' : 'SERIAL'}</b>
-        ${clientFiltered ? '<br>Sub-topic / year / NCERT / search filter only the loaded questions; press LOAD MORE 50 for more.' : ''}
+      <div class="bank-status-bar">
+        <div class="bank-status-info">
+          Showing ${vis.length}${clientFiltered ? ' matching' : ''} · loaded ${BANK.list.length} of <b>${totalTxt}</b> available
+          · ${n} chapter${n === 1 ? '' : 's'} in scope · <b>${BANK.randomMode ? '🎲 RANDOM' : 'SERIAL'}</b>
+          ${clientFiltered ? '<br>Sub-topic / year / NCERT / search filter only the loaded questions; press LOAD MORE 50 for more.' : ''}
+        </div>
+        <div class="bank-status-actions">
+          <button type="button" class="np-retro-btn np-pdf-btn" data-act="open-pdf-dlg">🖨️ RETRO PDF</button>
+          <button type="button" class="np-retro-btn np-cbt-btn" data-act="open-cbt-dlg">▣ OPEN IN CBT</button>
+        </div>
       </div>
       ${vis.map(renderRow).join('')}
       ${foot}`;
@@ -1737,10 +2226,544 @@ window.MathJax = {
     typesetMath(box);
   };
 
+  // ---------- STRATIFIED RANDOMIZER + RETRO PDF / CBT BUILDER DIALOG ----------
+  const npgen = $('#__npgen');
+  const genState = { mode: 'pdf', seed: 1, counting: false, running: false, lastPlan: null };
+
+  const makeRng = (seed) => {
+    let a = (seed >>> 0) || 1;
+    return () => {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+  const seededShuffle = (arr, rng) => {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+  const distributeQuota = (buckets, target, rng) => {
+    // buckets: [{ key, cap, items }]
+    const active = seededShuffle(buckets.filter(b => b.cap > 0), rng);
+    const alloc = new Map(active.map(b => [b.key, 0]));
+    let rem = Math.min(target, active.reduce((s, b) => s + b.cap, 0));
+    while (rem > 0) {
+      const open = active.filter(b => alloc.get(b.key) < b.cap);
+      if (!open.length) break;
+      const base = Math.floor(rem / open.length);
+      let extra = rem % open.length;
+      let progressed = false;
+      for (const b of open) {
+        if (rem <= 0) break;
+        const room = b.cap - alloc.get(b.key);
+        let give = base + (extra > 0 ? 1 : 0);
+        if (give === 0 && rem > 0) give = 1;
+        give = Math.min(room, give, rem);
+        if (give > 0) {
+          alloc.set(b.key, alloc.get(b.key) + give);
+          rem -= give;
+          if (extra > 0) extra--;
+          progressed = true;
+        }
+      }
+      if (!progressed) break;
+    }
+    return { active, alloc };
+  };
+  const computeBalancedPlan = (tasks, target, seed) => {
+    const rng = makeRng(seed * 2654435761 + 17);
+    const nonEmpty = tasks.filter(t => (t.totalCount == null ? 1 : t.totalCount) > 0);
+    const subjBucketsMap = new Map();
+    nonEmpty.forEach(t => {
+      if (!subjBucketsMap.has(t.sid)) subjBucketsMap.set(t.sid, { key: t.sid, cap: 0, tasks: [] });
+      const b = subjBucketsMap.get(t.sid);
+      b.cap += (t.totalCount == null ? 100 : t.totalCount);
+      b.tasks.push(t);
+    });
+    const subjName = sid => TAX?.subjects?.find(s => s.id === sid)?.name || `Subject ${sid}`;
+    const { active: sBuckets, alloc: sAlloc } = distributeQuota([...subjBucketsMap.values()], target, rng);
+    const plan = [];
+    const bySubject = [];
+    const byChapter = [];
+    for (const sb of sBuckets) {
+      const sQuota = sAlloc.get(sb.key) || 0;
+      if (!sQuota) continue;
+      const chMap = new Map();
+      sb.tasks.forEach(t => {
+        if (!chMap.has(t.cid)) chMap.set(t.cid, { key: t.cid, name: t.chapterName, cap: 0, tasks: [] });
+        const cb = chMap.get(t.cid);
+        cb.cap += (t.totalCount == null ? 100 : t.totalCount);
+        cb.tasks.push(t);
+      });
+      const { active: cBuckets, alloc: cAlloc } = distributeQuota([...chMap.values()], sQuota, rng);
+      let sChCount = 0;
+      for (const cb of cBuckets) {
+        const cQuota = cAlloc.get(cb.key) || 0;
+        if (!cQuota) continue;
+        sChCount++;
+        byChapter.push({ cid: cb.key, chapterName: cb.name, count: cQuota, sid: sb.key });
+        const tBuckets = cb.tasks.map((t, i) => ({ key: String(i), cap: t.totalCount == null ? 100 : t.totalCount, task: t }));
+        const { active: tAct, alloc: tAlloc } = distributeQuota(tBuckets, cQuota, rng);
+        tAct.forEach(tb => {
+          const q = tAlloc.get(tb.key) || 0;
+          if (q > 0) plan.push({ task: tb.task, quota: q });
+        });
+      }
+      bySubject.push({ sid: sb.key, name: subjName(sb.key), count: sQuota, chapters: sChCount });
+    }
+    bySubject.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+    byChapter.sort((a, b) => b.count - a.count);
+    return { plan, bySubject, byChapter };
+  };
+
+  const defaultScopeTitle = () => {
+    const subs = SEL.sub.size
+      ? TAX.subjects.filter(s => SEL.sub.has(s.id)).map(s => s.name)
+      : [...new Set(BANK.scope.map(c => TAX?.subjects?.find(s => s.id === c.sid)?.name).filter(Boolean))];
+    if (SEL.ch.size === 1) {
+      const ch = BANK.scope[0]?.chapterName || 'Chapter';
+      return `NeetPrep · ${ch}`;
+    }
+    if (subs.length && subs.length <= 3) return `NeetPrep · ${subs.join(' + ')}`;
+    return `NeetPrep Mixed (${BANK.scope.length} Chapters)`;
+  };
+
+  const getDialogAvailCount = () => {
+    const clientFiltered = !!(SEL.subtop.size || SEL.year.size || $('#f-ncert').checked || $('#f-search').value.trim());
+    const visLen = visible().length;
+    if (BANK.total > 0) return Math.max(BANK.total, visLen);
+    return Math.max(visLen, BANK.list.length);
+  };
+
+  const updateGenPresetsActive = () => {
+    const cur = parseInt($('#npgen-count').value) || 0;
+    const avail = getDialogAvailCount();
+    npgen.querySelectorAll('#npgen-presets .npgen-chip').forEach(btn => {
+      const v = btn.dataset.n === 'max' ? avail : parseInt(btn.dataset.n);
+      btn.classList.toggle('on', cur > 0 && cur === v);
+    });
+  };
+
+  const refreshGenSplitPreview = () => {
+    const avail = getDialogAvailCount();
+    const rawCount = parseInt($('#npgen-count').value) || 50;
+    const target = Math.max(1, Math.min(avail || rawCount, rawCount));
+    const orderMode = $('#npgen-order').value;
+    $('#npgen-seed-lbl').textContent = `Seed #${genState.seed}`;
+    const box = $('#npgen-split-preview');
+    if (orderMode === 'serial') {
+      box.innerHTML = `<span class="npgen-pill">SERIAL ORDER · FIRST ${target} MATCHING QUESTIONS</span>`;
+      updateGenPresetsActive();
+      return;
+    }
+    const clientFiltered = !!(SEL.subtop.size || SEL.year.size || $('#f-ncert').checked || $('#f-search').value.trim());
+    const { bySubject, byChapter } = computeBalancedPlan(BANK.tasks, target, genState.seed);
+    genState.lastPlan = { bySubject, byChapter };
+    const subPills = bySubject.map(s => `<span class="npgen-pill">${esc(s.name)}: ${s.count} Qs (${s.chapters} ch)</span>`).join('');
+    const subTopNote = SEL.subtop.size > 1
+      ? `<span class="npgen-pill" style="background:#1f4e8c;color:#fff">+ ${SEL.subtop.size} sub-topics balanced (~${Math.max(1, Math.round(target / SEL.subtop.size))}/topic)</span>`
+      : '';
+    const chPreview = byChapter.slice(0, 5).map(c => `${esc(c.chapterName)} (${c.count})`).join(', ') + (byChapter.length > 5 ? ` +${byChapter.length - 5} more ch` : '');
+    box.innerHTML = `${subPills || '<span class="npgen-pill">Counting tasks…</span>'}${subTopNote}${clientFiltered ? '<span class="npgen-pill" style="background:#7650a4;color:#fff">Client filters applied</span>' : ''}${chPreview ? `<div style="width:100%;font-size:10px;color:#5d5446;margin-top:3px">Chapters sample: ${chPreview}</div>` : ''}`;
+    updateGenPresetsActive();
+  };
+
+  const renderGenDialogState = () => {
+    const isPdf = genState.mode === 'pdf';
+    $('#npgen-tab-pdf').classList.toggle('on', isPdf);
+    $('#npgen-tab-cbt').classList.toggle('on', !isPdf);
+    $('#npgen-pdf-opts').style.display = isPdf ? '' : 'none';
+    $('#npgen-cbt-opts').style.display = isPdf ? 'none' : '';
+    $('#npgen-hd-title').textContent = isPdf ? '🖨️ RETRO PDF PAPER BUILDER' : '▣ LAUNCH IN CBT EXAM';
+    $('#npgen-go').textContent = isPdf ? '🖨️ GENERATE RETRO PDF' : '▣ LAUNCH CBT EXAM';
+    const avail = getDialogAvailCount();
+    const uncounted = BANK.tasks.filter(t => t.totalCount === null).length;
+    $('#npgen-avail-num').textContent = `${avail.toLocaleString()} available${uncounted ? '+' : ''}`;
+    $('#npgen-scope-meta').textContent = `${BANK.scope.length} chapters · ${BANK.list.length} already loaded${uncounted ? ` · counting ${uncounted} tasks…` : ''}`;
+    const tags = [];
+    const activeSubs = SEL.sub.size ? TAX.subjects.filter(s => SEL.sub.has(s.id)).map(s => s.name) : ['All Subjects'];
+    tags.push(`<span class="npgen-pill">${esc(activeSubs.join(', '))}</span>`);
+    tags.push(`<span class="npgen-pill">${BANK.scope.length} Chapters</span>`);
+    if (SEL.subtop.size) tags.push(`<span class="npgen-pill">${SEL.subtop.size} Sub-topics</span>`);
+    if (SEL.type.size) tags.push(`<span class="npgen-pill">Type: ${esc([...SEL.type].join(', '))}</span>`);
+    if (SEL.level.size) tags.push(`<span class="npgen-pill">Level: ${esc([...SEL.level].join(', '))}</span>`);
+    if (SEL.year.size) tags.push(`<span class="npgen-pill">Year: ${esc([...SEL.year].join(', '))}</span>`);
+    if ($('#f-ncert').checked) tags.push(`<span class="npgen-pill">NCERT Only</span>`);
+    $('#npgen-scope-tags').innerHTML = tags.join('');
+    $('#npgen-anslast-st').textContent = $('#npgen-anslast').checked ? 'ON' : 'OFF';
+    refreshGenSplitPreview();
+  };
+
+  const ensureAllGenCounts = async () => {
+    const missing = BANK.tasks.filter(t => t.totalCount === null);
+    if (!missing.length || genState.counting) return;
+    genState.counting = true;
+    const tok = BANK.token;
+    try {
+      for (let i = 0; i < missing.length; i += 6) {
+        if (!npgen.classList.contains('on') || tok !== BANK.token) break;
+        const batch = missing.slice(i, i + 6);
+        const res = await Promise.all(batch.map(async t => {
+          const n = await countChapter(t.sid, t.cid, t.extra).catch(() => 0);
+          t.totalCount = n;
+          return n;
+        }));
+        BANK.total = BANK.tasks.reduce((s, t) => s + (t.totalCount || 0), 0);
+        BANK.counted = BANK.tasks.filter(t => t.totalCount !== null).length;
+        renderGenDialogState();
+      }
+    } finally {
+      genState.counting = false;
+    }
+  };
+
+  const orderBySolvePriority = (items, prioMode, rng) => {
+    const shuf = seededShuffle(items, rng);
+    if (prioMode === 'pure') return shuf;
+    if (prioMode === 'unseen') {
+      const pref = shuf.filter(q => getSolveState(q.id) !== 'correct');
+      const rest = shuf.filter(q => getSolveState(q.id) === 'correct');
+      return [...pref, ...rest];
+    }
+    const newQ = [], wrongQ = [], rightQ = [];
+    shuf.forEach(q => {
+      const s = getSolveState(q.id);
+      if (s === 'new') newQ.push(q);
+      else if (s === 'wrong') wrongQ.push(q);
+      else rightQ.push(q);
+    });
+    return [...newQ, ...wrongQ, ...rightQ];
+  };
+
+  const pickSubtopicDiverse = (candidates, want, prioMode, rng) => {
+    const ordered = orderBySolvePriority(candidates, prioMode, rng);
+    if (ordered.length <= want) return ordered;
+    const subtopicCounts = new Map();
+    const chosen = [];
+    const remaining = [...ordered];
+    while (chosen.length < want && remaining.length) {
+      let bestIdx = 0;
+      let bestScore = Infinity;
+      const limit = Math.min(remaining.length, 30);
+      for (let i = 0; i < limit; i++) {
+        const q = remaining[i];
+        const st = getSolveState(q.id);
+        const rankPenalty = prioMode === 'pure' ? 0 : (st === 'new' ? 0 : st === 'wrong' ? 2 : 10);
+        const topics = (q.subTopics || []).map(s => s.name).filter(Boolean);
+        const topicLoad = topics.length
+          ? Math.min(...topics.map(name => subtopicCounts.get(name) || 0))
+          : 0.5;
+        const score = rankPenalty + topicLoad * 3 + i * 0.02;
+        if (score < bestScore) { bestScore = score; bestIdx = i; }
+      }
+      const [picked] = remaining.splice(bestIdx, 1);
+      chosen.push(picked);
+      (picked.subTopics || []).forEach(s => {
+        if (s.name) subtopicCounts.set(s.name, (subtopicCounts.get(s.name) || 0) + 1);
+      });
+    }
+    return chosen;
+  };
+
+  const sampleBalancedQuestions = async (opts, onProgress) => {
+    const avail = getDialogAvailCount();
+    const want = Math.max(1, Math.min(avail || opts.count, opts.count));
+    const rng = makeRng(opts.seed * 2654435761 + 97);
+    const matches = getClientPred();
+    const clientFiltered = !!(SEL.subtop.size || SEL.year.size || $('#f-ncert').checked || $('#f-search').value.trim());
+
+    if (opts.order === 'serial') {
+      const picked = [];
+      const seen = new Set();
+      for (const q of visible()) {
+        if (picked.length >= want) break;
+        if (!seen.has(q.id)) { seen.add(q.id); picked.push(q); }
+      }
+      for (const t of BANK.tasks) {
+        if (picked.length >= want) break;
+        let off = 0;
+        while (picked.length < want) {
+          onProgress(`Serial fetching ${picked.length}/${want}…`);
+          const { items, hasNext } = await fetchTaskRange(t, PAGE_SZ, off);
+          off += items.length;
+          items.forEach(q => {
+            if (picked.length < want && !seen.has(q.id) && matches(q)) {
+              seen.add(q.id);
+              picked.push(q);
+            }
+          });
+          if (!hasNext || !items.length) break;
+        }
+      }
+      return finalizeGroupOrder(picked, opts.groupMode, rng);
+    }
+
+    if (BANK.tasks.some(t => t.totalCount === null)) {
+      onProgress('Counting available questions across filters…');
+      await ensureAllGenCounts();
+    }
+
+    const picked = [];
+    const seen = new Set();
+
+    if (!clientFiltered) {
+      const { plan } = computeBalancedPlan(BANK.tasks, want, opts.seed);
+      const chapterPools = new Map();
+      let fetchedTasks = 0;
+      for (let i = 0; i < plan.length; i += 5) {
+        const batch = plan.slice(i, i + 5);
+        await Promise.all(batch.map(async ({ task, quota }) => {
+          const tc = task.totalCount || 0;
+          if (!tc) return;
+          const unique = [];
+          const usedWin = new Set();
+          let tries = 0;
+          const needCand = quota <= 25 ? Math.min(tc, Math.max(quota * 2, quota + 6)) : Math.min(tc, quota + 10);
+          while (unique.length < needCand && usedWin.size * PAGE_SZ < tc && tries < 8) {
+            const win = Math.min(PAGE_SZ, Math.max(needCand - unique.length, 10), tc);
+            const maxOff = Math.max(0, tc - win);
+            let off = maxOff > 0 ? Math.floor(rng() * (maxOff + 1)) : 0;
+            if (usedWin.has(off)) {
+              off = (usedWin.size * win) % Math.max(1, tc);
+              if (usedWin.has(off)) break;
+            }
+            usedWin.add(off);
+            tries++;
+            const { items } = await fetchTaskRange(task, win, off).catch(() => ({ items: [] }));
+            if (!items.length) break;
+            items.forEach(q => {
+              if (!seen.has(q.id)) { seen.add(q.id); unique.push(q); }
+            });
+          }
+          const chosen = pickSubtopicDiverse(unique, quota, opts.prio, rng);
+          picked.push(...chosen);
+          const leftover = unique.filter(q => !chosen.includes(q));
+          if (leftover.length) chapterPools.set(task.cid, (chapterPools.get(task.cid) || []).concat(leftover));
+        }));
+        fetchedTasks += batch.length;
+        onProgress(`Balanced sampling ${Math.min(picked.length, want)}/${want} Qs (${fetchedTasks}/${plan.length} task slices)…`);
+      }
+      if (picked.length < want) {
+        const extraPool = pickSubtopicDiverse([...chapterPools.values()].flat(), want - picked.length, opts.prio, rng);
+        picked.push(...extraPool);
+      }
+      return finalizeGroupOrder(picked.slice(0, want), opts.groupMode, rng);
+    }
+
+    // Client-filtered sampling (Sub-topics, Year, NCERT, Search): round-robin across subjects & chapters
+    const buckets = new Map();
+    const ensureBucket = (sid, cid) => {
+      const key = `${sid}:${cid}`;
+      if (!buckets.has(key)) buckets.set(key, { sid, cid, items: [] });
+      return buckets.get(key);
+    };
+    visible().forEach(q => {
+      if (!seen.has(q.id)) {
+        seen.add(q.id);
+        ensureBucket(q.subjectId, q.chapterId).items.push(q);
+      }
+    });
+    const scanTasks = seededShuffle(BANK.tasks.filter(t => (t.totalCount ?? 1) > 0), rng);
+    const taskState = scanTasks.map(t => ({ t, used: new Set(), done: false }));
+    let guard = 0;
+    const totalFromLoaded = () => [...buckets.values()].reduce((s, b) => s + b.items.length, 0);
+    while (totalFromLoaded() < want && guard < 18) {
+      const active = taskState.filter(x => !x.done);
+      if (!active.length) break;
+      const batch = active.slice(0, 5);
+      await Promise.all(batch.map(async entry => {
+        const tc = entry.t.totalCount || 0;
+        const maxOff = Math.max(0, tc - PAGE_SZ);
+        let off = maxOff > 0 ? Math.floor(rng() * (maxOff + 1)) : 0;
+        if (entry.used.has(off)) {
+          off = (entry.used.size * PAGE_SZ) % Math.max(1, tc);
+          if (entry.used.has(off)) { entry.done = true; return; }
+        }
+        entry.used.add(off);
+        const { items } = await fetchTaskRange(entry.t, Math.min(PAGE_SZ, tc), off).catch(() => ({ items: [] }));
+        if (!items.length || entry.used.size * PAGE_SZ >= tc) entry.done = true;
+        items.forEach(q => {
+          if (!seen.has(q.id) && matches(q)) {
+            seen.add(q.id);
+            ensureBucket(q.subjectId, q.chapterId).items.push(q);
+          }
+        });
+      }));
+      guard++;
+      onProgress(`Scanning matching filters: ${Math.min(totalFromLoaded(), want)}/${want} found…`);
+    }
+    // Round-robin pick evenly across subjects, chapters, and ticked sub-topics
+    const allCand = [...buckets.values()].flatMap(b => b.items);
+    const finalPicks = pickSubtopicDiverse(allCand, want, opts.prio, rng);
+    return finalizeGroupOrder(finalPicks, opts.groupMode, rng);
+  };
+
+  const finalizeGroupOrder = (list, groupMode, rng) => {
+    const shuf = seededShuffle(list, rng);
+    if (groupMode === 'mixed') return shuf;
+    if (groupMode === 'chapter') {
+      const chOrder = new Map();
+      let idx = 0;
+      shuf.forEach(q => { if (!chOrder.has(q.chapterId)) chOrder.set(q.chapterId, idx++); });
+      return [...shuf].sort((a, b) => chOrder.get(a.chapterId) - chOrder.get(b.chapterId));
+    }
+    const subjName = sid => TAX?.subjects?.find(s => s.id === sid)?.name || 'General';
+    const prefOrder = sid => {
+      const n = subjName(sid).toLowerCase();
+      if (n.includes('phys')) return 0;
+      if (n.includes('chem')) return 1;
+      if (n.includes('bot')) return 2;
+      if (n.includes('zoo')) return 3;
+      if (n.includes('bio')) return 4;
+      return 5;
+    };
+    return [...shuf].sort((a, b) => prefOrder(a.subjectId) - prefOrder(b.subjectId) || String(a.subjectId).localeCompare(String(b.subjectId)));
+  };
+
+  const openGenDialog = (mode = 'pdf') => {
+    genState.mode = mode;
+    const avail = getDialogAvailCount();
+    const curCount = parseInt($('#npgen-count').value) || 50;
+    if (avail > 0 && curCount > avail) $('#npgen-count').value = String(Math.min(50, avail));
+    if (!$('#npgen-title').dataset.edited) $('#npgen-title').value = defaultScopeTitle();
+    if (!$('#npgen-cbt-title').dataset.edited) $('#npgen-cbt-title').value = defaultScopeTitle() + ' (CBT)';
+    $('#npgen-prog').textContent = 'Ready to sample & generate.';
+    renderGenDialogState();
+    npgen.classList.add('on');
+    ensureAllGenCounts();
+  };
+
+  const closeGenDialog = () => { if (!genState.running) npgen.classList.remove('on'); };
+  $('#npgen-close').onclick = closeGenDialog;
+  npgen.onclick = e => { if (e.target === npgen) closeGenDialog(); };
+  $('#npgen-tab-pdf').onclick = () => { genState.mode = 'pdf'; renderGenDialogState(); };
+  $('#npgen-tab-cbt').onclick = () => { genState.mode = 'cbt'; renderGenDialogState(); };
+  $('#npgen-title').oninput = () => { $('#npgen-title').dataset.edited = $('#npgen-title').value.trim() ? '1' : ''; };
+  $('#npgen-cbt-title').oninput = () => { $('#npgen-cbt-title').dataset.edited = $('#npgen-cbt-title').value.trim() ? '1' : ''; };
+  $('#npgen-anslast').onchange = () => { $('#npgen-anslast-st').textContent = $('#npgen-anslast').checked ? 'ON' : 'OFF'; };
+  $('#npgen-count').oninput = () => refreshGenSplitPreview();
+  $('#npgen-order').onchange = () => refreshGenSplitPreview();
+  $('#npgen-reroll').onclick = () => { genState.seed++; refreshGenSplitPreview(); };
+  $('#npgen-presets').onclick = e => {
+    const btn = e.target.closest('.npgen-chip');
+    if (!btn) return;
+    const avail = getDialogAvailCount() || 50;
+    $('#npgen-count').value = String(btn.dataset.n === 'max' ? avail : Math.min(avail, parseInt(btn.dataset.n) || 50));
+    refreshGenSplitPreview();
+  };
+  $('#npgen-cbt-dur').onchange = () => {
+    $('#npgen-cbt-custom-min').style.display = $('#npgen-cbt-dur').value === 'custom' ? '' : 'none';
+  };
+
+  const buildGenSampleOpts = () => ({
+    count: Math.max(1, parseInt($('#npgen-count').value) || 50),
+    seed: genState.seed,
+    order: $('#npgen-order').value,
+    prio: $('#npgen-prio').value,
+    groupMode: $('#npgen-group').value
+  });
+
+  $('#npgen-go').onclick = async () => {
+    if (genState.running) return;
+    genState.running = true;
+    const goBtn = $('#npgen-go');
+    const prog = $('#npgen-prog');
+    goBtn.disabled = true;
+    const sampleOpts = buildGenSampleOpts();
+    try {
+      const list = await sampleBalancedQuestions(sampleOpts, msg => { prog.textContent = msg; });
+      if (!list.length) throw new Error('No matching questions found for these filters.');
+      if (genState.mode === 'pdf') {
+        const title = ($('#npgen-title').value || '').trim() || defaultScopeTitle();
+        const pdfOpts = {
+          ansAtLast: $('#npgen-anslast').checked,
+          showExp: $('#npgen-exp').checked,
+          showMedia: $('#npgen-media').checked,
+          paper: $('#npgen-paper').value,
+          groupMode: sampleOpts.groupMode,
+          marksStr: ($('#npgen-marks').value || '4 / -1').trim(),
+          rerollFn: async () => {
+            genState.seed++;
+            return sampleBalancedQuestions({ ...sampleOpts, seed: genState.seed }, () => {});
+          }
+        };
+        genState.running = false;
+        npgen.classList.remove('on');
+        showPdf(list, title, pdfOpts);
+      } else {
+        const title = ($('#npgen-cbt-title').value || '').trim() || (defaultScopeTitle() + ' (CBT)');
+        const durSel = $('#npgen-cbt-dur').value;
+        const durationMinutes = durSel === 'auto'
+          ? list.length
+          : durSel === 'custom'
+            ? Math.max(1, parseInt($('#npgen-cbt-custom-min').value) || list.length)
+            : (parseInt(durSel) || 0);
+        const [posStr, negStr] = ($('#npgen-cbt-marks').value || '4:1').split(':');
+        const pmarks = Number(posStr) || 4;
+        const nmarks = Number(negStr) || 0;
+        const subjName = sid => TAX?.subjects?.find(s => s.id === sid)?.name || 'General';
+        const merged = list.map(q => {
+          const parts = parseQuestionParts(q);
+          const fullExp = buildCbtExplanationHtml(q);
+          return {
+            section: sampleOpts.groupMode === 'chapter' ? (q.chapterName || 'Chapter') : subjName(q.subjectId),
+            category: q.year ? `${q.exam || ''} ${q.year}`.trim() : 'NeetPrep',
+            chapter: q.chapterName || '',
+            pmarks,
+            nmarks,
+            question_code: `NP-${q.id}`,
+            body: parts.stemHtml,
+            answers: parts.opts.map((optHtml, idx) => ({
+              code: `NP-${q.id}-${idx + 1}`,
+              correct: idx === q.correctOptionIndex,
+              body: optHtml,
+              explanation: idx === q.correctOptionIndex ? fullExp : ''
+            }))
+          };
+        });
+        const testObj = {
+          id: `np-${Date.now()}`,
+          testName: title,
+          durationMinutes,
+          maxMarks: merged.reduce((s, item) => s + item.pmarks, 0)
+        };
+        const xpath = `neetprep:${Date.now()}:${sampleOpts.seed}`;
+        const storageKey = `neetprep-cbt:${testObj.testName}:${merged.length}`;
+        genState.running = false;
+        npgen.classList.remove('on');
+        if (isMaximized) await setMaximized(false);
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'NEETPREP_LAUNCH_CBT',
+            test: testObj,
+            merged,
+            xpath,
+            storageKey
+          }, location.origin);
+        } else {
+          sessionStorage.setItem('externalCbtLaunch', J({ test: testObj, merged, xpath, storageKey, returnUrl: location.href }));
+          location.href = '/abhyas?externalCbt=1';
+        }
+      }
+    } catch (err) {
+      prog.textContent = '✕ ' + (err?.message || 'Failed');
+    } finally {
+      genState.running = false;
+      goBtn.disabled = false;
+    }
+  };
+
   $('#results').onclick = e => {
     const act = e.target.closest('[data-act]')?.dataset.act;
     if (act === 'more') { bankMore(); return; }
     if (act === 'retry') { BANK.err = ''; bankMore(); return; }
+    if (act === 'open-pdf-dlg') { openGenDialog('pdf'); return; }
+    if (act === 'open-cbt-dlg') { openGenDialog('cbt'); return; }
     const row = e.target.closest('.qrow'); if (!row) return;
     const qid = row.dataset.qid;
     if (e.target.closest('.expand')) {

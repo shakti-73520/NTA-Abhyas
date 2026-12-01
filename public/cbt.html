@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08111f">
+<title>Custom CBT Mock Test Builder — Abhyas AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="/nta-direct-store.js"></script>
+<style>
+[hidden]{display:none!important}
+:root{--bg:#08111f;--panel:#101b2d;--panel2:#17243a;--line:#ffffff18;--text:#e6edf7;--muted:#9aabc2;--blue:#64a9ff;--cyan:#55e0d0;--green:#39d69a;--red:#ff7188;--amber:#ffc365;--violet:#b59cff;--gold:#e0b24a;--ink:#1e1a17}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 600px at 12% -15%,#27499155,transparent 58%),var(--bg);color:var(--text);font:14px/1.5 "Space Mono",-apple-system,BlinkMacSystemFont,'Segoe UI',monospace}
+button,input,select{font:inherit}
+button{color:inherit}
+a{color:inherit;text-decoration:none}
+.top{height:64px;display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:2px solid var(--gold);background:#0a1423ef;position:sticky;top:0;z-index:8;backdrop-filter:blur(14px)}
+body.embedded .top{display:none}
+.brand{font-family:"Pixelify Sans",monospace;font-weight:700;font-size:1.25rem;color:var(--gold)}
+.brand span{color:var(--muted);font-family:"Space Mono",monospace;font-size:.75rem;margin-left:8px}
+.nav{display:flex;gap:8px;margin-left:auto}
+.button{border:2px solid var(--gold);background:#27201c;color:#f5ebd7;padding:7px 11px;font:700 11px "Space Mono",monospace;cursor:pointer;box-shadow:3px 3px 0 #000}
+.button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+.button:hover{filter:brightness(1.08)}
+.wrap{max-width:1300px;margin:auto;padding:24px 22px 64px}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;margin-bottom:20px}
+.eyebrow{font-size:.75rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--gold)}
+h1{font-family:"Pixelify Sans",monospace;font-size:clamp(1.7rem,4vw,2.5rem);letter-spacing:.02em;line-height:1.1;margin:7px 0;color:#fff}
+.hero p{color:var(--muted);margin:0;max-width:660px;font-size:12.5px}
+.hero-mark{min-width:165px;text-align:right;color:var(--muted);font-size:.82rem}
+.hero-mark b{display:block;font:700 1.7rem "Pixelify Sans",monospace;color:var(--gold)}
+.panel{border:2px solid var(--ink);border-top:5px solid var(--gold);background:linear-gradient(145deg,#111c2e,#0b1322);box-shadow:5px 5px 0 #000}
+.setup-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.85fr);gap:18px;align-items:start}
+.setup-main,.setup-side{padding:20px}
+.section-title{display:flex;align-items:center;gap:10px;margin:0 0 14px;font:700 17px "Pixelify Sans",monospace;color:#fff}
+.step{display:grid;place-items:center;width:28px;height:28px;border:2px solid var(--ink);background:var(--gold);color:var(--ink);font:700 13px "Pixelify Sans",monospace}
+.block{padding:16px 0;border-top:1px solid var(--line)}
+.block:first-of-type{padding-top:0;border-top:0}
+.label-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.label-row b{font-size:12.5px;color:#fff}
+.hint{font-size:11px;color:var(--muted)}
+.segmented{display:flex;flex-wrap:wrap;gap:8px}
+.seg{border:2px solid #475569;padding:8px 12px;background:#0b1525;color:#cbd5e1;cursor:pointer;font:700 11px "Space Mono",monospace}
+.seg.active{border-color:var(--gold);background:#27201c;color:var(--gold);box-shadow:3px 3px 0 #000}
+.subject-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.subject-chip{position:relative}
+.subject-chip input{position:absolute;opacity:0;pointer-events:none}
+.subject-chip span{display:block;text-align:center;border:2px solid #475569;padding:9px 8px;background:#0b1525;color:#cbd5e1;cursor:pointer;font:700 11.5px "Space Mono",monospace}
+.subject-chip input:checked+span{border-color:var(--gold);background:#27201c;color:var(--gold);box-shadow:2px 2px 0 #000}
+.subject-chip input:focus-visible+span{outline:2px solid var(--blue)}
+.search,.field,select{width:100%;min-width:0;border:2px solid #475569;background:#0b1525;color:var(--text);padding:9px 11px;font:12px "Space Mono",monospace;outline:none}
+.search:focus,.field:focus,select:focus{border-color:var(--gold)}
+.search::placeholder,.field::placeholder{color:#71839c}
+.chapter-list,.source-list{margin-top:9px;max-height:220px;overflow:auto;border:2px solid #334155;background:#091321}
+.choice-row{display:flex;align-items:center;gap:9px;padding:8px 10px;border-bottom:1px solid #ffffff12;font-size:11.5px;cursor:pointer}
+.choice-row:last-child{border-bottom:0}
+.choice-row:hover{background:#ffffff0d}
+.choice-row input{accent-color:var(--gold);width:15px;height:15px;flex:none}
+.choice-row .choice-name{flex:1}
+.choice-row small{color:var(--muted);white-space:nowrap}
+.source-tools{display:flex;gap:8px;margin-top:9px;align-items:center;flex-wrap:wrap}
+.source-tools .button{padding:6px 9px;font-size:10px}
+.inline-check{display:flex;align-items:center;gap:9px;font-size:12px;color:#c9d6e7;cursor:pointer}
+.inline-check input{accent-color:var(--gold);width:15px;height:15px}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.control label{display:block;font-size:11px;color:var(--muted);margin:0 0 6px}
+.custom-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.custom-row[hidden]{display:none}
+.side-sticky{position:sticky;top:16px}
+.estimate{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0}
+.estimate-item{padding:11px;background:#0b1525;border:2px solid #334155;color:var(--muted);font-size:10.5px}
+.estimate-item b{display:block;font:700 1.45rem "Pixelify Sans",monospace;color:#fff}
+.pool{padding:11px 12px;background:#11262e;border:2px solid #2e8b4a;color:#a9e9df;font-size:11.5px;line-height:1.5}
+.subjects-meter{display:grid;gap:8px;margin-top:12px}
+.meter-row{display:grid;grid-template-columns:82px 1fr 44px;gap:8px;align-items:center;color:var(--muted);font-size:11px}
+.meter{height:8px;background:#ffffff14;border:1px solid #334155;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--green))}
+.cta{width:100%;margin-top:14px;padding:13px;border:2px solid var(--ink);background:linear-gradient(120deg,#e0b24a,#d99b26);font:700 13px "Space Mono",monospace;text-transform:uppercase;color:var(--ink);cursor:pointer;box-shadow:4px 4px 0 #000}
+.cta:hover:not(:disabled){filter:brightness(1.06);transform:translate(-1px,-1px);box-shadow:5px 5px 0 #000}
+.cta:disabled{opacity:.5;cursor:wait}
+.features{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.tag{font-size:10px;padding:4px 8px;border:1px solid #475569;background:#0b1525;color:#cbd5e1}
+.history{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.history h3{margin:0 0 8px;font:700 14px "Pixelify Sans",monospace;color:var(--gold)}
+.history-row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;color:var(--muted);font-size:11px;border-bottom:1px dotted #ffffff1a}
+.history-row b{color:#fff}
+.empty-small{color:var(--muted);font-size:11px}
+.pool-help-row{display:flex;align-items:center;gap:10px}
+.help-button{width:24px;height:24px;border:2px solid var(--gold);background:#27201c;color:var(--gold);font-weight:700;cursor:pointer}
+.help-popover{margin-top:10px;padding:12px 14px;border:2px solid var(--gold);background:#0c1c31;color:#d6e4f6;font-size:11.5px}
+.help-popover ul{margin:8px 0 0;padding-left:18px}
+.help-popover li+li{margin-top:5px}
+.pool-equation{margin-top:8px;padding:8px 10px;border:1px dashed var(--gold);background:#0b1525;color:var(--gold);font-weight:700;font-size:11px}
+@media(max-width:980px){.setup-grid{grid-template-columns:1fr}.side-sticky{position:static}}
+@media(max-width:650px){.wrap{padding:16px 12px 48px}.hero{align-items:flex-start;flex-direction:column}.hero-mark{text-align:left}.subject-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.controls{gap:8px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">Abhyas AI <span>Custom CBT Builder</span></a>
+  <nav class="nav">
+    <button class="button" type="button" data-nav="abhyas">Test Catalog</button>
+    <button class="button" type="button" data-nav="qbank">Question Bank</button>
+    <button class="button" type="button" data-nav="pyq">PYQ</button>
+  </nav>
+</header>
+<main class="wrap setup" id="setup">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Your exam, your rules · Direct Live API</div>
+      <h1>Build a custom mock</h1>
+      <p>Combine subjects, chapters, and live NTA Abhyas sources into a timed CBT exam running directly inside our NTA Abhyas CBT engine.</p>
+    </div>
+    <div class="hero-mark"><b id="sourceTotal">—</b> matching catalog questions</div>
+  </div>
+  <div class="setup-grid">
+    <section class="panel setup-main">
+      <h2 class="section-title"><span class="step">01</span> Build your question pool</h2>
+      <p class="hint" style="margin:-6px 0 12px">Start with all NEET papers or choose a paper type. Subjects, chapters, and optional paper picks narrow the pool. Needed papers are fetched automatically via live API on launch.</p>
+
+      <div class="block">
+        <div class="label-row"><b>Paper pool</b><span class="hint">Choose which NEET papers to draw questions from</span></div>
+        <div class="segmented" id="modeChoices">
+          <button class="seg active" type="button" data-mode="all">All NEET questions</button>
+          <button class="seg" type="button" data-mode="full">Full-length mocks</button>
+          <button class="seg" type="button" data-mode="chapterwise">Chapter-wise practice</button>
+        </div>
+        <div class="pool-equation">All NEET questions = full mocks + chapter-wise practice</div>
+      </div>
+
+      <div class="block">
+        <div class="label-row"><b>Subjects to include</b><span class="hint">All selected by default</span></div>
+        <div class="subject-grid" id="subjects"></div>
+      </div>
+
+      <div class="block">
+        <div class="label-row"><b>Chapters to include</b><span class="hint" id="chapterHint">All chapters included by default</span></div>
+        <input class="search" id="chapterSearch" placeholder="Find a chapter…">
+        <div class="chapter-list" id="chapterList"></div>
+      </div>
+
+      <div class="block">
+        <div class="label-row"><b>Choose specific Abhyas papers (optional)</b><label class="inline-check"><input type="checkbox" id="useSources"> Choose papers</label></div>
+        <div class="hint">Turning this on adds a paper filter. Select one or more papers below; the pool preview updates live.</div>
+        <input class="search" id="sourceSearch" placeholder="Search Abhyas number or paper name…" hidden style="margin-top:8px">
+        <div class="source-tools" id="sourceTools" hidden>
+          <button class="button" type="button" id="selectVisible">Select visible</button>
+          <button class="button" type="button" id="clearSources">Clear selection</button>
+          <span class="hint" id="sourceCount"></span>
+        </div>
+        <div class="source-list" id="sourceList" hidden></div>
+      </div>
+
+      <div class="block">
+        <div class="pool-help-row">
+          <b>How does the pool work?</b>
+          <button class="help-button" id="poolHelpButton" type="button" aria-label="How the question pool works" aria-expanded="false" aria-controls="poolHelp">?</button>
+        </div>
+        <div class="help-popover" id="poolHelp" hidden>
+          <b>Pool rules</b>
+          <ul>
+            <li>First choose <b>All NEET questions</b>, <b>Full-length mocks</b>, or <b>Chapter-wise practice</b>.</li>
+            <li>Subjects and chapters narrow that pool. Uncached papers matching your filters are fetched automatically from the live NTA Abhyas API and cached in your browser.</li>
+            <li>Selected Abhyas papers narrow it further. If you turn on paper selection, select at least one paper.</li>
+            <li>Full mocks label questions by Biology, Chemistry, and Physics sections, so multi-subject mixes stay balanced.</li>
+          </ul>
+          <div class="pool-equation">Final pool = paper type ∩ selected subjects ∩ selected chapters ∩ selected papers</div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="label-row"><b>Question format</b><span class="hint">Launches directly in Abhyas AI CBT</span></div>
+        <div class="features">
+          <span class="tag">✓ Single-choice MCQ</span>
+          <span class="tag">✓ Images &amp; diagrams</span>
+          <span class="tag">✓ Save &amp; Next CBT rules</span>
+          <span class="tag">✓ Analysis + Retro PDF</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel setup-side side-sticky">
+      <h2 class="section-title"><span class="step">02</span> Exam controls</h2>
+      <div class="controls">
+        <div class="control">
+          <label for="questionCount">Number of questions</label>
+          <select id="questionCount">
+            <option>10</option><option>20</option><option selected>30</option><option>45</option><option>60</option><option>90</option><option>180</option><option value="custom">Custom…</option>
+          </select>
+          <input class="field custom-row" id="customCount" type="number" min="1" max="180" placeholder="1–180" hidden>
+        </div>
+        <div class="control">
+          <label for="duration">Time limit</label>
+          <select id="duration">
+            <option value="0">No timer</option><option>15</option><option>30</option><option>45</option><option selected>60</option><option>90</option><option>180</option><option value="custom">Custom…</option>
+          </select>
+          <input class="field custom-row" id="customDuration" type="number" min="1" max="360" placeholder="Minutes" hidden>
+        </div>
+        <div class="control">
+          <label for="positiveMarks">Correct answer</label>
+          <select id="positiveMarks">
+            <option value="4" selected>+4 marks</option><option value="5">+5 marks</option><option value="3">+3 marks</option><option value="custom">Custom…</option>
+          </select>
+          <input class="field custom-row" id="customPositive" type="number" min="0" max="20" placeholder="Marks" hidden>
+        </div>
+        <div class="control">
+          <label for="negativeMarks">Wrong answer</label>
+          <select id="negativeMarks">
+            <option value="1" selected>−1 mark</option><option value="0">No penalty</option><option value="2">−2 marks</option><option value="custom">Custom…</option>
+          </select>
+          <input class="field custom-row" id="customNegative" type="number" min="0" max="20" placeholder="Penalty" hidden>
+        </div>
+      </div>
+
+      <div class="block" style="margin-top:15px">
+        <label class="inline-check"><input id="shuffleQuestions" type="checkbox" checked> Randomize question order</label>
+        <label class="inline-check" style="margin-top:10px"><input id="shuffleOptions" type="checkbox"> Shuffle answer choices</label>
+      </div>
+
+      <div class="estimate">
+        <div class="estimate-item"><b id="available">—</b>matching pool MCQs</div>
+        <div class="estimate-item"><b id="planned">30</b>questions in this mock</div>
+      </div>
+
+      <div class="pool" id="poolMessage">Loading live NTA Abhyas catalog…</div>
+      <div class="subjects-meter" id="subjectMeter"></div>
+      <button class="cta" id="startBtn" type="button" disabled>⚡ Build and start mock test</button>
+      <div class="features">
+        <span class="tag">Direct NTA API</span>
+        <span class="tag">IndexedDB Paper Cache</span>
+        <span class="tag">Uses Main CBT Engine</span>
+      </div>
+      <div class="history">
+        <h3>Recent mock results</h3>
+        <div id="historyList" class="empty-small">No custom mocks submitted yet.</div>
+      </div>
+    </aside>
+  </div>
+</main>
+<script>
+(() => {
+  'use strict';
+  if (window.parent && window.parent !== window) document.body.classList.add('embedded');
+
+  const store = window.NtaDirectStore;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  const state = {
+    mode: 'all',
+    chapters: new Set(),
+    sources: new Set(),
+    catalog: [],
+    cachedPapers: new Map(),
+    allSubjects: ['Biology', 'Physics', 'Chemistry'],
+    allChapters: []
+  };
+
+  const checkedValues = root => [...$(root).querySelectorAll('input:checked')].map(i => i.value);
+  const selectedSubjects = () => {
+    const sel = checkedValues('subjects');
+    return sel.includes('__all') ? [] : sel;
+  };
+  const currentCount = () => {
+    const v = $('questionCount').value;
+    return v === 'custom' ? Math.max(1, Math.min(180, Number($('customCount').value) || 30)) : Number(v);
+  };
+  const currentDuration = () => {
+    const v = $('duration').value;
+    return v === 'custom' ? Math.max(0, Math.min(360, Number($('customDuration').value) || 60)) : Number(v);
+  };
+  const currentMarks = (id, customId, def) => {
+    const v = $(id).value;
+    return v === 'custom' ? Math.max(0, Math.min(20, Number($(customId).value) || 0)) : Number(v ?? def);
+  };
+
+  function shuffleArr(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function addSubjectChips() {
+    $('subjects').innerHTML = `<label class="subject-chip"><input type="checkbox" value="__all" checked><span>All subjects</span></label>` +
+      state.allSubjects.map(v => `<label class="subject-chip"><input type="checkbox" value="${esc(v)}"><span>${esc(v)}</span></label>`).join('');
+    $('subjects').addEventListener('change', event => {
+      const inputs = [...$('subjects').querySelectorAll('input')];
+      const all = inputs[0], specific = inputs.slice(1);
+      if (event.target === all && all.checked) specific.forEach(i => { i.checked = false; });
+      else if (event.target !== all && event.target.checked) all.checked = false;
+      else if (!specific.some(i => i.checked)) all.checked = true;
+      const visibleCh = new Set(chaptersForSelection());
+      for (const ch of [...state.chapters]) if (!visibleCh.has(ch)) state.chapters.delete(ch);
+      renderChapters();
+      refreshEstimate();
+    });
+  }
+
+  function chaptersForSelection() {
+    const subs = selectedSubjects();
+    return [...new Set(state.allChapters.filter(r => !subs.length || subs.includes(r.subject)).map(r => r.value))];
+  }
+
+  function updateChapterHint(total = chaptersForSelection().length) {
+    const subs = selectedSubjects();
+    const label = subs.length ? subs.join(', ') : 'all subjects';
+    $('chapterHint').textContent = state.chapters.size
+      ? `${state.chapters.size} selected · ${total} chapters for ${label}`
+      : `${total} chapters for ${label} · none selected means all`;
+  }
+
+  function renderChapters() {
+    const search = $('chapterSearch').value.toLowerCase();
+    const all = chaptersForSelection();
+    const chapters = all.filter(ch => ch.toLowerCase().includes(search));
+    $('chapterList').innerHTML = chapters.map(ch =>
+      `<label class="choice-row"><input type="checkbox" value="${esc(ch)}" ${state.chapters.has(ch) ? 'checked' : ''}><span class="choice-name">${esc(ch)}</span></label>`
+    ).join('') || '<div class="choice-row">No matching chapters for these subjects.</div>';
+    $('chapterList').querySelectorAll('input').forEach(input => {
+      input.onchange = () => {
+        if (input.checked) state.chapters.add(input.value);
+        else state.chapters.delete(input.value);
+        updateChapterHint(all.length);
+        refreshEstimate();
+      };
+    });
+    updateChapterHint(all.length);
+  }
+
+  function modeFilterSources(sources) {
+    if (state.mode === 'full') return sources.filter(s => s.category === 'full-test');
+    if (state.mode === 'chapterwise') return sources.filter(s => s.category.startsWith('chapterwise-test/'));
+    return sources;
+  }
+
+  function renderSources() {
+    const search = $('sourceSearch').value.toLowerCase();
+    const sources = modeFilterSources(state.catalog).filter(s => `${s.test_name} ${s.subject} ${s.chapter}`.toLowerCase().includes(search));
+    $('sourceList').innerHTML = sources.map(s => {
+      const cached = state.cachedPapers.has(s.xpath);
+      const qCnt = state.cachedPapers.get(s.xpath)?.questions?.length ?? s.question_count;
+      return `<label class="choice-row"><input type="checkbox" value="${esc(s.xpath)}" ${state.sources.has(s.xpath) ? 'checked' : ''}><span class="choice-name">${esc(s.test_name)} <small>· ${esc(s.subject || 'Full Mock')}${s.chapter ? ' / ' + esc(s.chapter) : ''}${cached ? ' · ✓ cached' : ''}</small></span><small>${qCnt} Q</small></label>`;
+    }).join('') || '<div class="choice-row">No source papers match.</div>';
+    $('sourceList').querySelectorAll('input').forEach(input => {
+      input.onchange = () => {
+        if (input.checked) state.sources.add(input.value);
+        else state.sources.delete(input.value);
+        updateSourceCount();
+        refreshEstimate();
+      };
+    });
+    updateSourceCount();
+  }
+
+  function updateSourceCount() {
+    $('sourceCount').textContent = `${state.sources.size} selected`;
+  }
+
+  function matchingCatalogSources() {
+    const subs = selectedSubjects();
+    const chaps = [...state.chapters];
+    const useSrc = $('useSources').checked;
+    let pool = modeFilterSources(state.catalog);
+    if (useSrc) {
+      pool = state.sources.size ? pool.filter(s => state.sources.has(s.xpath)) : [];
+    }
+    return pool.filter(s => {
+      if (s.category === 'full-test') {
+        // Full mocks contain Biology + Physics + Chemistry questions unless only chapterwise chapters are picked without full-test cached chapters
+        return true;
+      }
+      if (subs.length && s.subject && !subs.includes(s.subject)) return false;
+      if (chaps.length && s.chapter && !chaps.includes(s.chapter)) return false;
+      return true;
+    });
+  }
+
+  function questionMatchesPool(q, subs, chaps) {
+    if (!(q.answers || []).length) return false;
+    if (subs.length && !subs.includes(q.subject)) return false;
+    if (chaps.length && !chaps.includes(q.chapter)) return false;
+    return true;
+  }
+
+  function refreshEstimate() {
+    const count = currentCount();
+    $('planned').textContent = count;
+    const sources = matchingCatalogSources();
+    const subs = selectedSubjects();
+    const chaps = [...state.chapters];
+
+    let cachedMatch = 0;
+    let uncachedEst = 0;
+    let uncachedPapers = 0;
+    const subCounts = new Map();
+
+    for (const s of sources) {
+      const paper = state.cachedPapers.get(s.xpath);
+      if (paper && Array.isArray(paper.questions)) {
+        paper.questions.forEach(q => {
+          if (questionMatchesPool(q, subs, chaps)) {
+            cachedMatch++;
+            subCounts.set(q.subject, (subCounts.get(q.subject) || 0) + 1);
+          }
+        });
+      } else {
+        uncachedPapers++;
+        let est = s.question_count || (s.category === 'full-test' ? 180 : 45);
+        if (s.category === 'full-test' && subs.length && subs.length < 3) {
+          est = Math.round(est * (subs.length / 3));
+        }
+        uncachedEst += est;
+        if (s.subject) {
+          subCounts.set(s.subject, (subCounts.get(s.subject) || 0) + est);
+        } else if (s.category === 'full-test') {
+          const share = Math.round(est / Math.max(1, subs.length || 3));
+          (subs.length ? subs : ['Biology', 'Physics', 'Chemistry']).forEach(sn => {
+            subCounts.set(sn, (subCounts.get(sn) || 0) + share);
+          });
+        }
+      }
+    }
+
+    const approxTotal = cachedMatch + uncachedEst;
+    $('available').textContent = approxTotal.toLocaleString();
+    $('sourceTotal').textContent = approxTotal.toLocaleString();
+    const actual = Math.min(count, approxTotal);
+    $('poolMessage').textContent = approxTotal
+      ? `${actual} questions will be picked (${cachedMatch.toLocaleString()} cached locally + ${uncachedPapers} live API papers available in scope).`
+      : 'No matching papers/MCQs found. Broaden the subject, chapter, or paper selection.';
+    $('startBtn').disabled = approxTotal === 0 || sources.length === 0;
+
+    const meterRows = [...subCounts.entries()]
+      .filter(([, c]) => c > 0)
+      .sort((a, b) => b[1] - a[1]);
+    $('subjectMeter').innerHTML = meterRows.map(([name, c]) =>
+      `<div class="meter-row"><span>${esc(name)}</span><div class="meter"><i style="width:${Math.round(c / Math.max(1, approxTotal) * 100)}%"></i></div><b>${c.toLocaleString()}</b></div>`
+    ).join('');
+  }
+
+  function setMode(mode) {
+    state.mode = mode;
+    $('modeChoices').querySelectorAll('.seg').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    renderSources();
+    refreshEstimate();
+  }
+
+  function loadHistory() {
+    const hist = store.getCbtHistory();
+    $('historyList').innerHTML = hist.length
+      ? hist.slice(0, 6).map(h =>
+          `<div class="history-row"><span>${esc(new Date(h.at).toLocaleDateString())} · ${h.questionCount} Q</span><b>${h.score}/${h.maximumScore} marks · ${h.correctCount} right</b></div>`
+        ).join('')
+      : '<div class="empty-small">Your completed custom mock scores will show here.</div>';
+  }
+
+  function pickBalancedQuestions(pool, target, randomize) {
+    const ordered = randomize ? shuffleArr(pool) : [...pool];
+    if (ordered.length <= target) return ordered;
+    if (!randomize) return ordered.slice(0, target);
+    // Proportional round-robin across subjects so multi-subject mocks stay balanced
+    const bySub = new Map();
+    ordered.forEach(q => {
+      const k = q.subject || 'General';
+      if (!bySub.has(k)) bySub.set(k, []);
+      bySub.get(k).push(q);
+    });
+    const keys = shuffleArr([...bySub.keys()]);
+    const picked = [];
+    while (picked.length < target && keys.some(k => bySub.get(k).length > 0)) {
+      for (const k of keys) {
+        if (picked.length >= target) break;
+        const arr = bySub.get(k);
+        if (arr.length) picked.push(arr.shift());
+      }
+    }
+    return picked;
+  }
+
+  async function startExam() {
+    const btn = $('startBtn');
+    const subs = selectedSubjects();
+    const chaps = [...state.chapters];
+    const wantCount = currentCount();
+    const randomize = $('shuffleQuestions').checked;
+    const shuffleOpts = $('shuffleOptions').checked;
+    const sources = matchingCatalogSources();
+    if (!sources.length) { alert('No matching papers in this pool.'); return; }
+
+    btn.disabled = true;
+    btn.textContent = 'Preparing your mock…';
+
+    try {
+      const cachedSrcs = sources.filter(s => state.cachedPapers.has(s.xpath));
+      const uncachedSrcs = sources.filter(s => !state.cachedPapers.has(s.xpath));
+
+      const collectMatched = () => {
+        const list = [];
+        const seen = new Set();
+        for (const s of sources) {
+          const p = state.cachedPapers.get(s.xpath);
+          if (!p?.questions) continue;
+          for (const q of p.questions) {
+            if (!seen.has(q.id) && questionMatchesPool(q, subs, chaps)) {
+              seen.add(q.id);
+              list.push(q);
+            }
+          }
+        }
+        return list;
+      };
+
+      let matched = collectMatched();
+      // Fetch missing papers directly from /api/test?xpath=... until we have enough variety/questions
+      const minNeeded = $('useSources').checked ? uncachedSrcs.length : Math.min(uncachedSrcs.length, Math.max(wantCount * 2, 45));
+      if ((matched.length < wantCount || ($('useSources').checked && uncachedSrcs.length > 0)) && uncachedSrcs.length > 0) {
+        const fetchOrder = randomize ? shuffleArr(uncachedSrcs) : [...uncachedSrcs];
+        const batchSize = 4;
+        let fetchedSoFar = 0;
+        for (let i = 0; i < fetchOrder.length; i += batchSize) {
+          if (!$('useSources').checked && matched.length >= Math.max(wantCount, minNeeded)) break;
+          const batch = fetchOrder.slice(i, i + batchSize);
+          btn.textContent = `Fetching live papers (${fetchedSoFar}/${fetchOrder.length})…`;
+          const { papers } = await store.fetchPapersBatch(batch, { concurrency: 4 });
+          papers.forEach(p => state.cachedPapers.set(p.xpath, p));
+          fetchedSoFar += batch.length;
+          matched = collectMatched();
+          if (!$('useSources').checked && matched.length >= wantCount * 2 && fetchedSoFar >= 3) break;
+        }
+        refreshEstimate();
+        renderSources();
+      }
+
+      if (!matched.length) {
+        throw new Error('No matching questions found in the selected pool. Broaden your subject/chapter filter.');
+      }
+
+      const selected = pickBalancedQuestions(matched, wantCount, randomize);
+      const pmarks = currentMarks('positiveMarks', 'customPositive', 4);
+      const nmarks = currentMarks('negativeMarks', 'customNegative', 1);
+      const durMin = currentDuration();
+      const merged = selected.map(q => {
+        const m = store.toMergedQuestion(q, { shuffleOptions: shuffleOpts });
+        m.pmarks = pmarks;
+        m.nmarks = nmarks;
+        return m;
+      });
+      const titleSubs = subs.length ? subs.join(' + ') : 'All Subjects';
+      const testName = `${state.mode === 'full' ? 'Full Mock Mix' : state.mode === 'chapterwise' ? 'Chapterwise Mix' : 'Custom Mock'} · ${titleSubs} (${merged.length} Qs)`;
+
+      store.launchInParentCbt({
+        test: {
+          id: 'custom-' + Date.now(),
+          testName,
+          durationMinutes: durMin,
+          maxMarks: merged.reduce((s, q) => s + q.pmarks, 0)
+        },
+        merged,
+        returnModule: 'cbt',
+        xpath: `custom-cbt:${Date.now()}:${merged.length}`,
+        storageKey: `custom-cbt:${testName}:${merged.length}`,
+        recordHistory: true
+      });
+    } catch (err) {
+      alert(err?.message || 'Could not build custom mock.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '⚡ Build and start mock test';
+    }
+  }
+
+  async function init() {
+    try {
+      const [catalog, cached] = await Promise.all([store.getCatalog(), store.getAllCachedPapers()]);
+      state.catalog = catalog;
+      state.cachedPapers = new Map(cached.map(p => [p.xpath, p]));
+
+      const chapSet = new Map();
+      const subSet = new Set(['Biology', 'Physics', 'Chemistry']);
+      catalog.forEach(s => {
+        if (s.subject) subSet.add(s.subject);
+        if (s.chapter) {
+          const k = `${s.subject || 'Other'}::${s.chapter}`;
+          if (!chapSet.has(k)) chapSet.set(k, { subject: s.subject || 'Other', value: s.chapter });
+        }
+      });
+      cached.forEach(p => (p.questions || []).forEach(q => {
+        if (q.subject) subSet.add(q.subject);
+        if (q.chapter) {
+          const k = `${q.subject || 'Other'}::${q.chapter}`;
+          if (!chapSet.has(k)) chapSet.set(k, { subject: q.subject || 'Other', value: q.chapter });
+        }
+      }));
+
+      state.allSubjects = [...subSet].sort();
+      state.allChapters = [...chapSet.values()].sort((a, b) => a.value.localeCompare(b.value, undefined, { numeric: true }));
+
+      addSubjectChips();
+      renderChapters();
+      renderSources();
+      refreshEstimate();
+      loadHistory();
+    } catch (err) {
+      $('poolMessage').textContent = `${err.message} — Save NTA Token & ECDH Key in 🔑 KEYS.`;
+    }
+  }
+
+  $('modeChoices').querySelectorAll('.seg').forEach(btn => { btn.onclick = () => setMode(btn.dataset.mode); });
+  $('chapterSearch').oninput = renderChapters;
+  $('sourceSearch').oninput = renderSources;
+  $('useSources').onchange = () => {
+    const show = $('useSources').checked;
+    $('sourceSearch').hidden = !show;
+    $('sourceTools').hidden = !show;
+    $('sourceList').hidden = !show;
+    renderSources();
+    refreshEstimate();
+  };
+  $('selectVisible').onclick = () => {
+    $('sourceList').querySelectorAll('input').forEach(i => { i.checked = true; state.sources.add(i.value); });
+    updateSourceCount();
+    refreshEstimate();
+  };
+  $('clearSources').onclick = () => { state.sources.clear(); renderSources(); refreshEstimate(); };
+  for (const id of ['customCount', 'customDuration', 'customPositive', 'customNegative']) $(id).oninput = refreshEstimate;
+  $('questionCount').onchange = () => { $('customCount').hidden = $('questionCount').value !== 'custom'; refreshEstimate(); };
+  $('duration').onchange = () => { $('customDuration').hidden = $('duration').value !== 'custom'; refreshEstimate(); };
+  $('positiveMarks').onchange = () => { $('customPositive').hidden = $('positiveMarks').value !== 'custom'; refreshEstimate(); };
+  $('negativeMarks').onchange = () => { $('customNegative').hidden = $('negativeMarks').value !== 'custom'; refreshEstimate(); };
+  $('poolHelpButton').onclick = () => {
+    const open = $('poolHelp').hidden;
+    $('poolHelp').hidden = !open;
+    $('poolHelpButton').setAttribute('aria-expanded', String(open));
+  };
+  $('startBtn').onclick = startExam;
+
+  document.addEventListener('click', event => {
+    const navBtn = event.target.closest('[data-nav]');
+    if (navBtn) store.navigateParentModule(navBtn.dataset.nav);
+  });
+  window.addEventListener('message', event => {
+    if (event.origin !== location.origin) return;
+    if (event.data?.type === 'NTA_REFRESH_AUTH') init();
+    if (event.data?.type === 'CBT_HISTORY_UPDATED') loadHistory();
+  });
+
+  init();
+})();
+</script>
+</body>
+</html>

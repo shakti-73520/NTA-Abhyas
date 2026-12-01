@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<title>Question Bank — Abhyas AI Direct API</title>
+<script>MathJax={loader:{load:['[tex]/mhchem']},tex:{packages:{'[+]':['mhchem']},inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],processEscapes:true},svg:{fontCache:'global'}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<script src="/nta-direct-store.js"></script>
+<style>
+:root{--bg:#0b1220;--panel:#111b2d;--line:rgba(255,255,255,.12);--text:#e2e8f0;--muted:#94a3b8;--blue:#60a5fa;--green:#34d399;--amber:#fbbf24;--red:#f87171;--gold:#e0b24a;--ink:#1e1a17}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 650px at 10% -20%,#1e3a8a45,transparent 60%),var(--bg);color:var(--text);font:14px/1.5 "Space Mono",-apple-system,BlinkMacSystemFont,'Segoe UI',monospace}
+a{color:inherit;text-decoration:none}
+.topbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 20px;background:#0f172aee;backdrop-filter:blur(12px);border-bottom:2px solid var(--gold)}
+body.embedded .topbar{display:none}
+.brand{font-family:"Pixelify Sans",monospace;font-weight:700;font-size:1.25rem;color:var(--gold)}
+.brand span{color:var(--muted);font-family:"Space Mono",monospace;font-size:.78rem;margin-left:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border:2px solid var(--gold);background:#27201c;color:#f5ebd7;font:700 11px "Space Mono",monospace;text-transform:uppercase;cursor:pointer;box-shadow:3px 3px 0 #000}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+.btn.primary{background:#2e8b4a;border-color:var(--ink);color:#fff}
+.btn.gold{background:var(--gold);border-color:var(--ink);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.retro-icon{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:1400px;margin:auto;padding:20px 22px 60px}
+.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:4px 0 18px}
+.intro h1{margin:0;font:700 28px/1.1 "Pixelify Sans",monospace;color:#fff;letter-spacing:.03em}
+.muted{color:var(--muted)}
+.stats-box{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.stats{color:var(--muted);font-size:.82rem}
+.sync-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.filters{display:grid;grid-template-columns:minmax(220px,2fr) repeat(7,minmax(110px,1fr));gap:10px;padding:14px;border:2px solid var(--gold);background:#111b2dcc;box-shadow:4px 4px 0 #000;margin-bottom:16px}
+.filters input{min-width:0;width:100%;padding:10px 11px;border:2px solid #475569;background:#0b1525;color:var(--text);font:12px "Space Mono",monospace;outline:none}
+.filters input:focus{border-color:var(--gold)}
+.multi-filter{position:relative;min-width:0}
+.multi-filter-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:40px;padding:8px 10px;border:2px solid #475569;background:#0b1525;color:var(--text);font:700 11px "Space Mono",monospace;text-align:left;cursor:pointer}
+.multi-filter-trigger:hover,.multi-filter.open .multi-filter-trigger{border-color:var(--gold)}
+.multi-filter-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.multi-filter-count{flex:none;color:var(--gold);font-size:.75rem}
+.multi-filter-menu{position:absolute;z-index:20;top:calc(100% + 6px);left:0;width:max(100%,265px);max-width:min(360px,calc(100vw - 32px));padding:10px;border:2px solid var(--gold);background:#111b2d;box-shadow:6px 6px 0 #000}
+.multi-filter-menu[hidden]{display:none}
+.multi-filter-tools{display:flex;gap:8px;margin-bottom:8px}
+.multi-filter-tools button{flex:1;padding:6px;border:2px solid var(--ink);background:#27201c;color:var(--gold);font:700 10px "Space Mono",monospace;cursor:pointer}
+.multi-filter-tools button:hover{filter:brightness(1.12)}
+.multi-filter-search{margin-bottom:8px;padding:7px 9px!important}
+.multi-filter-options{max-height:260px;overflow:auto;overscroll-behavior:contain}
+.multi-filter-option{display:flex;align-items:flex-start;gap:9px;padding:7px 6px;color:#dbe4f0;font-size:11px;cursor:pointer;overflow-wrap:anywhere;border-bottom:1px dotted #ffffff14}
+.multi-filter-option:hover{background:#ffffff0d}
+.multi-filter-option input{flex:none;width:16px;height:16px;margin:2px 0 0;accent-color:var(--gold)}
+.multi-filter-option.filtered-out{display:none}
+.multi-filter-empty{padding:12px;color:var(--muted);text-align:center;font-size:.82rem}
+.show-ids-toggle{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px;border:2px solid #475569;background:#0b1525;color:#cbd5e1;font:700 11px "Space Mono",monospace;white-space:nowrap;cursor:pointer}
+.show-ids-toggle input{width:15px;height:15px;accent-color:var(--gold)}
+.results-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 2px;color:var(--muted);font-size:.85rem}
+.result-summary{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px}
+.result-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.result-action{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border:2px solid var(--ink);background:#1d4ed8;color:#fff;font:700 11px "Space Mono",monospace;text-transform:uppercase;box-shadow:3px 3px 0 #000;cursor:pointer}
+.result-action.cbt{background:#6d28d9;color:#fff}
+.result-action:disabled{opacity:.38;filter:saturate(.55);cursor:not-allowed}
+.pending-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:11px 14px;background:#27201c;border:2px solid var(--gold);box-shadow:4px 4px 0 #000;color:#f5ebd7;font-size:12px}
+.list{display:grid;gap:14px}
+.card{border:2px solid var(--ink);border-top:5px solid var(--gold);background:#111b2d;box-shadow:4px 4px 0 #000;overflow:hidden}
+.card-head{padding:11px 15px;background:#182338;border-bottom:2px solid #09101d;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.test{font-weight:700;color:#fff}
+.badge{font-size:10px;font-weight:700;border:1px solid #475569;padding:3px 8px;color:#cbd5e1;background:#0b1525}
+.badge.blue{color:#93c5fd;border-color:#3b82f6;background:#3b82f618}
+.badge.green{color:#6ee7b7;border-color:#10b981;background:#10b98118}
+.badge.amber{color:#fcd34d;border-color:#f59e0b;background:#f59e0b18}
+.qnum{font:700 13px "Pixelify Sans",monospace;background:var(--gold);color:var(--ink);padding:3px 8px;border:1px solid var(--ink)}
+.card-body{padding:16px}
+.question,.explanation{line-height:1.68;overflow-wrap:anywhere}
+.question{font-size:.98rem}
+.question img,.answer img,.explanation img{max-width:100%!important;height:auto!important;background:#fff;padding:3px;border:1px solid #475569}
+.question table,.answer table,.explanation table{max-width:100%;border-collapse:collapse;display:block;overflow-x:auto}
+.question td,.question th,.answer td,.answer th,.explanation td,.explanation th{border:1px solid #64748b;padding:5px 8px}
+.question blockquote,.answer blockquote,.explanation blockquote{border-left:3px solid #64748b;margin:8px 0;padding:4px 12px;color:#cbd5e1}
+.details{margin-top:12px}
+.details summary{cursor:pointer;color:var(--gold);font-weight:700;padding:7px 0;font-size:12px}
+.answers{display:grid;gap:8px;margin-top:6px}
+.answer{padding:10px 13px;border:1px solid #334155;border-left:4px solid #475569;background:#0b1525;line-height:1.6}
+.answer.correct{border-color:#34d39966;border-left-color:var(--green);background:linear-gradient(100deg,#10b98125,#10b9810b);color:#d1fae5}
+.answer-label{font-weight:700;color:#93c5fd;margin-right:7px}
+.answer.correct .answer-label{color:#6ee7b7}
+.explanation{margin-top:10px;padding:12px;background:#3b82f614;border-left:4px solid var(--blue)}
+.empty,.loading{text-align:center;padding:38px;color:var(--muted);border:2px dashed #334155;background:#0f172a88}
+.pager{display:flex;justify-content:center;align-items:center;gap:12px;margin:20px}
+.pager button{padding:8px 14px;border:2px solid var(--ink);background:#27201c;color:var(--gold);font:700 11px "Space Mono",monospace;box-shadow:3px 3px 0 #000;cursor:pointer}
+.pager button:disabled{opacity:.4;cursor:default}
+.copy-id,.option-id{font:700 10px/1.3 "Space Mono",monospace;cursor:pointer;background:#0b1525;color:#cbd5e1;border:1px solid #475569;padding:3px 7px}
+.copy-id:hover,.option-id:hover{border-color:var(--gold);color:var(--gold)}
+.option-id{display:none;margin:4px 0 0 7px;vertical-align:middle}
+.show-option-ids .option-id{display:inline-flex}
+.favorite-toggle{width:28px;height:28px;border:1px solid #f472b655;background:#f472b618;color:#fda4af;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;margin-left:auto}
+.favorite-toggle.active{background:linear-gradient(135deg,#ec4899,#be185d);color:white;border-color:#fff}
+.card,.card-body,.question,.answer,.explanation{min-width:0;max-width:100%}
+.question,.answer,.explanation{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#60a5fa66 #ffffff0b}
+.question mjx-container[display="true"],.answer mjx-container[display="true"],.explanation mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.question.has-x-overflow::after,.answer.has-x-overflow::after,.explanation.has-x-overflow::after{content:"↔ Swipe to view more";position:sticky;left:8px;bottom:6px;display:table;width:max-content;max-width:calc(100% - 16px);margin:6px 0 2px;padding:4px 9px;border:1px solid var(--gold);background:#27201c;color:var(--gold);font:700 10px "Space Mono",monospace;pointer-events:none}
+.rich-table-scroll{display:block;width:100%;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;border:1px solid var(--gold);background:#0b1525}
+.rich-table-scroll table{display:table!important;width:max-content!important;min-width:100%;max-width:none!important;table-layout:auto!important;border-collapse:collapse}
+#smart-scroll-track{position:fixed;z-index:9999;top:76px;right:3px;bottom:10px;width:22px;touch-action:none;opacity:0;transition:opacity .18s ease;pointer-events:none}
+#smart-scroll-track.visible{opacity:1;pointer-events:auto}
+#smart-scroll-track::before{content:"";position:absolute;inset:0 7px;background:#ffffff0a}
+#smart-scroll-thumb{position:absolute;left:2px;right:2px;top:0;min-height:46px;border:2px solid var(--gold);background:linear-gradient(180deg,#60a5fa,#8b5cf6);touch-action:none;cursor:grab}
+@media(max-width:1150px){.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.filters input:first-child{grid-column:1/-1}}
+@media(max-width:600px){.wrap{padding:14px 12px 48px}.intro{align-items:flex-start}.filters{grid-template-columns:1fr}.filters input:first-child{grid-column:auto}.card-body{padding:12px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">Abhyas AI <span>Question Bank (Direct API)</span></a>
+  <button class="btn" type="button" data-nav="abhyas">Test Catalog</button>
+  <button class="btn" type="button" data-nav="cbt">CBT Builder</button>
+  <button class="btn" type="button" data-nav="pyq">PYQ</button>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <h1>Question Bank</h1>
+      <div class="muted">Search, filter, practice, and export live NTA Abhyas MCQs fetched directly from API + browser cache.</div>
+    </div>
+    <div class="stats-box">
+      <div class="stats" id="stats">Loading live catalog…</div>
+      <div class="sync-bar">
+        <button class="btn gold" id="syncAllBtn" type="button" disabled>⚡ Sync All Papers</button>
+        <button class="btn" id="favFilterBtn" type="button" title="Toggle Favorites only filter">♥ Favorites</button>
+      </div>
+    </div>
+  </div>
+  <section class="filters" aria-label="Question filters">
+    <input id="search" type="search" placeholder="Search questions, answers, explanations…" autocomplete="off">
+    <div class="multi-filter" id="subjectFilter"></div>
+    <div class="multi-filter" id="chapterFilter"></div>
+    <div class="multi-filter" id="sectionFilter"></div>
+    <div class="multi-filter" id="categoryFilter"></div>
+    <div class="multi-filter" id="testCategoryFilter"></div>
+    <div class="multi-filter" id="testXpathsFilter"></div>
+    <label class="show-ids-toggle"><input id="optionIdToggle" type="checkbox"> Show option IDs</label>
+  </section>
+  <div class="results-head">
+    <div class="result-summary">
+      <span id="resultCount">Loading questions…</span>
+      <span id="pageLabel"></span>
+    </div>
+    <div class="result-actions">
+      <button class="result-action cbt" id="filteredCbt" type="button" disabled title="Available for fewer than 1,000 matching questions">
+        <svg class="retro-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 3 6v8l7 4 7-4V6zM7 8l3-2 3 2v4l-3 2-3-2z"/></svg>
+        CBT
+      </button>
+      <button class="result-action" id="filteredPdf" type="button" disabled title="Available for fewer than 1,000 matching questions">
+        <svg class="retro-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2h7l3 3v13H5zM12 2v4h4M7 10h6M7 13h6M7 16h4"/></svg>
+        PDF
+      </button>
+    </div>
+  </div>
+  <div id="pendingBanner"></div>
+  <div class="list" id="list"><div class="loading">Connecting to live NTA Abhyas catalog…</div></div>
+  <nav class="pager"><button id="prev">← Previous</button><span id="pageText" class="muted"></span><button id="next">Next →</button></nav>
+</main>
+<script>
+(() => {
+  'use strict';
+  if (window.parent && window.parent !== window) document.body.classList.add('embedded');
+
+  const store = window.NtaDirectStore;
+  const pageSize = 30;
+  let offset = 0;
+  let total = 0;
+  let typingTimer;
+  let scrollTimer;
+  let favOnly = false;
+  let favoriteIds = store.getFavoritesSet();
+  let allTestSources = [];
+  let cachedPapersMap = new Map();
+  let allQuestions = [];
+  let filteredQuestions = [];
+  let syncController = null;
+  let autoLoadingScope = false;
+
+  const el = id => document.getElementById(id);
+  const filterKeys = ['subject', 'chapter', 'section', 'category', 'testCategory', 'testXpaths'];
+  const filterConfig = {
+    subject: { label: 'Subjects', all: 'All subjects' },
+    chapter: { label: 'Chapters', all: 'All chapters' },
+    section: { label: 'Sections', all: 'All sections' },
+    category: { label: 'Question types', all: 'All question types' },
+    testCategory: { label: 'Test formats', all: 'All test formats' },
+    testXpaths: { label: 'Tests / chapters', all: 'All tests / chapters' }
+  };
+  const filterSelections = Object.fromEntries(filterKeys.map(k => [k, new Set()]));
+
+  const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const escapeAttr = escapeHtml;
+
+  function setOptionIds(show) {
+    document.body.classList.toggle('show-option-ids', show);
+    try { localStorage.setItem('nta-show-option-ids', show ? '1' : '0'); } catch {}
+    const t = el('optionIdToggle');
+    if (t) t.checked = show;
+  }
+
+  async function copyId(value, button) {
+    try {
+      await navigator.clipboard.writeText(value);
+      const old = button.textContent;
+      button.textContent = 'Copied';
+      setTimeout(() => { button.textContent = old; }, 1000);
+    } catch {
+      const i = document.createElement('textarea');
+      i.value = value;
+      document.body.append(i);
+      i.select();
+      document.execCommand('copy');
+      i.remove();
+    }
+  }
+
+  function formatTestCategory(value) {
+    if (value === 'full-test') return 'Full tests';
+    if (value.startsWith('chapterwise-test/')) {
+      return `Chapterwise · ${value.slice('chapterwise-test/'.length).replace(/^./, c => c.toUpperCase())}`;
+    }
+    return value;
+  }
+
+  function updateFilterTrigger(key) {
+    const root = el(`${key}Filter`);
+    const btn = root?.querySelector('.multi-filter-trigger');
+    if (!btn) return;
+    const sel = filterSelections[key];
+    btn.querySelector('.multi-filter-title').textContent = sel.size ? `${filterConfig[key].label} (${sel.size})` : filterConfig[key].all;
+    btn.querySelector('.multi-filter-count').textContent = sel.size ? 'selected' : '⌄';
+  }
+
+  function updateTestSourceOptions() {
+    const cats = filterSelections.testCategory;
+    const sources = cats.size ? allTestSources.filter(s => cats.has(s.category)) : allTestSources;
+    const options = sources.map(s => ({
+      value: s.xpath,
+      label: s.category === 'full-test' ? s.test_name : `${s.subject || 'Chapterwise'} · ${s.chapter || s.test_name}`
+    })).sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true, sensitivity: 'base' }));
+    const allowed = new Set(options.map(o => o.value));
+    for (const v of [...filterSelections.testXpaths]) if (!allowed.has(v)) filterSelections.testXpaths.delete(v);
+    setMultiOptions('testXpaths', options);
+  }
+
+  function setMultiOptions(key, values) {
+    const root = el(`${key}Filter`);
+    const config = filterConfig[key];
+    const options = values.map(item => typeof item === 'string'
+      ? { value: item, label: key === 'testCategory' ? formatTestCategory(item) : item }
+      : item);
+    root.innerHTML = `<button class="multi-filter-trigger" type="button" aria-haspopup="true" aria-expanded="false"><span class="multi-filter-title"></span><span class="multi-filter-count"></span></button><div class="multi-filter-menu" hidden><div class="multi-filter-tools"><button type="button" data-filter-action="select">Select all</button><button type="button" data-filter-action="clear">Clear</button></div><input class="multi-filter-search" type="search" placeholder="Find ${config.label.toLowerCase()}…" aria-label="Find ${config.label.toLowerCase()}"><div class="multi-filter-options">${options.map((o, i) => `<label class="multi-filter-option"><input type="checkbox" value="${escapeAttr(o.value)}" id="${key}-opt-${i}" ${filterSelections[key].has(String(o.value)) ? 'checked' : ''}><span>${escapeHtml(o.label)}</span></label>`).join('') || '<div class="multi-filter-empty">No options available</div>'}</div></div>`;
+    const btn = root.querySelector('.multi-filter-trigger');
+    const menu = root.querySelector('.multi-filter-menu');
+    btn.addEventListener('click', () => {
+      const open = menu.hidden;
+      document.querySelectorAll('.multi-filter.open').forEach(o => {
+        o.classList.remove('open');
+        o.querySelector('.multi-filter-menu').hidden = true;
+        o.querySelector('.multi-filter-trigger').setAttribute('aria-expanded', 'false');
+      });
+      if (open) {
+        root.classList.add('open');
+        menu.hidden = false;
+        btn.setAttribute('aria-expanded', 'true');
+        root.querySelector('.multi-filter-search').focus();
+      } else {
+        root.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+    const changed = () => {
+      updateFilterTrigger(key);
+      if (key === 'testCategory') updateTestSourceOptions();
+      offset = 0;
+      applyFiltersAndRender(true);
+    };
+    root.querySelectorAll('.multi-filter-option input').forEach(chk => chk.addEventListener('change', () => {
+      if (chk.checked) filterSelections[key].add(chk.value);
+      else filterSelections[key].delete(chk.value);
+      changed();
+    }));
+    root.querySelector('[data-filter-action="select"]').addEventListener('click', () => {
+      root.querySelectorAll('.multi-filter-option:not(.filtered-out) input').forEach(chk => {
+        chk.checked = true;
+        filterSelections[key].add(chk.value);
+      });
+      changed();
+    });
+    root.querySelector('[data-filter-action="clear"]').addEventListener('click', () => {
+      filterSelections[key].clear();
+      root.querySelectorAll('.multi-filter-option input').forEach(chk => { chk.checked = false; });
+      changed();
+    });
+    root.querySelector('.multi-filter-search').addEventListener('input', e => {
+      const term = e.target.value.trim().toLocaleLowerCase();
+      root.querySelectorAll('.multi-filter-option').forEach(opt => opt.classList.toggle('filtered-out', !opt.textContent.toLocaleLowerCase().includes(term)));
+    });
+    updateFilterTrigger(key);
+  }
+
+  function richHtml(html) {
+    const box = document.createElement('div');
+    box.innerHTML = String(html || '');
+    box.querySelectorAll('script,iframe,object,embed,form,style,link,meta').forEach(n => n.remove());
+    box.querySelectorAll('*').forEach(node => {
+      [...node.attributes].forEach(attr => {
+        const name = attr.name.toLowerCase();
+        const val = attr.value.trim();
+        if (name.startsWith('on') || ((name === 'href' || name === 'src' || name === 'xlink:href') && /^\s*javascript:/i.test(val))) {
+          node.removeAttribute(attr.name);
+        }
+      });
+      if (node.tagName === 'IMG') {
+        const src = node.getAttribute('src');
+        if (src && !/^data:/i.test(src) && !src.startsWith('/api/')) {
+          node.setAttribute('src', '/api/img?u=' + encodeURIComponent(src));
+        }
+        node.setAttribute('loading', 'lazy');
+      }
+    });
+    box.querySelectorAll('table').forEach(t => {
+      if (t.parentElement?.classList.contains('rich-table-scroll')) return;
+      const w = document.createElement('div');
+      w.className = 'rich-table-scroll';
+      t.parentNode.insertBefore(w, t);
+      w.appendChild(t);
+    });
+    return box.innerHTML;
+  }
+
+  function cardHtml(q) {
+    const fav = favoriteIds.has(String(q.id));
+    return `<article class="card" data-id="${escapeAttr(q.id)}">
+      <header class="card-head">
+        <span class="qnum">Q${q.sequence_number || '?'}</span>
+        <span class="test">${escapeHtml(q.test_name)}</span>
+        ${q.subject && q.subject !== q.section ? `<span class="badge blue">${escapeHtml(q.subject)}</span>` : ''}
+        ${q.section ? `<span class="badge green">${escapeHtml(q.section)}</span>` : ''}
+        ${q.chapter ? `<span class="badge amber">${escapeHtml(q.chapter)}</span>` : ''}
+        ${q.category ? `<span class="badge">${escapeHtml(q.category)}</span>` : ''}
+        <span class="badge">+${escapeHtml(q.positive_marks ?? 4)} / −${escapeHtml(q.negative_marks ?? 1)}</span>
+        ${q.question_code ? `<button class="copy-id" data-copy-id="${escapeAttr(q.question_code)}" title="Copy question ID">${escapeHtml(q.question_code)} ⧉</button>` : ''}
+        <button class="favorite-toggle ${fav ? 'active' : ''}" data-favorite-id="${escapeAttr(q.id)}" title="${fav ? 'Remove from' : 'Add to'} favorites" aria-label="${fav ? 'Remove from' : 'Add to'} favorites">
+          <svg class="retro-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg>
+        </button>
+      </header>
+      <div class="card-body">
+        <div class="question">${richHtml(q.body_html)}</div>
+        <details class="details"><summary>Show answer options and explanation</summary><div class="answers loading">Loading answers…</div></details>
+      </div>
+    </article>`;
+  }
+
+  function loadDetails(card) {
+    const box = card.querySelector('.answers');
+    if (box.dataset.loaded) return;
+    const q = allQuestions.find(x => String(x.id) === String(card.dataset.id));
+    if (!q) { box.textContent = 'Question details unavailable.'; return; }
+    box.classList.remove('loading');
+    const answers = q.answers || [];
+    const options = answers.map((a, i) => {
+      const label = a.code?.split('-').pop().toUpperCase() || String.fromCharCode(65 + i);
+      return `<div class="answer ${a.is_correct ? 'correct' : ''}"><span class="answer-label">${escapeHtml(label)}.</span>${richHtml(a.body_html)}${a.code ? `<button class="option-id" data-copy-id="${escapeAttr(a.code)}" title="Copy option ID">${escapeHtml(a.code)} ⧉</button>` : ''}</div>`;
+    }).join('') || 'No answer choices in source data.';
+    const correct = answers.find(a => a.is_correct);
+    const explanation = q.explanation_html || correct?.explanation_html;
+    box.innerHTML = options + (explanation ? `<div class="explanation"><b>Explanation</b><div>${richHtml(explanation)}</div></div>` : '');
+    box.dataset.loaded = '1';
+    if (window.MathJax?.typesetPromise) MathJax.typesetPromise([box]).catch(() => {});
+  }
+
+  function refreshDerivedFilters() {
+    const subjects = new Set(['Biology', 'Chemistry', 'Physics']);
+    const chapters = new Set();
+    const sections = new Set();
+    const categories = new Set();
+    const testCats = new Set();
+
+    allTestSources.forEach(s => {
+      if (s.subject) subjects.add(s.subject);
+      if (s.chapter) chapters.add(s.chapter);
+      if (s.category) testCats.add(s.category);
+    });
+    allQuestions.forEach(q => {
+      if (q.subject) subjects.add(q.subject);
+      if (q.chapter) chapters.add(q.chapter);
+      if (q.section) sections.add(q.section);
+      if (q.category) categories.add(q.category);
+      if (q.test_category) testCats.add(q.test_category);
+    });
+
+    setMultiOptions('subject', [...subjects].sort());
+    setMultiOptions('chapter', [...chapters].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })));
+    setMultiOptions('section', [...sections].sort());
+    setMultiOptions('category', [...categories].sort());
+    setMultiOptions('testCategory', [...testCats].sort());
+    updateTestSourceOptions();
+  }
+
+  function rebuildIndexFromCache() {
+    const list = [];
+    for (const paper of cachedPapersMap.values()) {
+      if (Array.isArray(paper.questions)) list.push(...paper.questions);
+    }
+    allQuestions = list;
+    updateStatsText();
+  }
+
+  function updateStatsText() {
+    const syncedCount = cachedPapersMap.size;
+    const totalCount = allTestSources.length;
+    el('stats').textContent = `${syncedCount}/${totalCount} papers synced · ${allQuestions.length.toLocaleString()} questions ready (Live API)`;
+    const syncBtn = el('syncAllBtn');
+    if (!syncController) {
+      syncBtn.disabled = totalCount === 0 || syncedCount >= totalCount;
+      syncBtn.textContent = syncedCount >= totalCount && totalCount > 0 ? '✓ All Papers Synced' : `⚡ Sync All (${totalCount - syncedCount} left)`;
+    }
+  }
+
+  function matchingUnsyncedCatalogSources() {
+    const subSel = filterSelections.subject;
+    const chSel = filterSelections.chapter;
+    const tcSel = filterSelections.testCategory;
+    const xpSel = filterSelections.testXpaths;
+    return allTestSources.filter(s => {
+      if (cachedPapersMap.has(s.xpath)) return false;
+      if (xpSel.size && !xpSel.has(s.xpath)) return false;
+      if (tcSel.size && !tcSel.has(s.category)) return false;
+      if (chSel.size) {
+        if (s.chapter && !chSel.has(s.chapter)) return false;
+        if (!s.chapter && s.category !== 'full-test') return false;
+      }
+      if (subSel.size && s.subject && !subSel.has(s.subject)) return false;
+      return true;
+    });
+  }
+
+  async function loadSpecificUnsynced(sources) {
+    if (!sources.length || autoLoadingScope) return;
+    autoLoadingScope = true;
+    el('pendingBanner').innerHTML = `<div class="pending-banner"><span>⏳ Fetching ${sources.length} paper(s) directly from NTA Abhyas API…</span></div>`;
+    try {
+      const { papers } = await store.fetchPapersBatch(sources, {
+        concurrency: 4,
+        onProgress: p => {
+          el('pendingBanner').innerHTML = `<div class="pending-banner"><span>⏳ Fetching live papers: ${p.done}/${p.total}…</span></div>`;
+        }
+      });
+      papers.forEach(p => cachedPapersMap.set(p.xpath, p));
+      rebuildIndexFromCache();
+      refreshDerivedFilters();
+    } finally {
+      autoLoadingScope = false;
+      applyFiltersAndRender(false);
+    }
+  }
+
+  function applyFiltersAndRender(allowAutoFetch = false) {
+    const search = el('search').value.trim().toLowerCase();
+    const subSel = filterSelections.subject;
+    const chSel = filterSelections.chapter;
+    const secSel = filterSelections.section;
+    const catSel = filterSelections.category;
+    const tcSel = filterSelections.testCategory;
+    const xpSel = filterSelections.testXpaths;
+
+    filteredQuestions = allQuestions.filter(q => {
+      if (favOnly && !favoriteIds.has(String(q.id))) return false;
+      if (subSel.size && !subSel.has(q.subject)) return false;
+      if (chSel.size && !chSel.has(q.chapter)) return false;
+      if (secSel.size && !secSel.has(q.section)) return false;
+      if (catSel.size && !catSel.has(q.category)) return false;
+      if (tcSel.size && !tcSel.has(q.test_category)) return false;
+      if (xpSel.size && !xpSel.has(q.xpath)) return false;
+      if (search && !String(q.searchBlob || '').includes(search)) return false;
+      return true;
+    });
+
+    const unsynced = matchingUnsyncedCatalogSources();
+    if (allowAutoFetch && unsynced.length > 0 && unsynced.length <= 6 && !syncController) {
+      loadSpecificUnsynced(unsynced);
+      return;
+    }
+
+    if (unsynced.length > 0 && !syncController) {
+      el('pendingBanner').innerHTML = `<div class="pending-banner">
+        <span><b>${unsynced.length}</b> more matching paper${unsynced.length === 1 ? '' : 's'} not fetched yet from live API.</span>
+        <button class="btn gold" type="button" id="loadMissingBtn">⚡ Load ${unsynced.length <= 12 ? `All ${unsynced.length}` : 'Next 10'} Matching</button>
+      </div>`;
+      el('loadMissingBtn').onclick = () => loadSpecificUnsynced(unsynced.slice(0, unsynced.length <= 12 ? unsynced.length : 10));
+    } else {
+      el('pendingBanner').innerHTML = '';
+    }
+
+    total = filteredQuestions.length;
+    el('resultCount').textContent = `${total.toLocaleString()} matching questions${favOnly ? ' (Favorites)' : ''}`;
+    for (const id of ['filteredCbt', 'filteredPdf']) {
+      el(id).disabled = total === 0 || total >= 1000;
+      el(id).title = total >= 1000 ? 'Available only when fewer than 1,000 questions match' : total === 0 ? 'No matching questions' : 'Use all filtered questions';
+    }
+    if (offset >= total) offset = 0;
+    const pageItems = filteredQuestions.slice(offset, offset + pageSize);
+    el('pageLabel').textContent = total ? `${(offset + 1).toLocaleString()}–${Math.min(offset + pageSize, total).toLocaleString()} of ${total.toLocaleString()}` : '';
+    el('pageText').textContent = total ? `Page ${Math.floor(offset / pageSize) + 1} of ${Math.ceil(total / pageSize)}` : '';
+    el('prev').disabled = offset === 0;
+    el('next').disabled = offset + pageSize >= total;
+
+    el('list').innerHTML = pageItems.length
+      ? pageItems.map(cardHtml).join('')
+      : `<div class="empty">${allQuestions.length ? 'No loaded questions match these filters. Try syncing or loading matching papers above.' : 'Tap ⚡ Sync All Papers above to index questions from live NTA Abhyas API.'}</div>`;
+
+    el('list').querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => {
+      if (d.open) loadDetails(d.closest('.card'));
+    }));
+    el('list').querySelectorAll('.favorite-toggle').forEach(btn => btn.addEventListener('click', () => {
+      const id = btn.dataset.favoriteId;
+      const active = store.toggleFavorite(id);
+      if (active) favoriteIds.add(String(id)); else favoriteIds.delete(String(id));
+      btn.classList.toggle('active', active);
+      btn.title = `${active ? 'Remove from' : 'Add to'} favorites`;
+      btn.setAttribute('aria-label', btn.title);
+      if (favOnly && !active) applyFiltersAndRender(false);
+    }));
+    if (window.MathJax?.typesetPromise) MathJax.typesetPromise([el('list')]).catch(() => {});
+  }
+
+  async function toggleSyncAll() {
+    const syncBtn = el('syncAllBtn');
+    if (syncController) {
+      syncController.abort();
+      syncController = null;
+      updateStatsText();
+      applyFiltersAndRender(false);
+      return;
+    }
+    const missing = allTestSources.filter(s => !cachedPapersMap.has(s.xpath));
+    if (!missing.length) return;
+    syncController = new AbortController();
+    syncBtn.textContent = `⏸ Stop Sync (0/${missing.length})`;
+    try {
+      await store.fetchPapersBatch(missing, {
+        concurrency: 4,
+        signal: syncController.signal,
+        onProgress: async p => {
+          syncBtn.textContent = `⏸ Stop (${p.done}/${p.total})`;
+          if (p.done % 4 === 0 || p.done === p.total) {
+            const fresh = await store.getAllCachedPapers();
+            cachedPapersMap = new Map(fresh.map(x => [x.xpath, x]));
+            rebuildIndexFromCache();
+            if (p.done === p.total) refreshDerivedFilters();
+            applyFiltersAndRender(false);
+          }
+        }
+      });
+    } finally {
+      syncController = null;
+      const fresh = await store.getAllCachedPapers();
+      cachedPapersMap = new Map(fresh.map(x => [x.xpath, x]));
+      rebuildIndexFromCache();
+      refreshDerivedFilters();
+      applyFiltersAndRender(false);
+    }
+  }
+
+  async function init() {
+    setOptionIds((() => { try { return localStorage.getItem('nta-show-option-ids') === '1'; } catch { return false; } })());
+    try {
+      const [sources, cached] = await Promise.all([store.getCatalog(), store.getAllCachedPapers()]);
+      allTestSources = sources;
+      cachedPapersMap = new Map(cached.map(p => [p.xpath, p]));
+      rebuildIndexFromCache();
+      refreshDerivedFilters();
+      applyFiltersAndRender(false);
+
+      // Warm up initial 3 papers on first ever visit so users see live questions immediately
+      if (cachedPapersMap.size === 0 && allTestSources.length > 0) {
+        const starter = allTestSources.slice(0, 3);
+        el('pendingBanner').innerHTML = `<div class="pending-banner"><span>⚡ Loading initial sample papers directly from NTA Abhyas API (0/3)…</span></div>`;
+        const { papers } = await store.fetchPapersBatch(starter, { concurrency: 3 });
+        papers.forEach(p => cachedPapersMap.set(p.xpath, p));
+        rebuildIndexFromCache();
+        refreshDerivedFilters();
+        applyFiltersAndRender(false);
+      }
+    } catch (e) {
+      el('stats').textContent = 'API Error';
+      el('list').innerHTML = `<div class="empty">${escapeHtml(e.message)}<br><br>Check your NTA Token / ECDH Key in 🔑 KEYS.</div>`;
+    }
+  }
+
+  el('syncAllBtn').addEventListener('click', toggleSyncAll);
+  el('favFilterBtn').addEventListener('click', () => {
+    favOnly = !favOnly;
+    el('favFilterBtn').classList.toggle('gold', favOnly);
+    offset = 0;
+    applyFiltersAndRender(false);
+  });
+  el('optionIdToggle').addEventListener('change', e => setOptionIds(e.target.checked));
+  el('search').addEventListener('input', () => {
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(() => { offset = 0; applyFiltersAndRender(false); }, 200);
+  });
+  el('prev').onclick = () => { offset = Math.max(0, offset - pageSize); applyFiltersAndRender(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  el('next').onclick = () => { offset += pageSize; applyFiltersAndRender(false); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+
+  el('filteredCbt').addEventListener('click', () => {
+    if (!filteredQuestions.length || filteredQuestions.length >= 1000) return;
+    const merged = filteredQuestions.map(q => store.toMergedQuestion(q));
+    const title = `Filtered Question Bank (${merged.length} Qs)`;
+    store.launchInParentCbt({
+      test: { id: 'qbank-' + Date.now(), testName: title, durationMinutes: merged.length, maxMarks: merged.reduce((s, q) => s + q.pmarks, 0) },
+      merged,
+      returnModule: 'qbank',
+      xpath: `qbank:${Date.now()}:${merged.length}`,
+      storageKey: `qbank-cbt:${merged.length}`,
+      recordHistory: true
+    });
+  });
+
+  el('filteredPdf').addEventListener('click', () => {
+    if (!filteredQuestions.length || filteredQuestions.length >= 1000) return;
+    const merged = filteredQuestions.map(q => store.toMergedQuestion(q));
+    store.openInParentPdf({
+      test: { testName: `Filtered Question Bank · ${merged.length} questions`, durationMinutes: 0, maxMarks: merged.reduce((s, q) => s + q.pmarks, 0) },
+      merged
+    });
+  });
+
+  document.addEventListener('click', event => {
+    const navBtn = event.target.closest('[data-nav]');
+    if (navBtn) { store.navigateParentModule(navBtn.dataset.nav); return; }
+    const copyBtn = event.target.closest('[data-copy-id]');
+    if (copyBtn) { copyId(copyBtn.dataset.copyId, copyBtn); return; }
+    if (event.target.closest('.multi-filter')) return;
+    document.querySelectorAll('.multi-filter.open').forEach(root => {
+      root.classList.remove('open');
+      root.querySelector('.multi-filter-menu').hidden = true;
+      root.querySelector('.multi-filter-trigger').setAttribute('aria-expanded', 'false');
+    });
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      document.querySelectorAll('.multi-filter.open').forEach(root => {
+        root.classList.remove('open');
+        root.querySelector('.multi-filter-menu').hidden = true;
+        root.querySelector('.multi-filter-trigger').setAttribute('aria-expanded', 'false');
+        root.querySelector('.multi-filter-trigger').focus();
+      });
+    }
+  });
+  window.addEventListener('scroll', () => {
+    document.body.classList.add('is-scrolling');
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => document.body.classList.remove('is-scrolling'), 800);
+  }, { passive: true });
+  window.addEventListener('message', event => {
+    if (event.origin === location.origin && event.data?.type === 'NTA_REFRESH_AUTH') init();
+  });
+
+  init();
+
+  function updateHorizontalScrollHints(root = document) {
+    const selector = '.question,.answer,.explanation';
+    root.querySelectorAll(selector).forEach(node => node.classList.toggle('has-x-overflow', node.scrollWidth > node.clientWidth + 3));
+  }
+  const horizontalHintObserver = new MutationObserver(() => requestAnimationFrame(() => updateHorizontalScrollHints()));
+  horizontalHintObserver.observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('resize', () => updateHorizontalScrollHints());
+  document.fonts?.ready.then(() => updateHorizontalScrollHints());
+
+  (() => {
+    const track = document.createElement('div');
+    track.id = 'smart-scroll-track';
+    track.setAttribute('role', 'scrollbar');
+    track.setAttribute('aria-label', 'Page scroll position');
+    const thumb = document.createElement('div');
+    thumb.id = 'smart-scroll-thumb';
+    track.append(thumb);
+    document.body.append(track);
+    let hideTimer = 0, dragY = 0, dragScroll = 0;
+    const metrics = () => {
+      const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+      const h = track.clientHeight;
+      const th = max ? Math.max(46, h * innerHeight / document.documentElement.scrollHeight) : h;
+      const top = max ? (h - th) * scrollY / max : 0;
+      thumb.style.height = th + 'px';
+      thumb.style.transform = `translateY(${top}px)`;
+      track.hidden = max === 0;
+    };
+    const reveal = () => { metrics(); track.classList.add('visible'); clearTimeout(hideTimer); hideTimer = setTimeout(() => track.classList.remove('visible'), 1300); };
+    const jump = e => {
+      const r = track.getBoundingClientRect(), max = Math.max(0, document.documentElement.scrollHeight - innerHeight), h = thumb.offsetHeight;
+      window.scrollTo({ top: Math.max(0, Math.min(max, (e.clientY - r.top - h / 2) / (r.height - h) * max)), behavior: 'instant' });
+    };
+    thumb.addEventListener('pointerdown', e => { e.preventDefault(); dragY = e.clientY; dragScroll = scrollY; thumb.setPointerCapture(e.pointerId); track.classList.add('visible'); });
+    thumb.addEventListener('pointermove', e => {
+      if (!thumb.hasPointerCapture(e.pointerId)) return;
+      const max = document.documentElement.scrollHeight - innerHeight, range = track.clientHeight - thumb.offsetHeight;
+      if (range > 0) window.scrollTo({ top: dragScroll + (e.clientY - dragY) * max / range, behavior: 'instant' });
+      metrics();
+    });
+    thumb.addEventListener('pointerup', reveal);
+    track.addEventListener('pointerdown', e => { if (e.target !== thumb) { jump(e); reveal(); } });
+    window.addEventListener('scroll', reveal, { passive: true });
+    window.addEventListener('resize', metrics);
+    new ResizeObserver(metrics).observe(document.body);
+    metrics();
+  })();
+})();
+</script>
+</body>
+</html>

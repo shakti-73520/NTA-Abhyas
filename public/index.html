@@ -187,7 +187,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .toggle-row{background:#fffaf0;border:2px solid #1e1a17}
 .switch{border:2px solid #1e1a17;background:#dcc58f}
 .switch.on{background:#2e8b4a}
-.module-tabs{display:flex;gap:8px;align-items:center;margin-left:auto}
+.module-tabs{display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap}
 .module-tab{font:700 11px "Space Mono","Courier New",monospace;text-transform:uppercase;letter-spacing:.04em;padding:8px 12px;border:2px solid #e0b24a;background:#27201c;color:#f5ebd7;cursor:pointer;box-shadow:3px 3px 0 #000}
 .module-tab.active{background:#e0b24a;color:#1e1a17}
 #pyqPanel{display:none;height:calc(100vh - 70px);min-height:500px}
@@ -197,6 +197,9 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 #neetprepPanel.active{display:block}
 #neetprepPanel.maximized{position:fixed;inset:0;width:100vw;height:100dvh!important;z-index:1600}
 #neetprepFrame{width:100%;height:100%;border:0;background:#0a0d16}
+#qbankPanel,#cbtPanel{display:none;height:calc(100vh - 70px);min-height:500px}
+#qbankPanel.active,#cbtPanel.active{display:block}
+#qbankFrame,#cbtFrame{width:100%;height:100%;border:0;background:#0b1220}
 .wrap:has(.pdf-preview){max-width:none;padding-top:16px}
 .pdf-preview{max-width:100%;padding:0}
 .pdf-preview-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding:10px;background:#1e1a17;border:2px solid #1e1a17}
@@ -362,7 +365,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 @media print{
   @page{size:Letter;margin:0}
   body:has(.exam-screen){background:#f5ebd7!important}
-  body:has(.exam-screen)>.topbar,body:has(.exam-screen) #pyqPanel,body:has(.exam-screen) #neetprepPanel{display:none!important}
+  body:has(.exam-screen)>.topbar,body:has(.exam-screen) #pyqPanel,body:has(.exam-screen) #neetprepPanel,body:has(.exam-screen) #qbankPanel,body:has(.exam-screen) #cbtPanel{display:none!important}
   body:has(.exam-screen) .wrap{max-width:none;margin:0;padding:0!important}
   .exam-screen,.exam-briefing,.exam-results,.exam-review-card{box-shadow:none!important}
   .exam-no-print,.exam-controls,.exam-palette,.exam-confirm{display:none!important}
@@ -457,6 +460,8 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
     <button class="module-tab active" type="button" data-module="abhyas">Abhyas AI</button>
     <button class="module-tab" type="button" data-module="pyq">PYQ</button>
     <button class="module-tab" type="button" data-module="neetprep">NeetPrep</button>
+    <button class="module-tab" type="button" data-module="qbank">Question Bank</button>
+    <button class="module-tab" type="button" data-module="cbt">CBT Builder</button>
     <button class="keys-btn" type="button" id="keysBtn" title="Manage NTA Token, ECDH Key, PYQ &amp; Optional NeetPrep Login">🔑 KEYS 0/3</button>
   </div>
   <div class="searchbar">
@@ -467,10 +472,12 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 <div class="wrap" id="app"><div class="loading"><div class="spinner"></div>Loading catalog…</div></div>
 <div id="pyqPanel"><iframe id="pyqFrame" title="PYQ Paper Studio" src="/pyq.html"></iframe></div>
 <div id="neetprepPanel"><iframe id="neetprepFrame" title="NeetPrep Offline Dumper &amp; Live Question Bank" src="/neetprep.html" allow="fullscreen" allowfullscreen></iframe></div>
+<div id="qbankPanel"><iframe id="qbankFrame" title="Abhyas Question Bank" src="/bank.html"></iframe></div>
+<div id="cbtPanel"><iframe id="cbtFrame" title="Custom CBT Builder" src="/cbt.html"></iframe></div>
 
 <script>
 const state={catalog:[],tab:"full",subject:null,test:null,cbt:null,filter:"all",search:"",module:"abhyas",restoringRoute:false,pdfSettings:{paper:"letter",theme:"retro",fontSize:"medium",showExp:true,showImages:true,showMeta:true,showCode:true,watermark:false,pageNumbers:true,marginNotes:false,order:"end"}};
-const lastModuleRoutes={abhyas:"/abhyas",pyq:"/pyq",neetprep:"/neetprep"};
+const lastModuleRoutes={abhyas:"/abhyas",pyq:"/pyq",neetprep:"/neetprep",qbank:"/bank",cbt:"/cbt"};
 function setAppRoute(url,{replace=false}={}){
   if(!url||state.restoringRoute)return;
   const normalized=url.startsWith("/")?url:"/"+url;
@@ -825,8 +832,8 @@ function exitCbtScreen(){
   const returnUrl=state.cbt?.returnUrl;
   state.cbt=null;
   if(returnUrl){location.href=returnUrl;return;}
-  if(returnModule==="neetprep"){
-    selectModule("neetprep",{syncUrl:true});
+  if(returnModule==="neetprep"||returnModule==="qbank"||returnModule==="cbt"){
+    selectModule(returnModule,{syncUrl:true});
     if(state.catalog?.length)renderCatalog();
     else $("#app").innerHTML="";
     return;
@@ -856,6 +863,7 @@ function launchExternalCbt(test,merged,opts={}){
     storageKey:opts.storageKey||`neetprep-cbt:${test?.id||"custom"}`,
     returnModule:opts.returnModule||null,
     returnUrl:opts.returnUrl||null,
+    recordHistory:Boolean(opts.recordHistory),
     answers:Array(merged.length).fill(null),
     pendingChoice:null,
     marked:new Set(),
@@ -1232,6 +1240,16 @@ function submitCbt(expired){
   cbt.submitted=true;cbt.expired=expired;cbt.phase="done";
   if(cbt.timer)clearInterval(cbt.timer);
   clearCbtDraft();
+  if(cbt.recordHistory){
+    try{
+      const r=getCbtResults();
+      const hist=JSON.parse(localStorage.getItem("ntaCustomCbtHistory")||"[]");
+      const entry={at:Date.now(),title:cbt.test.testName,questionCount:cbt.merged.length,score:r.score,maximumScore:r.maximum,correctCount:r.correct,accuracy:r.accuracy};
+      const next=[entry,...(Array.isArray(hist)?hist:[])].slice(0,25);
+      localStorage.setItem("ntaCustomCbtHistory",JSON.stringify(next));
+      try{$("#cbtFrame")?.contentWindow?.postMessage({type:"CBT_HISTORY_UPDATED"},location.origin);}catch{}
+    }catch{}
+  }
   renderCbtResults();
 }
 
@@ -1654,6 +1672,99 @@ function openCbtReviewPdfModal(){
     dlBtn.textContent="⏳ Generating…";
     try{
       await generatePdfBlob(scoped,testObj,settings,true,(page,total)=>{dlBtn.textContent=`⏳ Page ${page}/${total}`;});
+    }catch(error){
+      alert("PDF generation failed: "+error.message);
+    }finally{
+      dlBtn.disabled=false;
+      dlBtn.textContent="⬇ Download PDF";
+    }
+  };
+  refresh();
+}
+
+function openExternalPdfModal(testObj,merged){
+  if(!Array.isArray(merged)||!merged.length){
+    alert("No questions available to export as PDF.");
+    return;
+  }
+  const safeTest={
+    testName:String(testObj?.testName||`Question Bank (${merged.length} Qs)`),
+    durationMinutes:Number(testObj?.durationMinutes)||0,
+    maxMarks:Number(testObj?.maxMarks)||merged.reduce((s,q)=>s+(Number(q.pmarks)||4),0)
+  };
+  const settings={...state.pdfSettings,paper:"letter",theme:"retro",order:"end",showExp:true,showImages:true,showMeta:true,premiumRetro:true};
+  const overlay=document.createElement("div");
+  overlay.className="modal-overlay";
+  overlay.innerHTML=`
+    <div class="modal cbt-pdf-modal" role="dialog" aria-modal="true" aria-labelledby="extPdfModalTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="extPdfModalTitle">🖨 ${esc(safeTest.testName)}</h2>
+          <div class="sub" id="extPdfSub"></div>
+        </div>
+        <button class="close-btn" type="button" id="extPdfClose" aria-label="Close">✕</button>
+      </div>
+      <div class="pdf-preview-toolbar">
+        <select class="preview-select" id="extPdfPaper" title="Paper Size">
+          <option value="letter">US Letter (Edge-to-Edge)</option>
+          <option value="a4">A4 Paper</option>
+        </select>
+        <select class="preview-select" id="extPdfTheme" title="PDF Style Theme">
+          <option value="retro">Retro Manuscript</option>
+          <option value="web">Dark Web UI</option>
+        </select>
+        <label class="preview-toggle" title="Include explanations"><input id="extPdfExp" type="checkbox" checked>EXP</label>
+        <label class="preview-toggle" title="Put answer key & solutions at the end"><input id="extPdfEnd" type="checkbox" checked>ANS END</label>
+        <label class="preview-toggle" title="Premium pixel-retro styling"><input id="extPdfRetro" type="checkbox" checked>RETRO</label>
+        <label class="preview-toggle" title="Include images"><input id="extPdfImg" type="checkbox" checked>IMG</label>
+        <label class="preview-toggle" title="Include section, marks & chapter"><input id="extPdfMeta" type="checkbox" checked>META</label>
+        <button class="btn" type="button" id="extPdfDownload">⬇ Download PDF</button>
+        <button class="btn green" type="button" id="extPdfPrint">🖨 Print / Save PDF</button>
+      </div>
+      <iframe class="pdf-preview-frame" id="extPdfFrame" title="Question Bank PDF Preview"></iframe>
+    </div>`;
+  document.body.appendChild(overlay);
+  const frame=overlay.querySelector("#extPdfFrame");
+  const paperSel=overlay.querySelector("#extPdfPaper");
+  const themeSel=overlay.querySelector("#extPdfTheme");
+  const expChk=overlay.querySelector("#extPdfExp");
+  const endChk=overlay.querySelector("#extPdfEnd");
+  const retroChk=overlay.querySelector("#extPdfRetro");
+  const imgChk=overlay.querySelector("#extPdfImg");
+  const metaChk=overlay.querySelector("#extPdfMeta");
+  const subEl=overlay.querySelector("#extPdfSub");
+  const dlBtn=overlay.querySelector("#extPdfDownload");
+  const printBtn=overlay.querySelector("#extPdfPrint");
+  const refresh=()=>{
+    settings.paper=paperSel.value;
+    settings.theme=themeSel.value;
+    settings.showExp=expChk.checked;
+    settings.order=endChk.checked?"end":"inline";
+    settings.premiumRetro=retroChk.checked;
+    settings.showImages=imgChk.checked;
+    settings.showMeta=metaChk.checked;
+    subEl.textContent=`${merged.length} questions · ${settings.paper.toUpperCase()} · ${settings.theme==="retro"?"Pixel Retro":"Dark Web"} · ${settings.order==="end"?"Answers at End":"Answers Inline"}`;
+    frame.srcdoc=buildPrintHTML(merged,safeTest,settings);
+  };
+  [paperSel,themeSel,expChk,endChk,retroChk,imgChk,metaChk].forEach(el=>el.onchange=refresh);
+  const close=()=>overlay.remove();
+  overlay.querySelector("#extPdfClose").onclick=close;
+  overlay.onclick=e=>{if(e.target===overlay)close();};
+  printBtn.onclick=async()=>{
+    const win=frame.contentWindow;
+    try{
+      if(frame.contentDocument?.fonts?.ready)await frame.contentDocument.fonts.ready;
+      await win.MathJax?.startup?.promise;
+      await win.MathJax?.typesetPromise?.();
+    }catch{}
+    win.focus();
+    win.print();
+  };
+  dlBtn.onclick=async()=>{
+    dlBtn.disabled=true;
+    dlBtn.textContent="⏳ Generating…";
+    try{
+      await generatePdfBlob(merged,safeTest,settings,true,(page,total)=>{dlBtn.textContent=`⏳ Page ${page}/${total}`;});
     }catch(error){
       alert("PDF generation failed: "+error.message);
     }finally{
@@ -2542,6 +2653,12 @@ window.addEventListener("message",event=>{
     }catch{}
   }else if(event.origin===location.origin&&data.type==="NEETPREP_LAUNCH_CBT"&&Array.isArray(data.merged)){
     launchExternalCbt(data.test,data.merged,{returnModule:"neetprep",xpath:data.xpath,storageKey:data.storageKey});
+  }else if(event.origin===location.origin&&data.type==="EXTERNAL_LAUNCH_CBT"&&Array.isArray(data.merged)){
+    launchExternalCbt(data.test,data.merged,{returnModule:data.returnModule||"abhyas",xpath:data.xpath,storageKey:data.storageKey,recordHistory:Boolean(data.recordHistory)});
+  }else if(event.origin===location.origin&&data.type==="EXTERNAL_OPEN_PDF"&&Array.isArray(data.merged)){
+    openExternalPdfModal(data.test,data.merged);
+  }else if(event.origin===location.origin&&data.type==="SWITCH_MODULE"&&data.module){
+    selectModule(data.module,{syncUrl:true});
   }
 });
 
@@ -2617,6 +2734,16 @@ async function applyRouteFromUrl(){
       try{$("#neetprepFrame")?.contentWindow?.postMessage({type:"NEETPREP_NAVIGATE",path:pathname,search},location.origin);}catch{}
       return;
     }
+    if(pathname.startsWith("/bank")){
+      lastModuleRoutes.qbank=pathname+search;
+      selectModule("qbank",{syncUrl:false});
+      return;
+    }
+    if(pathname.startsWith("/cbt")){
+      lastModuleRoutes.cbt=pathname+search;
+      selectModule("cbt",{syncUrl:false});
+      return;
+    }
     selectModule("abhyas",{syncUrl:false});
     await applyAbhyasRoute(pathname,search);
   }finally{
@@ -2655,6 +2782,18 @@ async function bootApp(){
     if(st.allReady)loadCatalog({render:false});
     return;
   }
+  if(pathname.startsWith("/bank")){
+    lastModuleRoutes.qbank=pathname+search;
+    selectModule("qbank",{syncUrl:false});
+    if(st.allReady)loadCatalog({render:false});
+    return;
+  }
+  if(pathname.startsWith("/cbt")){
+    lastModuleRoutes.cbt=pathname+search;
+    selectModule("cbt",{syncUrl:false});
+    if(st.allReady)loadCatalog({render:false});
+    return;
+  }
   if(new URLSearchParams(search).get("externalCbt")==="1"){
     try{
       const saved=JSON.parse(sessionStorage.getItem("externalCbtLaunch")||"null");
@@ -2681,8 +2820,10 @@ function selectModule(module,{syncUrl=true}={}){
   $("#app").style.display=module==="abhyas"?"":"none";
   $("#pyqPanel").classList.toggle("active",module==="pyq");
   $("#neetprepPanel").classList.toggle("active",module==="neetprep");
+  $("#qbankPanel").classList.toggle("active",module==="qbank");
+  $("#cbtPanel").classList.toggle("active",module==="cbt");
   $(".searchbar").style.display=module==="abhyas"?"":"none";
-  if(module==="pyq"||module==="neetprep")fitPyqPanel();
+  if(module==="pyq"||module==="neetprep"||module==="qbank"||module==="cbt")fitPyqPanel();
   if(syncUrl&&!vaultState.overlay)setAppRoute(lastModuleRoutes[module]||`/${module}`);
   requestAnimationFrame(()=>updateHorizontalScrollHints());
 }
@@ -2690,9 +2831,11 @@ function fitPyqPanel(){
   const h=`calc(100dvh - ${$(".topbar").getBoundingClientRect().height}px)`;
   $("#pyqPanel").style.height=h;
   $("#neetprepPanel").style.height=h;
+  $("#qbankPanel").style.height=h;
+  $("#cbtPanel").style.height=h;
 }
 document.querySelectorAll(".module-tab").forEach(button=>button.addEventListener("click",()=>selectModule(button.dataset.module)));
-window.addEventListener("resize",()=>{if(state.module==="pyq"||state.module==="neetprep")fitPyqPanel();});
+window.addEventListener("resize",()=>{if(state.module==="pyq"||state.module==="neetprep"||state.module==="qbank"||state.module==="cbt")fitPyqPanel();});
 $("#searchInput").addEventListener("input",e=>{state.search=e.target.value;renderCatalog();});
 bootApp();
 function updateHorizontalScrollHints(root=document){

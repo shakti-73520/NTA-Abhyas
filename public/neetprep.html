@@ -95,6 +95,7 @@
   .opts li.wrong b{background:#b3261e}
   .opts li div{flex:1;padding:8px 12px}
   .opts li div p{margin:0}
+  .opts li div img,#__db .opts-preview li div img{max-width:100%;height:auto}
   .ex{background:#fcf1cf;border-left:4px solid #d9a93a;padding:10px 12px;margin:0 0 8px;font-size:12px}
   .ex b{color:#7a6a2c}
   .ex img{max-width:100%}
@@ -502,11 +503,112 @@
     (q.videoLinks||[]).forEach(v => r.push(`<div><b>[VIDEO]</b> ${esc(v.videoName)} ${v.timestampStart!=null?'@ '+v.timestampStart+'s':''} — ${lk(v.videoUrl)}</div>`));
     return r.length ? `<div class="mx">${r.join('')}</div>` : '';
   };
-  const optText = (q, i) => q.questionHtml?.match(new RegExp(`\\(${i+1}\\)\\s*([\\s\\S]*?)(?=<p>\\(|$)`))?.[1]?.replace(/<[^>]+>/g,'').trim() || '';
+  const parseQuestionParts = (q) => {
+    if (q.__parts) return q.__parts;
+    const rawHtml = q.questionHtml || esc(q.title || '');
+    const count = (q.options || []).length || 4;
+    const doc = new DOMParser().parseFromString(`<div>${rawHtml}</div>`, 'text/html');
+    const rootEl = doc.body.firstElementChild;
+    const stripMarker = (html, num) => {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html;
+      const walk = document.createTreeWalker(tmp, NodeFilter.SHOW_TEXT);
+      const first = walk.nextNode();
+      if (first) {
+        first.nodeValue = first.nodeValue.replace(new RegExp(`^\\s*(?:\\(${num}\\)|${num}[.)])\\s*`), '');
+      }
+      return tmp.innerHTML.trim();
+    };
+
+    let extracted = null;
+    const blocks = [...rootEl.querySelectorAll('p, div, li')].filter(el => !el.querySelector('p, div, li'));
+    for (let start = blocks.length - count; start >= 0; start--) {
+      let ok = true;
+      const picked = [];
+      for (let k = 0; k < count; k++) {
+        const el = blocks[start + k];
+        const txt = (el?.textContent || '').trim();
+        const num = k + 1;
+        if (!new RegExp(`^(?:\\(${num}\\)|${num}[.)])\\s*\\S`).test(txt)) { ok = false; break; }
+        picked.push(el);
+      }
+      if (ok) {
+        extracted = picked.map((el, k) => stripMarker(el.innerHTML, k + 1));
+        picked.forEach(el => {
+          const parent = el.parentElement;
+          el.remove();
+          if (parent && (parent.tagName === 'OL' || parent.tagName === 'UL') && !parent.children.length) parent.remove();
+        });
+        break;
+      }
+    }
+
+    if (!extracted) {
+      const tables = [...rootEl.querySelectorAll('table')];
+      for (let ti = tables.length - 1; ti >= 0; ti--) {
+        const tbl = tables[ti];
+        const cells = [...tbl.querySelectorAll('td, th')];
+        if (cells.length === count * 2) {
+          const got = [];
+          let ok = true;
+          for (let k = 0; k < count; k++) {
+            const lab = (cells[k * 2]?.textContent || '').trim();
+            const num = k + 1;
+            if (!new RegExp(`^(?:\\(${num}\\)|${num}[.)])$`).test(lab)) { ok = false; break; }
+            got.push(cells[k * 2 + 1].innerHTML.trim());
+          }
+          if (ok && got.every(Boolean)) { extracted = got; tbl.remove(); break; }
+        }
+        if (cells.length === count) {
+          const got = [];
+          let ok = true;
+          for (let k = 0; k < count; k++) {
+            const txt = (cells[k]?.textContent || '').trim();
+            const num = k + 1;
+            if (!new RegExp(`^(?:\\(${num}\\)|${num}[.)])\\s*\\S`).test(txt)) { ok = false; break; }
+            got.push(stripMarker(cells[k].innerHTML, num));
+          }
+          if (ok && got.every(Boolean)) { extracted = got; tbl.remove(); break; }
+        }
+      }
+    }
+
+    if (!extracted) {
+      for (let i = blocks.length - 1; i >= 0; i--) {
+        const el = blocks[i];
+        const parts = el.innerHTML.split(/<br\s*\/?>/i).map(s => s.trim()).filter(Boolean);
+        if (parts.length >= count) {
+          const tail = parts.slice(-count);
+          const ok = tail.every((p, k) => {
+            const tmp = document.createElement('div'); tmp.innerHTML = p;
+            const num = k + 1;
+            return new RegExp(`^(?:\\(${num}\\)|${num}[.)])\\s*\\S`).test(tmp.textContent.trim());
+          });
+          if (ok) {
+            extracted = tail.map((p, k) => stripMarker(p, k + 1));
+            const head = parts.slice(0, parts.length - count);
+            if (head.length) el.innerHTML = head.join('<br>');
+            else el.remove();
+            break;
+          }
+        }
+      }
+    }
+
+    const stemHtml = rootEl.innerHTML.trim() || rawHtml;
+    const stemText = (rootEl.textContent || q.title || '').replace(/\s+/g, ' ').trim();
+    q.__parts = {
+      stemHtml,
+      stemText,
+      opts: extracted || (q.options || []).map((_, i) => `Option ${'ABCD'[i] || i + 1}`)
+    };
+    return q.__parts;
+  };
   const qCardHtml = (q, n) => {
-    const optsHtml = q.options.map((opt, i) => {
+    const parts = parseQuestionParts(q);
+    const optsHtml = parts.opts.map((optHtml, i) => {
       const correct = i === q.correctOptionIndex;
-      return `<li class="${correct?'ok':''}"><b>${'ABCD'[i]}</b><div>${esc(optText(q, i))}${correct?' <span style="color:#1b5e32;font-weight:700">✓ CORRECT</span>':''}</div></li>`;
+      return `<li class="${correct?'ok':''}"><b>${'ABCD'[i]}</b><div>${optHtml}${correct?' <span style="color:#1b5e32;font-weight:700">✓ CORRECT</span>':''}</div></li>`;
     }).join('');
     return `<div class="qcard">
       <div class="qhd">
@@ -520,7 +622,7 @@
       </div>
       <div class="qb">
         ${q.subTopics.length?`<div class="badges">${q.subTopics.map(s=>`<span class="tg">${esc(s.name)}</span>`).join('')}</div>`:''}
-        <div class="qtext">${q.questionHtml||esc(q.title||'')}</div>
+        <div class="qtext">${parts.stemHtml}</div>
         <ul class="opts">${optsHtml}</ul>
         ${q.explanationHtml||q.explanationText ? `<div class="ex"><b>EXPLANATION:</b><div>${q.explanationHtml||esc(q.explanationText)}</div></div>`:''}
         ${mediaBox(q)}
@@ -986,14 +1088,15 @@
 
   const renderRow = q => {
     const isOpen = currentExpanded.has(q.id);
-    const opts = isOpen ? q.options.map((_, i) => `<li data-idx="${i}"><b>${'ABCD'[i]}</b><div>${esc(optText(q, i) || '(option text)')}</div></li>`).join('') : '';
+    const parts = parseQuestionParts(q);
+    const opts = isOpen ? parts.opts.map((optHtml, i) => `<li data-idx="${i}"><b>${'ABCD'[i]}</b><div>${optHtml}</div></li>`).join('') : '';
     return `<div class="qrow" data-qid="${esc(q.id)}">
       <div class="row-top">
         <span class="row-num">Q${q.questionNum || '?'}</span>
         <span class="row-ch">${esc(q.chapterName)}</span>
         <button class="expand">${isOpen ? '▲ HIDE' : '▼ OPTIONS'}</button>
       </div>
-      <p class="row-q">${esc((q.title || '').slice(0, 300))}</p>
+      <p class="row-q">${esc(parts.stemText.slice(0, 300))}</p>
       <div class="row-tags">
         ${q.ncert ? '<span class="tag gold">NCERT</span>' : ''}
         ${q.year || q.exam ? `<span class="tag blue">${esc((q.exam + ' ' + q.year).trim())}</span>` : ''}
@@ -1076,8 +1179,9 @@
     const q = BANK.list.find(x => x.id === qid);
     if (!q) return;
     lastScrollTop = $('#results').scrollTop;
+    const parts = parseQuestionParts(q);
     const userAns = userAnswers[qid];
-    const optsHtml = q.options.map((_, i) => {
+    const optsHtml = parts.opts.map((optHtml, i) => {
       const isCorrect = i === q.correctOptionIndex;
       const isUserPick = userAns === i;
       let cls = '';
@@ -1087,7 +1191,7 @@
       let marks = '';
       if (isCorrect && userAns !== undefined) marks += '<span style="color:#1b5e32;font-weight:700"> ✓ CORRECT</span>';
       if (isUserPick && !isCorrect) marks += '<span style="color:#b3261e;font-weight:700"> ✗ YOUR PICK</span>';
-      return `<li class="${cls}" data-idx="${i}"><b>${'ABCD'[i]}</b><div>${esc(optText(q, i) || '(option text)')}${marks}</div></li>`;
+      return `<li class="${cls}" data-idx="${i}"><b>${'ABCD'[i]}</b><div>${optHtml}${marks}</div></li>`;
     }).join('');
     const subjName = TAX?.subjects.find(s => s.id === q.subjectId)?.name || '';
     $('#detail-body').innerHTML = `
@@ -1103,7 +1207,7 @@
         </div>
         <div class="qb">
           ${(q.subTopics || []).length ? `<div class="badges">${q.subTopics.map(s => `<span class="tg">${esc(s.name)}</span>`).join('')}</div>` : ''}
-          <div class="qtext">${q.questionHtml || esc(q.title || '')}</div>
+          <div class="qtext">${parts.stemHtml}</div>
           <ul class="opts" id="detail-opts">${optsHtml}</ul>
           ${userAns !== undefined ? `<div class="ex"><b>EXPLANATION:</b><div>${q.explanationHtml || esc(q.explanationText)}</div></div>` : '<div style="color:#8f9bc2;font-size:12px;padding:10px 0">Select an option to see the explanation.</div>'}
           ${userAns !== undefined ? mediaBox(q) : ''}

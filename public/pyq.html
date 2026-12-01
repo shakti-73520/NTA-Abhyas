@@ -245,14 +245,15 @@ function questionCard(question,index,testTitle,sectionTitle,inline,interactive,o
   const optionHtml=choices.map(choice=>{
     const correct=key.indexes.includes(choice.index);
     const isChosen=pick&&pick.selected.includes(choice.index);
-    const showWrong=pick&&isChosen&&!correct;
+    const showRight=inline&&correct;
+    const showWrong=inline&&pick&&isChosen&&!correct;
     const classes=[correct?"k":"",interactive?"practice-option":"",showWrong?"wrong-pick":""].filter(Boolean).join(" ");
     const attrs=interactive?` role="button" tabindex="0" aria-pressed="false" data-option-index="${choice.index}"`:"";
-    const cr=correct?'<span class="cr">✓ CORRECT</span>':showWrong?'<span class="cr wrong-cr">✕ YOUR ANSWER</span>':"";
+    const cr=showRight?'<span class="cr">✓ CORRECT</span>':showWrong?'<span class="cr wrong-cr">✕ YOUR ANSWER</span>':"";
     return`<li${classes?` class="${classes}"`:""}${attrs}><b>${letter(choice.index)}</b><div>${cleanRich(choice.html)}${cr}</div></li>`;
   }).join("");
   const exp=inline&&showExp?solutionBox(question,"inl"):interactive&&showExp?solutionBox(question,"practice-ex"):"";
-  const pickTg=pick?`<span class="tg" style="background:${pick.status==="CORRECT"?"#2e8b4a":pick.status==="INCORRECT"?"#b3261e":"#27201c"}">${escapeHtml(pick.status)}</span>`:"";
+  const pickTg=inline&&pick?`<span class="tg" style="background:${pick.status==="CORRECT"?"#2e8b4a":pick.status==="INCORRECT"?"#b3261e":"#27201c"}">${escapeHtml(pick.status)}</span>`:"";
   return`<article class="q" data-question-index="${qNum}"><header class="qhd"><span class="qn">Q${String(qNum).padStart(2,"0")}</span><span class="qs">${escapeHtml(sectionTitle)} › ${escapeHtml(testTitle)}</span>${pick&&pick.marked?'<span class="tg">REVIEW</span>':""}${showMeta?`<span class="tg">+${Number(question.positive_marks)||0} / −${Number(question.negative_marks)||0}</span>`:""}${pickTg}<span class="tg red ans">ANS ${escapeHtml(key.label)}</span></header><div class="qb">${has(clean(question.directive))?`<div class="dir">${cleanRich(clean(question.directive))}</div>`:""}<div class="qt">${cleanRich(clean(question.question))}${questionImages}</div><ul class="o">${optionHtml}</ul>${exp}${showMeta?`<div class="meta">Difficulty: ${["—","Easy","Medium","Hard"][Number(question.difficulty_level)]||"—"} · Marks: +${Number(question.positive_marks)||0} / −${Number(question.negative_marks)||0} · Section: ${escapeHtml(sectionTitle)}</div>`:""}</div></article>`;
 }
 function makePaper(data,mode,interactive=false,opts={}){
@@ -281,12 +282,17 @@ function makePaper(data,mode,interactive=false,opts={}){
     if(showExp){
       html+=`<div class="band gen brk"><span>DETAILED SOLUTIONS</span><small>${escapeHtml(title)}</small></div>`;
       for(const group of groups){
-        html+=`<div class="band ${subjectClass(group.title)}"><span>${escapeHtml(group.title)}</span><small>${group.questions.length} Qs</small></div>${group.questions.map(question=>`<article class="q"><header class="qhd"><span class="qn">Q${String(question.__number).padStart(2,"0")}</span><span class="qs">${escapeHtml(group.title)} › ${escapeHtml(title)}</span><span class="tg red">ANS ${escapeHtml(answer(question,options(question)).label)}</span></header><div class="qb">${showImages?solutionBox(question):solutionBox(question).replace(/<img[^>]*>/gi,"[image]")}</div></article>`).join("")}`;
+        html+=`<div class="band ${subjectClass(group.title)}"><span>${escapeHtml(group.title)}</span><small>${group.questions.length} Qs</small></div>${group.questions.map(question=>{
+          const pk=opts.showMyPicks&&question.__cbtPick?question.__cbtPick:null;
+          const pkStr=pk&&pk.selected.length?` (${pk.selected.map(letter).join(", ")})`:"";
+          const pkTag=pk?`<span class="tg" style="background:${pk.status==="CORRECT"?"#2e8b4a":pk.status==="INCORRECT"?"#b3261e":"#27201c"}">${escapeHtml(pk.status)}${escapeHtml(pkStr)}</span>`:"";
+          return`<article class="q"><header class="qhd"><span class="qn">Q${String(question.__number).padStart(2,"0")}</span><span class="qs">${escapeHtml(group.title)} › ${escapeHtml(title)}</span>${pkTag}<span class="tg red">ANS ${escapeHtml(answer(question,options(question)).label)}</span></header><div class="qb">${showImages?solutionBox(question):solutionBox(question).replace(/<img[^>]*>/gi,"[image]")}</div></article>`;
+        }).join("")}`;
       }
     }
     html+="</section>";
   }
-  const bodyClasses=[mode==="3"?"sol":"",`mode-${mode}`,interactive?"practice":"",opts.showMyPicks?"show-picks":"",premiumOff?"premium-off":""].filter(Boolean).join(" ");
+  const bodyClasses=[mode==="3"?"sol":"",`mode-${mode}`,interactive?"practice":"",mode==="3"&&opts.showMyPicks?"show-picks":"",premiumOff?"premium-off":""].filter(Boolean).join(" ");
   const extraCss=`@page{size:${paperSize};margin:0}.show-picks .o li.k{background:#d9f0de;border:2px solid #2e8b4a}.show-picks .o li.k>b{background:#2e8b4a;color:#fff}.show-picks .o li.k .cr{display:inline-block}.o li.wrong-pick{background:#f8dfd8;border:2px solid #b3261e}.o li.wrong-pick>b{background:#b3261e;color:#fff}.cr.wrong-cr{display:inline-block;background:#b3261e;color:#fff}.premium-off .band,.premium-off .qhd,.premium-off .exh,.premium-off .hdr{background:#fffaf0!important;color:#1e1a17!important}.premium-off .o li>b{background:#f4eddc;color:#1e1a17}`;
   const practiceScript=interactive?`<script>(function(){const root=document.querySelector(".wrap");function selectOption(option){if(!document.body.classList.contains("practice"))return;const question=option.closest(".q");if(!question||question.classList.contains("answered"))return;question.classList.add("answered");question.querySelectorAll(".practice-option").forEach(choice=>{choice.setAttribute("aria-disabled","true");choice.setAttribute("aria-pressed",choice===option?"true":"false");choice.tabIndex=-1;if(choice===option&&!choice.classList.contains("k"))choice.classList.add("wrong")})}root.addEventListener("click",event=>{const option=event.target.closest(".practice-option");if(option)selectOption(option)});root.addEventListener("keydown",event=>{if((event.key==="Enter"||event.key===" ")&&event.target.matches(".practice-option")){event.preventDefault();selectOption(event.target)}})})();<\/script>`:"";
   const overflowHintScript=`<script>(function(){const root=document.querySelector(".wrap"),selector=".qt,.dir,.o li>div,.exb,.rich-table-scroll";function update(){root.querySelectorAll(selector).forEach(node=>node.classList.toggle("has-x-overflow",node.clientWidth>0&&node.scrollWidth>node.clientWidth+3))}const observer=new MutationObserver(()=>requestAnimationFrame(update));observer.observe(root,{childList:true,subtree:true,characterData:true});window.addEventListener("resize",update);window.addEventListener("load",update,true);document.fonts?.ready.then(update);update()})();<\/script>`;

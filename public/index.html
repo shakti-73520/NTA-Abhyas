@@ -1390,13 +1390,13 @@ function buildBodyWeb(merged,test,settings){
       const lab=a.code?a.code.split("-").pop().toUpperCase():"";
       const isCorr=Boolean(a.correct);
       const isChosen=pick&&pick.selected===optIdx;
-      const showRight=(inline||pick)&&isCorr;
-      const showWrong=pick&&isChosen&&!isCorr;
+      const showRight=inline&&isCorr;
+      const showWrong=inline&&pick&&isChosen&&!isCorr;
       const tag=showRight?' ✓':showWrong?' ✕ MY PICK':'';
       return `<div class="opt ${showRight?'correct':''}" style="${showWrong?'background:rgba(239,68,68,.15);border-left-color:#ef4444;':''}"><span class="lab">(${esc(lab)})</span>${body(a.body)}${tag}</div>`;
     }).join("");
     const exp=inline&&settings.showExp&&correct?.explanation?`<div class="exp"><h4>💡 EXPLANATION</h4>${body(correct.explanation)}</div>`:"";
-    const pickBadge=pick?`<span class="badge ${pick.status==='CORRECT'?'pos':pick.status==='INCORRECT'?'neg':''}">${esc(pick.status)}</span>`:"";
+    const pickBadge=inline&&pick?`<span class="badge ${pick.status==='CORRECT'?'pos':pick.status==='INCORRECT'?'neg':''}">${esc(pick.status)}</span>`:"";
     const meta=settings.showMeta?`
         ${pickBadge}
         ${q.section?`<span class="badge ${cls}">${esc(q.section)}</span>`:''}
@@ -1451,13 +1451,13 @@ function buildBodyRetro(merged,test,settings){
       const label=optionLabel(answer,index);
       const isCorr=Boolean(answer.correct);
       const isChosen=pick&&pick.selected===index;
-      const showRight=(inline||pick)&&isCorr;
-      const showWrong=pick&&isChosen&&!isCorr;
+      const showRight=inline&&isCorr;
+      const showWrong=inline&&pick&&isChosen&&!isCorr;
       const liCls=[showRight?"k inline-correct":"",showWrong?"wrong-pick":""].filter(Boolean).join(" ");
       const crSpan=showRight?'<span class="cr">✓ CORRECT</span>':showWrong?'<span class="cr wrong-cr">✕ YOUR ANSWER</span>':"";
       return `<li class="${liCls}"><b>${esc(label)}</b><div>${body(answer.body)}${crSpan}</div></li>`;
     }).join("");
-    const answerTag=pick
+    const answerTag=inline&&pick
       ?`<span class="tg pick-status ${pick.status==="CORRECT"?"ok":pick.status==="INCORRECT"?"bad":""}">${esc(pick.status)}</span>`
       :`<span class="tg red ans ${inline?"inline-answer":""}">ANS ${esc(answerLabel(q))}</span>`;
     const explanation=inline&&settings.showExp&&correctAns?.explanation
@@ -1506,8 +1506,11 @@ function buildAnswerTail(merged,settings){
   const explanations=settings.showExp?merged.map((question,index)=>{
     const correct=(question.answers||[]).find(answer=>answer.correct);
     if(!correct?.explanation)return"";
+    const pick=settings.showMyPicks&&question.__cbtPick?question.__cbtPick:null;
+    const pickedOpt=pick&&pick.selected!==null&&question.answers?.[pick.selected]?optionLabel(question.answers[pick.selected],pick.selected):"";
+    const pickTag=pick?`<span class="tg pick-status ${pick.status==="CORRECT"?"ok":pick.status==="INCORRECT"?"bad":""}">${esc(pick.status)}${pickedOpt?` (${esc(pickedOpt)})`:""}</span>`:"";
     const explanation=settings.showImages?inlineImgs(correct.explanation):(correct.explanation||"").replace(/<img[^>]*>/gi,"[image]");
-    return `<article class="q blk"><header class="qhd"><span class="qn">Q${String(question.__pdfNum||index+1).padStart(2,"0")}</span><span class="qs">${esc(question.chapter||question.section||"Explanation")}</span><span class="tg red">ANS ${esc(answerLabel(question))}</span></header><div class="qb"><div class="ex"><div class="exh">DETAILED SOLUTION</div><div class="exb">${explanation}</div></div></div></article>`;
+    return `<article class="q blk"><header class="qhd"><span class="qn">Q${String(question.__pdfNum||index+1).padStart(2,"0")}</span><span class="qs">${esc(question.chapter||question.section||"Explanation")}</span>${pickTag}<span class="tg red">ANS ${esc(answerLabel(question))}</span></header><div class="qb"><div class="ex"><div class="exh">DETAILED SOLUTION</div><div class="exb">${explanation}</div></div></div></article>`;
   }).join(""):"";
   const keyTitle=`<div class="band blk"><span>ANSWER KEY</span><small>${merged.length} questions</small></div>`;
   const explainTitle=settings.showExp?`<div class="band blk"><span>DETAILED SOLUTIONS</span><small>${merged.filter(question=>(question.answers||[]).some(answer=>answer.correct&&answer.explanation)).length} available</small></div>`:"";

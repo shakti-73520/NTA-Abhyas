@@ -804,11 +804,17 @@ function bindCbtKeyboard(){
 }
 
 function exitCbtScreen(){
+  if(state.cbt?.timer)clearInterval(state.cbt.timer);
   const returnModule=state.cbt?.returnModule;
   const returnUrl=state.cbt?.returnUrl;
   state.cbt=null;
   if(returnUrl){location.href=returnUrl;return;}
-  if(returnModule==="neetprep"){selectModule("neetprep",{syncUrl:true});return;}
+  if(returnModule==="neetprep"){
+    selectModule("neetprep",{syncUrl:true});
+    if(state.catalog?.length)renderCatalog();
+    else $("#app").innerHTML="";
+    return;
+  }
   renderCatalog();
 }
 
@@ -817,6 +823,7 @@ function launchExternalCbt(test,merged,opts={}){
     alert("No questions available to launch in CBT mode.");
     return;
   }
+  if(state.cbt?.timer)clearInterval(state.cbt.timer);
   const safeTest={
     testName:String(test?.testName||"NeetPrep Custom CBT"),
     durationMinutes:Number(test?.durationMinutes)||0,

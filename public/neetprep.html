@@ -46,7 +46,23 @@
   #__db .crow .cs.err{color:#ff9aa5}
   #__db .filterbar{display:flex;gap:6px;padding:10px 14px;background:#0f1422;border-bottom:2px solid #26304d;flex-wrap:wrap;align-items:center}
   #__db .filterbar select,#__db .filterbar input[type=text]{flex:1;min-width:120px;padding:6px 8px;border:3px solid #1a1613;background:#1a1f33;color:#f4efe4;font:12px "Space Mono",monospace;box-shadow:2px 2px 0 #000}
-  #__db .filterbar label{display:flex;align-items:center;gap:4px;font-size:11px;color:#aab4d4}
+  #__db .filterbar label.ncert-chk{display:flex;align-items:center;gap:5px;font-size:11px;color:#aab4d4;padding:6px 8px;border:3px solid #1a1613;background:#1a1f33;box-shadow:2px 2px 0 #000;cursor:pointer}
+  #__db .msel{position:relative;flex:1 1 135px;min-width:125px}
+  #__db .msel-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 9px;border:3px solid #1a1613;background:#1a1f33;color:#f4efe4;font:700 11px "Space Mono",monospace;box-shadow:2px 2px 0 #000;text-align:left;white-space:nowrap;overflow:hidden}
+  #__db .msel-btn.has{border-color:#e0b24a;color:#e0b24a}
+  #__db .msel-btn span{overflow:hidden;text-overflow:ellipsis}
+  #__db .msel-pop{display:none;position:absolute;top:calc(100% + 4px);left:0;min-width:230px;max-width:min(320px,90vw);max-height:280px;z-index:50;background:#141a2b;border:3px solid #e0b24a;box-shadow:5px 5px 0 #000;flex-direction:column}
+  #__db .msel.open .msel-pop{display:flex}
+  #__db .msel-top{display:flex;gap:4px;padding:6px;border-bottom:2px solid #26304d;background:#0f1422;align-items:center}
+  #__db .msel-find{flex:1;min-width:60px;padding:4px 6px;border:2px solid #26304d;background:#0a0d16;color:#f4efe4;font:11px "Space Mono",monospace;outline:0}
+  #__db .msel-mini{padding:3px 6px;border:2px solid #1a1613;background:#26304d;color:#e0b24a;font:700 10px "Space Mono",monospace;box-shadow:none;flex:0 0 auto}
+  #__db .msel-list{overflow-y:auto;padding:4px 6px;display:flex;flex-direction:column;gap:2px}
+  #__db .msel-opt{display:flex;align-items:center;gap:7px;padding:5px 4px;font-size:11px;color:#f4efe4;cursor:pointer;border-bottom:1px dotted #26304d}
+  #__db .msel-opt:hover{background:#1a1f33}
+  #__db .msel-opt input{accent-color:#e0b24a;width:15px;height:15px;flex:0 0 auto;margin:0}
+  #__db .msel-opt span{flex:1;min-width:0;word-break:break-word}
+  #__db .rand-btn{background:#7650a4;color:#fff;border-color:#1a1613}
+  #__db .rand-btn.on{background:#e0b24a;color:#1a1613}
   #__db .results{flex:1;min-height:0;overflow-y:auto;padding:14px;background:#0a0d16}
   #__db .qrow{background:#fffaf0;color:#1e1a17;border:3px solid #1a1613;box-shadow:6px 6px 0 #000;margin:0 0 14px;padding:12px;cursor:pointer;transition:transform .1s}
   #__db .qrow:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 #000}
@@ -192,16 +208,17 @@
   <!-- TAB 2: LIVE BANK (direct from API) -->
   <div class="view" id="view-bank">
     <div class="filterbar">
-      <select id="f-sub"><option value="">All Subjects</option></select>
-      <select id="f-ch"><option value="">All Chapters</option></select>
-      <select id="f-subtop"><option value="">All Sub-topics</option></select>
-      <select id="f-type"><option value="">Any Type</option><option value="MCQ-AR">Assertion-Reason</option></select>
-      <select id="f-level"><option value="">Any Level</option><option value="easy">Easy</option><option value="medium">Medium</option></select>
-      <select id="f-year"><option value="">Any Year</option></select>
-      <label><input type="checkbox" id="f-ncert"> NCERT only</label>
+      <div class="msel" id="ms-sub"></div>
+      <div class="msel" id="ms-ch"></div>
+      <div class="msel" id="ms-subtop"></div>
+      <div class="msel" id="ms-type"></div>
+      <div class="msel" id="ms-level"></div>
+      <div class="msel" id="ms-year"></div>
+      <label class="ncert-chk"><input type="checkbox" id="f-ncert"> NCERT only</label>
       <input type="text" id="f-search" placeholder="Search loaded questions…">
-      <button class="g" id="f-apply">🔍 LOAD</button>
-      <button id="f-reset">↺ Reset</button>
+      <button class="rand-btn" id="f-random" type="button" style="display:none" title="Shuffle and load random 50 questions across ticked filters">🎲 RANDOM</button>
+      <button class="g" id="f-apply" type="button">🔍 LOAD</button>
+      <button id="f-reset" type="button">↺ Reset</button>
     </div>
     <div class="results" id="results"><div class="note">Loading…</div></div>
   </div>
@@ -962,76 +979,247 @@
   // =====================================================
   // ======== LIVE QUESTION BANK — DIRECT FROM API =======
   // =====================================================
-  const PAGE_SZ = 20;
+  const PAGE_SZ = 50;
+  const SEL = {
+    sub: new Set(),
+    ch: new Set(),
+    subtop: new Set(),
+    type: new Set(),
+    level: new Set(),
+    year: new Set()
+  };
   const BANK = {
-    list: [], scope: [], si: 0, off: 0, extra: [],
+    list: [], scope: [], tasks: [], si: 0, seenIds: new Set(),
     total: 0, counted: 0, counting: false,
-    done: false, loading: false, token: 0, inited: false, err: ''
+    randomMode: false, done: false, loading: false, token: 0, inited: false, err: ''
   };
   const currentExpanded = new Set();
   const userAnswers = {};
   let lastScrollTop = 0;
+
+  const shuffleArr = (arr) => {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  };
+
+  const mselConfigs = new Map();
+  const renderMsel = (id) => {
+    const cfg = mselConfigs.get(id);
+    if (!cfg) return;
+    const el = $('#' + id);
+    if (!el) return;
+    const isOpen = el.classList.contains('open');
+    const prevSearch = el.querySelector('.msel-find')?.value || '';
+    const count = cfg.selected.size;
+    let btnLabel = cfg.allLabel;
+    if (count === 1) {
+      const onlyVal = [...cfg.selected][0];
+      const opt = cfg.options.find(o => o.value === onlyVal);
+      btnLabel = opt ? opt.label : onlyVal;
+    } else if (count > 1) {
+      btnLabel = `${cfg.shortLabel} (${count})`;
+    }
+    el.innerHTML = `
+      <button type="button" class="msel-btn ${count ? 'has' : ''}"><span>${esc(btnLabel)}</span><b>▾</b></button>
+      <div class="msel-pop">
+        <div class="msel-top">
+          ${cfg.searchable ? `<input type="text" class="msel-find" placeholder="Filter…" value="${esc(prevSearch)}">` : '<span style="flex:1;font-size:10px;color:#8f9bc2">Tick one or more</span>'}
+          <button type="button" class="msel-mini" data-ms-act="all">All</button>
+          <button type="button" class="msel-mini" data-ms-act="clear">Clear</button>
+        </div>
+        <div class="msel-list"></div>
+      </div>
+    `;
+    const listEl = el.querySelector('.msel-list');
+    const renderItems = (term = '') => {
+      const q = term.toLowerCase().trim();
+      const shown = cfg.options.filter(o => !q || o.label.toLowerCase().includes(q));
+      listEl.innerHTML = shown.length
+        ? shown.map(o => `<label class="msel-opt"><input type="checkbox" value="${esc(o.value)}" ${cfg.selected.has(o.value) ? 'checked' : ''}><span>${esc(o.label)}</span></label>`).join('')
+        : '<div style="padding:8px;font-size:11px;color:#8f9bc2">No options</div>';
+    };
+    renderItems(prevSearch);
+    if (isOpen) el.classList.add('open');
+
+    el.querySelector('.msel-btn').onclick = (e) => {
+      e.stopPropagation();
+      const willOpen = !el.classList.contains('open');
+      root.querySelectorAll('.msel.open').forEach(node => { if (node !== el) node.classList.remove('open'); });
+      el.classList.toggle('open', willOpen);
+      if (willOpen) el.querySelector('.msel-find')?.focus();
+    };
+    el.querySelector('.msel-pop').onclick = (e) => e.stopPropagation();
+    el.querySelector('.msel-find')?.addEventListener('input', (e) => renderItems(e.target.value));
+    el.querySelector('[data-ms-act="all"]').onclick = () => {
+      cfg.options.forEach(o => cfg.selected.add(o.value));
+      renderMsel(id);
+      cfg.onChange();
+    };
+    el.querySelector('[data-ms-act="clear"]').onclick = () => {
+      cfg.selected.clear();
+      renderMsel(id);
+      cfg.onChange();
+    };
+    listEl.onchange = (e) => {
+      const cb = e.target;
+      if (!cb || cb.type !== 'checkbox') return;
+      if (cb.checked) cfg.selected.add(cb.value);
+      else cfg.selected.delete(cb.value);
+      renderMsel(id);
+      cfg.onChange();
+    };
+  };
+
+  const setMsel = (id, cfg) => {
+    mselConfigs.set(id, cfg);
+    renderMsel(id);
+  };
+
+  document.addEventListener('click', () => {
+    root.querySelectorAll('.msel.open').forEach(node => node.classList.remove('open'));
+  });
+
+  const totalTickedCount = () =>
+    SEL.sub.size + SEL.ch.size + SEL.subtop.size + SEL.type.size + SEL.level.size + SEL.year.size + ($('#f-ncert').checked ? 1 : 0);
+
+  const updateRandomBtn = () => {
+    const multi = totalTickedCount() > 1;
+    const btn = $('#f-random');
+    if (!btn) return;
+    btn.style.display = multi ? '' : 'none';
+    btn.classList.toggle('on', multi && BANK.randomMode);
+    if (!multi) BANK.randomMode = false;
+  };
 
   const bankInit = async () => {
     if (BANK.inited) return;
     $('#results').innerHTML = '<div class="note">Loading subjects…</div>';
     if (!(await loadTax())) { $('#results').innerHTML = '<div class="note" style="color:#ff9aa5">Could not load subjects from the API. Check your login headers.</div>'; return; }
     BANK.inited = true;
-    $('#f-sub').innerHTML = '<option value="">All Subjects</option>' + TAX.subjects.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
+
+    setMsel('ms-sub', {
+      allLabel: 'All Subjects', shortLabel: 'Subjects', searchable: false,
+      options: TAX.subjects.map(s => ({ value: s.id, label: s.name })),
+      selected: SEL.sub,
+      onChange: () => refreshChapterDropdown(true)
+    });
+    setMsel('ms-type', {
+      allLabel: 'Any Type', shortLabel: 'Type', searchable: false,
+      options: [{ value: 'MCQ-AR', label: 'Assertion-Reason (MCQ-AR)' }],
+      selected: SEL.type,
+      onChange: () => bankReload(false)
+    });
+    setMsel('ms-level', {
+      allLabel: 'Any Level', shortLabel: 'Level', searchable: false,
+      options: [{ value: 'easy', label: 'Easy' }, { value: 'medium', label: 'Medium' }],
+      selected: SEL.level,
+      onChange: () => bankReload(false)
+    });
+    setMsel('ms-year', {
+      allLabel: 'Any Year', shortLabel: 'Year', searchable: false,
+      options: [],
+      selected: SEL.year,
+      onChange: () => clientChange()
+    });
     refreshChapterDropdown(false);
-    bankReload();
+    bankReload(false);
   };
 
   const refreshChapterDropdown = (reload = true) => {
-    const sub = $('#f-sub').value;
-    const chapters = TAX.allChapters.filter(c => !sub || c.sid === sub);
-    $('#f-ch').innerHTML = '<option value="">All Chapters</option>' + chapters.map(c => `<option value="${c.cid}">${esc(c.chapterName)}</option>`).join('');
+    const chapters = TAX.allChapters.filter(c => !SEL.sub.size || SEL.sub.has(c.sid));
+    const allowedCids = new Set(chapters.map(c => c.cid));
+    for (const cid of [...SEL.ch]) { if (!allowedCids.has(cid)) SEL.ch.delete(cid); }
+    setMsel('ms-ch', {
+      allLabel: 'All Chapters', shortLabel: 'Chapters', searchable: true,
+      options: chapters.map(c => ({ value: c.cid, label: SEL.sub.size > 1 || !SEL.sub.size ? `${c.subjectName} › ${c.chapterName}` : c.chapterName })),
+      selected: SEL.ch,
+      onChange: () => { refreshSubTopics(); bankReload(false); }
+    });
     refreshSubTopics();
-    if (reload) bankReload();
+    if (reload) bankReload(false);
   };
 
   let subTopToken = 0;
   const refreshSubTopics = async () => {
-    const cid = $('#f-ch').value;
     const my = ++subTopToken;
-    $('#f-subtop').innerHTML = '<option value="">All Sub-topics</option>';
-    if (!cid) return;
-    const sid = TAX.allChapters.find(c => c.cid === cid)?.sid;
-    try {
-      const cat = await fetchChapterCatalog(sid, cid);
-      if (my !== subTopToken) return;
-      const uniq = [...new Map(cat.subTopics.map(s => [s.name, s])).values()];
-      $('#f-subtop').innerHTML = '<option value="">All Sub-topics</option>' + uniq.map(s => `<option value="${esc(s.name)}">${esc(s.name)}</option>`).join('');
-    } catch(e) {}
+    const cids = [...SEL.ch];
+    if (!cids.length) {
+      SEL.subtop.clear();
+      setMsel('ms-subtop', {
+        allLabel: 'All Sub-topics', shortLabel: 'Sub-topics', searchable: true,
+        options: [], selected: SEL.subtop, onChange: () => clientChange()
+      });
+      return;
+    }
+    const allSubs = new Map();
+    await Promise.all(cids.slice(0, 12).map(async cid => {
+      const sid = TAX.allChapters.find(c => c.cid === cid)?.sid;
+      if (!sid) return;
+      try {
+        const cat = await fetchChapterCatalog(sid, cid);
+        cat.subTopics.forEach(s => { if (s.name && !allSubs.has(s.name)) allSubs.set(s.name, s.name); });
+      } catch {}
+    }));
+    if (my !== subTopToken) return;
+    for (const name of [...SEL.subtop]) { if (!allSubs.has(name)) SEL.subtop.delete(name); }
+    setMsel('ms-subtop', {
+      allLabel: 'All Sub-topics', shortLabel: 'Sub-topics', searchable: true,
+      options: [...allSubs.keys()].sort().map(name => ({ value: name, label: name })),
+      selected: SEL.subtop,
+      onChange: () => clientChange()
+    });
   };
 
   const visible = () => {
-    const subtop = $('#f-subtop').value, year = $('#f-year').value, ncert = $('#f-ncert').checked;
+    const ncert = $('#f-ncert').checked;
     const search = $('#f-search').value.toLowerCase().trim();
     return BANK.list.filter(q =>
-      (!subtop || (q.subTopics || []).some(s => s.name === subtop)) &&
-      (!year || String(q.year) === year) &&
+      (!SEL.subtop.size || (q.subTopics || []).some(s => SEL.subtop.has(s.name))) &&
+      (!SEL.year.size || SEL.year.has(String(q.year))) &&
       (!ncert || q.ncert) &&
       (!search || (q.title || '').toLowerCase().includes(search) || (q.explanationText || '').toLowerCase().includes(search)));
   };
 
   const getScope = () => {
-    const sub = $('#f-sub').value, cid = $('#f-ch').value;
-    return TAX.allChapters.filter(c => cid ? c.cid === cid : (!sub || c.sid === sub));
+    if (SEL.ch.size) return TAX.allChapters.filter(c => SEL.ch.has(c.cid));
+    if (SEL.sub.size) return TAX.allChapters.filter(c => SEL.sub.has(c.sid));
+    return TAX.allChapters;
   };
-  const getExtra = () => {
-    const type = $('#f-type').value, level = $('#f-level').value, extra = [];
-    if (type) extra.push(`questionType:[${J(type)}]`);
-    if (level) extra.push(`questionLevel:${J(level)}`);
-    return extra;
+
+  const buildTasks = (scope) => {
+    const types = SEL.type.size ? [...SEL.type] : [null];
+    const levels = SEL.level.size ? [...SEL.level] : [null];
+    const tasks = [];
+    for (const c of scope) {
+      for (const typeVal of types) {
+        for (const levelVal of levels) {
+          const extra = [];
+          if (typeVal) extra.push(`questionType:[${J(typeVal)}]`);
+          if (levelVal) extra.push(`questionLevel:${J(levelVal)}`);
+          tasks.push({
+            sid: c.sid, cid: c.cid, chapterName: c.chapterName,
+            extra, typeVal, levelVal,
+            off: 0, totalCount: null, usedOffsets: new Set(), done: false
+          });
+        }
+      }
+    }
+    return tasks;
   };
 
   const bankCount = async (my) => {
     BANK.counting = true;
-    const scope = BANK.scope, extra = BANK.extra;
-    for (let i = 0; i < scope.length; i += 4) {
-      const batch = scope.slice(i, i + 4);
-      const res = await Promise.all(batch.map(c => countChapter(c.sid, c.cid, extra).catch(() => 0)));
+    const tasks = BANK.tasks;
+    for (let i = 0; i < tasks.length; i += 4) {
+      const batch = tasks.slice(i, i + 4);
+      const res = await Promise.all(batch.map(async t => {
+        const n = await countChapter(t.sid, t.cid, t.extra).catch(() => 0);
+        t.totalCount = n;
+        return n;
+      }));
       if (my !== BANK.token) return;
       BANK.total += res.reduce((a, b) => a + b, 0);
       BANK.counted += batch.length;
@@ -1043,38 +1231,119 @@
     renderList();
   };
 
-  const bankFetchPage = async () => {
-    while (BANK.si < BANK.scope.length) {
-      const c = BANK.scope[BANK.si];
-      const args = [`courseId:${J(COURSE)}`, `subjectId:${J(gid('Subject', c.sid))}`, `chapterId:${J(gid('Topic', c.cid))}`, 'strict:true', `first:${PAGE_SZ}`, `offset:${BANK.off}`, ...BANK.extra];
-      const d = await gql('Bank', `query Bank{root{allQuestions(${args.join(',')}){totalCount edges{node{${QFIELDS}}} pageInfo{hasNextPage}}}}`);
-      const aq = d?.root?.allQuestions;
-      if (!aq) throw new Error('No data returned for ' + c.chapterName);
-      const edges = aq.edges || [];
-      const hasNext = !!aq.pageInfo?.hasNextPage && edges.length >= PAGE_SZ;
-      if (hasNext) BANK.off += edges.length; else { BANK.si++; BANK.off = 0; }
-      if (edges.length) {
-        const type = $('#f-type').value, level = $('#f-level').value;
-        return edges.map(e => {
-          const x = normalise(e.node, c.sid, { id: c.cid, name: c.chapterName });
-          x.questionType = type || null;
-          x.questionLevel = level || null;
-          return x;
-        });
-      }
+  const fetchTaskRange = async (t, first, offset) => {
+    const args = [
+      `courseId:${J(COURSE)}`,
+      `subjectId:${J(gid('Subject', t.sid))}`,
+      `chapterId:${J(gid('Topic', t.cid))}`,
+      'strict:true',
+      `first:${first}`,
+      `offset:${offset}`,
+      ...t.extra
+    ];
+    const d = await gql('Bank', `query Bank{root{allQuestions(${args.join(',')}){totalCount edges{node{${QFIELDS}}} pageInfo{hasNextPage}}}}`);
+    const aq = d?.root?.allQuestions;
+    if (!aq) throw new Error('No data returned for ' + t.chapterName);
+    if (typeof aq.totalCount === 'number') t.totalCount = aq.totalCount;
+    const edges = aq.edges || [];
+    const items = edges.map(e => {
+      const x = normalise(e.node, t.sid, { id: t.cid, name: t.chapterName });
+      x.questionType = t.typeVal || null;
+      x.questionLevel = t.levelVal || null;
+      return x;
+    });
+    return { items, hasNext: !!aq.pageInfo?.hasNextPage && edges.length >= first, totalCount: aq.totalCount || 0 };
+  };
+
+  const bankFetchSerialPage = async () => {
+    while (BANK.si < BANK.tasks.length) {
+      const t = BANK.tasks[BANK.si];
+      const { items, hasNext } = await fetchTaskRange(t, PAGE_SZ, t.off);
+      if (hasNext) t.off += items.length;
+      else { t.done = true; BANK.si++; t.off = 0; }
+      const fresh = items.filter(q => {
+        if (BANK.seenIds.has(q.id)) return false;
+        BANK.seenIds.add(q.id);
+        return true;
+      });
+      if (fresh.length) return fresh;
     }
     return [];
   };
 
-  const bankReload = () => {
+  const bankFetchRandomBatch = async () => {
+    const collected = [];
+    for (let round = 0; round < 6 && collected.length < PAGE_SZ; round++) {
+      const avail = BANK.tasks.filter(t => !t.done && t.totalCount !== 0);
+      if (!avail.length) break;
+      const pickN = Math.min(avail.length, avail.length >= 5 ? 5 : avail.length);
+      const picked = shuffleArr([...avail]).slice(0, pickN);
+      const perTask = Math.max(10, Math.ceil((PAGE_SZ - collected.length) / picked.length));
+
+      await Promise.all(picked.map(async t => {
+        if (t.totalCount === null) {
+          t.totalCount = await countChapter(t.sid, t.cid, t.extra).catch(() => 0);
+        }
+        if (!t.totalCount) { t.done = true; return; }
+        const maxOff = Math.max(0, t.totalCount - perTask);
+        let off = 0;
+        if (maxOff > 0) {
+          for (let tries = 0; tries < 6; tries++) {
+            const candidate = Math.floor(Math.random() * (maxOff + 1));
+            if (!t.usedOffsets.has(candidate)) { off = candidate; break; }
+            off = candidate;
+          }
+        }
+        t.usedOffsets.add(off);
+        const { items } = await fetchTaskRange(t, perTask, off);
+        let added = 0;
+        for (const q of items) {
+          if (!BANK.seenIds.has(q.id)) {
+            BANK.seenIds.add(q.id);
+            collected.push(q);
+            added++;
+          }
+        }
+        if (items.length < perTask && off === 0) t.done = true;
+        if (t.totalCount <= perTask || (added === 0 && t.usedOffsets.size >= Math.ceil(t.totalCount / perTask) + 2)) {
+          t.done = true;
+        }
+      }));
+    }
+    return shuffleArr(collected).slice(0, PAGE_SZ);
+  };
+
+  const bankReload = (random = false) => {
     BANK.token++;
-    BANK.scope = getScope(); BANK.extra = getExtra();
-    BANK.list = []; BANK.si = 0; BANK.off = 0;
+    BANK.randomMode = Boolean(random) && totalTickedCount() > 1;
+    BANK.scope = getScope();
+    BANK.tasks = buildTasks(BANK.scope);
+    if (BANK.randomMode) shuffleArr(BANK.tasks);
+    BANK.list = []; BANK.si = 0; BANK.seenIds = new Set();
     BANK.total = 0; BANK.counted = 0; BANK.counting = false;
     BANK.done = false; BANK.loading = false; BANK.err = '';
     currentExpanded.clear();
+    updateRandomBtn();
     renderList();
     bankCount(BANK.token);
+    bankMore();
+  };
+
+  const bankRandomize = () => {
+    if (totalTickedCount() <= 1) return;
+    BANK.token++;
+    BANK.randomMode = true;
+    BANK.list = [];
+    BANK.seenIds = new Set();
+    BANK.done = false;
+    BANK.loading = false;
+    BANK.err = '';
+    BANK.tasks.forEach(t => { t.done = false; t.usedOffsets.clear(); });
+    shuffleArr(BANK.tasks);
+    currentExpanded.clear();
+    updateRandomBtn();
+    renderList();
+    if (!BANK.counting && BANK.counted < BANK.tasks.length) bankCount(BANK.token);
     bankMore();
   };
 
@@ -1086,11 +1355,15 @@
     const startVis = visible().length;
     let loops = 0;
     try {
-      while (!BANK.done && loops < 10 && visible().length - startVis < PAGE_SZ) {
-        const items = await bankFetchPage();
+      while (!BANK.done && loops < 6 && visible().length - startVis < PAGE_SZ) {
+        const items = BANK.randomMode ? await bankFetchRandomBatch() : await bankFetchSerialPage();
         if (my !== BANK.token) return;
         BANK.list.push(...items);
-        BANK.done = BANK.si >= BANK.scope.length;
+        if (BANK.randomMode) {
+          BANK.done = !BANK.tasks.some(t => !t.done && t.totalCount !== 0) || !items.length;
+        } else {
+          BANK.done = BANK.si >= BANK.tasks.length;
+        }
         loops++;
         renderList();
       }
@@ -1126,12 +1399,13 @@
   };
 
   const syncYearDropdown = () => {
-    const sel = $('#f-year'), cur = sel.value;
     const years = [...new Set(BANK.list.map(q => String(q.year)).filter(y => y && y !== 'undefined'))].sort().reverse();
     const sig = years.join(',');
-    if (sel.dataset.sig === sig) return;
-    sel.dataset.sig = sig;
-    sel.innerHTML = '<option value="">Any Year</option>' + years.map(y => `<option${y === cur ? ' selected' : ''}>${esc(y)}</option>`).join('');
+    const cfg = mselConfigs.get('ms-year');
+    if (!cfg || cfg.sig === sig) return;
+    cfg.sig = sig;
+    cfg.options = years.map(y => ({ value: y, label: y }));
+    renderMsel('ms-year');
   };
 
   const renderList = () => {
@@ -1139,22 +1413,23 @@
     const top = box.scrollTop;
     syncYearDropdown();
     const vis = visible();
-    const clientFiltered = !!($('#f-subtop').value || $('#f-year').value || $('#f-ncert').checked || $('#f-search').value.trim());
+    const clientFiltered = !!(SEL.subtop.size || SEL.year.size || $('#f-ncert').checked || $('#f-search').value.trim());
     let foot = '';
     if (BANK.err) foot = `<div class="note" style="color:#ff9aa5">✕ ${esc(BANK.err)}</div><button class="more g" data-act="retry">↻ RETRY</button>`;
-    else if (BANK.loading) foot = '<div class="note">⏳ Loading from API…</div>';
-    else if (!BANK.done) foot = `<button class="more g" data-act="more">▼ LOAD MORE</button>`;
+    else if (BANK.loading) foot = '<div class="note">⏳ Loading 50 questions from API…</div>';
+    else if (!BANK.done) foot = `<button class="more g" data-act="more">▼ LOAD MORE 50</button>`;
     else if (!vis.length) foot = '<div class="note">No questions match these filters.</div>';
     else foot = '<div class="note">— end of results —</div>';
     const n = BANK.scope.length;
+    const totalTasks = BANK.tasks.length;
     const totalTxt = BANK.counting
-      ? `${BANK.total}+ (counting ${BANK.counted}/${n} chapters…)`
+      ? `${BANK.total}+ (counting ${BANK.counted}/${totalTasks}…)`
       : String(BANK.total);
     box.innerHTML = `
       <div style="margin-bottom:14px;color:#aab4d4;font-size:12px">
         Showing ${vis.length}${clientFiltered ? ' matching' : ''} · loaded ${BANK.list.length} of <b>${totalTxt}</b> available
-        · ${n} chapter${n === 1 ? '' : 's'} in scope
-        ${clientFiltered ? '<br>Sub-topic / year / NCERT / search filter only the loaded questions; press LOAD MORE for more.' : ''}
+        · ${n} chapter${n === 1 ? '' : 's'} · <b>${BANK.randomMode ? '🎲 RANDOM' : 'SERIAL'}</b>
+        ${clientFiltered ? '<br>Sub-topic / year / NCERT / search filter only the loaded questions; press LOAD MORE 50 for more.' : ''}
       </div>
       ${vis.map(renderRow).join('')}
       ${foot}`;
@@ -1178,17 +1453,20 @@
     openDetail(qid);
   };
 
-  $('#f-sub').onchange = () => refreshChapterDropdown(true);
-  $('#f-ch').onchange = () => { refreshSubTopics(); bankReload(); };
-  $('#f-type').onchange = bankReload;
-  $('#f-level').onchange = bankReload;
-  $('#f-apply').onclick = bankReload;
-  const clientChange = () => { renderList(); if (visible().length < PAGE_SZ) bankMore(); };
-  ['f-subtop', 'f-year', 'f-ncert'].forEach(id => { $('#' + id).onchange = clientChange; });
+  $('#f-random').onclick = () => bankRandomize();
+  $('#f-apply').onclick = () => bankReload(false);
+  const clientChange = () => {
+    updateRandomBtn();
+    renderList();
+    if (visible().length < PAGE_SZ) bankMore();
+  };
+  $('#f-ncert').onchange = clientChange;
   let searchT; $('#f-search').oninput = () => { clearTimeout(searchT); searchT = setTimeout(clientChange, 250); };
   $('#f-reset').onclick = () => {
-    ['f-sub','f-ch','f-subtop','f-type','f-level','f-year','f-search'].forEach(id => $('#'+id).value = '');
+    Object.values(SEL).forEach(s => s.clear());
+    $('#f-search').value = '';
     $('#f-ncert').checked = false;
+    ['ms-sub', 'ms-type', 'ms-level', 'ms-year'].forEach(renderMsel);
     refreshChapterDropdown(true);
   };
 

@@ -196,11 +196,11 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 #pyqFrame{width:100%;height:100%;border:0;background:#f5ebd7}
 #neetprepPanel{display:none;height:calc(100vh - 70px);min-height:500px}
 #neetprepPanel.active{display:block}
-#pyqPanel.maximized,#neetprepPanel.maximized,#pwxPanel.maximized{position:fixed;inset:0;width:100vw;height:100dvh!important;z-index:1600}
+#pyqPanel.maximized,#neetprepPanel.maximized,#pwxPanel.maximized,#aiguruPanel.maximized{position:fixed;inset:0;width:100vw;height:100dvh!important;z-index:1600}
 #neetprepFrame{width:100%;height:100%;border:0;background:#0a0d16}
-#pwxPanel,#qbankPanel,#cbtPanel,#favoritesPanel{display:none;height:calc(100vh - 70px);min-height:500px}
-#pwxPanel.active,#qbankPanel.active,#cbtPanel.active,#favoritesPanel.active{display:block}
-#pwxFrame{width:100%;height:100%;border:0;background:#f5ebd7}
+#pwxPanel,#aiguruPanel,#qbankPanel,#cbtPanel,#favoritesPanel{display:none;height:calc(100vh - 70px);min-height:500px}
+#pwxPanel.active,#aiguruPanel.active,#qbankPanel.active,#cbtPanel.active,#favoritesPanel.active{display:block}
+#pwxFrame,#aiguruFrame{width:100%;height:100%;border:0;background:#f5ebd7}
 #qbankFrame,#cbtFrame,#favoritesFrame{width:100%;height:100%;border:0;background:#0b1220}
 .fav-q-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 7px;border:1px solid #f472b688;background:#f472b61a;color:#fda4af;font:700 11px "Space Mono","Courier New",monospace;cursor:pointer;line-height:1;flex:none}
 .fav-q-btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.1}
@@ -408,7 +408,7 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
 @media print{
   @page{size:Letter;margin:0}
   body:has(.exam-screen){background:#f5ebd7!important}
-  body:has(.exam-screen)>.topbar,body:has(.exam-screen) #pyqPanel,body:has(.exam-screen) #neetprepPanel,body:has(.exam-screen) #pwxPanel,body:has(.exam-screen) #qbankPanel,body:has(.exam-screen) #cbtPanel{display:none!important}
+  body:has(.exam-screen)>.topbar,body:has(.exam-screen) #pyqPanel,body:has(.exam-screen) #neetprepPanel,body:has(.exam-screen) #pwxPanel,body:has(.exam-screen) #aiguruPanel,body:has(.exam-screen) #qbankPanel,body:has(.exam-screen) #cbtPanel{display:none!important}
   body:has(.exam-screen) .wrap{max-width:none;margin:0;padding:0!important}
   .exam-screen,.exam-briefing,.exam-results,.exam-review-card{box-shadow:none!important}
   .exam-no-print,.exam-controls,.exam-palette,.exam-confirm{display:none!important}
@@ -504,6 +504,7 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
     <button class="module-tab" type="button" data-module="pyq">PYQ</button>
     <button class="module-tab" type="button" data-module="neetprep">NeetPrep</button>
     <button class="module-tab" type="button" data-module="pwx">📖 PWX Books</button>
+    <button class="module-tab" type="button" data-module="aiguru">🤖 AI Guru</button>
     <button class="module-tab" type="button" data-module="qbank">Question Bank</button>
     <button class="module-tab" type="button" data-module="cbt">CBT Builder</button>
     <button class="module-tab" type="button" data-module="favorites">♥ Favorites</button>
@@ -518,13 +519,14 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
 <div id="pyqPanel"><iframe id="pyqFrame" title="PYQ Paper Studio" src="/pyq.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="neetprepPanel"><iframe id="neetprepFrame" title="NeetPrep Offline Dumper &amp; Live Question Bank" src="/neetprep.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="pwxPanel"><iframe id="pwxFrame" title="PWX Books Studio" src="/pwx.html" allow="fullscreen" allowfullscreen></iframe></div>
+<div id="aiguruPanel"><iframe id="aiguruFrame" title="PW AI Guru Chatbot" src="/aiguru.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="qbankPanel"><iframe id="qbankFrame" title="Abhyas Question Bank" src="/bank.html"></iframe></div>
 <div id="cbtPanel"><iframe id="cbtFrame" title="Custom CBT Builder" src="/cbt.html"></iframe></div>
 <div id="favoritesPanel"><iframe id="favoritesFrame" title="Saved Favorite Questions" src="/favorites.html"></iframe></div>
 
 <script>
 const state={catalog:[],tab:"full",subject:null,test:null,cbt:null,filter:"all",search:"",module:"abhyas",restoringRoute:false,pdfSettings:{paper:"letter",theme:"retro",fontSize:"medium",showExp:true,showImages:true,showMeta:true,showCode:true,watermark:false,pageNumbers:true,marginNotes:false,order:"end"}};
-const lastModuleRoutes={abhyas:"/abhyas",pyq:"/pyq",neetprep:"/neetprep",pwx:"/pwx",qbank:"/bank",cbt:"/cbt",favorites:"/favorites"};
+const lastModuleRoutes={abhyas:"/abhyas",pyq:"/pyq",neetprep:"/neetprep",pwx:"/pwx",aiguru:"/aiguru",qbank:"/bank",cbt:"/cbt",favorites:"/favorites"};
 function setAppRoute(url,{replace=false}={}){
   if(!url||state.restoringRoute)return;
   const normalized=url.startsWith("/")?url:"/"+url;
@@ -2395,17 +2397,36 @@ function parseNeetprepHeaders(raw){
   }catch{}
   return null;
 }
+function parseAiGuruHeaders(raw){
+  if(!raw)return null;
+  if(typeof raw==="object"&&!Array.isArray(raw)){
+    return Object.keys(raw).some(k=>k.toLowerCase()==="authorization"&&String(raw[k]||"").trim())?raw:null;
+  }
+  const s=String(raw).trim();
+  if(!s)return null;
+  if(s.startsWith("{")){
+    try{
+      const o=JSON.parse(s);
+      if(o&&typeof o==="object"&&!Array.isArray(o)&&Object.keys(o).some(k=>k.toLowerCase()==="authorization"&&String(o[k]||"").trim()))return o;
+    }catch{}
+    return null;
+  }
+  if(s.length>15)return{Authorization:s.startsWith("Bearer ")?s:`Bearer ${s}`};
+  return null;
+}
 function getCredentialStatus(){
   const localNta=isValidNtaToken(localStorage.getItem("ntaToken")||"");
   const localEcdh=Boolean(parseEcdhJwk(localStorage.getItem("ntaEcdhKeyJwk")||""));
   const localPyq=Boolean(parsePyqHeaders(localStorage.getItem("pyqStudioHeaders")||""));
   const localNeetprep=Boolean(parseNeetprepHeaders(localStorage.getItem("neetprepStudioHeaders")||""));
+  const localAiguru=Boolean(parseAiGuruHeaders(localStorage.getItem("pwAiGuruHeadersV1")||""));
   const nta=serverCreds.serverNtaToken||localNta;
   const ecdh=serverCreds.serverEcdhKey||localEcdh;
   const pyq=localPyq;
   const neetprep=localNeetprep;
+  const aiguru=localAiguru;
   const count=[nta,ecdh,pyq].filter(Boolean).length;
-  return{nta,ecdh,pyq,neetprep,localNta,localEcdh,localPyq,localNeetprep,count,total:3,allReady:count===3};
+  return{nta,ecdh,pyq,neetprep,aiguru,localNta,localEcdh,localPyq,localNeetprep,localAiguru,count,total:3,allReady:count===3};
 }
 function updateKeysBadge(){
   const st=getCredentialStatus();
@@ -2422,6 +2443,10 @@ function refreshPyqFrame(){
 function refreshNeetprepFrame(){
   const frame=$("#neetprepFrame");
   try{frame?.contentWindow?.postMessage({type:"NEETPREP_REFRESH_AUTH"},location.origin);}catch{}
+}
+function refreshAiguruFrame(){
+  const frame=$("#aiguruFrame");
+  try{frame?.contentWindow?.postMessage({type:"AIGURU_REFRESH_AUTH"},location.origin);}catch{}
 }
 
 const CRED_SPECS={
@@ -2517,6 +2542,32 @@ const CRED_SPECS={
       'Tap <b>OK</b> on <code>NeetPrep Hook Armed!</code>, then tap any chapter or question — headers capture &amp; send back automatically.'
     ],
     bookmarkletLabel:"★ neetprep"
+  },
+  aiguru:{
+    num:"05",
+    title:"PW AI Guru",
+    subtitle:"Optional · Log in on www.pw.live AI Guru and capture Authorization token",
+    url:"https://www.pw.live/study-v2/ai-guru/chatbot",
+    addr:"https://www.pw.live/study-v2/ai-guru/chatbot",
+    winName:"pwAiGuruLoginWin",
+    bookmarkName:"PW AI Guru",
+    bookmarkletLabel:"★ pw-aiguru",
+    siteHost:"www.pw.live",
+    placeholder:'{"Authorization":"Bearer eyJ..."}',
+    script:`(()=>{let d=0,w=window;if(w.__agH){alert('PW AI Guru Hook active — send a message or switch mode!');return;}w.__agH=1;const f=r=>{if(d)return;d=1;const h={...r};delete h['content-type'];delete h['Content-Type'];const j=JSON.stringify(h);try{w.opener&&w.opener.postMessage({type:'AIGURU_HEADER_CAPTURE',headers:h},'*');}catch{}try{navigator.clipboard.writeText(j);}catch{}prompt('PW AI Guru Headers captured (copied):',j);};const x=XMLHttpRequest.prototype,o=x.open,s=x.setRequestHeader,n=x.send,q=w.fetch;x.open=function(m,u){this.__a=/api\\.penpencil\\.co/i.test(String(u));this.__h={};return o.apply(this,arguments);};x.setRequestHeader=function(k,v){if(this.__a)this.__h[k]=v;return s.apply(this,arguments);};x.send=function(){if(!d&&this.__a&&(this.__h.Authorization||this.__h.authorization))f(this.__h);return n.apply(this,arguments);};w.fetch=function(i,t={}){try{const u=typeof i==='string'?i:i?.url||'';if(!d&&/api\\.penpencil\\.co/i.test(u)){const c=t?.headers||i?.headers||{};const h=c instanceof Headers?Object.fromEntries(c.entries()):{...c};if(h.Authorization||h.authorization)f(h);}}catch{}return q.apply(this,arguments);};alert('PW AI Guru Hook Armed! Send a chat message or switch mode.');})();`,
+    consoleScript:`(() => {\n  let done = false;\n  const emit = (raw) => {\n    if (done) return;\n    done = true;\n    const h = { ...raw };\n    delete h["content-type"]; delete h["Content-Type"];\n    const j = JSON.stringify(h);\n    try { window.opener && window.opener.postMessage({ type: "AIGURU_HEADER_CAPTURE", headers: h }, "*"); } catch {}\n    try { navigator.clipboard.writeText(j); } catch {}\n    console.log("PW AI Guru Headers:", j);\n    prompt("PW AI Guru Headers captured (copied):", j);\n  };\n  const x = XMLHttpRequest.prototype, o = x.open, s = x.setRequestHeader, n = x.send, q = window.fetch;\n  x.open = function (m, u) { this.__a = /api\\.penpencil\\.co/i.test(String(u)); this.__h = {}; return o.apply(this, arguments); };\n  x.setRequestHeader = function (k, v) { if (this.__a) this.__h[k] = v; return s.apply(this, arguments); };\n  x.send = function () { if (!done && this.__a && (this.__h.Authorization || this.__h.authorization)) emit(this.__h); return n.apply(this, arguments); };\n  window.fetch = function (i, t = {}) {\n    try {\n      const u = typeof i === "string" ? i : i?.url || "";\n      if (!done && /api\\.penpencil\\.co/i.test(u)) {\n        const c = t?.headers || i?.headers || {};\n        const h = c instanceof Headers ? Object.fromEntries(c.entries()) : { ...c };\n        if (h.Authorization || h.authorization) emit(h);\n      }\n    } catch {}\n    return q.apply(this, arguments);\n  };\n  alert("PW AI Guru Hook Armed! Send a chat message or switch mode.");\n})();`,
+    bookmarkSteps:[
+      'Create a bookmark named <b>PW AI Guru</b> on Android Chrome, paste the copied <b>URL</b>.',
+      'Tap <code>▶ OPEN LOGIN SITE</code> above, log in to <code>www.pw.live</code>, and open AI Guru.',
+      'Tap the address bar → type <code>PW AI Guru</code> → tap your bookmarklet.',
+      'Tap <b>OK</b> on the alert, then send a message or tap Emotional Support — token captures automatically.'
+    ],
+    consoleSteps:[
+      'Click <code>▶ OPEN LOGIN SITE</code> above to open <code>www.pw.live/study-v2/ai-guru/chatbot</code> and log in.',
+      'Open DevTools Console (<code>Cmd+Opt+J</code> on Mac, <code>F12</code> on Windows).',
+      'Paste the Console JS above and press <b>Enter</b>.',
+      'Tap <b>OK</b>, then send a message or switch mode — Authorization captures automatically.'
+    ]
   }
 };
 
@@ -2544,6 +2595,11 @@ function saveCredential(kind,raw){
     if(!obj)throw new Error("Invalid NeetPrep headers JSON (must include Cookie, Authorization, or x-app-id).");
     localStorage.setItem("neetprepStudioHeaders",JSON.stringify(obj));
     refreshNeetprepFrame();
+  }else if(kind==="aiguru"){
+    const obj=parseAiGuruHeaders(raw);
+    if(!obj)throw new Error("Invalid PW AI Guru headers (must include Authorization token).");
+    localStorage.setItem("pwAiGuruHeadersV1",JSON.stringify(obj));
+    refreshAiguruFrame();
   }
   updateKeysBadge();
 }
@@ -2553,6 +2609,7 @@ function clearCredential(kind){
   if(kind==="ecdh")localStorage.removeItem("ntaEcdhKeyJwk");
   if(kind==="pyq"){localStorage.removeItem("pyqStudioHeaders");refreshPyqFrame();}
   if(kind==="neetprep"){localStorage.removeItem("neetprepStudioHeaders");refreshNeetprepFrame();}
+  if(kind==="aiguru"){localStorage.removeItem("pwAiGuruHeadersV1");refreshAiguruFrame();}
   updateKeysBadge();
 }
 
@@ -2622,6 +2679,8 @@ function renderVaultView(){
   const pyqPreview=pyqObj?`Authorization + ${Object.keys(pyqObj).length} header(s) saved`:"Not set yet";
   const npObj=parseNeetprepHeaders(localStorage.getItem("neetprepStudioHeaders")||"");
   const npPreview=npObj?`${Object.keys(npObj).length} header(s) saved (Explanations enabled)`:"Free mode active (optional — add for explanations)";
+  const agObj=parseAiGuruHeaders(localStorage.getItem("pwAiGuruHeadersV1")||"");
+  const agPreview=agObj?`Authorization saved (AI Guru ready)`:"Optional — add PW Authorization for AI Guru";
 
   overlay.innerHTML=`<div class="vault-window" role="dialog" aria-modal="true" aria-label="Credential Vault">
     <div class="vault-titlebar">
@@ -2643,6 +2702,7 @@ function renderVaultView(){
         ${card("ecdh",st.ecdh,serverCreds.serverEcdhKey,ecdhPreview)}
         ${card("pyq",st.pyq,false,pyqPreview)}
         ${card("neetprep",st.neetprep,false,npPreview,true)}
+        ${card("aiguru",st.aiguru,false,agPreview,true)}
       </div>
     </div>
     <div class="vault-foot">
@@ -2672,7 +2732,7 @@ function renderWebviewPane(kind){
   if(!overlay)return;
   const spec=CRED_SPECS[kind];
   const isEcdh=kind==="ecdh";
-  const currentVal=kind==="nta"?(localStorage.getItem("ntaToken")||""):kind==="ecdh"?(localStorage.getItem("ntaEcdhKeyJwk")||""):kind==="pyq"?(localStorage.getItem("pyqStudioHeaders")||""):(localStorage.getItem("neetprepStudioHeaders")||"");
+  const currentVal=kind==="nta"?(localStorage.getItem("ntaToken")||""):kind==="ecdh"?(localStorage.getItem("ntaEcdhKeyJwk")||""):kind==="pyq"?(localStorage.getItem("pyqStudioHeaders")||""):kind==="neetprep"?(localStorage.getItem("neetprepStudioHeaders")||""):(localStorage.getItem("pwAiGuruHeadersV1")||"");
 
   overlay.innerHTML=`<div class="vault-window" role="dialog" aria-modal="true" aria-label="${esc(spec.title)} WebView">
     <div class="vault-titlebar">
@@ -2947,11 +3007,18 @@ window.addEventListener("message",event=>{
       saveCredential("neetprep",data.headers);
       renderVaultView();
     }
+  }else if(data.type==="AIGURU_HEADER_CAPTURE"&&data.headers){
+    if(vaultState.overlay&&vaultState.activeKind==="aiguru"&&vaultState.overlay.__onCapture){
+      vaultState.overlay.__onCapture(data.headers);
+    }else if(parseAiGuruHeaders(data.headers)){
+      saveCredential("aiguru",data.headers);
+      renderVaultView();
+    }
   }else if(event.origin===location.origin&&data.type==="ROUTE_SYNC"&&data.path){
     if(data.module==="pyq"||data.module==="neetprep"||data.module==="pwx")lastModuleRoutes[data.module]=data.path;
     if(state.module===data.module&&!vaultState.overlay)setAppRoute(data.path,{replace:Boolean(data.replace)});
-  }else if(event.origin===location.origin&&(data.type==="NEETPREP_SET_MAXIMIZED"||data.type==="PYQ_SET_MAXIMIZED"||data.type==="PWX_SET_MAXIMIZED")){
-    const panel=$(data.type==="PYQ_SET_MAXIMIZED"?"#pyqPanel":data.type==="PWX_SET_MAXIMIZED"?"#pwxPanel":"#neetprepPanel");
+  }else if(event.origin===location.origin&&(data.type==="NEETPREP_SET_MAXIMIZED"||data.type==="PYQ_SET_MAXIMIZED"||data.type==="PWX_SET_MAXIMIZED"||data.type==="AIGURU_SET_MAXIMIZED")){
+    const panel=$(data.type==="PYQ_SET_MAXIMIZED"?"#pyqPanel":data.type==="PWX_SET_MAXIMIZED"?"#pwxPanel":data.type==="AIGURU_SET_MAXIMIZED"?"#aiguruPanel":"#neetprepPanel");
     const want=Boolean(data.maximized);
     panel?.classList.toggle("maximized",want);
     try{
@@ -2975,7 +3042,7 @@ window.addEventListener("message",event=>{
 
 document.addEventListener("fullscreenchange",()=>{
   if(!document.fullscreenElement){
-    [["#neetprepPanel","#neetprepFrame","NEETPREP_MAXIMIZE_SYNC"],["#pyqPanel","#pyqFrame","PYQ_MAXIMIZE_SYNC"],["#pwxPanel","#pwxFrame","PWX_MAXIMIZE_SYNC"]].forEach(([pSel,fSel,msgType])=>{
+    [["#neetprepPanel","#neetprepFrame","NEETPREP_MAXIMIZE_SYNC"],["#pyqPanel","#pyqFrame","PYQ_MAXIMIZE_SYNC"],["#pwxPanel","#pwxFrame","PWX_MAXIMIZE_SYNC"],["#aiguruPanel","#aiguruFrame","AIGURU_MAXIMIZE_SYNC"]].forEach(([pSel,fSel,msgType])=>{
       const panel=$(pSel);
       if(panel?.classList.contains("maximized")){
         panel.classList.remove("maximized");
@@ -2995,6 +3062,8 @@ window.addEventListener("focus",async()=>{
     }else if(vaultState.activeKind==="pyq"&&parsePyqHeaders(text)&&vaultState.overlay.__onCapture){
       vaultState.overlay.__onCapture(text);
     }else if(vaultState.activeKind==="neetprep"&&parseNeetprepHeaders(text)&&vaultState.overlay.__onCapture){
+      vaultState.overlay.__onCapture(text);
+    }else if(vaultState.activeKind==="aiguru"&&parseAiGuruHeaders(text)&&vaultState.overlay.__onCapture){
       vaultState.overlay.__onCapture(text);
     }
   }catch{}
@@ -3051,6 +3120,11 @@ async function applyRouteFromUrl(){
       lastModuleRoutes.pwx=pathname+search;
       selectModule("pwx",{syncUrl:false});
       try{$("#pwxFrame")?.contentWindow?.postMessage({type:"PWX_NAVIGATE",path:pathname,search},location.origin);}catch{}
+      return;
+    }
+    if(pathname.startsWith("/aiguru")){
+      lastModuleRoutes.aiguru=pathname+search;
+      selectModule("aiguru",{syncUrl:false});
       return;
     }
     if(pathname.startsWith("/bank")){
@@ -3112,6 +3186,12 @@ async function bootApp(){
     if(st.allReady)loadCatalog({render:false});
     return;
   }
+  if(pathname.startsWith("/aiguru")){
+    lastModuleRoutes.aiguru=pathname+search;
+    selectModule("aiguru",{syncUrl:false});
+    if(st.allReady)loadCatalog({render:false});
+    return;
+  }
   if(pathname.startsWith("/bank")){
     lastModuleRoutes.qbank=pathname+search;
     selectModule("qbank",{syncUrl:false});
@@ -3157,11 +3237,12 @@ function selectModule(module,{syncUrl=true}={}){
   $("#pyqPanel").classList.toggle("active",module==="pyq");
   $("#neetprepPanel").classList.toggle("active",module==="neetprep");
   $("#pwxPanel").classList.toggle("active",module==="pwx");
+  $("#aiguruPanel").classList.toggle("active",module==="aiguru");
   $("#qbankPanel").classList.toggle("active",module==="qbank");
   $("#cbtPanel").classList.toggle("active",module==="cbt");
   $("#favoritesPanel").classList.toggle("active",module==="favorites");
   $(".searchbar").style.display=module==="abhyas"?"":"none";
-  if(module==="pyq"||module==="neetprep"||module==="pwx"||module==="qbank"||module==="cbt"||module==="favorites")fitPyqPanel();
+  if(module==="pyq"||module==="neetprep"||module==="pwx"||module==="aiguru"||module==="qbank"||module==="cbt"||module==="favorites")fitPyqPanel();
   if(module==="favorites"){
     try{$("#favoritesFrame")?.contentWindow?.postMessage({type:"FAVORITES_UPDATED"},location.origin);}catch{}
   }
@@ -3173,12 +3254,13 @@ function fitPyqPanel(){
   $("#pyqPanel").style.height=h;
   $("#neetprepPanel").style.height=h;
   $("#pwxPanel").style.height=h;
+  $("#aiguruPanel").style.height=h;
   $("#qbankPanel").style.height=h;
   $("#cbtPanel").style.height=h;
   $("#favoritesPanel").style.height=h;
 }
 document.querySelectorAll(".module-tab").forEach(button=>button.addEventListener("click",()=>selectModule(button.dataset.module)));
-window.addEventListener("resize",()=>{if(state.module==="pyq"||state.module==="neetprep"||state.module==="pwx"||state.module==="qbank"||state.module==="cbt"||state.module==="favorites")fitPyqPanel();});
+window.addEventListener("resize",()=>{if(state.module==="pyq"||state.module==="neetprep"||state.module==="pwx"||state.module==="aiguru"||state.module==="qbank"||state.module==="cbt"||state.module==="favorites")fitPyqPanel();});
 $("#searchInput").addEventListener("input",e=>{state.search=e.target.value;renderCatalog();});
 bootApp();
 function updateHorizontalScrollHints(root=document){

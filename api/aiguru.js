@@ -81,11 +81,24 @@ export default async function handler(req, res) {
 
     if (action === "uploadImage") {
       const dataUrl = String(body.dataUrl || "").trim();
-      const m = dataUrl.match(/^data:(image\/(png|jpeg|jpg|webp));base64,([A-Za-z0-9+/=]+)$/i);
-      if (!m) return res.status(400).json({ error: "Invalid image data URL." });
-      const mime = m[1].toLowerCase();
-      const ext = m[2].toLowerCase() === "jpeg" ? "jpg" : m[2].toLowerCase();
-      const buf = Buffer.from(m[3], "base64");
+      const rawImageUrl = String(body.imageUrl || "").trim();
+      let mime = "image/png", ext = "png", buf = null;
+      if (dataUrl) {
+        const m = dataUrl.match(/^data:(image\/(png|jpeg|jpg|webp));base64,([A-Za-z0-9+/=\s]+)$/i);
+        if (!m) return res.status(400).json({ error: "Invalid image data URL." });
+        mime = m[1].toLowerCase();
+        ext = m[2].toLowerCase() === "jpeg" ? "jpg" : m[2].toLowerCase();
+        buf = Buffer.from(m[3].replace(/\s+/g, ""), "base64");
+      } else if (/^https?:\/\//i.test(rawImageUrl)) {
+        const imgRes = await fetch(rawImageUrl, { signal: AbortSignal.timeout(15000) });
+        if (!imgRes.ok) return res.status(imgRes.status).json({ error: `Failed to fetch image (${imgRes.status})` });
+        const ct = String(imgRes.headers.get("content-type") || "image/png").split(";")[0].trim().toLowerCase();
+        mime = /^image\/(png|jpeg|jpg|webp)$/.test(ct) ? ct : "image/png";
+        ext = mime.includes("jpeg") || mime.includes("jpg") ? "jpg" : mime.includes("webp") ? "webp" : "png";
+        buf = Buffer.from(await imgRes.arrayBuffer());
+      } else {
+        return res.status(400).json({ error: "Provide dataUrl or imageUrl." });
+      }
       const name = `aiguru-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       const signRes = await fetch(`${PENPENCIL_BASE}/v1/files/signed-url?name=${encodeURIComponent(name)}&extension=${encodeURIComponent(ext)}&type=ASK_DOUBT`, {
         method: "GET",

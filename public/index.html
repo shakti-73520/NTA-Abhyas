@@ -196,7 +196,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 #pyqFrame{width:100%;height:100%;border:0;background:#f5ebd7}
 #neetprepPanel{display:none;height:calc(100vh - 70px);min-height:500px}
 #neetprepPanel.active{display:block}
-#pyqPanel.maximized,#neetprepPanel.maximized,#pwxPanel.maximized,#aiguruPanel.maximized{position:fixed;inset:0;width:100vw;height:100dvh!important;z-index:1600}
+#pyqPanel.maximized,#neetprepPanel.maximized,#pwxPanel.maximized,#aiguruPanel.maximized,#infinitePanel.maximized{position:fixed;inset:0;width:100vw;height:100dvh!important;z-index:1600}
 #neetprepFrame{width:100%;height:100%;border:0;background:#0a0d16}
 #pwxPanel,#aiguruPanel,#infinitePanel,#qbankPanel,#cbtPanel,#favoritesPanel{display:none;height:calc(100vh - 70px);min-height:500px}
 #pwxPanel.active,#aiguruPanel.active,#infinitePanel.active,#qbankPanel.active,#cbtPanel.active,#favoritesPanel.active{display:block}
@@ -496,6 +496,7 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
 @media(max-width:600px){.vault-grid{grid-template-columns:1fr}.wv-step{border-right:0;border-bottom:1px solid #bdb4a2}}
 </style>
 <script src="/video-player.js"></script>
+<script src="/ai-float.js"></script>
 </head>
 <body>
 <div class="topbar">
@@ -521,7 +522,7 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
 <div id="pyqPanel"><iframe id="pyqFrame" title="PYQ Paper Studio" src="/pyq.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="neetprepPanel"><iframe id="neetprepFrame" title="NeetPrep Offline Dumper &amp; Live Question Bank" src="/neetprep.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="pwxPanel"><iframe id="pwxFrame" title="PWX Books Studio" src="/pwx.html" allow="fullscreen" allowfullscreen></iframe></div>
-<div id="aiguruPanel"><iframe id="aiguruFrame" title="PW AI Guru Chatbot" src="/aiguru.html" allow="fullscreen" allowfullscreen></iframe></div>
+<div id="aiguruPanel"><iframe id="aiguruFrame" title="PW AI Guru Chatbot" src="/aiguru.html" allow="microphone; fullscreen" allowfullscreen></iframe></div>
 <div id="infinitePanel"><iframe id="infiniteFrame" title="PW Infinite Practice" src="/infinite.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="qbankPanel"><iframe id="qbankFrame" title="Abhyas Question Bank" src="/bank.html"></iframe></div>
 <div id="cbtPanel"><iframe id="cbtFrame" title="Custom CBT Builder" src="/cbt.html"></iframe></div>
@@ -964,6 +965,7 @@ function renderQuestions(){
         <span class="badge neg">−${esc(q.nmarks||0)}</span>
         <span class="badge code">${esc(q.question_code||"")}</span>
         <button class="fav-q-btn${isFav?" active":""}" type="button" data-abhyas-fav="${idx-1}" title="${isFav?"Remove from favorites":"Add to favorites"}" aria-label="Toggle favorite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg></button>
+        <button class="fav-q-btn" type="button" data-ask-ai title="Ask AI Guru">🤖</button>
       </header>
       <div class="qbody">${inlineImgs(q.body)}</div>
       <div class="opts">${opts}</div>
@@ -1204,7 +1206,7 @@ function renderCbtWorkspace(){
     <div class="exam-progress"><i style="width:${Math.round(answered/Math.max(1,cbt.merged.length)*100)}%"></i></div>
     <div class="exam-layout"><section class="exam-question-panel">
       <nav class="exam-section-tabs">${sectionTabs}</nav>
-      <div class="exam-question-head"><span>QUESTION ${String(cbt.index+1).padStart(2,"0")} · ${esc(sectionName)} · +${esc(q.pmarks||0)} / −${esc(q.nmarks||0)}${cbt.marked.has(cbt.index)?' · ★ MARKED FOR REVIEW':""}</span>${(()=>{const fk=q.id||`${cbt.xpath||cbt.test.testName}#${q.question_code||(cbt.index+1)}`;const fOn=window.NtaDirectStore?.isFavorited(fk,q.question_code);return `<button class="fav-q-btn${fOn?" active":""}" type="button" data-exam-action="toggle-fav" title="${fOn?"Remove from favorites":"Add to favorites"}" aria-label="Toggle favorite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg>${fOn?" Saved":" Favorite"}</button>`;})()}</div>
+      <div class="exam-question-head"><span>QUESTION ${String(cbt.index+1).padStart(2,"0")} · ${esc(sectionName)} · +${esc(q.pmarks||0)} / −${esc(q.nmarks||0)}${cbt.marked.has(cbt.index)?' · ★ MARKED FOR REVIEW':""}</span><button class="fav-q-btn" type="button" data-ask-ai title="Ask AI Guru">🤖</button>${(()=>{const fk=q.id||`${cbt.xpath||cbt.test.testName}#${q.question_code||(cbt.index+1)}`;const fOn=window.NtaDirectStore?.isFavorited(fk,q.question_code);return `<button class="fav-q-btn${fOn?" active":""}" type="button" data-exam-action="toggle-fav" title="${fOn?"Remove from favorites":"Add to favorites"}" aria-label="Toggle favorite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg>${fOn?" Saved":" Favorite"}</button>`;})()}</div>
       <div class="exam-question-body">${inlineImgs(q.body)}</div><div class="exam-option-list">${opts||'<p class="cbt-muted">This question has no answer choices.</p>'}</div>
       <p class="cbt-muted" style="padding:0 14px 10px" role="status">${esc(cbt.storageWarning||cbt.message)}</p>
       <div class="exam-controls">
@@ -1402,7 +1404,7 @@ function renderCbtResults(){
     const directive=question.directive?`<div class="exam-directive">${inlineImgs(question.directive)}</div>`:"";
     const fk=question.id||`${cbt.xpath||cbt.test.testName}#${question.question_code||(index+1)}`;
     const isFav=window.NtaDirectStore?.isFavorited(fk,question.question_code);
-    return`<article class="exam-review-card"><header class="qhd"><span class="qn">Q${String(index+1).padStart(2,"0")}</span><span class="qs">${esc(question.section||"General")} › ${esc(cbt.test.testName)}</span><span class="tg red">${esc(status)}</span>${cbt.marked.has(index)?'<span class="tg">REVIEW</span>':""}<span class="tg">+${esc(question.pmarks||0)} / −${esc(question.nmarks||0)}</span><button class="fav-q-btn${isFav?" active":""}" type="button" data-exam-action="toggle-review-fav" data-rev-idx="${index}" title="${isFav?"Remove from favorites":"Add to favorites"}" aria-label="Toggle favorite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg></button></header><div class="exam-review-body">${directive}<div class="exam-review-question">${inlineImgs(question.body)}</div><ul class="exam-review-options">${choices}</ul>${(answer?.explanation||question.videoUrl)?`<section class="exam-review-explanation"><h4>▶ DETAILED SOLUTION</h4><div>${answer?.explanation?inlineImgs(answer.explanation):""}${question.videoUrl?`<div style="margin-top:8px"><button type="button" class="btn" data-cbt-vid="${esc(question.videoUrl)}" data-cbt-vidx="${index}">▶ Watch Video Solution</button></div><div id="cbtVidMount_${index}"></div>`:""}</div></section>`:""}</div></article>`;
+    return`<article class="exam-review-card"><header class="qhd"><span class="qn">Q${String(index+1).padStart(2,"0")}</span><span class="qs">${esc(question.section||"General")} › ${esc(cbt.test.testName)}</span><span class="tg red">${esc(status)}</span>${cbt.marked.has(index)?'<span class="tg">REVIEW</span>':""}<span class="tg">+${esc(question.pmarks||0)} / −${esc(question.nmarks||0)}</span><button class="fav-q-btn${isFav?" active":""}" type="button" data-exam-action="toggle-review-fav" data-rev-idx="${index}" title="${isFav?"Remove from favorites":"Add to favorites"}" aria-label="Toggle favorite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg></button><button class="fav-q-btn" type="button" data-ask-ai title="Ask AI Guru">🤖</button></header><div class="exam-review-body">${directive}<div class="exam-review-question">${inlineImgs(question.body)}</div><ul class="exam-review-options">${choices}</ul>${(answer?.explanation||question.videoUrl)?`<section class="exam-review-explanation"><h4>▶ DETAILED SOLUTION</h4><div>${answer?.explanation?inlineImgs(answer.explanation):""}${question.videoUrl?`<div style="margin-top:8px"><button type="button" class="btn" data-cbt-vid="${esc(question.videoUrl)}" data-cbt-vidx="${index}">▶ Watch Video Solution</button></div><div id="cbtVidMount_${index}"></div>`:""}</div></section>`:""}</div></article>`;
   }).join("");
   $("#app").innerHTML=`<main class="exam-screen">
     <header class="exam-top"><h2>CBT RESULT · ${esc(cbt.test.testName)}</h2><span class="cbt-muted">${cbt.expired?"TIME EXPIRED":"TEST SUBMITTED"}</span><button class="btn ghost exam-no-print" data-exam-action="print">▤ Print / Save PDF</button><button class="btn green exam-no-print" data-exam-action="back">Back to tests</button></header>
@@ -3026,8 +3028,8 @@ window.addEventListener("message",event=>{
   }else if(event.origin===location.origin&&data.type==="ROUTE_SYNC"&&data.path){
     if(data.module==="pyq"||data.module==="neetprep"||data.module==="pwx")lastModuleRoutes[data.module]=data.path;
     if(state.module===data.module&&!vaultState.overlay)setAppRoute(data.path,{replace:Boolean(data.replace)});
-  }else if(event.origin===location.origin&&(data.type==="NEETPREP_SET_MAXIMIZED"||data.type==="PYQ_SET_MAXIMIZED"||data.type==="PWX_SET_MAXIMIZED"||data.type==="AIGURU_SET_MAXIMIZED")){
-    const panel=$(data.type==="PYQ_SET_MAXIMIZED"?"#pyqPanel":data.type==="PWX_SET_MAXIMIZED"?"#pwxPanel":data.type==="AIGURU_SET_MAXIMIZED"?"#aiguruPanel":"#neetprepPanel");
+  }else if(event.origin===location.origin&&(data.type==="NEETPREP_SET_MAXIMIZED"||data.type==="PYQ_SET_MAXIMIZED"||data.type==="PWX_SET_MAXIMIZED"||data.type==="AIGURU_SET_MAXIMIZED"||data.type==="INFINITE_SET_MAXIMIZED")){
+    const panel=$(data.type==="PYQ_SET_MAXIMIZED"?"#pyqPanel":data.type==="PWX_SET_MAXIMIZED"?"#pwxPanel":data.type==="AIGURU_SET_MAXIMIZED"?"#aiguruPanel":data.type==="INFINITE_SET_MAXIMIZED"?"#infinitePanel":"#neetprepPanel");
     const want=Boolean(data.maximized);
     panel?.classList.toggle("maximized",want);
     try{

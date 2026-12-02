@@ -11,6 +11,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <script src="/nta-direct-store.js"></script>
 <script src="/video-player.js"></script>
+<script src="/ai-float.js"></script>
 <style>
 :root{--bg:#0b1220;--panel:#111b2d;--line:rgba(255,255,255,.12);--text:#e2e8f0;--muted:#94a3b8;--blue:#60a5fa;--green:#34d399;--red:#fb7185;--amber:#fbbf24;--violet:#a78bfa;--gold:#e0b24a;--ink:#1e1a17}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -324,6 +325,7 @@ a{color:inherit;text-decoration:none}
         <button class="star" type="button" title="Remove from favorites" aria-label="Remove from favorites">
           <svg class="retro-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg>
         </button>
+        <button class="star" type="button" data-ask-ai title="Ask AI Guru" style="font-size:12px">🤖</button>
       </header>
       <div class="body">
         ${q.directive_html ? `<div class="directive">${rich(q.directive_html, isPyq)}</div>` : ''}

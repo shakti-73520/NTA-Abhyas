@@ -166,6 +166,7 @@ button.violet{background:var(--violet);color:#fff}
       </div>
       <div class="input-row">
         <input type="file" id="imageFileInput" accept="image/*" hidden>
+        <button type="button" class="icon-btn" id="toggleRowsBtn" title="Hide suggestions & mode rows">▾</button>
         <button type="button" class="icon-btn" id="imageUploadBtn" title="Attach doubt image">🖼</button>
         <button type="button" class="icon-btn" id="micBtn" title="Voice input">🎤</button>
         <input type="text" id="msgInput" placeholder="Type your doubt here…" autocomplete="off">
@@ -531,10 +532,29 @@ button.violet{background:var(--violet);color:#fff}
   };
   $('clearAttachBtn').onclick = () => { state.attachmentDataUrl = ''; $('imageFileInput').value = ''; $('attachPreview').classList.remove('on'); };
 
-  $('micBtn').onclick = () => {
+  const HIDE_ROWS_KEY = 'abhyas_aiguru_hide_rows_v1';
+  function applyHideRows(hide) {
+    $('suggestRow').style.display = hide ? 'none' : '';
+    const mr = document.querySelector('.mode-row');
+    if (mr) mr.style.display = hide ? 'none' : '';
+    $('toggleRowsBtn').textContent = hide ? '▴' : '▾';
+    $('toggleRowsBtn').title = hide ? 'Show suggestions & mode rows' : 'Hide suggestions & mode rows';
+  }
+  applyHideRows(localStorage.getItem(HIDE_ROWS_KEY) === '1');
+  $('toggleRowsBtn').onclick = () => {
+    const next = localStorage.getItem(HIDE_ROWS_KEY) !== '1';
+    try { localStorage.setItem(HIDE_ROWS_KEY, next ? '1' : '0'); } catch {}
+    applyHideRows(next);
+  };
+
+  $('micBtn').onclick = async () => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { $('convStatus').textContent = 'Voice input not supported in this browser.'; return; }
     try {
+      if (navigator.mediaDevices?.getUserMedia) {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach(t => t.stop());
+      }
       const rec = new SR();
       rec.lang = 'en-IN';
       rec.onstart = () => { $('micBtn').textContent = '🔴'; $('convStatus').textContent = 'Listening…'; };
@@ -544,7 +564,7 @@ button.violet{background:var(--violet);color:#fff}
       rec.start();
     } catch (err) {
       $('micBtn').textContent = '🎤';
-      $('convStatus').textContent = `Mic error: ${err.message}`;
+      $('convStatus').textContent = `Mic permission error: ${err.message}`;
     }
   };
 

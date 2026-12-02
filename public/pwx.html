@@ -207,6 +207,7 @@ button.violet{background:var(--violet);color:#fff}
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script src="/video-player.js"></script>
+<script src="/ai-float.js"></script>
 </head>
 <body>
 <header class="hd">
@@ -1202,6 +1203,7 @@ button.violet{background:var(--violet);color:#fff}
           <span class="badge">+${q.pmarks} / −${q.nmarks}</span>
           <span class="spacer"></span>
           <button type="button" class="fav-q-btn${isFav ? ' active' : ''}" data-pwx-fav="${idx}" title="${isFav ? 'Remove from favorites' : 'Save to favorites'}"><svg viewBox="0 0 20 20"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg></button>
+          <button type="button" class="fav-q-btn" data-ask-ai title="Ask AI Guru">🤖</button>
         </header>
         <div class="qbody">
           ${q.directiveHtml ? `<div class="q-directive">${q.directiveHtml}</div>` : ''}

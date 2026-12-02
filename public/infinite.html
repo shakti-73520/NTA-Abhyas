@@ -11,6 +11,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script src="/nta-direct-store.js"></script>
 <script src="/video-player.js"></script>
+<script src="/ai-float.js"></script>
 <style>
   :root{
     --bg:#f5ebd7;--panel:#fffaf0;--panel2:#f4eddc;--ink:#1e1a17;--muted:#6b6254;
@@ -109,6 +110,7 @@
   <span class="spacer"></span>
   <span class="chip" id="authChip">Checking…</span>
   <button type="button" class="btn" id="resetBtn">↺ New Practice</button>
+  <button type="button" class="btn dark" id="maxBtn" title="Maximize screen">⤢</button>
 </header>
 
 <main class="wrap">
@@ -345,6 +347,7 @@
               <span class="badge neg">−1</span>
               <span class="badge code">${esc(qid.slice(0, 14))}</span>
               <button type="button" class="fav-q-btn${isFav ? ' active' : ''}" data-fav="${esc(qid)}" title="Toggle favorite"><svg viewBox="0 0 20 20"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg></button>
+              <button type="button" class="fav-q-btn" data-ask-ai title="Ask AI Guru">🤖</button>
             </header>
             <div class="qbody">${qHtml}</div>
             <div class="opts">${opts.map((o, i) => {
@@ -513,6 +516,24 @@
     state.answers = {};
     setStep(1);
   };
+
+  let isMax = false;
+  $('maxBtn').onclick = () => {
+    isMax = !isMax;
+    $('maxBtn').textContent = isMax ? '⤡' : '⤢';
+    if (window.parent && window.parent !== window) {
+      try { window.parent.postMessage({ type: 'INFINITE_SET_MAXIMIZED', maximized: isMax }, location.origin); } catch {}
+    } else {
+      if (isMax && !document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else if (!isMax && document.fullscreenElement) document.exitFullscreen?.();
+    }
+  };
+  window.addEventListener('message', ev => {
+    if (ev.origin === location.origin && ev.data?.type === 'INFINITE_MAXIMIZE_SYNC') {
+      isMax = Boolean(ev.data.maximized);
+      $('maxBtn').textContent = isMax ? '⤡' : '⤢';
+    }
+  });
 
   (async function init() {
     try {

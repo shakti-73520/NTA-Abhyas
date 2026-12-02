@@ -23,6 +23,7 @@ window.MathJax = {
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <script src="/nta-direct-store.js"></script>
 <script src="/video-player.js"></script>
+<script src="/ai-float.js"></script>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
@@ -1085,6 +1086,7 @@ window.MathJax = {
         ${q.questionLevel?`<span class="tg g2">${esc(q.questionLevel)}</span>`:''}
         <span class="tg red">ANS ${parts.labels[q.correctOptionIndex]||'?'}</span>
         <button class="np-fav-btn${isFav?' active':''}" type="button" data-np-fav="${esc(q.id)}" title="${isFav?'Remove from favorites':'Add to favorites'}" aria-label="Toggle favorite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg></button>
+        <button class="np-fav-btn" type="button" data-ask-ai title="Ask AI Guru">🤖</button>
       </div>
       <div class="qb">
         ${q.subTopics.length?`<div class="badges">${q.subTopics.map(s=>`<span class="tg">${esc(s.name)}</span>`).join('')}</div>`:''}
@@ -2214,6 +2216,7 @@ window.MathJax = {
         <span class="row-num">Q${q.questionNum || '?'}</span>
         <span class="row-ch">${esc(q.chapterName)}</span>
         <button class="np-fav-btn${isFav ? ' active' : ''}" type="button" data-np-fav="${esc(q.id)}" title="${isFav ? 'Remove from favorites' : 'Add to favorites'}" aria-label="Toggle favorite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg></button>
+        <button class="np-fav-btn" type="button" data-ask-ai title="Ask AI Guru">🤖</button>
         <button class="expand">${isOpen ? '▲ HIDE' : '▼ OPTIONS'}</button>
       </div>
       <div class="row-q">${parts.stemHtml}</div>
@@ -2895,6 +2898,7 @@ window.MathJax = {
           ${q.questionLevel ? `<span class="tg g2">${esc(q.questionLevel)}</span>` : ''}
           ${userAns !== undefined ? `<span class="tg red">ANS ${parts.labels[q.correctOptionIndex] || '?'}</span>` : ''}
           <button class="np-fav-btn${dFav ? ' active' : ''}" type="button" data-np-fav="${esc(q.id)}" title="${dFav ? 'Remove from favorites' : 'Add to favorites'}" aria-label="Toggle favorite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg></button>
+          <button class="np-fav-btn" type="button" data-ask-ai title="Ask AI Guru">🤖</button>
         </div>
         <div class="qb">
           ${(q.subTopics || []).length ? `<div class="badges">${q.subTopics.map(s => `<span class="tg">${esc(s.name)}</span>`).join('')}</div>` : ''}

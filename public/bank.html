@@ -10,6 +10,7 @@
 <script>MathJax={loader:{load:['[tex]/mhchem']},tex:{packages:{'[+]':['mhchem']},inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],processEscapes:true},svg:{fontCache:'global'}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <script src="/nta-direct-store.js"></script>
+<script src="/ai-float.js"></script>
 <style>
 :root{--bg:#0b1220;--panel:#111b2d;--line:rgba(255,255,255,.12);--text:#e2e8f0;--muted:#94a3b8;--blue:#60a5fa;--green:#34d399;--amber:#fbbf24;--red:#f87171;--gold:#e0b24a;--ink:#1e1a17}
 *{box-sizing:border-box}
@@ -513,6 +514,7 @@ body.embedded .topbar{display:none}
         <button class="favorite-toggle ${fav ? 'active' : ''}" data-favorite-id="${escapeAttr(q.id)}" title="${fav ? 'Remove from' : 'Add to'} favorites" aria-label="${fav ? 'Remove from' : 'Add to'} favorites">
           <svg class="retro-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg>
         </button>
+        <button class="favorite-toggle ask-ai-btn" type="button" data-ask-ai title="Ask AI Guru" style="margin-left:4px">🤖</button>
       </header>
       <div class="card-body">
         <div class="question">${richHtml(q.body_html)}</div>
@@ -1058,10 +1060,18 @@ body.embedded .topbar{display:none}
       ? pageItems.map(cardHtml).join('')
       : `<div class="empty">${allQuestions.length ? 'No loaded questions match these filters. Try syncing, clicking ⚡ Load Matching above, or clicking 🖨️ RETRO PDF / ▣ OPEN IN CBT to auto-fetch!' : 'Tap ⚡ Sync All Papers above (or open 🖨️ RETRO PDF / ▣ OPEN IN CBT) to fetch live NTA Abhyas questions.'}</div>`;
 
+    el('list').querySelectorAll('.ask-ai-btn').forEach(btn => btn.addEventListener('click', async e => {
+      const card = btn.closest('.card');
+      if (card && !card.querySelector('.answer')) {
+        e.stopImmediatePropagation();
+        await loadDetails(card);
+        btn.click();
+      }
+    }, true));
     el('list').querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => {
       if (d.open) loadDetails(d.closest('.card'));
     }));
-    el('list').querySelectorAll('.favorite-toggle').forEach(btn => btn.addEventListener('click', () => {
+    el('list').querySelectorAll('.favorite-toggle[data-favorite-id]').forEach(btn => btn.addEventListener('click', () => {
       const id = btn.dataset.favoriteId;
       const q = allQuestions.find(x => String(x.id) === String(id));
       const res = q

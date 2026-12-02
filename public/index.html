@@ -198,9 +198,9 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 #neetprepPanel.active{display:block}
 #pyqPanel.maximized,#neetprepPanel.maximized,#pwxPanel.maximized,#aiguruPanel.maximized{position:fixed;inset:0;width:100vw;height:100dvh!important;z-index:1600}
 #neetprepFrame{width:100%;height:100%;border:0;background:#0a0d16}
-#pwxPanel,#aiguruPanel,#qbankPanel,#cbtPanel,#favoritesPanel{display:none;height:calc(100vh - 70px);min-height:500px}
-#pwxPanel.active,#aiguruPanel.active,#qbankPanel.active,#cbtPanel.active,#favoritesPanel.active{display:block}
-#pwxFrame,#aiguruFrame{width:100%;height:100%;border:0;background:#f5ebd7}
+#pwxPanel,#aiguruPanel,#infinitePanel,#qbankPanel,#cbtPanel,#favoritesPanel{display:none;height:calc(100vh - 70px);min-height:500px}
+#pwxPanel.active,#aiguruPanel.active,#infinitePanel.active,#qbankPanel.active,#cbtPanel.active,#favoritesPanel.active{display:block}
+#pwxFrame,#aiguruFrame,#infiniteFrame{width:100%;height:100%;border:0;background:#f5ebd7}
 #qbankFrame,#cbtFrame,#favoritesFrame{width:100%;height:100%;border:0;background:#0b1220}
 .fav-q-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 7px;border:1px solid #f472b688;background:#f472b61a;color:#fda4af;font:700 11px "Space Mono","Courier New",monospace;cursor:pointer;line-height:1;flex:none}
 .fav-q-btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.1}
@@ -505,6 +505,7 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
     <button class="module-tab" type="button" data-module="neetprep">NeetPrep</button>
     <button class="module-tab" type="button" data-module="pwx">📖 PWX Books</button>
     <button class="module-tab" type="button" data-module="aiguru">🤖 AI Guru</button>
+    <button class="module-tab" type="button" data-module="infinite">∞ Infinite</button>
     <button class="module-tab" type="button" data-module="qbank">Question Bank</button>
     <button class="module-tab" type="button" data-module="cbt">CBT Builder</button>
     <button class="module-tab" type="button" data-module="favorites">♥ Favorites</button>
@@ -520,13 +521,14 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
 <div id="neetprepPanel"><iframe id="neetprepFrame" title="NeetPrep Offline Dumper &amp; Live Question Bank" src="/neetprep.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="pwxPanel"><iframe id="pwxFrame" title="PWX Books Studio" src="/pwx.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="aiguruPanel"><iframe id="aiguruFrame" title="PW AI Guru Chatbot" src="/aiguru.html" allow="fullscreen" allowfullscreen></iframe></div>
+<div id="infinitePanel"><iframe id="infiniteFrame" title="PW Infinite Practice" src="/infinite.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="qbankPanel"><iframe id="qbankFrame" title="Abhyas Question Bank" src="/bank.html"></iframe></div>
 <div id="cbtPanel"><iframe id="cbtFrame" title="Custom CBT Builder" src="/cbt.html"></iframe></div>
 <div id="favoritesPanel"><iframe id="favoritesFrame" title="Saved Favorite Questions" src="/favorites.html"></iframe></div>
 
 <script>
 const state={catalog:[],tab:"full",subject:null,test:null,cbt:null,filter:"all",search:"",module:"abhyas",restoringRoute:false,pdfSettings:{paper:"letter",theme:"retro",fontSize:"medium",showExp:true,showImages:true,showMeta:true,showCode:true,watermark:false,pageNumbers:true,marginNotes:false,order:"end"}};
-const lastModuleRoutes={abhyas:"/abhyas",pyq:"/pyq",neetprep:"/neetprep",pwx:"/pwx",aiguru:"/aiguru",qbank:"/bank",cbt:"/cbt",favorites:"/favorites"};
+const lastModuleRoutes={abhyas:"/abhyas",pyq:"/pyq",neetprep:"/neetprep",pwx:"/pwx",aiguru:"/aiguru",infinite:"/infinite",qbank:"/bank",cbt:"/cbt",favorites:"/favorites"};
 function setAppRoute(url,{replace=false}={}){
   if(!url||state.restoringRoute)return;
   const normalized=url.startsWith("/")?url:"/"+url;
@@ -3125,6 +3127,9 @@ async function applyRouteFromUrl(){
     if(pathname.startsWith("/aiguru")){
       lastModuleRoutes.aiguru=pathname+search;
       selectModule("aiguru",{syncUrl:false});
+    }else if(pathname.startsWith("/infinite")){
+      lastModuleRoutes.infinite=pathname+search;
+      selectModule("infinite",{syncUrl:false});
       return;
     }
     if(pathname.startsWith("/bank")){
@@ -3189,6 +3194,9 @@ async function bootApp(){
   if(pathname.startsWith("/aiguru")){
     lastModuleRoutes.aiguru=pathname+search;
     selectModule("aiguru",{syncUrl:false});
+  }else if(pathname.startsWith("/infinite")){
+    lastModuleRoutes.infinite=pathname+search;
+    selectModule("infinite",{syncUrl:false});
     if(st.allReady)loadCatalog({render:false});
     return;
   }
@@ -3238,11 +3246,12 @@ function selectModule(module,{syncUrl=true}={}){
   $("#neetprepPanel").classList.toggle("active",module==="neetprep");
   $("#pwxPanel").classList.toggle("active",module==="pwx");
   $("#aiguruPanel").classList.toggle("active",module==="aiguru");
+  $("#infinitePanel").classList.toggle("active",module==="infinite");
   $("#qbankPanel").classList.toggle("active",module==="qbank");
   $("#cbtPanel").classList.toggle("active",module==="cbt");
   $("#favoritesPanel").classList.toggle("active",module==="favorites");
   $(".searchbar").style.display=module==="abhyas"?"":"none";
-  if(module==="pyq"||module==="neetprep"||module==="pwx"||module==="aiguru"||module==="qbank"||module==="cbt"||module==="favorites")fitPyqPanel();
+  if(module==="pyq"||module==="neetprep"||module==="pwx"||module==="aiguru"||module==="infinite"||module==="qbank"||module==="cbt"||module==="favorites")fitPyqPanel();
   if(module==="favorites"){
     try{$("#favoritesFrame")?.contentWindow?.postMessage({type:"FAVORITES_UPDATED"},location.origin);}catch{}
   }
@@ -3255,6 +3264,7 @@ function fitPyqPanel(){
   $("#neetprepPanel").style.height=h;
   $("#pwxPanel").style.height=h;
   $("#aiguruPanel").style.height=h;
+  $("#infinitePanel").style.height=h;
   $("#qbankPanel").style.height=h;
   $("#cbtPanel").style.height=h;
   $("#favoritesPanel").style.height=h;

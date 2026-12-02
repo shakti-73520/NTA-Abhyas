@@ -149,6 +149,8 @@ export default async function handler(req, res) {
             let practiceChapters = 0;
             let practiceSetCount = 0;
             let practiceQuestionsCount = 0;
+            let ebookPdfChapters = 0;
+            let ebookHtmlChapters = 0;
             try {
               let chs = null;
               try {
@@ -166,6 +168,9 @@ export default async function handler(req, res) {
                 if (exs.length) practiceChapters++;
                 practiceSetCount += exs.length;
                 practiceQuestionsCount += exs.reduce((s, e) => s + (e.count || 0), 0);
+                const bUrl = String(ch?.readingDetails?.bookUrl || "");
+                if (/\.pdf(\?|$)/i.test(bUrl)) ebookPdfChapters++;
+                else if (/\.zip(\?|$)/i.test(bUrl)) ebookHtmlChapters++;
               }
             } catch {}
             return {
@@ -185,7 +190,11 @@ export default async function handler(req, res) {
               practiceChapters,
               practiceSetCount,
               practiceQuestionsCount: practiceQuestionsCount || Number(b.totalNoOfQuestions) || 0,
-              hasPracticeSets: practiceSetCount > 0
+              hasPracticeSets: practiceSetCount > 0,
+              ebookPdfChapters,
+              ebookHtmlChapters,
+              ebookType: ebookPdfChapters > 0 ? "pdf" : ebookHtmlChapters > 0 ? "html" : "none",
+              hasOpenEbook: (ebookPdfChapters + ebookHtmlChapters) > 0
             };
           })
         );
@@ -287,26 +296,35 @@ export default async function handler(req, res) {
     }
   }
 
-  if (action === "image") {
+  if (action === "image" || action === "asset") {
     const rawUrl = String(req.query.url || "").trim();
     if (!isAllowedImageUrl(rawUrl)) {
-      return res.status(400).send("Blocked or invalid image URL");
+      return res.status(400).send("Blocked or invalid asset URL");
     }
     try {
       const r = await fetch(rawUrl, {
         headers: { "User-Agent": UA },
-        signal: AbortSignal.timeout(15000)
+        signal: AbortSignal.timeout(30000)
       });
-      if (!r.ok) return res.status(r.status).send("Upstream image fetch failed");
-      const contentType = r.headers.get("content-type") || "image/png";
+      if (!r.ok) return res.status(r.status).send("Upstream asset fetch failed");
+      const fallbackType = /\.pdf(\?|$)/i.test(rawUrl)
+        ? "application/pdf"
+        : /\.zip(\?|$)/i.test(rawUrl)
+          ? "application/zip"
+          : "image/png";
+      const contentType = r.headers.get("content-type") || fallbackType;
       res.setHeader("Content-Type", contentType);
       res.setHeader("Cache-Control", "public, max-age=86400");
+      if (action === "asset" && /\.pdf(\?|$)/i.test(rawUrl)) {
+        const fname = String(req.query.name || "pwx-chapter").replace(/[^\w.-]+/g, "_") + ".pdf";
+        res.setHeader("Content-Disposition", `${req.query.dl === "1" ? "attachment" : "inline"}; filename="${fname}"`);
+      }
       const buf = Buffer.from(await r.arrayBuffer());
       return res.send(buf);
     } catch {
-      return res.status(502).send("Image proxy error");
+      return res.status(502).send("Asset proxy error");
     }
   }
 
-  return res.status(400).json({ error: "Unsupported action. Use books, chapters, exercise, or image." });
+  return res.status(400).json({ error: "Unsupported action. Use catalog, books, chapters, exercise, image, or asset." });
 }

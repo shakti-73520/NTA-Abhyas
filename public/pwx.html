@@ -6,6 +6,7 @@
 <title>PWX Books Studio — Practice Catalog &amp; Viewer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="/nta-direct-store.js"></script>
 <style>
 :root{
@@ -178,6 +179,19 @@ button.violet{background:var(--violet);color:#fff}
 .q-meta{margin-top:10px;padding-top:7px;border-top:1px dotted #b9b09c;font-size:10.5px;color:var(--mut)}
 
 .empty,.loading-box{margin:16px 0;padding:28px 16px;text-align:center;color:var(--mut);border:2px dashed var(--ink);background:var(--card);font-size:13px}
+.ebook-btn{padding:4px 8px;font-size:10px;background:var(--gold);color:var(--ink);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink);text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.ebook-btn.html{background:#d9f0de;color:#14532d;border-color:#2e8b4a}
+.ebook-btn.ext{background:var(--ink2);color:var(--gold);border-color:var(--gold)}
+.ebook-overlay{position:fixed;inset:0;z-index:2100;background:rgba(30,26,23,.84);display:flex;align-items:center;justify-content:center;padding:12px}
+.ebook-modal{width:min(1060px,100%);height:min(92dvh,860px);display:flex;flex-direction:column;background:var(--card);border:3px solid var(--ink);border-top:7px solid var(--gold);box-shadow:7px 7px 0 #000;overflow:hidden}
+.ebook-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 12px;background:var(--ink);color:#fff;border-bottom:3px solid var(--gold)}
+.ebook-hd b{font:700 15px "Pixelify Sans",monospace;color:var(--gold);flex:1;min-width:180px;overflow-wrap:anywhere}
+.ebook-hd-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.ebook-frame{flex:1;width:100%;border:0;background:#fff}
+.ebook-html{flex:1;overflow:auto;padding:18px;background:#fffaf0;color:#1e1a17;font:14px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+.ebook-html img{max-width:100%;height:auto;border:1px solid #d6cbb3;background:#fff}
+.ebook-html table{max-width:100%;border-collapse:collapse;display:block;overflow-x:auto}
+.ebook-html td,.ebook-html th{border:1px solid #bdb4a2;padding:5px 8px}
 @media(max-width:860px){
   .filters-grid{grid-template-columns:1fr 1fr}
 }
@@ -198,6 +212,7 @@ button.violet{background:var(--violet);color:#fff}
   </div>
   <div class="hd-nav">
     <button type="button" class="hd-tab active" id="navPracticeBtn">🎯 Practice Books</button>
+    <button type="button" class="hd-tab" id="navEbookBtn">📘 Open E-Books</button>
     <button type="button" class="hd-tab" id="navAllBtn">📚 All Books</button>
     <button type="button" class="hd-tab" id="navShelfBtn">♥ My Shelf (<span id="shelfCount">0</span>)</button>
     <button type="button" class="hd-tab" id="refreshCatalogBtn" title="Refresh catalog from PWX">↻ Sync</button>
@@ -535,7 +550,11 @@ button.violet{background:var(--violet);color:#fff}
       practiceChapters: Number(b.practiceChapters) || 0,
       practiceSetCount: Number(b.practiceSetCount) || 0,
       practiceQuestionsCount: Number(b.practiceQuestionsCount ?? b.totalNoOfQuestions) || 0,
-      hasPracticeSets: Boolean(b.hasPracticeSets ?? ((Number(b.practiceSetCount) || Number(b.totalNoOfQuestions) || 0) > 0))
+      hasPracticeSets: Boolean(b.hasPracticeSets ?? ((Number(b.practiceSetCount) || Number(b.totalNoOfQuestions) || 0) > 0)),
+      ebookPdfChapters: Number(b.ebookPdfChapters) || 0,
+      ebookHtmlChapters: Number(b.ebookHtmlChapters) || 0,
+      ebookType: String(b.ebookType || 'none'),
+      hasOpenEbook: Boolean(b.hasOpenEbook || (Number(b.ebookPdfChapters) || 0) + (Number(b.ebookHtmlChapters) || 0) > 0)
     };
   }
 
@@ -576,6 +595,7 @@ button.violet{background:var(--violet);color:#fff}
 
     const filtered = state.books.filter(b => {
       if (state.catalogMode === 'practice' && !b.hasPracticeSets) return false;
+      if (state.catalogMode === 'ebook' && !b.hasOpenEbook) return false;
       if (state.catalogMode === 'shelf' && !state.shelf.has(b._id)) return false;
       if (exam && !b.exams.includes(exam)) return false;
       if (subject && b.subject !== subject) return false;
@@ -589,6 +609,7 @@ button.violet{background:var(--violet);color:#fff}
     });
 
     $('navPracticeBtn').classList.toggle('active', state.catalogMode === 'practice');
+    $('navEbookBtn').classList.toggle('active', state.catalogMode === 'ebook');
     $('navAllBtn').classList.toggle('active', state.catalogMode === 'all');
     $('navShelfBtn').classList.toggle('active', state.catalogMode === 'shelf');
 
@@ -596,9 +617,11 @@ button.violet{background:var(--violet);color:#fff}
     $('catalogScopeNote').textContent =
       state.catalogMode === 'practice'
         ? 'Showing only books with Practice Sets & Exercises'
-        : state.catalogMode === 'shelf'
-          ? 'Your saved shelf books'
-          : 'Showing full catalog (practice + digital reference books)';
+        : state.catalogMode === 'ebook'
+          ? 'Showing 100 books with open E-Book PDFs & NCERT HTML chapters'
+          : state.catalogMode === 'shelf'
+            ? 'Your saved shelf books'
+            : 'Showing full catalog (practice + digital reference books)';
 
     const grid = $('bookGrid');
     if (!filtered.length) {
@@ -625,6 +648,7 @@ button.violet{background:var(--violet);color:#fff}
               ${b.subject ? `<span class="badge ${sCls}">${esc(b.subject)}</span>` : ''}
               ${b.displayClass ? `<span class="badge">${esc(b.displayClass)}</span>` : ''}
               ${b.tags.slice(0, 2).map(t => `<span class="badge dark">${esc(t)}</span>`).join('')}
+              ${b.ebookPdfChapters > 0 ? `<span class="badge gold">📄 ${b.ebookPdfChapters} E-Book PDF${b.ebookPdfChapters === 1 ? '' : 's'}</span>` : b.ebookHtmlChapters > 0 ? `<span class="badge bio">📘 NCERT E-Book</span>` : ''}
             </div>
             <div class="book-title">${esc(b.title)}</div>
             ${b.author ? `<div class="book-author">By ${esc(b.author)}${b.edition ? ` · ${esc(b.edition)}` : ''}</div>` : ''}
@@ -642,7 +666,7 @@ button.violet{background:var(--violet);color:#fff}
   async function loadCatalog(force = false) {
     $('hdStatusChip').textContent = 'Syncing…';
     if (!force) {
-      const cached = await idbGet('pwx_enriched_catalog_v1');
+      const cached = await idbGet('pwx_enriched_catalog_v2');
       if (cached && Array.isArray(cached.v) && Date.now() - cached.ts < CATALOG_IDB_TTL) {
         state.books = cached.v.map(normalizeBook);
         $('hdStatusChip').textContent = `${state.books.filter(b => b.hasPracticeSets).length} PRACTICE BOOKS`;
@@ -654,7 +678,7 @@ button.violet{background:var(--violet);color:#fff}
     try {
       const raw = await apiJson(`/api/pwx?action=catalog${force ? '&force=1' : ''}`);
       state.books = (Array.isArray(raw) ? raw : []).map(normalizeBook);
-      await idbSet('pwx_enriched_catalog_v1', state.books);
+      await idbSet('pwx_enriched_catalog_v2', state.books);
       $('hdStatusChip').textContent = `${state.books.filter(b => b.hasPracticeSets).length} PRACTICE BOOKS`;
       populateFilterSelects();
       renderCatalog();
@@ -700,12 +724,17 @@ button.violet{background:var(--violet);color:#fff}
       const chapters = (Array.isArray(rawChapters) ? rawChapters : []).map((ch, idx) => {
         const exercises = extractChapterExercises(ch);
         const totalQs = exercises.reduce((s, e) => s + (e.count || 0), 0);
+        const ebookUrl = String(ch?.readingDetails?.bookUrl || '').trim();
+        const ebookKind = /\.pdf(\?|$)/i.test(ebookUrl) ? 'pdf' : /\.zip(\?|$)/i.test(ebookUrl) ? 'html' : 'none';
         return {
           _id: String(ch._id || idx),
           number: ch.displayChapterNumber ?? ch.displayOrder ?? (idx + 1),
           title: String(ch.title || `Chapter ${idx + 1}`),
           exercises,
-          totalQs
+          totalQs,
+          ebookUrl,
+          ebookKind,
+          entryFilePath: String(ch?.entryFilePath || '').trim()
         };
       });
       state.chapters = chapters;
@@ -758,8 +787,18 @@ button.violet{background:var(--violet);color:#fff}
         </div>
         <h2>${esc(b.title)}</h2>
         <div style="font-size:11px;color:var(--mut)">${b.author ? `By ${esc(b.author)} · ` : ''}${state.chapters.length} Chapters · ${totalSets} Practice Sets · ${totalQs.toLocaleString()} Questions</div>
+        ${(() => {
+          const pdfCnt = state.chapters.filter(c => c.ebookKind === 'pdf').length;
+          const htmlCnt = state.chapters.filter(c => c.ebookKind === 'html').length;
+          if (pdfCnt > 0) return `<div style="margin-top:6px;font-size:10.5px;color:#14532d;font-weight:700">✓ ${pdfCnt} chapter E-Book PDF(s) ready to read &amp; download below</div>`;
+          if (htmlCnt > 0) return `<div style="margin-top:6px;font-size:10.5px;color:#14532d;font-weight:700">✓ ${htmlCnt} open NCERT E-Book chapter(s) ready below</div>`;
+          return `<div style="margin-top:6px;font-size:10.5px;color:var(--mut)">Textbook PDF uses PW Login / Purchase + WASM DRM (<a href="https://books.pw.live/study-v2/books/${esc(b._id)}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700">↗ Open on books.pw.live</a>). Practice Sets below are 100% open.</div>`;
+        })()}
       </div>
-      <button type="button" class="shelf-btn${saved ? ' on' : ''}" data-shelf-book="${esc(b._id)}">${saved ? '♥ On Shelf' : '♡ Save Book'}</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <a class="ebook-btn ext" href="https://books.pw.live/study-v2/books/${esc(b._id)}" target="_blank" rel="noopener" style="padding:7px 10px;font-size:11px">↗ PW E-Book</a>
+        <button type="button" class="shelf-btn${saved ? ' on' : ''}" data-shelf-book="${esc(b._id)}">${saved ? '♥ On Shelf' : '♡ Save Book'}</button>
+      </div>
     </div>`;
 
     const q = state.chapterFilterText.trim().toLowerCase();
@@ -807,6 +846,11 @@ button.violet{background:var(--violet);color:#fff}
             <span class="ch-title">${esc(ch.title)}</span>
           </div>
           <div class="chapter-hd-r">
+            ${ch.ebookKind === 'pdf'
+              ? `<button type="button" class="ebook-btn" data-read-ebook="${esc(ch._id)}">📄 E-Book PDF</button>`
+              : ch.ebookKind === 'html'
+                ? `<button type="button" class="ebook-btn html" data-read-ebook="${esc(ch._id)}">📘 Read E-Book</button>`
+                : `<a class="ebook-btn ext" href="https://books.pw.live/study-v2/books/${esc(b._id)}/chapters/${esc(ch._id)}" target="_blank" rel="noopener" data-ext-ebook>↗ PW E-Book</a>`}
             <span class="badge gold">${ch.exercises.length} Set${ch.exercises.length === 1 ? '' : 's'}</span>
             ${ch.totalQs ? `<span class="badge">${ch.totalQs} Qs</span>` : ''}
             <span style="font-size:12px;font-weight:700">${isOpen ? '▾' : '▸'}</span>
@@ -1153,8 +1197,180 @@ button.violet{background:var(--violet);color:#fff}
     return { book, countSets: selectedPairs.length, merged };
   }
 
+  // ---------- In-app Open E-Book Reader (Direct PDF / Free NCERT HTML ZIP) ----------
+  async function openChapterEbook(chId) {
+    const ch = state.chapters.find(c => c._id === chId);
+    if (!ch || !ch.ebookUrl) return;
+    const bookTitle = state.activeBook?.title || 'PWX E-Book';
+    const overlay = document.createElement('div');
+    overlay.className = 'ebook-overlay';
+    overlay.innerHTML = `<div class="ebook-modal" role="dialog" aria-modal="true">
+      <div class="ebook-hd">
+        <b>📘 ${esc(ch.title)} · ${esc(bookTitle)}</b>
+        <div class="ebook-hd-actions" id="ebActions">
+          <button type="button" class="gold" id="ebCloseBtn" style="padding:5px 10px;background:var(--red);color:#fff">✕ Close</button>
+        </div>
+      </div>
+      <div id="ebMount" style="flex:1;min-height:0;display:flex;flex-direction:column"><div class="loading-box" style="margin:24px">Loading E-Book…</div></div>
+    </div>`;
+    document.body.appendChild(overlay);
+    overlay.querySelector('#ebCloseBtn').onclick = () => overlay.remove();
+    overlay.onclick = e => { if (e.target === overlay) overlay.remove(); };
+
+    const mount = overlay.querySelector('#ebMount');
+    const actions = overlay.querySelector('#ebActions');
+
+    if (ch.ebookKind === 'pdf') {
+      const pdfUrl = `/api/pwx?action=asset&url=${encodeURIComponent(ch.ebookUrl)}&name=${encodeURIComponent(ch.title)}`;
+      const dlUrl = `${pdfUrl}&dl=1`;
+      actions.insertAdjacentHTML('afterbegin', `<a class="ebook-btn" href="${esc(dlUrl)}" download style="padding:6px 10px">⬇ Download PDF</a><a class="ebook-btn ext" href="${esc(pdfUrl)}" target="_blank" rel="noopener" style="padding:6px 10px">↗ Open Tab</a>`);
+      mount.innerHTML = `<iframe class="ebook-frame" src="${esc(pdfUrl)}" title="${esc(ch.title)} PDF"></iframe>`;
+      return;
+    }
+
+    // Open HTML/XHTML+CSS+KaTeX+Images ZIP via JSZip inside isolated iframe
+    try {
+      if (!window.JSZip) throw new Error('JSZip failed to load.');
+      const res = await fetch(`/api/pwx?action=asset&url=${encodeURIComponent(ch.ebookUrl)}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const zip = await window.JSZip.loadAsync(await res.arrayBuffer());
+      const entryNorm = ch.entryFilePath.replace(/^\/+/, '');
+      const htmlKeys = Object.keys(zip.files).filter(k => !zip.files[k].dir && /\.(xhtml|html?)$/i.test(k));
+      const targetKey = (entryNorm && zip.files[entryNorm] ? entryNorm : htmlKeys[0]);
+      if (!targetKey) throw new Error('No chapter HTML found inside archive.');
+
+      const mimeOf = name => {
+        const l = name.toLowerCase();
+        if (l.endsWith('.png')) return 'image/png';
+        if (l.endsWith('.jpg') || l.endsWith('.jpeg')) return 'image/jpeg';
+        if (l.endsWith('.webp')) return 'image/webp';
+        if (l.endsWith('.svg')) return 'image/svg+xml';
+        if (l.endsWith('.gif')) return 'image/gif';
+        if (l.endsWith('.woff2')) return 'font/woff2';
+        if (l.endsWith('.woff')) return 'font/woff';
+        if (l.endsWith('.ttf')) return 'font/ttf';
+        if (l.endsWith('.css')) return 'text/css';
+        return 'application/octet-stream';
+      };
+
+      const resolveZipPath = (rel, fromDir) => {
+        const clean = String(rel || '').split('#')[0].split('?')[0].trim();
+        if (!clean || /^(data:|https?:|blob:|javascript:|mailto:)/i.test(clean)) return '';
+        const baseParts = clean.startsWith('/') ? [] : fromDir.split('/').filter(Boolean);
+        for (const seg of clean.split('/')) {
+          if (!seg || seg === '.') continue;
+          if (seg === '..') baseParts.pop();
+          else baseParts.push(seg);
+        }
+        const joined = baseParts.join('/');
+        if (zip.files[joined] && !zip.files[joined].dir) return joined;
+        const baseName = clean.split('/').pop();
+        return Object.keys(zip.files).find(k => !zip.files[k].dir && k.endsWith('/' + baseName)) || (zip.files[baseName] ? baseName : '');
+      };
+
+      const blobUrlCache = new Map();
+      const createdUrls = [];
+      const getBlobUrl = async zipPath => {
+        if (!zipPath || !zip.files[zipPath]) return '';
+        if (blobUrlCache.has(zipPath)) return blobUrlCache.get(zipPath);
+        const ab = await zip.file(zipPath).async('arraybuffer');
+        const bUrl = URL.createObjectURL(new Blob([ab], { type: mimeOf(zipPath) }));
+        blobUrlCache.set(zipPath, bUrl);
+        createdUrls.push(bUrl);
+        return bUrl;
+      };
+
+      const rewriteCssUrls = async (cssText, cssDir) => {
+        const matches = [...cssText.matchAll(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/gi)];
+        let out = cssText;
+        for (const m of matches) {
+          const ref = m[2];
+          const zPath = resolveZipPath(ref, cssDir);
+          if (!zPath) continue;
+          const bUrl = await getBlobUrl(zPath);
+          if (bUrl) out = out.replace(m[0], `url("${bUrl}")`);
+        }
+        return out;
+      };
+
+      const rawText = await zip.file(targetKey).async('string');
+      const doc = new DOMParser().parseFromString(rawText, 'text/html');
+      const baseDir = targetKey.includes('/') ? targetKey.slice(0, targetKey.lastIndexOf('/') + 1) : '';
+
+      // Inline local stylesheets with rewritten font/image URLs
+      const links = [...doc.querySelectorAll('link[rel="stylesheet"], link[href$=".css"]')];
+      for (const ln of links) {
+        const href = ln.getAttribute('href');
+        const zCss = resolveZipPath(href, baseDir);
+        if (!zCss) {
+          if (href && !/^https?:/i.test(href)) ln.remove();
+          continue;
+        }
+        const cssDir = zCss.includes('/') ? zCss.slice(0, zCss.lastIndexOf('/') + 1) : '';
+        const cssRaw = await zip.file(zCss).async('string');
+        const styleEl = doc.createElement('style');
+        styleEl.textContent = await rewriteCssUrls(cssRaw, cssDir);
+        ln.replaceWith(styleEl);
+      }
+
+      // Inline/rewrite all images
+      const imgs = [...doc.querySelectorAll('img, image')];
+      for (const img of imgs) {
+        const attr = img.hasAttribute('src') ? 'src' : (img.hasAttribute('href') ? 'href' : 'xlink:href');
+        const src = img.getAttribute(attr);
+        const zImg = resolveZipPath(src, baseDir);
+        if (zImg) {
+          const bUrl = await getBlobUrl(zImg);
+          if (bUrl) img.setAttribute(attr, bUrl);
+        }
+      }
+
+      // Rewrite local scripts cleanly
+      const scripts = [...doc.querySelectorAll('script[src]')];
+      for (const sc of scripts) {
+        const src = sc.getAttribute('src');
+        const zJs = resolveZipPath(src, baseDir);
+        if (!zJs) {
+          if (src && !/^https?:/i.test(src)) sc.remove();
+          continue;
+        }
+        const jsBlob = await getBlobUrl(zJs);
+        if (jsBlob) sc.setAttribute('src', jsBlob);
+      }
+
+      const safePrintCss = doc.createElement('style');
+      safePrintCss.textContent = '@media print{button,.no-print{display:none!important}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
+      doc.head?.appendChild(safePrintCss);
+
+      const finalHtml = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+      const frame = document.createElement('iframe');
+      frame.className = 'ebook-frame';
+      frame.setAttribute('title', ch.title);
+      frame.srcdoc = finalHtml;
+
+      const printBtn = document.createElement('button');
+      printBtn.type = 'button';
+      printBtn.className = 'ebook-btn';
+      printBtn.style.cssText = 'padding:6px 10px';
+      printBtn.textContent = '🖨 Print / Save PDF';
+      actions.prepend(printBtn);
+
+      mount.innerHTML = '';
+      mount.appendChild(frame);
+      printBtn.onclick = () => {
+        try { frame.contentWindow?.focus(); frame.contentWindow?.print(); } catch {}
+      };
+      const origClose = overlay.querySelector('#ebCloseBtn').onclick;
+      overlay.querySelector('#ebCloseBtn').onclick = () => { createdUrls.forEach(u => URL.revokeObjectURL(u)); origClose(); };
+      overlay.onclick = e => { if (e.target === overlay) { createdUrls.forEach(u => URL.revokeObjectURL(u)); overlay.remove(); } };
+    } catch (err) {
+      mount.innerHTML = `<div class="empty">Could not unpack E-Book chapter: ${esc(err.message)}</div>`;
+    }
+  }
+
   // ---------- Event Wiring ----------
   $('navPracticeBtn').onclick = () => { state.catalogMode = 'practice'; showView('catalogView'); renderCatalog(); syncRoute('/pwx'); };
+  $('navEbookBtn').onclick = () => { state.catalogMode = 'ebook'; showView('catalogView'); renderCatalog(); syncRoute('/pwx'); };
   $('navAllBtn').onclick = () => { state.catalogMode = 'all'; showView('catalogView'); renderCatalog(); syncRoute('/pwx'); };
   $('navShelfBtn').onclick = () => { state.catalogMode = 'shelf'; showView('catalogView'); renderCatalog(); syncRoute('/pwx'); };
   $('refreshCatalogBtn').onclick = () => loadCatalog(true);
@@ -1200,6 +1416,16 @@ button.violet{background:var(--violet);color:#fff}
     const openBookBtn = e.target.closest('[data-open-book]');
     if (openBookBtn) {
       openBook(openBookBtn.dataset.openBook);
+      return;
+    }
+    const readEbBtn = e.target.closest('[data-read-ebook]');
+    if (readEbBtn) {
+      e.stopPropagation();
+      openChapterEbook(readEbBtn.dataset.readEbook);
+      return;
+    }
+    if (e.target.closest('[data-ext-ebook]')) {
+      e.stopPropagation();
       return;
     }
     const toggleCh = e.target.closest('[data-toggle-ch]');

@@ -1,12 +1,17 @@
 const BASE = "https://pwxbooks.pages.dev";
+const PW_API = "https://pwsecure.gourav23032009.workers.dev/api/pw";
+const DEFAULT_BATCH_ID = "676e4dee1ec923bc192f38c9";
+const DEFAULT_COHORT_ID = "6a397587774de0a53b5bb862";
 const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/120 Safari/537.36";
 
 const BOOKS_CACHE_TTL = 10 * 60 * 1000;
 const CATALOG_CACHE_TTL = 6 * 60 * 60 * 1000;
+const EXERCISE_CACHE_TTL = 30 * 60 * 1000;
 let booksCache = null;
 let booksCacheAt = 0;
 let enrichedCatalogCache = null;
 let enrichedCatalogAt = 0;
+const exerciseCache = new Map();
 
 function extractChapterExerciseList(ch) {
   const seen = new Map();
@@ -92,6 +97,21 @@ async function fetchJson(upstreamUrl) {
   return { status: r.status, json };
 }
 
+async function fetchExerciseFallback(testId) {
+  for (const type of ["Start", "Resume"]) {
+    try {
+      const url = `${PW_API}/v3/test-service/tests/${encodeURIComponent(testId)}/start-test?batchId=${DEFAULT_BATCH_ID}&cohortId=${DEFAULT_COHORT_ID}&exerciseId=${encodeURIComponent(testId)}&testSource=BOOKS_EXERCISE&type=${type}`;
+      const { status, json } = await fetchJson(url);
+      if (status >= 200 && status < 300 && json?.data) {
+        const payload = json.data;
+        if (!payload._id) payload._id = testId;
+        return { status: 200, json: payload };
+      }
+    } catch {}
+  }
+  return null;
+}
+
 export default async function handler(req, res) {
   const action = String(req.query.action || "").trim();
 
@@ -104,14 +124,21 @@ export default async function handler(req, res) {
       }
       let books = booksCache && Date.now() - booksCacheAt < BOOKS_CACHE_TTL ? booksCache : null;
       if (!books) {
-        const resBooks = await fetchJson(`${BASE}/data/books.json`);
-        if (resBooks.status >= 200 && resBooks.status < 300 && Array.isArray(resBooks.json)) {
-          books = resBooks.json;
-          booksCache = books;
-          booksCacheAt = Date.now();
-        } else {
-          return res.status(resBooks.status).json(resBooks.json);
+        try {
+          const resBooks = await fetchJson(`${BASE}/data/books.json`);
+          if (resBooks.status >= 200 && resBooks.status < 300 && Array.isArray(resBooks.json)) {
+            books = resBooks.json;
+          }
+        } catch {}
+        if (!books) {
+          const liveBooks = await fetchJson(`${PW_API}/engagement/ai-ncert/v1/books`);
+          books = Array.isArray(liveBooks.json?.data) ? liveBooks.json.data : Array.isArray(liveBooks.json) ? liveBooks.json : null;
         }
+        if (!Array.isArray(books)) {
+          return res.status(502).json({ error: "Failed to load PWX books catalog." });
+        }
+        booksCache = books;
+        booksCacheAt = Date.now();
       }
       const enriched = [];
       for (let i = 0; i < books.length; i += 25) {
@@ -123,8 +150,16 @@ export default async function handler(req, res) {
             let practiceSetCount = 0;
             let practiceQuestionsCount = 0;
             try {
-              const chRes = await fetchJson(`${BASE}/data/chapters/${encodeURIComponent(b._id)}.json`);
-              const chs = Array.isArray(chRes.json) ? chRes.json : [];
+              let chs = null;
+              try {
+                const chRes = await fetchJson(`${BASE}/data/chapters/${encodeURIComponent(b._id)}.json`);
+                if (Array.isArray(chRes.json)) chs = chRes.json;
+              } catch {}
+              if (!chs) {
+                const liveCh = await fetchJson(`${PW_API}/engagement/ai-ncert/v1/books/${encodeURIComponent(b._id)}/all-chapters`);
+                chs = liveCh.json?.data?.chapterDetails || liveCh.json?.data || liveCh.json;
+              }
+              chs = Array.isArray(chs) ? chs : [];
               totalChapters = chs.length || totalChapters;
               for (const ch of chs) {
                 const exs = extractChapterExerciseList(ch);
@@ -171,13 +206,23 @@ export default async function handler(req, res) {
         res.setHeader("Cache-Control", "public, max-age=300");
         return res.status(200).json(booksCache);
       }
-      const { status, json } = await fetchJson(`${BASE}/data/books.json`);
-      if (status >= 200 && status < 300 && Array.isArray(json)) {
+      let json = null;
+      try {
+        const resStatic = await fetchJson(`${BASE}/data/books.json`);
+        if (resStatic.status >= 200 && resStatic.status < 300 && Array.isArray(resStatic.json)) {
+          json = resStatic.json;
+        }
+      } catch {}
+      if (!json) {
+        const liveBooks = await fetchJson(`${PW_API}/engagement/ai-ncert/v1/books`);
+        json = Array.isArray(liveBooks.json?.data) ? liveBooks.json.data : liveBooks.json;
+      }
+      if (Array.isArray(json)) {
         booksCache = json;
         booksCacheAt = Date.now();
       }
       res.setHeader("Cache-Control", "public, max-age=300");
-      return res.status(status).json(json);
+      return res.status(200).json(json);
     } catch (err) {
       return res.status(err.status || 502).json({ error: err?.message || "Failed to load PWX books catalog." });
     }
@@ -189,9 +234,19 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "Invalid bookId." });
     }
     try {
-      const { status, json } = await fetchJson(`${BASE}/data/chapters/${encodeURIComponent(bookId)}.json`);
+      let json = null;
+      try {
+        const staticRes = await fetchJson(`${BASE}/data/chapters/${encodeURIComponent(bookId)}.json`);
+        if (staticRes.status >= 200 && staticRes.status < 300 && Array.isArray(staticRes.json)) {
+          json = staticRes.json;
+        }
+      } catch {}
+      if (!json) {
+        const liveRes = await fetchJson(`${PW_API}/engagement/ai-ncert/v1/books/${encodeURIComponent(bookId)}/all-chapters`);
+        json = liveRes.json?.data?.chapterDetails || liveRes.json?.data || liveRes.json;
+      }
       res.setHeader("Cache-Control", "public, max-age=300");
-      return res.status(status).json(json);
+      return res.status(200).json(Array.isArray(json) ? json : []);
     } catch (err) {
       return res.status(err.status || 502).json({ error: err?.message || "Failed to load PWX chapters." });
     }
@@ -203,9 +258,30 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "Invalid testId." });
     }
     try {
-      const { status, json } = await fetchJson(`${BASE}/data/exercises/${encodeURIComponent(testId)}.json`);
+      const cached = exerciseCache.get(testId);
+      if (cached && Date.now() - cached.at < EXERCISE_CACHE_TTL) {
+        res.setHeader("Cache-Control", "public, max-age=300");
+        return res.status(200).json(cached.json);
+      }
+      let result = null;
+      try {
+        const staticRes = await fetchJson(`${BASE}/data/exercises/${encodeURIComponent(testId)}.json`);
+        if (staticRes.status >= 200 && staticRes.status < 300 && staticRes.json && (Array.isArray(staticRes.json.sections) || staticRes.json.data)) {
+          const payload = staticRes.json.data || staticRes.json;
+          if (!payload._id) payload._id = testId;
+          result = { status: 200, json: payload };
+        }
+      } catch {}
+      if (!result) {
+        result = await fetchExerciseFallback(testId);
+      }
+      if (!result) {
+        return res.status(404).json({ error: `Exercise ${testId} not found in static archive or live PW service.` });
+      }
+      if (exerciseCache.size > 250) exerciseCache.clear();
+      exerciseCache.set(testId, { at: Date.now(), json: result.json });
       res.setHeader("Cache-Control", "public, max-age=300");
-      return res.status(status).json(json);
+      return res.status(result.status).json(result.json);
     } catch (err) {
       return res.status(err.status || 502).json({ error: err?.message || "Failed to load PWX exercise." });
     }

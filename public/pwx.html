@@ -19,7 +19,7 @@ body{
   background-image:linear-gradient(rgba(30,26,23,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(30,26,23,.045) 1px,transparent 1px);
   background-size:16px 16px;color:var(--ink);font:13px/1.45 "Space Mono","Courier New",monospace
 }
-body.pwx-maximized .hd{display:none}
+body.pwx-maximized .hd,body.in-exercise .hd{display:none}
 button,input,select{font:inherit}
 button{font-weight:700;color:var(--ink);background:var(--tan);border:2px solid var(--ink);padding:8px 11px;box-shadow:3px 3px 0 var(--ink);cursor:pointer;text-transform:uppercase;letter-spacing:.04em}
 button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
@@ -52,7 +52,12 @@ button.violet{background:var(--violet);color:#fff}
 .stat-box .v{margin-top:3px;font:700 20px/1.1 "Pixelify Sans",monospace;color:var(--ink)}
 
 .filters-card{padding:12px;margin-bottom:14px;background:var(--card);border:2px solid var(--ink);border-top:5px solid var(--gold);box-shadow:4px 4px 0 var(--shade)}
-.filters-grid{display:grid;grid-template-columns:minmax(200px,2fr) repeat(4,minmax(125px,1fr)) auto;gap:8px;align-items:center}
+.top-search-wrap{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:8px 12px;background:#fff;border:3px solid var(--ink);border-top:5px solid var(--gold);box-shadow:4px 4px 0 var(--ink)}
+.top-search-wrap:focus-within{border-color:var(--blue);border-top-color:var(--gold)}
+.top-search-wrap svg{width:18px;height:18px;flex:none;stroke:var(--ink2);fill:none;stroke-width:2.4}
+.top-search-wrap input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:700 13.5px "Space Mono","Courier New",monospace}
+.top-search-clear{padding:4px 8px;font-size:11px;background:var(--tan);border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.filters-grid{display:grid;grid-template-columns:repeat(4,minmax(125px,1fr)) auto;gap:8px;align-items:center}
 .filters-grid input,.filters-grid select{width:100%;min-width:0;padding:8px 10px;border:2px solid var(--ink);background:#fff;color:var(--ink);outline:0;font-size:12px;box-shadow:inset 2px 2px 0 var(--tan)}
 .filters-grid input:focus,.filters-grid select:focus{border-color:var(--blue)}
 .filters-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px dotted #b9b09c;font-size:11px;color:var(--mut)}
@@ -175,7 +180,6 @@ button.violet{background:var(--violet);color:#fff}
 .empty,.loading-box{margin:16px 0;padding:28px 16px;text-align:center;color:var(--mut);border:2px dashed var(--ink);background:var(--card);font-size:13px}
 @media(max-width:860px){
   .filters-grid{grid-template-columns:1fr 1fr}
-  .filters-grid input:first-child{grid-column:1/-1}
 }
 @media(max-width:560px){
   .wrap{padding:10px 10px 56px}
@@ -206,6 +210,11 @@ button.violet{background:var(--violet);color:#fff}
 
 <section class="view on" id="catalogView">
   <div class="wrap">
+    <div class="top-search-wrap" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" id="bookSearch" placeholder="Search any book by title, author, subject, exam (e.g. Med Easy, EaJEE, Punch, NCERT)…" autocomplete="off">
+      <button type="button" class="top-search-clear" id="clearBookSearchBtn" hidden>✕</button>
+    </div>
     <div class="stats-bar" id="catalogStats">
       <div class="stat-box"><div class="k">Practice Books</div><div class="v" id="stPractice">—</div></div>
       <div class="stat-box"><div class="k">Total Catalog</div><div class="v" id="stTotal">—</div></div>
@@ -214,7 +223,6 @@ button.violet{background:var(--violet);color:#fff}
     </div>
     <div class="filters-card">
       <div class="filters-grid">
-        <input type="search" id="bookSearch" placeholder="Search books, authors, subjects, chapters…">
         <select id="examFilter"><option value="">All Exams</option></select>
         <select id="subjectFilter"><option value="">All Subjects</option></select>
         <select id="classFilter"><option value="">All Classes</option></select>
@@ -418,6 +426,8 @@ button.violet{background:var(--violet);color:#fff}
 
   function showView(id) {
     ['catalogView', 'bookView', 'exerciseView'].forEach(v => $(v).classList.toggle('on', v === id));
+    document.body.classList.toggle('in-exercise', id === 'exerciseView');
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   function syncRoute(path, replace = false) {
@@ -1149,7 +1159,18 @@ button.violet{background:var(--violet);color:#fff}
   $('navShelfBtn').onclick = () => { state.catalogMode = 'shelf'; showView('catalogView'); renderCatalog(); syncRoute('/pwx'); };
   $('refreshCatalogBtn').onclick = () => loadCatalog(true);
 
-  $('bookSearch').addEventListener('input', e => { state.bookFilters.search = e.target.value; renderCatalog(); });
+  $('bookSearch').addEventListener('input', e => {
+    state.bookFilters.search = e.target.value;
+    $('clearBookSearchBtn').hidden = !e.target.value.trim();
+    renderCatalog();
+  });
+  $('clearBookSearchBtn').onclick = () => {
+    state.bookFilters.search = '';
+    $('bookSearch').value = '';
+    $('clearBookSearchBtn').hidden = true;
+    renderCatalog();
+    $('bookSearch').focus();
+  };
   $('examFilter').onchange = e => { state.bookFilters.exam = e.target.value; renderCatalog(); };
   $('subjectFilter').onchange = e => { state.bookFilters.subject = e.target.value; renderCatalog(); };
   $('classFilter').onchange = e => { state.bookFilters.cls = e.target.value; renderCatalog(); };
@@ -1157,6 +1178,7 @@ button.violet{background:var(--violet);color:#fff}
   $('resetBookFilters').onclick = () => {
     state.bookFilters = { search: '', exam: '', subject: '', cls: '', tag: '' };
     $('bookSearch').value = '';
+    $('clearBookSearchBtn').hidden = true;
     $('examFilter').value = '';
     $('subjectFilter').value = '';
     $('classFilter').value = '';

@@ -369,6 +369,36 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .exam-chapter-details summary .ch-state::before{content:"▸ Show"}
 .exam-chapter-details[open] summary .ch-state::before{content:"▾ Hide"}
 .exam-chapter-details summary .ch-state{font:700 10px "Space Mono","Courier New",monospace;color:#6b6254}
+/* Full-test Paper Analysis (screen + PDF) */
+.pa-box{margin:0 0 18px;border:3px solid #1e1a17;border-top:6px solid #e0b24a;background:#fffaf0;box-shadow:5px 5px 0 #1e1a17;color:#1e1a17}
+.pa-details{margin:0}
+.pa-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;background:#1e1a17;color:#fff;border-bottom:2px solid #e0b24a;cursor:pointer;list-style:none;user-select:none}
+.pa-hd::-webkit-details-marker{display:none}
+.pa-hd-l{min-width:0}
+.pa-title{font:700 16px/1.15 "Pixelify Sans","Courier New",monospace;color:#e0b24a;letter-spacing:.05em;text-transform:uppercase}
+.pa-sub{margin-top:3px;font:10px "Space Mono","Courier New",monospace;color:#cfc6b2}
+.pa-hd-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pa-pill{padding:3px 7px;border:1px solid #e0b24a;background:#27201c;color:#fff;font:700 10px "Space Mono","Courier New",monospace;white-space:nowrap}
+.pa-pill.bio{border-color:#3fbf6e;color:#9ef2be}.pa-pill.phy{border-color:#68a4f1;color:#bfdbfe}.pa-pill.chem{border-color:#f0b44c;color:#fde68a}
+.pa-state{padding:3px 7px;background:#e0b24a;color:#1e1a17;font:700 10px "Space Mono","Courier New",monospace}
+.pa-details .pa-state::before{content:"▸ SHOW"}
+.pa-details[open] .pa-state::before{content:"▾ HIDE"}
+.pa-bd{padding:12px}
+.pa-filter-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:7px 10px;background:#fcf1cf;border:2px solid #1e1a17;font:700 11px "Space Mono","Courier New",monospace}
+.pa-clear-btn{padding:4px 8px;border:2px solid #1e1a17;background:#b3261e;color:#fff;font:700 10px "Space Mono","Courier New",monospace;cursor:pointer;box-shadow:2px 2px 0 #1e1a17}
+.pa-grid{display:flex;flex-direction:column;gap:10px}
+.pa-sub-card{border:2px solid #1e1a17;background:#f4eddc;box-shadow:3px 3px 0 #dcc58f;min-width:0}
+.pa-sub-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;background:#27201c;color:#fff;border-bottom:2px solid #1e1a17;border-left:5px solid #e0b24a;font:700 13px "Pixelify Sans","Courier New",monospace;text-transform:uppercase;letter-spacing:.05em}
+.pa-sub-hd.bio{border-left-color:#3fbf6e}.pa-sub-hd.phy{border-left-color:#4f8cff}.pa-sub-hd.chem{border-left-color:#e0b24a}
+.pa-sub-hd small{font:700 10px "Space Mono","Courier New",monospace;color:#e0b24a}
+.pa-list{display:flex;flex-wrap:wrap;gap:6px;padding:9px}
+.pa-row{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:5px 8px;border:2px solid #1e1a17;border-left:4px solid #2768a5;background:#fffaf0;color:#1e1a17;text-align:left;font:11px/1.3 "Space Mono","Courier New",monospace;cursor:pointer;box-shadow:2px 2px 0 #dcc58f;text-transform:none;letter-spacing:0}
+.pa-sub-card.bio .pa-row{border-left-color:#2e8b4a}.pa-sub-card.chem .pa-row{border-left-color:#b67b18}.pa-sub-card.phy .pa-row{border-left-color:#2768a5}
+button.pa-row:hover{background:#fcf1cf;transform:translate(-1px,-1px);box-shadow:3px 3px 0 #1e1a17}
+button.pa-row.active{background:#e0b24a;color:#1e1a17;font-weight:700;box-shadow:2px 2px 0 #1e1a17}
+.pa-ch-name{overflow-wrap:anywhere}
+.pa-cnt{padding:2px 6px;border:1px solid #1e1a17;background:#f4eddc;color:#1e1a17;font:700 10px "Space Mono","Courier New",monospace;white-space:nowrap}
+button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
 .exam-confirm{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:16px;background:rgba(30,26,23,.82)}
 .exam-confirm-box{width:min(440px,100%);padding:18px;border:3px solid #1e1a17;border-top:7px solid #e0b24a;background:#fffaf0;box-shadow:6px 6px #000}
 .exam-confirm-box h3{margin-bottom:9px;font:700 19px "Pixelify Sans","Courier New",monospace}
@@ -724,10 +754,63 @@ function mergeTest(data){
   return qs.map((q,i)=>{const s=byCode[q.question_code]||{};return{...q,section:s.section||"",seq:s.sequenceNumber??(i+1)};}).sort((a,b)=>(a.seq||0)-(b.seq||0));
 }
 
+function computeAbhyasChapterAnalysis(merged){
+  const order=["Biology","Physics","Chemistry"];
+  const bySec=new Map();
+  const allChapters=new Map();
+  let topChapter=null;
+  for(const q of merged||[]){
+    const secRaw=String(q.section||q.subject||"Other").trim()||"Other";
+    const ch=String(q.chapter||"General").trim()||"General";
+    if(!bySec.has(secRaw))bySec.set(secRaw,{section:secRaw,total:0,chapters:new Map()});
+    const bucket=bySec.get(secRaw);
+    bucket.total++;
+    bucket.chapters.set(ch,(bucket.chapters.get(ch)||0)+1);
+    allChapters.set(ch,(allChapters.get(ch)||0)+1);
+  }
+  const sections=[...bySec.values()].sort((a,b)=>{
+    const ia=order.findIndex(x=>x.toLowerCase()===a.section.toLowerCase());
+    const ib=order.findIndex(x=>x.toLowerCase()===b.section.toLowerCase());
+    if(ia>=0&&ib>=0)return ia-ib;
+    if(ia>=0)return -1;
+    if(ib>=0)return 1;
+    return b.total-a.total||a.section.localeCompare(b.section);
+  }).map(sec=>{
+    const items=[...sec.chapters.entries()].map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name));
+    const maxCount=Math.max(1,...items.map(i=>i.count));
+    items.forEach(item=>{if(!topChapter||item.count>topChapter.count)topChapter={...item,section:sec.section}});
+    return{section:sec.section,cls:subClass(sec.section),total:sec.total,maxCount,chapters:items};
+  });
+  return{sections,totalQuestions:(merged||[]).length,totalChapters:allChapters.size,topChapter};
+}
+
+function buildAbhyasPaperAnalysisHtml(merged,test,{interactive=false,activeChapter=null,open=true}={}){
+  if(!test||test.category!=="full-test"||!merged?.length)return "";
+  const stats=computeAbhyasChapterAnalysis(merged);
+  const pills=stats.sections.map(s=>`<span class="pa-pill ${s.cls}">${esc(s.section.slice(0,4).toUpperCase())} ${s.total}</span>`).join("");
+  const topLabel=stats.topChapter?` · Top: ${esc(stats.topChapter.name)} (${stats.topChapter.count} Qs)`:"";
+  const filterBar=interactive&&activeChapter?`<div class="pa-filter-bar"><span>Filtering chapter: ${esc(activeChapter)}</span><button type="button" class="pa-clear-btn" data-pa-clear>✕ Show All Questions</button></div>`:"";
+  const cards=stats.sections.map(sec=>{
+    const rows=sec.chapters.map(ch=>{
+      const isAct=interactive&&activeChapter===ch.name;
+      if(interactive){
+        return `<button type="button" class="pa-row${isAct?" active":""}" data-pa-chapter="${esc(ch.name)}" data-pa-sec="${esc(sec.section)}" title="Filter questions in ${esc(ch.name)}"><span class="pa-ch-name">${esc(ch.name)}</span><span class="pa-cnt">${ch.count} Q${ch.count===1?"":"s"}</span></button>`;
+      }
+      return `<div class="pa-row"><span class="pa-ch-name">${esc(ch.name)}</span><span class="pa-cnt">${ch.count} Q${ch.count===1?"":"s"}</span></div>`;
+    }).join("");
+    return `<section class="pa-sub-card ${sec.cls}"><div class="pa-sub-hd ${sec.cls}"><span>${esc(sec.section)}</span><small>${sec.total} Qs · ${sec.chapters.length} CH</small></div><div class="pa-list">${rows}</div></section>`;
+  }).join("");
+  const gridHtml=`${filterBar}<div class="pa-grid">${cards}</div>`;
+  if(interactive){
+    return `<div class="pa-box"><details class="pa-details" id="paperAnalysisDetails"${open?" open":""}><summary class="pa-hd"><div class="pa-hd-l"><div class="pa-title">📊 PAPER ANALYSIS // CHAPTER WEIGHTAGE</div><div class="pa-sub">${stats.totalQuestions} Qs · ${stats.totalChapters} chapters${topLabel} · Tap any chapter to filter</div></div><div class="pa-hd-r">${pills}<span class="pa-state"></span></div></summary><div class="pa-bd">${gridHtml}</div></details></div>`;
+  }
+  return `<section class="pa-box blk"><div class="pa-hd"><div class="pa-hd-l"><div class="pa-title">📊 PAPER ANALYSIS // CHAPTER WEIGHTAGE</div><div class="pa-sub">${stats.totalQuestions} Qs · ${stats.totalChapters} chapters${topLabel}</div></div><div class="pa-hd-r">${pills}</div></div><div class="pa-bd">${gridHtml}</div></section>`;
+}
+
 function renderTest(xpath,data,initialFilter="all"){
   const test=state.catalog.find(t=>t.xpath===xpath)||{testName:"Practice Test",maxMarks:0,durationMinutes:0};
   const merged=mergeTest(data);
-  state.test={test,merged,filter:initialFilter||"all",retroOrder:false,answersByQuestion:{},xpath,data};
+  state.test={test,merged,filter:initialFilter||"all",chapterFilter:null,analysisOpen:true,retroOrder:false,answersByQuestion:{},xpath,data};
   const testUrl=`/abhyas/test?xpath=${encodeURIComponent(xpath)}${state.test.filter!=="all"?`&filter=${encodeURIComponent(state.test.filter)}`:""}`;
   lastModuleRoutes.abhyas=testUrl;
   if(state.module==="abhyas"&&!vaultState.overlay)setAppRoute(testUrl,{replace:true});
@@ -748,8 +831,30 @@ function renderTest(xpath,data,initialFilter="all"){
     <button class="chip ${state.test.filter==='all'?'active':''}" data-f="all">All (${merged.length})</button>
     ${secs.map(s=>`<button class="chip ${state.test.filter===s?'active':''}" data-f="${esc(s)}">${esc(s)} (${secCounts[s]})</button>`).join("")}
   </div>
+  <div id="paperAnalysisMount"></div>
   <div class="qlist" id="qlist"></div>`;
   $("#app").innerHTML=html;
+  const renderAnalysis=()=>{
+    const mount=$("#paperAnalysisMount");
+    if(!mount)return;
+    mount.innerHTML=buildAbhyasPaperAnalysisHtml(state.test.merged,state.test.test,{interactive:true,activeChapter:state.test.chapterFilter,open:state.test.analysisOpen});
+    $("#paperAnalysisDetails",mount)?.addEventListener("toggle",e=>{state.test.analysisOpen=e.currentTarget.open});
+  };
+  renderAnalysis();
+  $("#paperAnalysisMount")?.addEventListener("click",event=>{
+    const clr=event.target.closest("[data-pa-clear]");
+    if(clr){state.test.chapterFilter=null;renderAnalysis();renderQuestions();return}
+    const row=event.target.closest("[data-pa-chapter]");
+    if(!row)return;
+    const ch=row.dataset.paChapter;
+    state.test.chapterFilter=(state.test.chapterFilter===ch)?null:ch;
+    if(state.test.chapterFilter&&row.dataset.paSec&&state.test.filter!=="all"&&state.test.filter!==row.dataset.paSec){
+      state.test.filter="all";
+      $$("#filters .chip").forEach(x=>x.classList.toggle("active",x.dataset.f==="all"));
+    }
+    renderAnalysis();
+    renderQuestions();
+  });
   renderQuestions();
   $("#ansAtLastToggle").onchange=event=>{
     state.test.retroOrder=event.target.checked;
@@ -802,18 +907,21 @@ function renderTest(xpath,data,initialFilter="all"){
   });
   $$("#filters .chip").forEach(b=>b.onclick=()=>{
     state.test.filter=b.dataset.f;
+    state.test.chapterFilter=null;
     $$("#filters .chip").forEach(x=>x.classList.toggle("active",x===b));
     const u=`/abhyas/test?xpath=${encodeURIComponent(xpath)}${state.test.filter!=="all"?`&filter=${encodeURIComponent(state.test.filter)}`:""}`;
     lastModuleRoutes.abhyas=u;
     if(state.module==="abhyas")setAppRoute(u,{replace:true});
+    renderAnalysis();
     renderQuestions();
   });
   setTimeout(()=>{try{MathJax.typesetPromise([$("#qlist")]);}catch(e){}},300);
 }
 
 function renderQuestions(){
-  const {merged,filter,retroOrder,answersByQuestion}=state.test;
-  const list=filter==="all"?merged:merged.filter(q=>q.section===filter);
+  const {merged,filter,chapterFilter,retroOrder,answersByQuestion}=state.test;
+  let list=filter==="all"?merged:merged.filter(q=>q.section===filter);
+  if(chapterFilter)list=list.filter(q=>(String(q.chapter||"General").trim()||"General")===chapterFilter);
   const el=$("#qlist");
   el.innerHTML=list.map(q=>{
     const idx=merged.indexOf(q)+1;
@@ -1442,6 +1550,16 @@ function printCSS(settings){
     .pg .exp{margin-top:16px;padding:14px;border-radius:12px;background:rgba(59,130,246,.08);border-left:3px solid #3b82f6;overflow-wrap:break-word;word-break:break-word;}
     .pg .exp h4{color:#93c5fd;font-size:.8em;margin-bottom:6px;font-weight:800;letter-spacing:.03em;}
     .pg .exp img{max-width:100%;border-radius:6px;margin:6px 0;display:block;}
+    .pg .pa-box{margin:0 0 14px;border:1px solid rgba(255,255,255,.15);background:#0f172a;color:#e2e8f0;break-inside:auto;page-break-inside:auto}
+    .pg .pa-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 12px;background:#16213a;border-bottom:1px solid rgba(255,255,255,.15)}
+    .pg .pa-title{font-weight:800;font-size:13px;color:#93c5fd}.pg .pa-sub{font-size:10px;color:#94a3b8;margin-top:2px}.pg .pa-hd-r{display:flex;gap:6px;flex-wrap:wrap}
+    .pg .pa-pill{padding:2px 6px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);font-size:10px;font-weight:700}
+    .pg .pa-bd{padding:10px}.pg .pa-grid{display:flex;flex-direction:column;gap:8px}
+    .pg .pa-sub-card{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03)}
+    .pg .pa-sub-hd{display:flex;justify-content:space-between;padding:5px 8px;background:rgba(255,255,255,.07);font-weight:700;font-size:11px;border-bottom:1px solid rgba(255,255,255,.12)}
+    .pg .pa-list{display:flex;flex-wrap:wrap;gap:5px;padding:7px 8px}
+    .pg .pa-row{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:3px 7px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);font-size:10px}
+    .pg .pa-cnt{padding:1px 5px;background:rgba(255,255,255,.12);font-weight:700;font-size:9.5px;white-space:nowrap}
     `;
   }
   const fs="13px";
@@ -1496,6 +1614,28 @@ function printCSS(settings){
   .pg.premium-off .header-top,.pg.premium-off .qs{color:#1e1a17;}
   .pg.premium-off .o li>b{background:#f4eddc;color:#1e1a17;}
   .pg.premium-off .pixel-art,.pg.premium-off .exh{border:1px solid #b9b09c;}
+  .pg .pa-box{margin:0 0 12px;border:2px solid #1e1a17;border-top:5px solid #e0b24a;background:#fffaf0;box-shadow:3px 3px 0 #dcc58f;color:#1e1a17;break-inside:auto;page-break-inside:auto;}
+  .pg .pa-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;background:#1e1a17;color:#fff;border-bottom:2px solid #e0b24a;break-after:avoid;}
+  .pg .pa-title{font:700 14px/1.15 "Pixelify Sans","Courier New",monospace;color:#e0b24a;letter-spacing:.05em;text-transform:uppercase;}
+  .pg .pa-sub{margin-top:2px;font:9.5px "Space Mono","Courier New",monospace;color:#cfc6b2;}
+  .pg .pa-hd-r{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+  .pg .pa-pill{padding:2px 6px;border:1px solid #e0b24a;background:#27201c;color:#fff;font:700 9.5px "Space Mono","Courier New",monospace;white-space:nowrap;}
+  .pg .pa-pill.bio{border-color:#3fbf6e;color:#9ef2be}.pg .pa-pill.phy{border-color:#68a4f1;color:#bfdbfe}.pg .pa-pill.chem{border-color:#f0b44c;color:#fde68a}
+  .pg .pa-bd{padding:8px 10px;}
+  .pg .pa-grid{display:flex;flex-direction:column;gap:7px;}
+  .pg .pa-sub-card{border:1.5px solid #1e1a17;background:#f4eddc;break-inside:avoid;page-break-inside:avoid;min-width:0;}
+  .pg .pa-sub-hd{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 8px;background:#27201c;color:#fff;border-bottom:1.5px solid #1e1a17;border-left:4px solid #e0b24a;font:700 12px "Pixelify Sans","Courier New",monospace;text-transform:uppercase;}
+  .pg .pa-sub-hd.bio{border-left-color:#3fbf6e;}.pg .pa-sub-hd.phy{border-left-color:#4f8cff;}.pg .pa-sub-hd.chem{border-left-color:#e0b24a;}
+  .pg .pa-sub-hd small{font:700 9px "Space Mono","Courier New",monospace;color:#e0b24a;}
+  .pg .pa-list{display:flex;flex-wrap:wrap;gap:4px;padding:6px 8px;}
+  .pg .pa-row{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:3px 6px;border:1px solid #1e1a17;border-left:3.5px solid #2768a5;background:#fffaf0;font:9.5px/1.25 "Space Mono","Courier New",monospace;}
+  .pg .pa-sub-card.bio .pa-row{border-left-color:#2e8b4a;}.pg .pa-sub-card.chem .pa-row{border-left-color:#b67b18;}.pg .pa-sub-card.phy .pa-row{border-left-color:#2768a5;}
+  .pg .pa-ch-name{overflow-wrap:anywhere;}
+  .pg .pa-cnt{padding:1px 4px;border:1px solid #1e1a17;background:#f4eddc;color:#1e1a17;font:700 9px "Space Mono","Courier New",monospace;white-space:nowrap;}
+  .pg.premium-off .pa-hd,.pg.premium-off .pa-sub-hd{background:#fffaf0;color:#1e1a17;}
+  .pg.premium-off .pa-title,.pg.premium-off .pa-sub-hd small{color:#1e1a17;}
+  .pg.premium-off .pa-sub{color:#6b6254;}
+  .pg.premium-off .pa-pill{background:#f4eddc;color:#1e1a17;border-color:#1e1a17;}
   `;
 }
 
@@ -1551,6 +1691,7 @@ function buildBodyWeb(merged,test,settings){
     </div>`;
   }).join("");
 
+  const paperAnalysisHtml=buildAbhyasPaperAnalysisHtml(merged,test,{interactive:false});
   return `<style>${printCSS(settings)}</style>
   <div class="pg web">
     <div class="header-box blk">
@@ -1558,6 +1699,7 @@ function buildBodyWeb(merged,test,settings){
       <div class="header-top">${esc(test.testName)}</div>
       <div class="header-sub">${merged.length} questions · ${test.maxMarks} marks · Generated ${new Date().toLocaleString()}</div>
     </div>
+    ${paperAnalysisHtml}
     ${qHTML}
     ${buildAnswerTail(merged,settings)}
   </div>`;
@@ -1618,6 +1760,7 @@ function buildBodyRetro(merged,test,settings){
       <span>END OF PAPER</span><small>${merged.length} questions</small>
     </div>`;
 
+  const paperAnalysisHtml=buildAbhyasPaperAnalysisHtml(merged,test,{interactive:false});
   return `<style>${printCSS(settings)}</style>
   <div class="pg${inline?" inline":""}${settings.premiumRetro?"":" premium-off"}">
     <div class="header-box blk">
@@ -1626,6 +1769,7 @@ function buildBodyRetro(merged,test,settings){
       <div class="header-top">${esc(test.testName)}</div>
       <div class="header-sub">${merged.length} questions · ${test.maxMarks} marks · ${fmtMin(test.durationMinutes)} · Generated ${new Date().toLocaleString()}</div>
     </div>
+    ${paperAnalysisHtml}
     ${qHTML}
     ${buildAnswerTail(merged,settings)}
     ${footerDecor}

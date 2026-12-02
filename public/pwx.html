@@ -1,0 +1,1422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PWX Books Studio — Practice Catalog &amp; Viewer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="/nta-direct-store.js"></script>
+<style>
+:root{
+  --ink:#1e1a17;--ink2:#27201c;--gold:#e0b24a;--cream:#f5ebd7;--card:#fffaf0;--tan:#f4eddc;--shade:#dcc58f;
+  --red:#b3261e;--green:#2e8b4a;--blue:#2768a5;--amber:#b67b18;--violet:#7650a4;--mut:#6b6254
+}
+*{box-sizing:border-box;border-radius:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;margin:0}
+body{
+  display:flex;flex-direction:column;background-color:var(--cream);
+  background-image:linear-gradient(rgba(30,26,23,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(30,26,23,.045) 1px,transparent 1px);
+  background-size:16px 16px;color:var(--ink);font:13px/1.45 "Space Mono","Courier New",monospace
+}
+body.pwx-maximized .hd{display:none}
+button,input,select{font:inherit}
+button{font-weight:700;color:var(--ink);background:var(--tan);border:2px solid var(--ink);padding:8px 11px;box-shadow:3px 3px 0 var(--ink);cursor:pointer;text-transform:uppercase;letter-spacing:.04em}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+button.gold{background:var(--gold);color:var(--ink)}
+button.dk{background:var(--ink2);color:var(--gold);border-color:var(--gold);box-shadow:3px 3px 0 #000}
+button.green{background:var(--green);color:#fff}
+button.violet{background:var(--violet);color:#fff}
+
+.hd{
+  position:sticky;top:0;z-index:20;display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+  padding:10px 14px;background:var(--ink);border-top:4px solid var(--gold);border-bottom:4px solid var(--gold);color:#fff
+}
+.logo{width:34px;height:34px;border:2px solid var(--gold);color:var(--gold);display:grid;place-items:center;font:700 20px "Pixelify Sans",monospace;flex:none}
+.title{flex:1;min-width:160px}.title b{display:block;font:700 18px/1.1 "Pixelify Sans",monospace;letter-spacing:.05em;text-transform:uppercase}
+.title small{display:block;margin-top:2px;color:var(--gold);font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+.hd-nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.hd-tab{padding:6px 10px;font-size:10px;background:var(--ink2);color:#f5ebd7;border:2px solid var(--gold);box-shadow:2px 2px 0 #000}
+.hd-tab.active{background:var(--gold);color:var(--ink)}
+.chip-stat{padding:4px 8px;border:2px solid var(--gold);background:#27201c;color:#e0b24a;font-size:10px;font-weight:700;white-space:nowrap}
+.max-btn{display:inline-flex;align-items:center;justify-content:center;padding:6px 8px;background:var(--ink2);color:var(--gold);border:2px solid var(--gold);box-shadow:2px 2px 0 #000}
+.max-btn.on{background:var(--gold);color:var(--ink)}
+.max-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4}
+
+.view{display:none;flex:1;min-height:0;flex-direction:column}.view.on{display:flex}
+.wrap{width:100%;max-width:1180px;margin:0 auto;padding:14px 14px 64px}
+.stats-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.stat-box{padding:11px 12px;background:var(--card);border:2px solid var(--ink);border-top:5px solid var(--gold);box-shadow:3px 3px 0 var(--shade)}
+.stat-box .k{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.stat-box .v{margin-top:3px;font:700 20px/1.1 "Pixelify Sans",monospace;color:var(--ink)}
+
+.filters-card{padding:12px;margin-bottom:14px;background:var(--card);border:2px solid var(--ink);border-top:5px solid var(--gold);box-shadow:4px 4px 0 var(--shade)}
+.filters-grid{display:grid;grid-template-columns:minmax(200px,2fr) repeat(4,minmax(125px,1fr)) auto;gap:8px;align-items:center}
+.filters-grid input,.filters-grid select{width:100%;min-width:0;padding:8px 10px;border:2px solid var(--ink);background:#fff;color:var(--ink);outline:0;font-size:12px;box-shadow:inset 2px 2px 0 var(--tan)}
+.filters-grid input:focus,.filters-grid select:focus{border-color:var(--blue)}
+.filters-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px dotted #b9b09c;font-size:11px;color:var(--mut)}
+
+.book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.book-card{display:flex;flex-direction:column;background:var(--card);border:2px solid var(--ink);border-top:5px solid var(--gold);box-shadow:4px 4px 0 var(--shade);overflow:hidden}
+.book-card-top{display:flex;gap:12px;padding:12px;flex:1}
+.book-cover{width:78px;height:106px;flex:none;border:2px solid var(--ink);background:var(--ink2);display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:2px 2px 0 var(--shade)}
+.book-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.book-cover-fallback{padding:6px;text-align:center;color:var(--gold);font:700 11px "Pixelify Sans",monospace;text-transform:uppercase}
+.book-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.book-badges{display:flex;flex-wrap:wrap;gap:4px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border:1.5px solid var(--ink);background:var(--tan);color:var(--ink);font-size:9.5px;font-weight:700;white-space:nowrap}
+.badge.bio{background:#d9f0de;color:#14532d;border-color:#2e8b4a}
+.badge.phy{background:#dbeafe;color:#1e3a8a;border-color:#2768a5}
+.badge.chem{background:#fef3c7;color:#78350f;border-color:#b67b18}
+.badge.math{background:#ede9fe;color:#4c1d95;border-color:#7650a4}
+.badge.gold{background:var(--gold);color:var(--ink)}
+.badge.dark{background:var(--ink2);color:var(--gold)}
+.badge.red{background:#fee2e2;color:#991b1b;border-color:#b3261e}
+.book-title{font-weight:700;font-size:13px;line-height:1.35;color:var(--ink);overflow-wrap:anywhere}
+.book-author{font-size:10.5px;color:var(--mut);overflow-wrap:anywhere}
+.book-metrics{margin-top:auto;padding-top:4px;font-size:10.5px;font-weight:700;color:var(--ink2)}
+.book-actions{display:flex;gap:8px;padding:9px 12px;background:var(--tan);border-top:2px solid var(--ink);align-items:center}
+.book-actions .open-book-btn{flex:1;padding:7px 10px;font-size:11px}
+.shelf-btn{padding:7px 10px;font-size:12px;background:#fffaf0;border:2px solid var(--ink)}
+.shelf-btn.on{background:#be185d;color:#fff}
+
+/* Book -> Chapters View */
+.book-hero{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:14px;margin-bottom:14px;background:var(--card);border:2px solid var(--ink);border-top:6px solid var(--gold);box-shadow:4px 4px 0 var(--shade)}
+.book-hero .book-cover{width:88px;height:120px}
+.book-hero-info{flex:1;min-width:220px}
+.book-hero-info h2{margin:4px 0 6px;font:700 20px/1.15 "Pixelify Sans",monospace;color:var(--ink)}
+.mix-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;margin-bottom:12px;background:var(--ink);color:#fff;border:2px solid var(--ink);border-left:6px solid var(--gold);box-shadow:4px 4px 0 var(--shade)}
+.mix-bar .mix-meta{font-size:11px;color:#f5ebd7}
+.mix-bar .mix-btns{display:flex;gap:8px;flex-wrap:wrap}
+.ch-search-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.ch-search-row input{flex:1;min-width:190px;padding:9px 11px;border:2px solid var(--ink);background:#fff;color:var(--ink);box-shadow:inset 2px 2px 0 var(--tan)}
+
+.chapter-list{display:flex;flex-direction:column;gap:10px}
+.chapter-card{background:var(--card);border:2px solid var(--ink);border-top:5px solid var(--gold);box-shadow:3px 3px 0 var(--shade)}
+.chapter-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;background:var(--tan);cursor:pointer;user-select:none}
+.chapter-hd:hover{background:#fcf1cf}
+.chapter-hd-l{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.ch-num{padding:4px 8px;background:var(--ink);color:var(--gold);font:700 13px "Pixelify Sans",monospace;flex:none}
+.ch-title{font-weight:700;font-size:13px;overflow-wrap:anywhere}
+.chapter-hd-r{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.ch-body{display:none;padding:10px 12px;border-top:2px solid var(--ink);background:#fffaf0}
+.chapter-card.open .ch-body{display:flex;flex-direction:column;gap:8px}
+.ex-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 10px;background:var(--tan);border:2px solid var(--ink);border-left:5px solid var(--blue)}
+.ex-row-l{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.ex-chk{width:17px;height:17px;accent-color:var(--green);cursor:pointer;flex:none}
+.ex-name{font-weight:700;font-size:12.5px;overflow-wrap:anywhere}
+.ex-sub{font-size:10.5px;color:var(--mut)}
+.ex-btns{display:flex;gap:6px;flex-wrap:wrap}
+.ex-btns button{padding:6px 9px;font-size:10.5px}
+
+/* Full Test / Question Viewing Screen (matching Abhyas Test View) */
+.toolbar{position:sticky;top:0;z-index:15;display:flex;gap:8px;padding:9px 14px;align-items:center;flex-wrap:wrap;background:var(--ink);border-bottom:4px solid var(--gold);color:#fff}
+.toolbar h2{margin:0;flex:1;min-width:200px;font:700 16px/1.2 "Pixelify Sans",monospace;color:#fff;overflow-wrap:anywhere}
+.toolbar-sub{flex:1 1 100%;font-size:10.5px;color:#cfc6b2}
+.sw{display:inline-flex;align-items:center;gap:7px;padding:7px 9px;border:2px solid var(--gold);background:var(--ink2);color:var(--gold);box-shadow:2px 2px 0 #000;font-size:10.5px;font-weight:700;text-transform:uppercase;cursor:pointer}
+.sw input{accent-color:var(--green);width:15px;height:15px;margin:0}
+
+.filters-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.chip{padding:6px 12px;border:2px solid var(--ink);background:var(--tan);color:var(--ink);font-size:11px;font-weight:700;box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+.chip.active{background:var(--gold);color:var(--ink)}
+
+/* Stacked Paper Analysis card just above Q01 */
+.pa-box{margin:0 0 16px;border:3px solid var(--ink);border-top:6px solid var(--gold);background:var(--card);box-shadow:5px 5px 0 var(--ink)}
+.pa-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 12px;background:var(--ink);color:#fff;border-bottom:2px solid var(--gold);cursor:pointer;list-style:none}
+.pa-hd::-webkit-details-marker{display:none}
+.pa-title{font:700 15px/1.15 "Pixelify Sans",monospace;color:var(--gold);text-transform:uppercase;letter-spacing:.05em}
+.pa-sub{font-size:10px;color:#cfc6b2;margin-top:2px}
+.pa-state{padding:3px 7px;background:var(--gold);color:var(--ink);font-size:10px;font-weight:700}
+.pa-box details .pa-state::before{content:"▸ SHOW"}
+.pa-box details[open] .pa-state::before{content:"▾ HIDE"}
+.pa-bd{padding:10px 12px;display:flex;flex-wrap:wrap;gap:6px}
+.pa-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:5px 8px;border:2px solid var(--ink);border-left:4px solid var(--blue);background:#fffaf0;color:var(--ink);font-size:11px;box-shadow:2px 2px 0 var(--shade);text-transform:none;letter-spacing:0}
+.pa-chip.active{background:var(--gold);font-weight:700}
+.pa-cnt{padding:2px 5px;border:1px solid var(--ink);background:var(--tan);font-size:10px;font-weight:700}
+.pa-chip.active .pa-cnt{background:var(--ink);color:var(--gold)}
+
+.qlist{display:flex;flex-direction:column;gap:14px}
+.qcard{background:var(--card);border:2px solid var(--ink);border-top:5px solid var(--gold);box-shadow:4px 4px 0 var(--shade);overflow:hidden}
+.qhead{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:9px 12px;background:var(--ink2);color:#fff;border-bottom:2px solid var(--ink)}
+.qnum{padding:4px 8px;background:var(--gold);color:var(--ink);font:700 14px "Pixelify Sans",monospace}
+.qhead .spacer{flex:1}
+.fav-q-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:4px 8px;border:1px solid #f472b688;background:#f472b622;color:#fda4af;font-size:11px;box-shadow:none;text-transform:none}
+.fav-q-btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2}
+.fav-q-btn.active{background:#be185d;color:#fff;border-color:#fff}
+.fav-q-btn.active svg{fill:currentColor}
+.qbody{padding:13px 14px}
+.q-directive{padding:8px 10px;margin-bottom:10px;background:#fcf1cf;border-left:4px solid #d9a93a;font-size:12px}
+.q-prompt-img{display:block;max-width:100%;height:auto;border:1.5px solid var(--ink);background:#fff;padding:4px;margin-bottom:10px}
+.q-prompt-txt{margin-bottom:10px;font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}
+.opts.rich-opts{grid-template-columns:1fr}
+.opt{display:flex;align-items:center;gap:8px;padding:9px 11px;border:2px solid var(--ink);background:var(--tan);color:var(--ink);text-align:left;box-shadow:2px 2px 0 var(--shade);text-transform:none;letter-spacing:0;cursor:default}
+.opt.answer-choice{cursor:pointer}
+.opt.answer-choice:hover{background:#fcf1cf}
+.opt .olab{display:grid;place-items:center;min-width:26px;height:26px;padding:0 6px;background:var(--ink);color:var(--gold);font:700 13px "Pixelify Sans",monospace;flex:none}
+.opt .otxt{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700}
+.opt.correct{background:#d9f0de;border-color:#2e8b4a}
+.opt.correct .olab{background:#2e8b4a;color:#fff}
+.opt.incorrect{background:#f8dfd8;border-color:#b3261e}
+.opt.incorrect .olab{background:#b3261e;color:#fff}
+.opt-mark{font-weight:800;font-size:14px;margin-left:auto}
+.exp{margin-top:12px;border:2px solid var(--ink);border-left:5px solid var(--gold);background:#fcf1cf}
+.exp-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:6px 10px;background:var(--ink);color:var(--gold);font:700 13px "Pixelify Sans",monospace}
+.exp-bd{padding:10px 12px}
+.exp-bd img{max-width:100%;height:auto;border:1.5px solid var(--ink);background:#fff;padding:4px;display:block;margin-bottom:8px}
+.vid-box{margin-top:8px;padding:8px 10px;background:#eef3fb;border:1.5px solid var(--blue);display:flex;flex-direction:column;gap:8px}
+.vid-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.vid-btn{padding:5px 10px;font-size:11px;background:var(--blue);color:#fff;border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.vid-link{font-size:11px;font-weight:700;color:var(--blue);text-decoration:underline}
+.vid-frame{width:100%;aspect-ratio:16/9;max-height:360px;border:2px solid var(--ink);background:#000}
+.q-meta{margin-top:10px;padding-top:7px;border-top:1px dotted #b9b09c;font-size:10.5px;color:var(--mut)}
+
+.empty,.loading-box{margin:16px 0;padding:28px 16px;text-align:center;color:var(--mut);border:2px dashed var(--ink);background:var(--card);font-size:13px}
+@media(max-width:860px){
+  .filters-grid{grid-template-columns:1fr 1fr}
+  .filters-grid input:first-child{grid-column:1/-1}
+}
+@media(max-width:560px){
+  .wrap{padding:10px 10px 56px}
+  .filters-grid{grid-template-columns:1fr}
+  .book-grid{grid-template-columns:1fr}
+  .opts{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<header class="hd">
+  <span class="logo">B</span>
+  <div class="title">
+    <b>PWX Books Studio</b>
+    <small>Practice Books · Modules · NCERT · Notes</small>
+  </div>
+  <div class="hd-nav">
+    <button type="button" class="hd-tab active" id="navPracticeBtn">🎯 Practice Books</button>
+    <button type="button" class="hd-tab" id="navAllBtn">📚 All Books</button>
+    <button type="button" class="hd-tab" id="navShelfBtn">♥ My Shelf (<span id="shelfCount">0</span>)</button>
+    <button type="button" class="hd-tab" id="refreshCatalogBtn" title="Refresh catalog from PWX">↻ Sync</button>
+  </div>
+  <span class="chip-stat" id="hdStatusChip">Loading…</span>
+  <button type="button" class="max-btn" id="pwxMaxBtn" title="Maximize screen" aria-label="Maximize screen">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>
+  </button>
+</header>
+
+<section class="view on" id="catalogView">
+  <div class="wrap">
+    <div class="stats-bar" id="catalogStats">
+      <div class="stat-box"><div class="k">Practice Books</div><div class="v" id="stPractice">—</div></div>
+      <div class="stat-box"><div class="k">Total Catalog</div><div class="v" id="stTotal">—</div></div>
+      <div class="stat-box"><div class="k">Total Practice Sets</div><div class="v" id="stSets">—</div></div>
+      <div class="stat-box"><div class="k">Practice Questions</div><div class="v" id="stQuestions">—</div></div>
+    </div>
+    <div class="filters-card">
+      <div class="filters-grid">
+        <input type="search" id="bookSearch" placeholder="Search books, authors, subjects, chapters…">
+        <select id="examFilter"><option value="">All Exams</option></select>
+        <select id="subjectFilter"><option value="">All Subjects</option></select>
+        <select id="classFilter"><option value="">All Classes</option></select>
+        <select id="tagFilter"><option value="">All Categories</option></select>
+        <button type="button" id="resetBookFilters">↺ Reset</button>
+      </div>
+      <div class="filters-meta">
+        <span id="catalogSummary">Loading PWX books catalog…</span>
+        <span id="catalogScopeNote">Showing books with interactive practice sets &amp; solutions</span>
+      </div>
+    </div>
+    <div class="book-grid" id="bookGrid"><div class="loading-box">Fetching PWX Books practice catalog…</div></div>
+  </div>
+</section>
+
+<section class="view" id="bookView">
+  <div class="wrap">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+      <button type="button" id="backToCatalogBtn">← All Books</button>
+      <span id="bookBreadcrumb" style="font-size:11px;color:var(--mut)"></span>
+    </div>
+    <div id="bookHeroMount"></div>
+    <div class="mix-bar" id="mixBar" style="display:none">
+      <div class="mix-meta" id="mixMeta">Select chapters/exercises below to combine into a CBT or PDF</div>
+      <div class="mix-btns">
+        <button type="button" class="hd-tab" id="mixSelectAllBtn">✓ Select All</button>
+        <button type="button" class="hd-tab" id="mixClearBtn">✕ Clear</button>
+        <button type="button" class="gold" id="mixLaunchCbtBtn" disabled>▣ Mix CBT</button>
+        <button type="button" class="green" id="mixExportPdfBtn" disabled>🖨 Mix PDF</button>
+      </div>
+    </div>
+    <div class="ch-search-row">
+      <input type="search" id="chapterSearch" placeholder="Filter chapters or exercise sets (e.g. PYQs, Prarambh, Exemplar)…">
+      <button type="button" id="expandAllChBtn">▾ Expand All</button>
+      <button type="button" id="collapseAllChBtn">▸ Collapse All</button>
+    </div>
+    <div class="chapter-list" id="chapterList"></div>
+  </div>
+</section>
+
+<section class="view" id="exerciseView">
+  <div class="toolbar">
+    <button type="button" class="dk" id="backToBookBtn">← Chapters</button>
+    <h2 id="exTitle">Exercise View</h2>
+    <button type="button" class="violet" id="exShuffleBtn">🎲 Shuffle</button>
+    <button type="button" class="dk" id="exCbtBtn">▣ Start CBT</button>
+    <button type="button" class="gold" id="exPdfBtn">🖨 Print / PDF</button>
+    <label class="sw" title="Hide answers until you pick an option">
+      <span>AnsAtLast</span>
+      <input type="checkbox" id="exAnsAtLast">
+      <b id="exAnsAtLastState">OFF</b>
+    </label>
+    <button type="button" class="max-btn" id="exMaxBtn" title="Maximize screen" aria-label="Maximize screen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>
+    </button>
+    <div class="toolbar-sub" id="exSubtitle">Loading exercise…</div>
+  </div>
+  <div class="wrap">
+    <div class="filters-chips" id="exFilters"></div>
+    <div id="pwxAnalysisMount"></div>
+    <div class="qlist" id="pwxQlist"></div>
+  </div>
+</section>
+
+<script>
+(() => {
+  'use strict';
+
+  const store = window.NtaDirectStore;
+  const SHELF_KEY = 'pwxBooksShelfV1';
+  const SOLVE_PROGRESS_KEY = 'pwxExerciseProgressV1';
+  const CATALOG_IDB_NAME = 'pwxStudioCacheV1';
+  const CATALOG_IDB_TTL = 6 * 60 * 60 * 1000;
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+  const EXPAND_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>';
+  const RESTORE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/></svg>';
+
+  const state = {
+    books: [],
+    catalogMode: 'practice', // 'practice' | 'all' | 'shelf'
+    bookFilters: { search: '', exam: '', subject: '', cls: '', tag: '' },
+    shelf: loadJsonSet(SHELF_KEY),
+    solveProgress: loadJsonObj(SOLVE_PROGRESS_KEY),
+    activeBook: null,
+    chapters: [],
+    chapterFilterText: '',
+    openChapterIds: new Set(),
+    selectedExIds: new Set(),
+    activeExercise: null, // { book, chapter, exMeta, rawQuestions, questions, filterType, filterVal, ansAtLast, answersByIdx, shuffled }
+    restoringRoute: false,
+    maximized: false
+  };
+
+  function loadJsonSet(key) {
+    try {
+      const arr = JSON.parse(localStorage.getItem(key) || '[]');
+      return new Set(Array.isArray(arr) ? arr.map(String) : []);
+    } catch { return new Set(); }
+  }
+  function saveJsonSet(key, set) {
+    try { localStorage.setItem(key, JSON.stringify([...set])); } catch {}
+  }
+  function loadJsonObj(key) {
+    try {
+      const obj = JSON.parse(localStorage.getItem(key) || '{}');
+      return obj && typeof obj === 'object' ? obj : {};
+    } catch { return {}; }
+  }
+  function saveJsonObj(key, obj) {
+    try { localStorage.setItem(key, JSON.stringify(obj)); } catch {}
+  }
+
+  function proxyImg(rawUrl) {
+    const s = String(rawUrl || '').trim();
+    if (!s) return '';
+    if (/^data:/i.test(s) || s.startsWith('/api/')) return s;
+    return `/api/pwx?action=image&url=${encodeURIComponent(s)}`;
+  }
+
+  function resolveMediaUrl(imgObj) {
+    if (!imgObj) return '';
+    if (typeof imgObj === 'string') return imgObj;
+    if (imgObj.fullUrl) return imgObj.fullUrl;
+    if (imgObj.baseUrl && imgObj.key) return `${imgObj.baseUrl}${imgObj.key}`;
+    if (imgObj.en) return resolveMediaUrl(imgObj.en);
+    return '';
+  }
+
+  function subjectCls(subj) {
+    const l = String(subj || '').toLowerCase();
+    if (l.includes('bio') || l.includes('bot') || l.includes('zoo')) return 'bio';
+    if (l.includes('phy')) return 'phy';
+    if (l.includes('chem')) return 'chem';
+    if (l.includes('math')) return 'math';
+    return 'gold';
+  }
+
+  function difficultyText(lvl) {
+    const n = Number(lvl);
+    if (n === 1) return 'Easy';
+    if (n === 2) return 'Medium';
+    if (n === 3) return 'Hard';
+    return '';
+  }
+
+  function parseYoutubeId(url) {
+    const s = String(url || '').trim();
+    if (!s) return '';
+    const m = s.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,15})/);
+    return m ? m[1] : '';
+  }
+
+  function extractChapterExercises(ch) {
+    const seen = new Map();
+    const add = (tid, title, count, kind) => {
+      if (!tid) return;
+      const id = String(tid).trim();
+      if (!id) return;
+      if (!seen.has(id)) {
+        seen.set(id, {
+          testId: id,
+          title: String(title || kind || 'Practice Set').trim(),
+          count: Number(count) || 0,
+          kind: String(kind || 'Practice Set').trim()
+        });
+      } else if (!seen.get(id).count && count) {
+        seen.get(id).count = Number(count) || 0;
+      }
+    };
+    (Array.isArray(ch?.customPracticeSet) ? ch.customPracticeSet : []).forEach(x =>
+      add(x?.testId || x?._id, x?.name || x?.title || x?.type, x?.numberOfQuestions, 'Practice Set')
+    );
+    (Array.isArray(ch?.combinedTestsWithType) ? ch.combinedTestsWithType : []).forEach(x =>
+      add(x?.testId || x?._id, x?.type || x?.name || x?.title, x?.numberOfQuestions, x?.type)
+    );
+    (Array.isArray(ch?.nonPyqQuestionsWithType) ? ch.nonPyqQuestionsWithType : []).forEach(x =>
+      add(x?.testId || x?._id, x?.type || x?.name, x?.numberOfQuestions, x?.type)
+    );
+    [
+      ['pyq', 'PYQs'],
+      ['exempler', 'NCERT Exemplar'],
+      ['ncertLineByLineMcq', 'NCERT Line by Line MCQ'],
+      ['ncertSolutions', 'NCERT Solutions']
+    ].forEach(([key, label]) => {
+      const arr = Array.isArray(ch?.[key]) ? ch[key] : [];
+      arr.forEach(x =>
+        typeof x === 'string'
+          ? add(x, label, 0, label)
+          : add(x?.testId || x?._id || x?.id, x?.name || x?.title || x?.type || label, x?.numberOfQuestions, label)
+      );
+    });
+    (Array.isArray(ch?.testList) ? ch.testList : []).forEach((x, idx) =>
+      typeof x === 'string'
+        ? add(x, `Practice Test ${idx + 1}`, 0, 'Test')
+        : add(x?.testId || x?._id || x?.id, x?.name || x?.title || `Practice Test ${idx + 1}`, x?.numberOfQuestions, 'Test')
+    );
+    return [...seen.values()];
+  }
+
+  function showView(id) {
+    ['catalogView', 'bookView', 'exerciseView'].forEach(v => $(v).classList.toggle('on', v === id));
+  }
+
+  function syncRoute(path, replace = false) {
+    if (state.restoringRoute) return;
+    if (window.parent && window.parent !== window) {
+      try { window.parent.postMessage({ type: 'ROUTE_SYNC', module: 'pwx', path, replace }, location.origin); } catch {}
+    } else {
+      try {
+        if (replace) history.replaceState(null, '', path);
+        else history.pushState(null, '', path);
+      } catch {}
+    }
+  }
+
+  // ---------- IndexedDB catalog cache ----------
+  function openIdb() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error('No IDB'));
+      const req = indexedDB.open(CATALOG_IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv', { keyPath: 'k' });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function idbGet(k) {
+    try {
+      const db = await openIdb();
+      return await new Promise((resolve, reject) => {
+        const req = db.transaction('kv', 'readonly').objectStore('kv').get(k);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    } catch { return null; }
+  }
+  async function idbSet(k, v) {
+    try {
+      const db = await openIdb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction('kv', 'readwrite');
+        tx.objectStore('kv').put({ k, v, ts: Date.now() });
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch {}
+  }
+
+  // ---------- Fullscreen / Maximize ----------
+  function syncMaxUi(next) {
+    state.maximized = Boolean(next);
+    document.body.classList.toggle('pwx-maximized', state.maximized);
+    [$('pwxMaxBtn'), $('exMaxBtn')].forEach(btn => {
+      if (!btn) return;
+      btn.classList.toggle('on', state.maximized);
+      btn.title = state.maximized ? 'Restore screen' : 'Maximize screen';
+      btn.setAttribute('aria-label', btn.title);
+      btn.setAttribute('aria-pressed', String(state.maximized));
+      btn.innerHTML = state.maximized ? RESTORE_SVG : EXPAND_SVG;
+    });
+  }
+  async function setMaximized(next) {
+    syncMaxUi(next);
+    if (window.parent && window.parent !== window) {
+      try { window.parent.postMessage({ type: 'PWX_SET_MAXIMIZED', maximized: state.maximized }, location.origin); } catch {}
+    } else {
+      try {
+        if (state.maximized && !document.fullscreenElement) await document.documentElement.requestFullscreen?.();
+        else if (!state.maximized && document.fullscreenElement) await document.exitFullscreen?.();
+      } catch {}
+    }
+  }
+  $('pwxMaxBtn').onclick = () => setMaximized(!state.maximized);
+  $('exMaxBtn').onclick = () => setMaximized(!state.maximized);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && state.maximized && !document.fullscreenElement) setMaximized(false);
+  });
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && window.parent === window && state.maximized) syncMaxUi(false);
+  });
+
+  // ---------- Book Catalog ----------
+  async function apiJson(path) {
+    const r = await fetch(path);
+    const data = await r.json().catch(() => null);
+    if (!r.ok) throw new Error(data?.error || `HTTP ${r.status}`);
+    return data;
+  }
+
+  function normalizeBook(b) {
+    return {
+      _id: String(b._id || ''),
+      title: String(b.title || 'Untitled Book'),
+      author: String(b.author || ''),
+      edition: String(b.edition || ''),
+      displayClass: String(b.displayClass || ''),
+      classes: Array.isArray(b.classes) ? b.classes.map(String) : [],
+      exams: Array.isArray(b.exams) ? b.exams.map(String) : [],
+      tags: Array.isArray(b.tags) ? b.tags.map(String) : [],
+      bookType: String(b.bookType || ''),
+      subject: String(b.subject?.displayName || b.subject || ''),
+      coverUrl: b.coverUrl || b.coverImage?.fullUrl || (b.coverImage?.baseUrl && b.coverImage?.key ? `${b.coverImage.baseUrl}${b.coverImage.key}` : ''),
+      totalChapters: Number(b.totalChapters ?? b.noOfChapters) || 0,
+      practiceChapters: Number(b.practiceChapters) || 0,
+      practiceSetCount: Number(b.practiceSetCount) || 0,
+      practiceQuestionsCount: Number(b.practiceQuestionsCount ?? b.totalNoOfQuestions) || 0,
+      hasPracticeSets: Boolean(b.hasPracticeSets ?? ((Number(b.practiceSetCount) || Number(b.totalNoOfQuestions) || 0) > 0))
+    };
+  }
+
+  function populateFilterSelects() {
+    const exams = new Set(), subjects = new Set(), classes = new Set(), tags = new Set();
+    state.books.forEach(b => {
+      b.exams.forEach(x => x && exams.add(x));
+      if (b.subject) subjects.add(b.subject);
+      if (b.displayClass) classes.add(b.displayClass);
+      b.tags.forEach(t => t && tags.add(t));
+    });
+    const fill = (selId, defaultLbl, values, cur) => {
+      const sel = $(selId);
+      const sorted = [...values].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+      sel.innerHTML = `<option value="">${defaultLbl}</option>` + sorted.map(v => `<option value="${esc(v)}">${esc(v.replace(/_/g, ' '))}</option>`).join('');
+      if (sorted.includes(cur)) sel.value = cur;
+    };
+    fill('examFilter', 'All Exams', exams, state.bookFilters.exam);
+    fill('subjectFilter', 'All Subjects', subjects, state.bookFilters.subject);
+    fill('classFilter', 'All Classes', classes, state.bookFilters.cls);
+    fill('tagFilter', 'All Categories', tags, state.bookFilters.tag);
+  }
+
+  function updateShelfBadge() {
+    $('shelfCount').textContent = String(state.shelf.size);
+  }
+
+  function renderCatalog() {
+    updateShelfBadge();
+    const { search, exam, subject, cls, tag } = state.bookFilters;
+    const q = search.trim().toLowerCase();
+    const practiceBooks = state.books.filter(b => b.hasPracticeSets);
+
+    $('stPractice').textContent = String(practiceBooks.length);
+    $('stTotal').textContent = String(state.books.length);
+    $('stSets').textContent = practiceBooks.reduce((s, b) => s + b.practiceSetCount, 0).toLocaleString();
+    $('stQuestions').textContent = practiceBooks.reduce((s, b) => s + b.practiceQuestionsCount, 0).toLocaleString();
+
+    const filtered = state.books.filter(b => {
+      if (state.catalogMode === 'practice' && !b.hasPracticeSets) return false;
+      if (state.catalogMode === 'shelf' && !state.shelf.has(b._id)) return false;
+      if (exam && !b.exams.includes(exam)) return false;
+      if (subject && b.subject !== subject) return false;
+      if (cls && b.displayClass !== cls) return false;
+      if (tag && !b.tags.includes(tag)) return false;
+      if (q) {
+        const hay = `${b.title} ${b.author} ${b.subject} ${b.displayClass} ${b.tags.join(' ')} ${b.exams.join(' ')}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    $('navPracticeBtn').classList.toggle('active', state.catalogMode === 'practice');
+    $('navAllBtn').classList.toggle('active', state.catalogMode === 'all');
+    $('navShelfBtn').classList.toggle('active', state.catalogMode === 'shelf');
+
+    $('catalogSummary').textContent = `Showing ${filtered.length} of ${state.catalogMode === 'practice' ? practiceBooks.length : state.books.length} books`;
+    $('catalogScopeNote').textContent =
+      state.catalogMode === 'practice'
+        ? 'Showing only books with Practice Sets & Exercises'
+        : state.catalogMode === 'shelf'
+          ? 'Your saved shelf books'
+          : 'Showing full catalog (practice + digital reference books)';
+
+    const grid = $('bookGrid');
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="empty">${state.catalogMode === 'shelf' ? 'No books saved to My Shelf yet. Tap ♥ on any book card!' : 'No books match these filters.'}</div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(b => {
+      const sCls = subjectCls(b.subject);
+      const saved = state.shelf.has(b._id);
+      const cover = b.coverUrl
+        ? `<img src="${esc(proxyImg(b.coverUrl))}" alt="" loading="lazy" onerror="this.remove()">`
+        : '';
+      const chBadge = b.practiceChapters > 0
+        ? `${b.practiceChapters}/${b.totalChapters} Ch · ${b.practiceSetCount} Sets · ${b.practiceQuestionsCount.toLocaleString()} Qs`
+        : b.hasPracticeSets
+          ? `${b.totalChapters} Chapters · Practice Sets Ready`
+          : `${b.totalChapters} Chapters (Reference Book)`;
+      return `<article class="book-card" data-book-id="${esc(b._id)}">
+        <div class="book-card-top">
+          <div class="book-cover">${cover}<div class="book-cover-fallback">${esc(b.subject || 'BOOK')}</div></div>
+          <div class="book-info">
+            <div class="book-badges">
+              ${b.subject ? `<span class="badge ${sCls}">${esc(b.subject)}</span>` : ''}
+              ${b.displayClass ? `<span class="badge">${esc(b.displayClass)}</span>` : ''}
+              ${b.tags.slice(0, 2).map(t => `<span class="badge dark">${esc(t)}</span>`).join('')}
+            </div>
+            <div class="book-title">${esc(b.title)}</div>
+            ${b.author ? `<div class="book-author">By ${esc(b.author)}${b.edition ? ` · ${esc(b.edition)}` : ''}</div>` : ''}
+            <div class="book-metrics">${esc(chBadge)}</div>
+          </div>
+        </div>
+        <div class="book-actions">
+          <button type="button" class="gold open-book-btn" data-open-book="${esc(b._id)}">📖 Open Chapters (${b.totalChapters}) →</button>
+          <button type="button" class="shelf-btn${saved ? ' on' : ''}" data-shelf-book="${esc(b._id)}" title="${saved ? 'Remove from My Shelf' : 'Save to My Shelf'}">${saved ? '♥' : '♡'}</button>
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  async function loadCatalog(force = false) {
+    $('hdStatusChip').textContent = 'Syncing…';
+    if (!force) {
+      const cached = await idbGet('pwx_enriched_catalog_v1');
+      if (cached && Array.isArray(cached.v) && Date.now() - cached.ts < CATALOG_IDB_TTL) {
+        state.books = cached.v.map(normalizeBook);
+        $('hdStatusChip').textContent = `${state.books.filter(b => b.hasPracticeSets).length} PRACTICE BOOKS`;
+        populateFilterSelects();
+        renderCatalog();
+        return;
+      }
+    }
+    try {
+      const raw = await apiJson(`/api/pwx?action=catalog${force ? '&force=1' : ''}`);
+      state.books = (Array.isArray(raw) ? raw : []).map(normalizeBook);
+      await idbSet('pwx_enriched_catalog_v1', state.books);
+      $('hdStatusChip').textContent = `${state.books.filter(b => b.hasPracticeSets).length} PRACTICE BOOKS`;
+      populateFilterSelects();
+      renderCatalog();
+    } catch (err) {
+      // Fallback to raw /data/books.json if full scan failed
+      try {
+        const rawBooks = await apiJson('/api/pwx?action=books');
+        state.books = (Array.isArray(rawBooks) ? rawBooks : []).map(normalizeBook);
+        $('hdStatusChip').textContent = `${state.books.length} BOOKS`;
+        populateFilterSelects();
+        renderCatalog();
+      } catch (e2) {
+        $('hdStatusChip').textContent = 'Offline / Error';
+        $('bookGrid').innerHTML = `<div class="empty">Could not load PWX catalog: ${esc(e2.message)}</div>`;
+      }
+    }
+  }
+
+  // ---------- Book -> Chapters Screen ----------
+  async function openBook(bookId, { pushRoute = true } = {}) {
+    if (!state.books.length) await loadCatalog(false);
+    const book = state.books.find(b => b._id === bookId) || { _id: bookId, title: 'PWX Book', subject: '', displayClass: '', tags: [], exams: [], totalChapters: 0 };
+    state.activeBook = book;
+    state.chapters = [];
+    state.chapterFilterText = '';
+    state.selectedExIds = new Set();
+    state.openChapterIds = new Set();
+    $('chapterSearch').value = '';
+    showView('bookView');
+    if (pushRoute) syncRoute(`/pwx/book/${encodeURIComponent(bookId)}`);
+    $('bookBreadcrumb').textContent = `Catalog › ${book.title}`;
+    $('mixBar').style.display = 'none';
+    $('bookHeroMount').innerHTML = `<div class="book-hero"><div class="loading-box" style="width:100%;margin:0">Loading chapters for ${esc(book.title)}…</div></div>`;
+    $('chapterList').innerHTML = '';
+
+    try {
+      const chCached = await idbGet(`pwx_ch_${bookId}`);
+      let rawChapters = chCached && (Date.now() - chCached.ts < CATALOG_IDB_TTL) ? chCached.v : null;
+      if (!rawChapters) {
+        rawChapters = await apiJson(`/api/pwx?action=chapters&bookId=${encodeURIComponent(bookId)}`);
+        if (Array.isArray(rawChapters)) await idbSet(`pwx_ch_${bookId}`, rawChapters);
+      }
+      const chapters = (Array.isArray(rawChapters) ? rawChapters : []).map((ch, idx) => {
+        const exercises = extractChapterExercises(ch);
+        const totalQs = exercises.reduce((s, e) => s + (e.count || 0), 0);
+        return {
+          _id: String(ch._id || idx),
+          number: ch.displayChapterNumber ?? ch.displayOrder ?? (idx + 1),
+          title: String(ch.title || `Chapter ${idx + 1}`),
+          exercises,
+          totalQs
+        };
+      });
+      state.chapters = chapters;
+      // Default expand first chapter with exercises so user sees practice sets right away
+      const firstExCh = chapters.find(c => c.exercises.length > 0) || chapters[0];
+      if (firstExCh) state.openChapterIds.add(firstExCh._id);
+
+      // Update book stats if previously unknown
+      const sumEx = chapters.reduce((s, c) => s + c.exercises.length, 0);
+      const sumQs = chapters.reduce((s, c) => s + c.totalQs, 0);
+      if (sumEx > 0) {
+        book.practiceSetCount = sumEx;
+        book.practiceQuestionsCount = sumQs;
+        book.hasPracticeSets = true;
+      }
+
+      renderBookView();
+    } catch (err) {
+      $('bookHeroMount').innerHTML = '';
+      $('chapterList').innerHTML = `<div class="empty">Failed to load chapters: ${esc(err.message)}</div>`;
+    }
+  }
+
+  function updateMixBar() {
+    const allEx = state.chapters.flatMap(c => c.exercises);
+    const selected = allEx.filter(e => state.selectedExIds.has(e.testId));
+    const totalQ = selected.reduce((s, e) => s + (e.count || 0), 0);
+    $('mixBar').style.display = allEx.length ? 'flex' : 'none';
+    $('mixMeta').textContent = selected.length
+      ? `Selected ${selected.length} exercise set(s) (${totalQ ? totalQ + ' Qs' : 'ready'})`
+      : 'Tick exercises across chapters to combine into a custom CBT or PDF';
+    $('mixLaunchCbtBtn').disabled = selected.length === 0;
+    $('mixExportPdfBtn').disabled = selected.length === 0;
+  }
+
+  function renderBookView() {
+    const b = state.activeBook;
+    const saved = state.shelf.has(b._id);
+    const totalSets = state.chapters.reduce((s, c) => s + c.exercises.length, 0);
+    const totalQs = state.chapters.reduce((s, c) => s + c.totalQs, 0);
+    const cover = b.coverUrl ? `<img src="${esc(proxyImg(b.coverUrl))}" alt="" onerror="this.remove()">` : '';
+    $('bookHeroMount').innerHTML = `<div class="book-hero">
+      <div class="book-cover">${cover}<div class="book-cover-fallback">${esc(b.subject || 'BOOK')}</div></div>
+      <div class="book-hero-info">
+        <div class="book-badges">
+          ${b.subject ? `<span class="badge ${subjectCls(b.subject)}">${esc(b.subject)}</span>` : ''}
+          ${b.displayClass ? `<span class="badge">${esc(b.displayClass)}</span>` : ''}
+          ${b.exams.map(e => `<span class="badge">${esc(e.replace(/_/g, ' '))}</span>`).join('')}
+          ${b.tags.map(t => `<span class="badge dark">${esc(t)}</span>`).join('')}
+        </div>
+        <h2>${esc(b.title)}</h2>
+        <div style="font-size:11px;color:var(--mut)">${b.author ? `By ${esc(b.author)} · ` : ''}${state.chapters.length} Chapters · ${totalSets} Practice Sets · ${totalQs.toLocaleString()} Questions</div>
+      </div>
+      <button type="button" class="shelf-btn${saved ? ' on' : ''}" data-shelf-book="${esc(b._id)}">${saved ? '♥ On Shelf' : '♡ Save Book'}</button>
+    </div>`;
+
+    const q = state.chapterFilterText.trim().toLowerCase();
+    const visibleChapters = state.chapters.filter(ch => {
+      if (!q) return true;
+      if (ch.title.toLowerCase().includes(q)) return true;
+      return ch.exercises.some(e => e.title.toLowerCase().includes(q) || e.kind.toLowerCase().includes(q));
+    });
+
+    const listEl = $('chapterList');
+    if (!visibleChapters.length) {
+      listEl.innerHTML = `<div class="empty">No chapters match "${esc(state.chapterFilterText)}".</div>`;
+      updateMixBar();
+      return;
+    }
+
+    listEl.innerHTML = visibleChapters.map(ch => {
+      const isOpen = state.openChapterIds.has(ch._id) || Boolean(q);
+      const exHtml = ch.exercises.length
+        ? ch.exercises.map(ex => {
+          const checked = state.selectedExIds.has(ex.testId);
+          const prog = state.solveProgress[ex.testId];
+          const progTxt = prog ? `✓ ${prog.correct || 0}/${prog.total || ex.count} solved` : '';
+          return `<div class="ex-row">
+            <div class="ex-row-l">
+              <input type="checkbox" class="ex-chk" data-mix-ex="${esc(ex.testId)}"${checked ? ' checked' : ''} aria-label="Select ${esc(ex.title)}">
+              <div>
+                <div class="ex-name">${esc(ex.title)}</div>
+                <div class="ex-sub">${ex.count ? `${ex.count} Questions` : 'Practice Set'}${progTxt ? ` · ${esc(progTxt)}` : ''}</div>
+              </div>
+            </div>
+            <div class="ex-btns">
+              <button type="button" class="gold" data-open-ex="${esc(ex.testId)}" data-ch-id="${esc(ch._id)}">📖 View Questions</button>
+              <button type="button" class="dk" data-cbt-ex="${esc(ex.testId)}" data-ch-id="${esc(ch._id)}">▣ CBT</button>
+              <button type="button" data-pdf-ex="${esc(ex.testId)}" data-ch-id="${esc(ch._id)}">🖨 PDF</button>
+            </div>
+          </div>`;
+        }).join('')
+        : `<div class="ex-sub" style="padding:6px">No practice exercise set attached to this chapter.</div>`;
+
+      return `<article class="chapter-card${isOpen ? ' open' : ''}" data-chapter-id="${esc(ch._id)}">
+        <div class="chapter-hd" data-toggle-ch="${esc(ch._id)}">
+          <div class="chapter-hd-l">
+            <span class="ch-num">CH ${String(ch.number).padStart(2, '0')}</span>
+            <span class="ch-title">${esc(ch.title)}</span>
+          </div>
+          <div class="chapter-hd-r">
+            <span class="badge gold">${ch.exercises.length} Set${ch.exercises.length === 1 ? '' : 's'}</span>
+            ${ch.totalQs ? `<span class="badge">${ch.totalQs} Qs</span>` : ''}
+            <span style="font-size:12px;font-weight:700">${isOpen ? '▾' : '▸'}</span>
+          </div>
+        </div>
+        <div class="ch-body">${exHtml}</div>
+      </article>`;
+    }).join('');
+    updateMixBar();
+  }
+
+  // ---------- Exercise & Unified Question Conversion ----------
+  function normalizeExerciseQuestions(exData, book, chapter, exMeta) {
+    const compList = Array.isArray(exData?.comprehensionData) ? exData.comprehensionData : [];
+    const compMap = new Map(compList.map(c => [String(c._id || ''), c]));
+    const sections = Array.isArray(exData?.sections) ? exData.sections : [];
+    const out = [];
+    let seqCounter = 0;
+
+    for (const sec of sections) {
+      const qs = Array.isArray(sec?.questions) ? sec.questions : [];
+      for (const q of qs) {
+        seqCounter++;
+        const qId = String(q._id || `${exMeta.testId}_${seqCounter}`);
+        const promptImgRaw = resolveMediaUrl(q.imageIds?.en || q.imageIds);
+        const promptImg = proxyImg(promptImgRaw);
+        const promptText = String(q.texts?.en || q.text || '').trim();
+        const comp = q.comprehensionId ? compMap.get(String(q.comprehensionId)) : null;
+        const compImg = comp ? proxyImg(resolveMediaUrl(comp.imageIds?.en || comp.imageIds)) : '';
+        const compText = comp ? String(comp.texts?.en || comp.text || '').trim() : '';
+        const directiveHtml = [compText, compImg ? `<img src="${esc(compImg)}" alt="Passage">` : ''].filter(Boolean).join('');
+
+        const bodyHtmlParts = [];
+        if (directiveHtml) bodyHtmlParts.push(`<div class="q-directive">${directiveHtml}</div>`);
+        if (promptText) bodyHtmlParts.push(`<div class="q-prompt-txt">${promptText}</div>`);
+        if (promptImg) bodyHtmlParts.push(`<img class="q-prompt-img" src="${esc(promptImg)}" alt="Question ${seqCounter}">`);
+        const bodyHtml = bodyHtmlParts.join('');
+
+        const solList = Array.isArray(q.solutions) ? q.solutions.map(String) : [];
+        const rawSolDesc = Array.isArray(q.solutionDescription) ? q.solutionDescription[0] : q.solutionDescription;
+        const solImgRaw = resolveMediaUrl(rawSolDesc?.imageIds?.en || rawSolDesc?.imageIds);
+        const solImg = proxyImg(solImgRaw);
+        const solText = String(rawSolDesc?.texts?.en || '').trim();
+        const videoUrl = String(rawSolDesc?.videos?.en?.videoUrl || rawSolDesc?.videoDetails?.embedCode || '').trim();
+        const videoDuration = String(rawSolDesc?.videoDetails?.duration || '').trim();
+        const ytId = parseYoutubeId(videoUrl);
+
+        const expParts = [];
+        if (solText) expParts.push(`<div style="margin-bottom:8px">${solText}</div>`);
+        if (solImg) expParts.push(`<img src="${esc(solImg)}" alt="Solution">`);
+        if (!solText && !solImg && solList.length && (!Array.isArray(q.options) || !q.options.length)) {
+          expParts.push(`<div><b>Answer:</b> ${esc(solList.join(', '))}</div>`);
+        }
+        const explanationHtml = expParts.join('');
+
+        const rawOpts = Array.isArray(q.options) ? q.options : [];
+        const hasRichOpts = rawOpts.some(o => {
+          const t = String(o?.texts?.en || '').trim();
+          const hasImg = Boolean(resolveMediaUrl(o?.imageIds?.en || o?.imageIds));
+          return hasImg || t.length > 3;
+        });
+
+        const answers = rawOpts.map((opt, idx) => {
+          const optId = String(opt?._id || idx);
+          const lbl = String(opt?.texts?.en || String.fromCharCode(65 + idx)).trim();
+          const optImg = proxyImg(resolveMediaUrl(opt?.imageIds?.en || opt?.imageIds));
+          const optBody = optImg ? `${lbl.length > 3 ? `<div>${lbl}</div>` : ''}<img src="${esc(optImg)}" alt="Option">` : lbl;
+          const isCorrect = solList.includes(optId);
+          return {
+            code: optId,
+            label: lbl.length <= 3 ? lbl : String.fromCharCode(65 + idx),
+            body: optBody,
+            correct: isCorrect,
+            explanation: isCorrect ? (explanationHtml + (videoUrl ? `<div class="pwx-pdf-video" style="margin-top:6px;font-size:11px">▶ Video Solution: <a href="${esc(videoUrl)}" target="_blank" rel="noopener">${esc(videoUrl)}</a></div>` : '')) : ''
+          };
+        });
+
+        // Fallback single explanation holder if subjective/numeric with 0 options
+        if (!answers.length) {
+          answers.push({
+            code: `${qId}-ans`,
+            label: solList[0] || 'SOL',
+            body: solList.length ? esc(solList.join(', ')) : 'Subjective / Numerical Question',
+            correct: true,
+            explanation: explanationHtml + (videoUrl ? `<div style="margin-top:6px;font-size:11px">▶ Video Solution: ${esc(videoUrl)}</div>` : '')
+          });
+        }
+
+        out.push({
+          _id: qId,
+          question_code: qId,
+          seq: Number(q.questionNumber) || seqCounter,
+          subject: book?.subject || sec?.name || 'PWX Books',
+          section: book?.subject || sec?.name || 'General',
+          chapter: chapter?.title || exMeta?.title || 'Practice Set',
+          category: exMeta?.title || exMeta?.kind || 'Practice Set',
+          topic: String(q.topicId?.name || '').trim() || 'General',
+          examTag: String(q.exam || (Array.isArray(q.pyqYears) && q.pyqYears[0]) || '').trim(),
+          difficulty: difficultyText(q.difficultyLevel),
+          pmarks: Number(q.positiveMarks) || 4,
+          nmarks: Math.abs(Number(q.negativeMarks) || 1),
+          promptImg,
+          promptText,
+          directiveHtml,
+          body: bodyHtml,
+          solImg,
+          solText,
+          explanationHtml,
+          videoUrl,
+          videoDuration,
+          ytId,
+          hasRichOpts,
+          answers,
+          bookId: book?._id || '',
+          bookTitle: book?.title || '',
+          testId: exMeta?.testId || ''
+        });
+      }
+    }
+    return out;
+  }
+
+  async function loadExerciseQuestions(book, chapter, exMeta) {
+    const cacheKey = `pwx_ex_${exMeta.testId}`;
+    const cached = await idbGet(cacheKey);
+    let rawEx = cached && (Date.now() - cached.ts < CATALOG_IDB_TTL) ? cached.v : null;
+    if (!rawEx) {
+      rawEx = await apiJson(`/api/pwx?action=exercise&testId=${encodeURIComponent(exMeta.testId)}`);
+      if (rawEx) await idbSet(cacheKey, rawEx);
+    }
+    return normalizeExerciseQuestions(rawEx, book, chapter, exMeta);
+  }
+
+  function findChapterAndEx(book, testId, preferredChId = '') {
+    let foundCh = preferredChId ? state.chapters.find(c => c._id === preferredChId) : null;
+    let foundEx = foundCh?.exercises.find(e => e.testId === testId) || null;
+    if (!foundEx) {
+      for (const ch of state.chapters) {
+        const match = ch.exercises.find(e => e.testId === testId);
+        if (match) { foundCh = ch; foundEx = match; break; }
+      }
+    }
+    return {
+      chapter: foundCh || { _id: preferredChId || 'ch', title: book?.title || 'Chapter' },
+      exMeta: foundEx || { testId, title: 'Practice Set', count: 0, kind: 'Practice Set' }
+    };
+  }
+
+  // ---------- Full Question View Screen ----------
+  async function openExercise(bookId, testId, { chId = '', pushRoute = true } = {}) {
+    if (!state.activeBook || state.activeBook._id !== bookId || !state.chapters.length) {
+      await openBook(bookId, { pushRoute: false });
+    }
+    const book = state.activeBook;
+    const { chapter, exMeta } = findChapterAndEx(book, testId, chId);
+
+    showView('exerciseView');
+    if (pushRoute) syncRoute(`/pwx/exercise/${encodeURIComponent(bookId)}/${encodeURIComponent(testId)}`);
+    $('exTitle').textContent = `${chapter.title} — ${exMeta.title}`;
+    $('exSubtitle').textContent = `Loading questions from PWX…`;
+    $('pwxQlist').innerHTML = `<div class="loading-box">Fetching exercise ${esc(exMeta.title)}…</div>`;
+    $('exFilters').innerHTML = '';
+    $('pwxAnalysisMount').innerHTML = '';
+
+    try {
+      const qs = await loadExerciseQuestions(book, chapter, exMeta);
+      if (!qs.length) throw new Error('This practice set has 0 questions.');
+      state.activeExercise = {
+        book,
+        chapter,
+        exMeta,
+        rawQuestions: qs,
+        questions: [...qs],
+        filterTopic: null,
+        filterExam: null,
+        ansAtLast: false,
+        answersByIdx: {},
+        shuffled: false
+      };
+      $('exAnsAtLast').checked = false;
+      $('exAnsAtLastState').textContent = 'OFF';
+      $('exShuffleBtn').textContent = '🎲 Shuffle';
+      $('exShuffleBtn').classList.remove('gold');
+      $('exShuffleBtn').classList.add('violet');
+      renderExerciseView();
+    } catch (err) {
+      $('exSubtitle').textContent = `Error loading exercise`;
+      $('pwxQlist').innerHTML = `<div class="empty">Could not load exercise: ${esc(err.message)}</div>`;
+    }
+  }
+
+  function renderExerciseView() {
+    const ex = state.activeExercise;
+    if (!ex) return;
+    const all = ex.questions;
+    const sub = ex.book?.subject || all[0]?.subject || 'PWX';
+    $('exSubtitle').textContent = `${ex.book?.title || 'Book'} · ${ex.chapter?.title || ''} · ${all.length} Qs`;
+
+    // Topic & Exam breakdown for Paper Analysis card above Q01
+    const topicCounts = new Map();
+    const examCounts = new Map();
+    all.forEach(q => {
+      topicCounts.set(q.topic || 'General', (topicCounts.get(q.topic || 'General') || 0) + 1);
+      if (q.examTag) examCounts.set(q.examTag, (examCounts.get(q.examTag) || 0) + 1);
+    });
+
+    const chipButtons = [`<button type="button" class="chip${!ex.filterTopic && !ex.filterExam ? ' active' : ''}" data-ex-filter="ALL">All (${all.length})</button>`];
+    [...examCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).forEach(([em, cnt]) => {
+      chipButtons.push(`<button type="button" class="chip${ex.filterExam === em ? ' active' : ''}" data-ex-exam="${esc(em)}">${esc(em)} (${cnt})</button>`);
+    });
+    $('exFilters').innerHTML = chipButtons.join('');
+
+    const topicChips = [...topicCounts.entries()].sort((a, b) => b[1] - a[1]).map(([tp, cnt]) =>
+      `<button type="button" class="pa-chip${ex.filterTopic === tp ? ' active' : ''}" data-pa-topic="${esc(tp)}"><span>${esc(tp)}</span><span class="pa-cnt">${cnt} Q${cnt === 1 ? '' : 's'}</span></button>`
+    ).join('');
+
+    $('pwxAnalysisMount').innerHTML = topicCounts.size > 1
+      ? `<div class="pa-box"><details open><summary class="pa-hd"><div><div class="pa-title">📊 TOPIC WEIGHTAGE // ${esc(sub.toUpperCase())}</div><div class="pa-sub">${all.length} Qs across ${topicCounts.size} topics · Tap any topic chip to filter</div></div><span class="pa-state"></span></summary><div class="pa-bd">${topicChips}</div></details></div>`
+      : '';
+
+    let visible = all;
+    if (ex.filterTopic) visible = visible.filter(q => (q.topic || 'General') === ex.filterTopic);
+    if (ex.filterExam) visible = visible.filter(q => q.examTag === ex.filterExam);
+
+    const favSet = store.getFavoritesSet();
+    const qlist = $('pwxQlist');
+    if (!visible.length) {
+      qlist.innerHTML = `<div class="empty">No questions match this topic/exam filter.</div>`;
+      return;
+    }
+
+    qlist.innerHTML = visible.map(q => {
+      const idx = all.indexOf(q);
+      const qNum = q.seq || (idx + 1);
+      const favKey = `pwx:${ex.exMeta.testId}:${q._id}`;
+      const isFav = favSet.has(favKey);
+      const pickedOpt = ex.answersByIdx[idx];
+      const answered = pickedOpt !== undefined;
+      const showKey = !ex.ansAtLast || answered;
+
+      const optsHtml = q.answers.map((ans, optIdx) => {
+        const isSel = pickedOpt === optIdx;
+        const isCorr = Boolean(ans.correct);
+        const classes = ['opt'];
+        if (ex.ansAtLast && !answered) classes.push('answer-choice');
+        if (showKey && isCorr) classes.push('correct');
+        if (ex.ansAtLast && answered && isSel && !isCorr) classes.push('incorrect');
+        const attrs = ex.ansAtLast ? `data-pwx-q="${idx}" data-pwx-opt="${optIdx}"` : '';
+        const mark = showKey && isCorr ? '<span class="opt-mark">✓</span>' : (ex.ansAtLast && answered && isSel && !isCorr ? '<span class="opt-mark" style="color:var(--red)">✕</span>' : '');
+        return `<button type="button" class="${classes.join(' ')}" ${attrs} ${ex.ansAtLast && answered ? 'disabled' : ''}><span class="olab">${esc(ans.label || String.fromCharCode(65 + optIdx))}</span>${ans.body && String(ans.body).trim() !== String(ans.label || '').trim() ? `<span class="otxt">${ans.body}</span>` : '<span class="otxt">Option ' + esc(ans.label || String.fromCharCode(65 + optIdx)) + '</span>'}${mark}</button>`;
+      }).join('');
+
+      const vidHtml = q.videoUrl
+        ? `<div class="vid-box">
+            <div class="vid-controls">
+              <button type="button" class="vid-btn" data-toggle-vid="${idx}" data-yt-id="${esc(q.ytId)}" data-vid-url="${esc(q.videoUrl)}">▶ Watch Video Solution${q.videoDuration ? ` (${esc(q.videoDuration)})` : ''}</button>
+              <a class="vid-link" href="${esc(q.videoUrl)}" target="_blank" rel="noopener">↗ Open on YouTube</a>
+            </div>
+            <div class="vid-mount" id="pwxVid_${idx}"></div>
+          </div>`
+        : '';
+
+      const expVisible = showKey && (q.solImg || q.solText || q.videoUrl);
+      const expBlock = expVisible
+        ? `<div class="exp"><div class="exp-hd"><span>💡 DETAILED SOLUTION</span><span>ANS ${esc(q.answers.filter(a => a.correct).map(a => a.label).join(', ') || '—')}</span></div><div class="exp-bd">${q.solText ? `<div style="margin-bottom:8px">${q.solText}</div>` : ''}${q.solImg ? `<img src="${esc(q.solImg)}" alt="Solution">` : ''}${vidHtml}</div></div>`
+        : '';
+
+      return `<article class="qcard" data-q-idx="${idx}">
+        <header class="qhead">
+          <span class="qnum">Q${String(qNum).padStart(2, '0')}</span>
+          ${q.subject ? `<span class="badge ${subjectCls(q.subject)}">${esc(q.subject)}</span>` : ''}
+          ${q.topic && q.topic !== 'General' ? `<span class="badge gold">${esc(q.topic)}</span>` : ''}
+          ${q.examTag ? `<span class="badge dark">${esc(q.examTag)}</span>` : ''}
+          ${q.difficulty ? `<span class="badge">${esc(q.difficulty)}</span>` : ''}
+          <span class="badge">+${q.pmarks} / −${q.nmarks}</span>
+          <span class="spacer"></span>
+          <button type="button" class="fav-q-btn${isFav ? ' active' : ''}" data-pwx-fav="${idx}" title="${isFav ? 'Remove from favorites' : 'Save to favorites'}"><svg viewBox="0 0 20 20"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg></button>
+        </header>
+        <div class="qbody">
+          ${q.directiveHtml ? `<div class="q-directive">${q.directiveHtml}</div>` : ''}
+          ${q.promptText ? `<div class="q-prompt-txt">${q.promptText}</div>` : ''}
+          ${q.promptImg ? `<img class="q-prompt-img" src="${esc(q.promptImg)}" alt="Question ${qNum}" loading="lazy">` : ''}
+          <div class="opts${q.hasRichOpts ? ' rich-opts' : ''}">${optsHtml}</div>
+          ${expBlock}
+          <div class="q-meta">Book: ${esc(ex.book?.title || '')} · Chapter: ${esc(ex.chapter?.title || '')} · Set: ${esc(ex.exMeta?.title || '')}</div>
+        </div>
+      </article>`;
+    }).join('');
+  }
+
+  // ---------- Parent CBT & PDF Integration ----------
+  async function launchExerciseCbt(book, chapter, exMeta, customQs = null) {
+    try {
+      const qs = customQs || await loadExerciseQuestions(book, chapter, exMeta);
+      if (!qs.length) { alert('No questions available in this practice set.'); return; }
+      store.launchInParentCbt({
+        test: {
+          testName: `${book.title} — ${chapter.title} (${exMeta.title})`,
+          durationMinutes: Math.max(15, qs.length),
+          maxMarks: qs.reduce((s, q) => s + (q.pmarks || 4), 0)
+        },
+        merged: qs,
+        returnModule: 'pwx',
+        xpath: `pwx:${exMeta.testId}`,
+        storageKey: `pwxCbt:${exMeta.testId}`,
+        recordHistory: true
+      });
+    } catch (err) {
+      alert('Failed to launch CBT: ' + err.message);
+    }
+  }
+
+  async function openExercisePdf(book, chapter, exMeta, customQs = null) {
+    try {
+      const qs = customQs || await loadExerciseQuestions(book, chapter, exMeta);
+      if (!qs.length) { alert('No questions available for PDF export.'); return; }
+      store.openInParentPdf({
+        test: {
+          testName: `${book.title} — ${chapter.title} (${exMeta.title})`,
+          durationMinutes: qs.length,
+          maxMarks: qs.reduce((s, q) => s + (q.pmarks || 4), 0)
+        },
+        merged: qs,
+        opts: { order: $('exAnsAtLast')?.checked ? 'end' : 'end', theme: 'retro', paper: 'letter', premiumRetro: true }
+      });
+    } catch (err) {
+      alert('Failed to open PDF dialog: ' + err.message);
+    }
+  }
+
+  async function buildMixQuestions() {
+    const book = state.activeBook;
+    const selectedPairs = [];
+    for (const ch of state.chapters) {
+      for (const ex of ch.exercises) {
+        if (state.selectedExIds.has(ex.testId)) selectedPairs.push({ ch, ex });
+      }
+    }
+    const merged = [];
+    for (const pair of selectedPairs) {
+      const list = await loadExerciseQuestions(book, pair.ch, pair.ex);
+      list.forEach(q => merged.push({ ...q, seq: merged.length + 1 }));
+    }
+    return { book, countSets: selectedPairs.length, merged };
+  }
+
+  // ---------- Event Wiring ----------
+  $('navPracticeBtn').onclick = () => { state.catalogMode = 'practice'; showView('catalogView'); renderCatalog(); syncRoute('/pwx'); };
+  $('navAllBtn').onclick = () => { state.catalogMode = 'all'; showView('catalogView'); renderCatalog(); syncRoute('/pwx'); };
+  $('navShelfBtn').onclick = () => { state.catalogMode = 'shelf'; showView('catalogView'); renderCatalog(); syncRoute('/pwx'); };
+  $('refreshCatalogBtn').onclick = () => loadCatalog(true);
+
+  $('bookSearch').addEventListener('input', e => { state.bookFilters.search = e.target.value; renderCatalog(); });
+  $('examFilter').onchange = e => { state.bookFilters.exam = e.target.value; renderCatalog(); };
+  $('subjectFilter').onchange = e => { state.bookFilters.subject = e.target.value; renderCatalog(); };
+  $('classFilter').onchange = e => { state.bookFilters.cls = e.target.value; renderCatalog(); };
+  $('tagFilter').onchange = e => { state.bookFilters.tag = e.target.value; renderCatalog(); };
+  $('resetBookFilters').onclick = () => {
+    state.bookFilters = { search: '', exam: '', subject: '', cls: '', tag: '' };
+    $('bookSearch').value = '';
+    $('examFilter').value = '';
+    $('subjectFilter').value = '';
+    $('classFilter').value = '';
+    $('tagFilter').value = '';
+    renderCatalog();
+  };
+
+  document.addEventListener('click', async e => {
+    const shelfBtn = e.target.closest('[data-shelf-book]');
+    if (shelfBtn) {
+      const id = shelfBtn.dataset.shelfBook;
+      if (state.shelf.has(id)) state.shelf.delete(id);
+      else state.shelf.add(id);
+      saveJsonSet(SHELF_KEY, state.shelf);
+      if ($('catalogView').classList.contains('on')) renderCatalog();
+      else if ($('bookView').classList.contains('on')) renderBookView();
+      return;
+    }
+    const openBookBtn = e.target.closest('[data-open-book]');
+    if (openBookBtn) {
+      openBook(openBookBtn.dataset.openBook);
+      return;
+    }
+    const toggleCh = e.target.closest('[data-toggle-ch]');
+    if (toggleCh) {
+      const cid = toggleCh.dataset.toggleCh;
+      if (state.openChapterIds.has(cid)) state.openChapterIds.delete(cid);
+      else state.openChapterIds.add(cid);
+      renderBookView();
+      return;
+    }
+    const openExBtn = e.target.closest('[data-open-ex]');
+    if (openExBtn) {
+      openExercise(state.activeBook._id, openExBtn.dataset.openEx, { chId: openExBtn.dataset.chId || '' });
+      return;
+    }
+    const cbtExBtn = e.target.closest('[data-cbt-ex]');
+    if (cbtExBtn) {
+      cbtExBtn.disabled = true;
+      try {
+        const { chapter, exMeta } = findChapterAndEx(state.activeBook, cbtExBtn.dataset.cbtEx, cbtExBtn.dataset.chId || '');
+        await launchExerciseCbt(state.activeBook, chapter, exMeta);
+      } finally { cbtExBtn.disabled = false; }
+      return;
+    }
+    const pdfExBtn = e.target.closest('[data-pdf-ex]');
+    if (pdfExBtn) {
+      pdfExBtn.disabled = true;
+      try {
+        const { chapter, exMeta } = findChapterAndEx(state.activeBook, pdfExBtn.dataset.pdfEx, pdfExBtn.dataset.chId || '');
+        await openExercisePdf(state.activeBook, chapter, exMeta);
+      } finally { pdfExBtn.disabled = false; }
+      return;
+    }
+    const exFilterBtn = e.target.closest('[data-ex-filter],[data-ex-exam]');
+    if (exFilterBtn && state.activeExercise) {
+      if (exFilterBtn.dataset.exFilter === 'ALL') {
+        state.activeExercise.filterExam = null;
+        state.activeExercise.filterTopic = null;
+      } else if (exFilterBtn.dataset.exExam) {
+        const em = exFilterBtn.dataset.exExam;
+        state.activeExercise.filterExam = state.activeExercise.filterExam === em ? null : em;
+      }
+      renderExerciseView();
+      return;
+    }
+    const topicChip = e.target.closest('[data-pa-topic]');
+    if (topicChip && state.activeExercise) {
+      const tp = topicChip.dataset.paTopic;
+      state.activeExercise.filterTopic = state.activeExercise.filterTopic === tp ? null : tp;
+      renderExerciseView();
+      return;
+    }
+    const favBtn = e.target.closest('[data-pwx-fav]');
+    if (favBtn && state.activeExercise) {
+      const idx = Number(favBtn.dataset.pwxFav);
+      const q = state.activeExercise.questions[idx];
+      if (!q) return;
+      const favKey = `pwx:${state.activeExercise.exMeta.testId}:${q._id}`;
+      const res = store.toggleFavoriteRecord({
+        key: favKey,
+        aliases: [favKey, q._id],
+        sourceScreen: 'pwx',
+        sourceLabel: 'PWX Books',
+        test_name: `${state.activeExercise.book?.title || 'PWX'} · ${state.activeExercise.exMeta?.title || ''}`,
+        test_xpath: `pwx:${state.activeExercise.exMeta.testId}`,
+        question_code: q._id,
+        sequence_number: q.seq || (idx + 1),
+        subject: q.subject || '',
+        section: q.subject || '',
+        chapter: state.activeExercise.chapter?.title || '',
+        category: state.activeExercise.exMeta?.title || '',
+        pmarks: q.pmarks,
+        nmarks: q.nmarks,
+        body: q.body,
+        answers: q.answers,
+        mediaHtml: q.videoUrl ? `<a href="${esc(q.videoUrl)}" target="_blank" rel="noopener">▶ Video Solution${q.videoDuration ? ` (${esc(q.videoDuration)})` : ''}</a>` : ''
+      });
+      favBtn.classList.toggle('active', res.active);
+      return;
+    }
+    const optBtn = e.target.closest('[data-pwx-q][data-pwx-opt]');
+    if (optBtn && state.activeExercise?.ansAtLast) {
+      const qIdx = Number(optBtn.dataset.pwxQ);
+      const optIdx = Number(optBtn.dataset.pwxOpt);
+      if (state.activeExercise.answersByIdx[qIdx] !== undefined) return;
+      state.activeExercise.answersByIdx[qIdx] = optIdx;
+      const q = state.activeExercise.questions[qIdx];
+      const tid = state.activeExercise.exMeta.testId;
+      const cur = state.solveProgress[tid] || { attempted: 0, correct: 0, total: state.activeExercise.questions.length };
+      cur.attempted = Object.keys(state.activeExercise.answersByIdx).length;
+      cur.correct = Object.entries(state.activeExercise.answersByIdx).filter(([qi, oi]) => state.activeExercise.questions[Number(qi)]?.answers?.[oi]?.correct).length;
+      state.solveProgress[tid] = cur;
+      saveJsonObj(SOLVE_PROGRESS_KEY, state.solveProgress);
+      renderExerciseView();
+      return;
+    }
+    const vidBtn = e.target.closest('[data-toggle-vid]');
+    if (vidBtn) {
+      const idx = vidBtn.dataset.toggleVid;
+      const mount = $(`pwxVid_${idx}`);
+      if (!mount) return;
+      if (mount.innerHTML.trim()) {
+        mount.innerHTML = '';
+        vidBtn.textContent = vidBtn.textContent.replace('✕ Hide Video', '▶ Watch Video Solution');
+      } else {
+        const ytId = vidBtn.dataset.ytId;
+        const url = vidBtn.dataset.vidUrl;
+        mount.innerHTML = ytId
+          ? `<iframe class="vid-frame" src="https://www.youtube-nocookie.com/embed/${esc(ytId)}?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+          : `<a class="vid-link" href="${esc(url)}" target="_blank" rel="noopener">Open Video: ${esc(url)}</a>`;
+        vidBtn.textContent = vidBtn.textContent.replace('▶ Watch Video Solution', '✕ Hide Video');
+      }
+      return;
+    }
+  });
+
+  $('chapterList').addEventListener('change', e => {
+    const chk = e.target.closest('[data-mix-ex]');
+    if (!chk) return;
+    const tid = chk.dataset.mixEx;
+    if (chk.checked) state.selectedExIds.add(tid);
+    else state.selectedExIds.delete(tid);
+    updateMixBar();
+  });
+
+  $('backToCatalogBtn').onclick = () => { showView('catalogView'); syncRoute('/pwx'); };
+  $('backToBookBtn').onclick = () => {
+    showView('bookView');
+    if (state.activeBook) syncRoute(`/pwx/book/${encodeURIComponent(state.activeBook._id)}`);
+    renderBookView();
+  };
+  $('chapterSearch').addEventListener('input', e => { state.chapterFilterText = e.target.value; renderBookView(); });
+  $('expandAllChBtn').onclick = () => { state.chapters.forEach(c => state.openChapterIds.add(c._id)); renderBookView(); };
+  $('collapseAllChBtn').onclick = () => { state.openChapterIds.clear(); renderBookView(); };
+
+  $('mixSelectAllBtn').onclick = () => {
+    state.chapters.forEach(c => c.exercises.forEach(ex => state.selectedExIds.add(ex.testId)));
+    renderBookView();
+  };
+  $('mixClearBtn').onclick = () => { state.selectedExIds.clear(); renderBookView(); };
+  $('mixLaunchCbtBtn').onclick = async () => {
+    const btn = $('mixLaunchCbtBtn');
+    btn.disabled = true;
+    try {
+      const { book, countSets, merged } = await buildMixQuestions();
+      await launchExerciseCbt(book, { title: `${countSets} Mixed Sets` }, { testId: `mix-${book._id}`, title: `${countSets} Sets` }, merged);
+    } finally { btn.disabled = false; }
+  };
+  $('mixExportPdfBtn').onclick = async () => {
+    const btn = $('mixExportPdfBtn');
+    btn.disabled = true;
+    try {
+      const { book, countSets, merged } = await buildMixQuestions();
+      await openExercisePdf(book, { title: `${countSets} Mixed Sets` }, { testId: `mix-${book._id}`, title: `${countSets} Sets` }, merged);
+    } finally { btn.disabled = false; }
+  };
+
+  $('exAnsAtLast').onchange = e => {
+    if (!state.activeExercise) return;
+    state.activeExercise.ansAtLast = e.target.checked;
+    state.activeExercise.answersByIdx = {};
+    $('exAnsAtLastState').textContent = e.target.checked ? 'ON' : 'OFF';
+    renderExerciseView();
+  };
+  $('exShuffleBtn').onclick = () => {
+    const ex = state.activeExercise;
+    if (!ex) return;
+    ex.shuffled = !ex.shuffled;
+    if (ex.shuffled) {
+      const arr = [...ex.rawQuestions];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      ex.questions = arr;
+      $('exShuffleBtn').textContent = '✓ Shuffled';
+      $('exShuffleBtn').classList.remove('violet');
+      $('exShuffleBtn').classList.add('gold');
+    } else {
+      ex.questions = [...ex.rawQuestions];
+      $('exShuffleBtn').textContent = '🎲 Shuffle';
+      $('exShuffleBtn').classList.remove('gold');
+      $('exShuffleBtn').classList.add('violet');
+    }
+    ex.answersByIdx = {};
+    renderExerciseView();
+  };
+  $('exCbtBtn').onclick = () => {
+    const ex = state.activeExercise;
+    if (ex) launchExerciseCbt(ex.book, ex.chapter, ex.exMeta, ex.questions);
+  };
+  $('exPdfBtn').onclick = () => {
+    const ex = state.activeExercise;
+    if (ex) openExercisePdf(ex.book, ex.chapter, ex.exMeta, ex.questions);
+  };
+
+  async function applyRoute(pathname) {
+    if (!pathname || !pathname.startsWith('/pwx')) return;
+    state.restoringRoute = true;
+    try {
+      const exMatch = pathname.match(/^\/pwx\/exercise\/([^/]+)\/([^/]+)$/);
+      if (exMatch) {
+        await openExercise(decodeURIComponent(exMatch[1]), decodeURIComponent(exMatch[2]), { pushRoute: false });
+        return;
+      }
+      const bkMatch = pathname.match(/^\/pwx\/book\/([^/]+)$/);
+      if (bkMatch) {
+        await openBook(decodeURIComponent(bkMatch[1]), { pushRoute: false });
+        return;
+      }
+      showView('catalogView');
+      if (!state.books.length) await loadCatalog(false);
+    } finally {
+      state.restoringRoute = false;
+    }
+  }
+
+  window.addEventListener('message', event => {
+    if (event.origin !== location.origin) return;
+    if (event.data?.type === 'PWX_NAVIGATE') applyRoute(event.data.path);
+    if (event.data?.type === 'PWX_MAXIMIZE_SYNC') syncMaxUi(Boolean(event.data.maximized));
+    if (event.data?.type === 'FAVORITES_UPDATED' && $('exerciseView').classList.contains('on')) renderExerciseView();
+  });
+
+  function getParentRoute() {
+    try {
+      if (window.parent && window.parent !== window && window.parent.location.pathname.startsWith('/pwx')) {
+        return window.parent.location.pathname;
+      }
+    } catch {}
+    return null;
+  }
+
+  (async function init() {
+    await loadCatalog(false);
+    const pr = getParentRoute() || (location.pathname.startsWith('/pwx/') ? location.pathname : null);
+    if (pr) await applyRoute(pr);
+  })();
+})();
+</script>
+</body>
+</html>

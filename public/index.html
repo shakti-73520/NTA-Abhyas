@@ -196,10 +196,11 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 #pyqFrame{width:100%;height:100%;border:0;background:#f5ebd7}
 #neetprepPanel{display:none;height:calc(100vh - 70px);min-height:500px}
 #neetprepPanel.active{display:block}
-#pyqPanel.maximized,#neetprepPanel.maximized{position:fixed;inset:0;width:100vw;height:100dvh!important;z-index:1600}
+#pyqPanel.maximized,#neetprepPanel.maximized,#pwxPanel.maximized{position:fixed;inset:0;width:100vw;height:100dvh!important;z-index:1600}
 #neetprepFrame{width:100%;height:100%;border:0;background:#0a0d16}
-#qbankPanel,#cbtPanel,#favoritesPanel{display:none;height:calc(100vh - 70px);min-height:500px}
-#qbankPanel.active,#cbtPanel.active,#favoritesPanel.active{display:block}
+#pwxPanel,#qbankPanel,#cbtPanel,#favoritesPanel{display:none;height:calc(100vh - 70px);min-height:500px}
+#pwxPanel.active,#qbankPanel.active,#cbtPanel.active,#favoritesPanel.active{display:block}
+#pwxFrame{width:100%;height:100%;border:0;background:#f5ebd7}
 #qbankFrame,#cbtFrame,#favoritesFrame{width:100%;height:100%;border:0;background:#0b1220}
 .fav-q-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 7px;border:1px solid #f472b688;background:#f472b61a;color:#fda4af;font:700 11px "Space Mono","Courier New",monospace;cursor:pointer;line-height:1;flex:none}
 .fav-q-btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.1}
@@ -407,7 +408,7 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
 @media print{
   @page{size:Letter;margin:0}
   body:has(.exam-screen){background:#f5ebd7!important}
-  body:has(.exam-screen)>.topbar,body:has(.exam-screen) #pyqPanel,body:has(.exam-screen) #neetprepPanel,body:has(.exam-screen) #qbankPanel,body:has(.exam-screen) #cbtPanel{display:none!important}
+  body:has(.exam-screen)>.topbar,body:has(.exam-screen) #pyqPanel,body:has(.exam-screen) #neetprepPanel,body:has(.exam-screen) #pwxPanel,body:has(.exam-screen) #qbankPanel,body:has(.exam-screen) #cbtPanel{display:none!important}
   body:has(.exam-screen) .wrap{max-width:none;margin:0;padding:0!important}
   .exam-screen,.exam-briefing,.exam-results,.exam-review-card{box-shadow:none!important}
   .exam-no-print,.exam-controls,.exam-palette,.exam-confirm{display:none!important}
@@ -502,6 +503,7 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
     <button class="module-tab active" type="button" data-module="abhyas">Abhyas AI</button>
     <button class="module-tab" type="button" data-module="pyq">PYQ</button>
     <button class="module-tab" type="button" data-module="neetprep">NeetPrep</button>
+    <button class="module-tab" type="button" data-module="pwx">📖 PWX Books</button>
     <button class="module-tab" type="button" data-module="qbank">Question Bank</button>
     <button class="module-tab" type="button" data-module="cbt">CBT Builder</button>
     <button class="module-tab" type="button" data-module="favorites">♥ Favorites</button>
@@ -515,13 +517,14 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
 <div class="wrap" id="app"><div class="loading"><div class="spinner"></div>Loading catalog…</div></div>
 <div id="pyqPanel"><iframe id="pyqFrame" title="PYQ Paper Studio" src="/pyq.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="neetprepPanel"><iframe id="neetprepFrame" title="NeetPrep Offline Dumper &amp; Live Question Bank" src="/neetprep.html" allow="fullscreen" allowfullscreen></iframe></div>
+<div id="pwxPanel"><iframe id="pwxFrame" title="PWX Books Studio" src="/pwx.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="qbankPanel"><iframe id="qbankFrame" title="Abhyas Question Bank" src="/bank.html"></iframe></div>
 <div id="cbtPanel"><iframe id="cbtFrame" title="Custom CBT Builder" src="/cbt.html"></iframe></div>
 <div id="favoritesPanel"><iframe id="favoritesFrame" title="Saved Favorite Questions" src="/favorites.html"></iframe></div>
 
 <script>
 const state={catalog:[],tab:"full",subject:null,test:null,cbt:null,filter:"all",search:"",module:"abhyas",restoringRoute:false,pdfSettings:{paper:"letter",theme:"retro",fontSize:"medium",showExp:true,showImages:true,showMeta:true,showCode:true,watermark:false,pageNumbers:true,marginNotes:false,order:"end"}};
-const lastModuleRoutes={abhyas:"/abhyas",pyq:"/pyq",neetprep:"/neetprep",qbank:"/bank",cbt:"/cbt",favorites:"/favorites"};
+const lastModuleRoutes={abhyas:"/abhyas",pyq:"/pyq",neetprep:"/neetprep",pwx:"/pwx",qbank:"/bank",cbt:"/cbt",favorites:"/favorites"};
 function setAppRoute(url,{replace=false}={}){
   if(!url||state.restoringRoute)return;
   const normalized=url.startsWith("/")?url:"/"+url;
@@ -2945,10 +2948,10 @@ window.addEventListener("message",event=>{
       renderVaultView();
     }
   }else if(event.origin===location.origin&&data.type==="ROUTE_SYNC"&&data.path){
-    if(data.module==="pyq"||data.module==="neetprep")lastModuleRoutes[data.module]=data.path;
+    if(data.module==="pyq"||data.module==="neetprep"||data.module==="pwx")lastModuleRoutes[data.module]=data.path;
     if(state.module===data.module&&!vaultState.overlay)setAppRoute(data.path,{replace:Boolean(data.replace)});
-  }else if(event.origin===location.origin&&(data.type==="NEETPREP_SET_MAXIMIZED"||data.type==="PYQ_SET_MAXIMIZED")){
-    const panel=$(data.type==="PYQ_SET_MAXIMIZED"?"#pyqPanel":"#neetprepPanel");
+  }else if(event.origin===location.origin&&(data.type==="NEETPREP_SET_MAXIMIZED"||data.type==="PYQ_SET_MAXIMIZED"||data.type==="PWX_SET_MAXIMIZED")){
+    const panel=$(data.type==="PYQ_SET_MAXIMIZED"?"#pyqPanel":data.type==="PWX_SET_MAXIMIZED"?"#pwxPanel":"#neetprepPanel");
     const want=Boolean(data.maximized);
     panel?.classList.toggle("maximized",want);
     try{
@@ -2964,7 +2967,7 @@ window.addEventListener("message",event=>{
   }else if(event.origin===location.origin&&data.type==="SWITCH_MODULE"&&data.module){
     selectModule(data.module,{syncUrl:true});
   }else if(event.origin===location.origin&&data.type==="FAVORITES_UPDATED"){
-    ["#favoritesFrame","#qbankFrame","#pyqFrame","#neetprepFrame"].forEach(sel=>{
+    ["#favoritesFrame","#qbankFrame","#pyqFrame","#neetprepFrame","#pwxFrame"].forEach(sel=>{
       try{$(sel)?.contentWindow?.postMessage({type:"FAVORITES_UPDATED",key:data.key,active:data.active},location.origin);}catch{}
     });
   }
@@ -2972,7 +2975,7 @@ window.addEventListener("message",event=>{
 
 document.addEventListener("fullscreenchange",()=>{
   if(!document.fullscreenElement){
-    [["#neetprepPanel","#neetprepFrame","NEETPREP_MAXIMIZE_SYNC"],["#pyqPanel","#pyqFrame","PYQ_MAXIMIZE_SYNC"]].forEach(([pSel,fSel,msgType])=>{
+    [["#neetprepPanel","#neetprepFrame","NEETPREP_MAXIMIZE_SYNC"],["#pyqPanel","#pyqFrame","PYQ_MAXIMIZE_SYNC"],["#pwxPanel","#pwxFrame","PWX_MAXIMIZE_SYNC"]].forEach(([pSel,fSel,msgType])=>{
       const panel=$(pSel);
       if(panel?.classList.contains("maximized")){
         panel.classList.remove("maximized");
@@ -3044,6 +3047,12 @@ async function applyRouteFromUrl(){
       try{$("#neetprepFrame")?.contentWindow?.postMessage({type:"NEETPREP_NAVIGATE",path:pathname,search},location.origin);}catch{}
       return;
     }
+    if(pathname.startsWith("/pwx")){
+      lastModuleRoutes.pwx=pathname+search;
+      selectModule("pwx",{syncUrl:false});
+      try{$("#pwxFrame")?.contentWindow?.postMessage({type:"PWX_NAVIGATE",path:pathname,search},location.origin);}catch{}
+      return;
+    }
     if(pathname.startsWith("/bank")){
       lastModuleRoutes.qbank=pathname+search;
       selectModule("qbank",{syncUrl:false});
@@ -3097,6 +3106,12 @@ async function bootApp(){
     if(st.allReady)loadCatalog({render:false});
     return;
   }
+  if(pathname.startsWith("/pwx")){
+    lastModuleRoutes.pwx=pathname+search;
+    selectModule("pwx",{syncUrl:false});
+    if(st.allReady)loadCatalog({render:false});
+    return;
+  }
   if(pathname.startsWith("/bank")){
     lastModuleRoutes.qbank=pathname+search;
     selectModule("qbank",{syncUrl:false});
@@ -3141,11 +3156,12 @@ function selectModule(module,{syncUrl=true}={}){
   $("#app").style.display=module==="abhyas"?"":"none";
   $("#pyqPanel").classList.toggle("active",module==="pyq");
   $("#neetprepPanel").classList.toggle("active",module==="neetprep");
+  $("#pwxPanel").classList.toggle("active",module==="pwx");
   $("#qbankPanel").classList.toggle("active",module==="qbank");
   $("#cbtPanel").classList.toggle("active",module==="cbt");
   $("#favoritesPanel").classList.toggle("active",module==="favorites");
   $(".searchbar").style.display=module==="abhyas"?"":"none";
-  if(module==="pyq"||module==="neetprep"||module==="qbank"||module==="cbt"||module==="favorites")fitPyqPanel();
+  if(module==="pyq"||module==="neetprep"||module==="pwx"||module==="qbank"||module==="cbt"||module==="favorites")fitPyqPanel();
   if(module==="favorites"){
     try{$("#favoritesFrame")?.contentWindow?.postMessage({type:"FAVORITES_UPDATED"},location.origin);}catch{}
   }
@@ -3156,12 +3172,13 @@ function fitPyqPanel(){
   const h=`calc(100dvh - ${$(".topbar").getBoundingClientRect().height}px)`;
   $("#pyqPanel").style.height=h;
   $("#neetprepPanel").style.height=h;
+  $("#pwxPanel").style.height=h;
   $("#qbankPanel").style.height=h;
   $("#cbtPanel").style.height=h;
   $("#favoritesPanel").style.height=h;
 }
 document.querySelectorAll(".module-tab").forEach(button=>button.addEventListener("click",()=>selectModule(button.dataset.module)));
-window.addEventListener("resize",()=>{if(state.module==="pyq"||state.module==="neetprep"||state.module==="qbank"||state.module==="cbt"||state.module==="favorites")fitPyqPanel();});
+window.addEventListener("resize",()=>{if(state.module==="pyq"||state.module==="neetprep"||state.module==="pwx"||state.module==="qbank"||state.module==="cbt"||state.module==="favorites")fitPyqPanel();});
 $("#searchInput").addEventListener("input",e=>{state.search=e.target.value;renderCatalog();});
 bootApp();
 function updateHorizontalScrollHints(root=document){

@@ -547,7 +547,7 @@
     if (window.parent && window.parent !== window) {
       window.parent.postMessage({ type: 'SWITCH_MODULE', module }, location.origin);
     } else {
-      const map = { abhyas: '/abhyas', pyq: '/pyq', neetprep: '/neetprep', qbank: '/bank', cbt: '/cbt', favorites: '/favorites' };
+      const map = { abhyas: '/abhyas', pyq: '/pyq', neetprep: '/neetprep', pwx: '/pwx', qbank: '/bank', cbt: '/cbt', favorites: '/favorites' };
       location.href = map[module] || '/';
     }
   }

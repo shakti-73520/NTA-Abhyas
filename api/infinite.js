@@ -112,6 +112,18 @@ export default async function handler(req, res) {
       try { return res.status(r.status).json(JSON.parse(text)); } catch { return res.status(r.status).send(text); }
     }
 
+    if (action === "testSolution") {
+      const testId = String(req.query.testId || body.testId || "").trim();
+      if (!isSafeId(testId)) return res.status(400).json({ error: "Invalid testId." });
+      const r = await fetch(`${PENPENCIL_BASE}/v3/test-service/${encodeURIComponent(testId)}/infinitePractice/test-solution`, {
+        method: "GET",
+        headers: reqHeaders,
+        signal: AbortSignal.timeout(15000)
+      });
+      const text = await r.text();
+      try { return res.status(r.status).json(JSON.parse(text)); } catch { return res.status(r.status).send(text); }
+    }
+
     return res.status(400).json({ error: "Unsupported action." });
   } catch (err) {
     return res.status(500).json({ error: err?.message || "Infinite Practice proxy error" });

@@ -420,11 +420,16 @@ button.violet{background:var(--violet);color:#fff}
     renderMessages();
 
     try {
+      let imageUrl = imgToSend;
+      if (imageUrl && imageUrl.startsWith('data:image/')) {
+        const up = await api('uploadImage', { body: { dataUrl: imageUrl } });
+        imageUrl = up.s3Url || up.cdnUrl || '';
+      }
       const payload = {
         text,
         intent_type: state.mode,
         ...(state.conversationId ? { conversation_id: state.conversationId } : {}),
-        ...(imgToSend ? { image: imgToSend } : {})
+        ...(imageUrl ? { image: imageUrl } : {})
       };
       const res = await api('chat', { body: { payload } });
       const { text: replyText, videos } = extractStreamResult(res);

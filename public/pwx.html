@@ -668,7 +668,7 @@ button.violet{background:var(--violet);color:#fff}
     }).join('');
     if (typeof renderMathInElement === 'function') {
       try {
-        renderMathInElement(exBox, {
+        renderMathInElement($('pwxQlist'), {
           delimiters: [
             { left: '$$', right: '$$', display: true },
             { left: '\\[', right: '\\]', display: true },
@@ -912,19 +912,51 @@ button.violet{background:var(--violet);color:#fff}
         const solImgRaw = resolveMediaUrl(rawSolDesc?.imageIds?.en || rawSolDesc?.imageIds);
         const solImg = proxyImg(solImgRaw);
         function formatPwxText(raw) {
-          if (Array.isArray(raw)) return raw.map(x => String(x || '').trim()).filter(Boolean).join('<br>');
+          function renderItem(x) {
+            if (x == null) return '';
+            if (typeof x === 'string') return x.trim();
+            if (typeof x === 'object') {
+              const bits = [];
+              const st = x.step || x.title || x.text || '';
+              const eq = x.equation || x.formula || '';
+              const ex = x.explanation || x.description || x.answer || '';
+              if (st) bits.push(`<div>${String(st).trim()}</div>`);
+              if (eq) {
+                const eqStr = String(eq).trim();
+                const wrapped = /^(\\\[|\\\(|\$)/.test(eqStr) ? eqStr : `\\[${eqStr}\\]`;
+                bits.push(`<div>${wrapped}</div>`);
+              }
+              if (ex) bits.push(`<div>${String(ex).trim()}</div>`);
+              return bits.join('');
+            }
+            return String(x).trim();
+          }
+          function parsePyList(str) {
+            try { return JSON.parse(str); } catch {}
+            // Convert Python-repr list/dict string (single/double quoted) into JSON safely
+            let out = '', i = 0;
+            while (i < str.length) {
+              const ch = str[i];
+              if (ch === "'" || ch === '"') {
+                const q = ch; i++;
+                let val = '';
+                while (i < str.length && str[i] !== q) {
+                  if (str[i] === '\\' && i + 1 < str.length) { val += str[i] + str[i + 1]; i += 2; }
+                  else { val += str[i]; i++; }
+                }
+                i++;
+                if (q === "'") val = val.replace(/\\'/g, "'").replace(/(?<!\\)"/g, '\\"');
+                out += `"${val}"`;
+              } else { out += ch; i++; }
+            }
+            out = out.replace(/\bTrue\b/g, 'true').replace(/\bFalse\b/g, 'false').replace(/\bNone\b/g, 'null');
+            try { return JSON.parse(out); } catch { return null; }
+          }
+          if (Array.isArray(raw)) return raw.map(renderItem).filter(Boolean).join('<br>');
           const s = String(raw || '').trim();
           if (s.startsWith('[') && s.endsWith(']')) {
-            try {
-              const arr = JSON.parse(s);
-              if (Array.isArray(arr)) return arr.map(x => String(x || '').trim()).filter(Boolean).join('<br>');
-            } catch {
-              const inner = s.slice(1, -1).trim();
-              if (inner.startsWith("'") || inner.startsWith('"')) {
-                const parts = inner.split(/['"]\s*,\s*['"]/).map(p => p.replace(/^['"]|['"]$/g, '').replace(/\\\\/g, '\\'));
-                if (parts.length > 1) return parts.join('<br>');
-              }
-            }
+            const arr = parsePyList(s);
+            if (Array.isArray(arr)) return arr.map(renderItem).filter(Boolean).join('<br>');
           }
           return s;
         }
@@ -1053,6 +1085,13 @@ button.violet{background:var(--violet);color:#fff}
     try {
       const qs = await loadExerciseQuestions(book, chapter, exMeta);
       if (!qs.length) throw new Error('This practice set has 0 questions.');
+      const restoredAnswers = {};
+      if (window.NtaDirectStore?.getPickedAnswer) {
+        qs.forEach((q, idx) => {
+          const saved = window.NtaDirectStore.getPickedAnswer(`pwx:${q.code || idx}`);
+          if (saved !== null && saved !== undefined) restoredAnswers[idx] = Number(saved);
+        });
+      }
       state.activeExercise = {
         book,
         chapter,
@@ -1062,7 +1101,7 @@ button.violet{background:var(--violet);color:#fff}
         filterTopic: null,
         filterExam: null,
         ansAtLast: false,
-        answersByIdx: {},
+        answersByIdx: restoredAnswers,
         shuffled: false
       };
       $('exAnsAtLast').checked = false;
@@ -1176,7 +1215,7 @@ button.violet{background:var(--violet);color:#fff}
     }).join('');
     if (typeof renderMathInElement === 'function') {
       try {
-        renderMathInElement(exBox, {
+        renderMathInElement($('pwxQlist'), {
           delimiters: [
             { left: '$$', right: '$$', display: true },
             { left: '\\[', right: '\\]', display: true },
@@ -1283,8 +1322,10 @@ button.violet{background:var(--violet);color:#fff}
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const zip = await window.JSZip.loadAsync(await res.arrayBuffer());
       const entryNorm = ch.entryFilePath.replace(/^\/+/, '');
-      const htmlKeys = Object.keys(zip.files).filter(k => !zip.files[k].dir && /\.(xhtml|html?)$/i.test(k));
-      const targetKey = (entryNorm && zip.files[entryNorm] ? entryNorm : htmlKeys[0]);
+      const htmlKeys = Object.keys(zip.files).filter(k => !zip.files[k].dir && !k.startsWith('__MACOSX/') && !/(^|\/)\._/.test(k) && /\.(xhtml|html?)$/i.test(k));
+      const contentKey = htmlKeys.find(k => !/(^|\/)(nav|toc|cover)\.(xhtml|html?)$/i.test(k));
+      const isTocEntry = /(^|\/)(nav|toc)\.(xhtml|html?)$/i.test(entryNorm);
+      const targetKey = (entryNorm && zip.files[entryNorm] && (!isTocEntry || !contentKey)) ? entryNorm : (contentKey || htmlKeys[0]);
       if (!targetKey) throw new Error('No chapter HTML found inside archive.');
 
       const mimeOf = name => {
@@ -1577,6 +1618,10 @@ button.violet{background:var(--violet);color:#fff}
       const optIdx = Number(optBtn.dataset.pwxOpt);
       if (state.activeExercise.answersByIdx[qIdx] !== undefined) return;
       state.activeExercise.answersByIdx[qIdx] = optIdx;
+      const qObj = state.activeExercise.questions[qIdx];
+      if (qObj && window.NtaDirectStore?.savePickedAnswer) {
+        window.NtaDirectStore.savePickedAnswer(`pwx:${qObj.code || qIdx}`, optIdx, Boolean(qObj.answers?.[optIdx]?.correct));
+      }
       const q = state.activeExercise.questions[qIdx];
       const tid = state.activeExercise.exMeta.testId;
       const cur = state.solveProgress[tid] || { attempted: 0, correct: 0, total: state.activeExercise.questions.length };

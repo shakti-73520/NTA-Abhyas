@@ -79,6 +79,38 @@ export default async function handler(req, res) {
       try { return res.status(r.status).json(JSON.parse(text)); } catch { return res.status(r.status).send(text); }
     }
 
+    if (action === "uploadImage") {
+      const dataUrl = String(body.dataUrl || "").trim();
+      const m = dataUrl.match(/^data:(image\/(png|jpeg|jpg|webp));base64,([A-Za-z0-9+/=]+)$/i);
+      if (!m) return res.status(400).json({ error: "Invalid image data URL." });
+      const mime = m[1].toLowerCase();
+      const ext = m[2].toLowerCase() === "jpeg" ? "jpg" : m[2].toLowerCase();
+      const buf = Buffer.from(m[3], "base64");
+      const name = `aiguru-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const signRes = await fetch(`${PENPENCIL_BASE}/v1/files/signed-url?name=${encodeURIComponent(name)}&extension=${encodeURIComponent(ext)}&type=ASK_DOUBT`, {
+        method: "GET",
+        headers: reqHeaders,
+        signal: AbortSignal.timeout(15000)
+      });
+      const signJson = await signRes.json().catch(() => null);
+      const uploadUrl = signJson?.data?.uploadUrl;
+      if (!signRes.ok || !uploadUrl) {
+        return res.status(signRes.status || 500).json({ error: signJson?.error || "Failed to get signed S3 upload URL." });
+      }
+      const putRes = await fetch(uploadUrl, {
+        method: "PUT",
+        headers: { "Content-Type": mime },
+        body: buf,
+        signal: AbortSignal.timeout(20000)
+      });
+      if (!putRes.ok) {
+        return res.status(putRes.status).json({ error: `S3 upload failed (${putRes.status})` });
+      }
+      const s3Url = uploadUrl.split("?")[0];
+      const cdnUrl = (signJson?.data?.baseUrl || "https://static.pw.live/") + (signJson?.data?.key || "");
+      return res.status(200).json({ s3Url, cdnUrl, key: signJson?.data?.key || "" });
+    }
+
     if (action === "chat") {
       const rawPayload = body.payload && typeof body.payload === "object" ? body.payload : {};
       const sm = rawPayload.student_metadata && typeof rawPayload.student_metadata === "object" ? rawPayload.student_metadata : {};

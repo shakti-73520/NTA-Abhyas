@@ -425,6 +425,32 @@
     return next;
   }
 
+  const PICKED_KEY = 'abhyas_picked_answers_v1';
+  function getPickedAnswersMap() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(PICKED_KEY) || '{}');
+      return raw && typeof raw === 'object' ? raw : {};
+    } catch { return {}; }
+  }
+  function getPickedAnswer(key) {
+    const map = getPickedAnswersMap();
+    return map[String(key || '').trim()] ?? null;
+  }
+  function savePickedAnswer(key, val, isCorrect = null) {
+    const k = String(key || '').trim();
+    if (!k) return;
+    const map = getPickedAnswersMap();
+    map[k] = val;
+    try { localStorage.setItem(PICKED_KEY, JSON.stringify(map)); } catch {}
+    if (isCorrect !== null) {
+      try {
+        const sm = getSolveStateMap();
+        sm[k] = isCorrect ? 'correct' : 'wrong';
+        localStorage.setItem(SOLVE_KEY, JSON.stringify(sm));
+      } catch {}
+    }
+  }
+
   async function getAllFavorites() {
     const idbItems = [];
     try {
@@ -783,6 +809,9 @@
     getFavoritesProgressMap,
     getSolveStateMap,
     getSolveState,
+    getPickedAnswersMap,
+    getPickedAnswer,
+    savePickedAnswer,
     getCbtHistory,
     launchInParentCbt,
     openInParentPdf,

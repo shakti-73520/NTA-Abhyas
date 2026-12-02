@@ -154,7 +154,11 @@ a{color:inherit;text-decoration:none}
 
   <div class="toolbar">
     <span id="count">Loading favorites…</span>
-    <label class="toggle"><input id="showIds" type="checkbox"> Show option IDs</label>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button type="button" class="button" id="favPdfBtn">🖨 Print / PDF</button>
+      <button type="button" class="button" id="favCbtBtn">▣ CBT</button>
+      <label class="toggle"><input id="showIds" type="checkbox"> Show option IDs</label>
+    </div>
   </div>
 
   <section class="list" id="list"><div class="loading">Opening your saved questions…</div></section>
@@ -396,6 +400,24 @@ a{color:inherit;text-decoration:none}
       cardEl.querySelector('.star').onclick = () => removeFavorite(cardEl, item);
       cardEl.querySelectorAll('.option').forEach(btn => btn.onclick = () => submitAnswer(cardEl, item, btn));
       cardEl.querySelector('.retry').onclick = () => resetCard(cardEl);
+      const savedIdx = store.getPickedAnswer?.(`fav:${item.key}`);
+      if (savedIdx !== null && savedIdx !== undefined) {
+        const btns = [...cardEl.querySelectorAll('.option')];
+        const chosenBtn = btns[Number(savedIdx)];
+        if (chosenBtn) {
+          btns.forEach(b => b.disabled = true);
+          chosenBtn.classList.add('selected');
+          btns.find(b => b.dataset.correct === 'true')?.classList.add('correct');
+          if (chosenBtn.dataset.correct !== 'true') chosenBtn.classList.add('wrong');
+          const rightAns = (item.answers || []).find(a => a.is_correct);
+          if (rightAns?.explanation_html) {
+            const exp = cardEl.querySelector('.explanation');
+            const expBody = cardEl.querySelector('.explanation-content');
+            if (exp && expBody) { expBody.innerHTML = rich(rightAns.explanation_html, Boolean(item.isPyq || item.sourceScreen === 'pyq')); exp.classList.add('visible'); }
+          }
+          cardEl.querySelector('.retry')?.classList.add('visible');
+        }
+      }
       cardEl.querySelectorAll('[data-copy]').forEach(btn => btn.onclick = () => copyId(btn));
     });
 
@@ -424,6 +446,7 @@ a{color:inherit;text-decoration:none}
     if (!correct) button.classList.add('wrong');
 
     const prog = store.recordFavoriteAttempt(item.key, correct, item.question_code);
+    store.savePickedAnswer?.(`fav:${item.key}`, pickedIdx, correct);
     item.attempt_count = prog.attempts;
     item.solved_count = prog.solved;
 
@@ -499,6 +522,48 @@ a{color:inherit;text-decoration:none}
     renderPage();
   };
   $('showIds').onchange = e => setIds(e.target.checked);
+  function toAbhyasMerged(list) {
+    return list.map((q, idx) => {
+      const isPyq = Boolean(q.isPyq || q.sourceScreen === 'pyq');
+      return {
+        question_code: q.question_code || `FAV-${idx + 1}`,
+        section: normSubjectLabel(q.subject || q.section) || 'Biology',
+        category: q.category || 'Single Choice',
+        chapter: q.chapter || '',
+        pmarks: q.positive_marks ?? 4,
+        nmarks: q.negative_marks ?? 1,
+        directive: q.directive_html ? rich(q.directive_html, isPyq) : '',
+        body: rich(q.body_html || '', isPyq),
+        answers: (q.answers || []).map((a, i) => ({
+          label: optionLabel(a.code, i, isPyq),
+          body: rich(a.body_html || '', isPyq),
+          correct: Boolean(a.is_correct),
+          explanation: a.is_correct ? ((a.explanation_html ? rich(a.explanation_html, isPyq) : '') + (q.mediaHtml ? `<div style="margin-top:6px">${q.mediaHtml}</div>` : '')) : ''
+        }))
+      };
+    });
+  }
+
+  $('favPdfBtn').onclick = () => {
+    if (!filteredFavorites.length) return;
+    const merged = toAbhyasMerged(filteredFavorites);
+    const test = { title: `Favorites (${merged.length} Qs)`, xpath: '/favorites' };
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'EXTERNAL_OPEN_PDF', test, merged, opts: {} }, location.origin);
+    } else {
+      window.print();
+    }
+  };
+
+  $('favCbtBtn').onclick = () => {
+    if (!filteredFavorites.length) return;
+    const merged = toAbhyasMerged(filteredFavorites);
+    const test = { title: `Favorites (${merged.length} Qs)`, xpath: '/favorites' };
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'EXTERNAL_LAUNCH_CBT', test, merged, returnModule: 'favorites', xpath: '/favorites' }, location.origin);
+    }
+  };
+
   $('prev').onclick = () => { offset = Math.max(0, offset - pageSize); renderPage(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   $('next').onclick = () => { offset += pageSize; renderPage(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 

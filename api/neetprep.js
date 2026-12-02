@@ -73,6 +73,61 @@ export default async function handler(req, res) {
     return res.status(200).json({ hasHeaders: hasAuthHeaders(body.headers) });
   }
 
+  if (action === "ncertPage") {
+    const rawUrl = String(req.query.url || "").trim();
+    let parsed;
+    try { parsed = new URL(rawUrl); } catch { return res.status(400).send("Invalid NCERT URL"); }
+    if (!["https:"].includes(parsed.protocol) || !/^(www\.|essential\.)?neetprep\.com$/i.test(parsed.hostname)) {
+      return res.status(403).send("Only neetprep.com NCERT URLs are allowed");
+    }
+    try {
+      const r = await fetch(parsed.toString(), {
+        headers: { "User-Agent": "Mozilla/5.0", Accept: "text/html,application/xhtml+xml" },
+        signal: AbortSignal.timeout(15000)
+      });
+      if (!r.ok) return res.status(r.status).send(`Upstream HTTP ${r.status}`);
+      let html = await r.text();
+      const baseTag = `<base href="${parsed.origin}/">`;
+      const cleanCss = `<style>
+        .header-menu-area,.header-top,.footer-area,header,footer,nav,.modal,.modal-backdrop,.overlay,.preloader,[class*="popup"],[class*="modal"],[class*="banner"],[id*="google_ads"],ins,script[src*="ads"]{display:none!important}
+        body{background:#fffdf7!important;margin:0!important;padding:14px 18px!important;overflow-x:hidden!important}
+        .ncert-neetprep{display:block!important;max-width:860px!important;margin:0 auto!important;background:#fff!important;padding:18px 22px!important;border:2px solid #1e1a17!important;box-shadow:4px 4px 0 #dcc58f!important}
+        .ncert-hl{background:#ffe066!important;color:#111!important;outline:2px solid #e0b24a;border-radius:3px}
+      </style>`;
+      const hlScript = `<script>window.addEventListener('DOMContentLoaded',()=>{
+        const ncs=[...document.querySelectorAll('.ncert-neetprep')];
+        let nc=null;
+        if(ncs.length){
+          nc=document.createElement('div');
+          nc.id='ncertAllWrap';
+          ncs.forEach(el=>nc.appendChild(el));
+          document.body.innerHTML='';
+          document.body.appendChild(nc);
+        }
+        const root=nc||document.body;
+        let zoom=1,startDist=0,startZoom=1;
+        const setZoom=z=>{zoom=Math.max(0.25,Number(z)||1);if(nc)nc.style.zoom=zoom;};
+        window.addEventListener('message',e=>{if(e.data?.type==='NCERT_ZOOM'){setZoom(e.data.reset?1:zoom+(Number(e.data.delta)||0));}});
+        document.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZoom(zoom-e.deltaY*0.005);}},{passive:false});
+        document.addEventListener('touchstart',e=>{if(e.touches.length===2){startDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);startZoom=zoom;}},{passive:true});
+        document.addEventListener('touchmove',e=>{if(e.touches.length===2&&startDist>0){e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);setZoom(startZoom*(d/startDist));}},{passive:false});
+        const h=decodeURIComponent((location.hash.match(/text=([^&]+)/)||[])[1]||'');
+        if(!h)return;
+        const q=h.split(',')[0].replace(/\\s+/g,' ').trim().toLowerCase();
+        if(!q)return;
+        const blocks=[...root.querySelectorAll('p,li,div,h1,h2,h3,h4')].filter(el=>el.children.length<40&&(el.textContent||'').replace(/\\s+/g,' ').toLowerCase().includes(q));
+        const target=blocks[blocks.length-1];
+        if(target){target.classList.add('ncert-hl');setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'center'}),120);}
+      });<\/script>`;
+      if (/<head[^>]*>/i.test(html)) html = html.replace(/<head[^>]*>/i, m => `${m}${baseTag}${cleanCss}${hlScript}`);
+      else html = `${baseTag}${cleanCss}${hlScript}${html}`;
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      return res.status(200).send(html);
+    } catch (err) {
+      return res.status(502).send(err?.message || "Failed to load NCERT page");
+    }
+  }
+
   const op = String(req.query.op || "");
   if (!/^[A-Za-z0-9_-]{1,40}$/.test(op)) {
     return res.status(400).json({ error: "Invalid GraphQL operation name." });

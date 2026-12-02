@@ -22,6 +22,7 @@ window.MathJax = {
 </script>
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <script src="/nta-direct-store.js"></script>
+<script src="/video-player.js"></script>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
@@ -153,6 +154,9 @@ window.MathJax = {
   .mx div{margin:3px 0}
   .mx a{color:#1f4e8c;word-break:break-all}
   .np-audio{width:100%;max-width:420px;height:36px;margin:6px 0;display:block}
+  .np-media-btn{appearance:none;border:1px solid #e0b24a;background:#1e1a17;color:#e0b24a;border-radius:6px;padding:3px 8px;font:700 11px "Space Mono",monospace;cursor:pointer;margin:0 4px}
+  .np-media-btn:hover{background:#e0b24a;color:#1e1a17}
+  @media print{.np-media-btn{display:none!important}}
   .meta{font-size:10px;color:#6b6254;margin-top:8px;padding-top:8px;border-top:1px dotted #b9b09c}
   .badges{margin-bottom:8px}
   .badges .tg{color:#1e1a17;background:#fff;border-color:#1a1613}
@@ -883,15 +887,15 @@ window.MathJax = {
       const url = fixHtmlUrls(n.fullSentenceUrl?.match(/href=["']([^"']+)["']/i)?.[1] || '');
       const text = n.fullSentenceUrl?.match(/<span[^>]*>([\s\S]+?)<\/span>/i)?.[1]?.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() || '';
       const comment = n.comment ? ` <i>(${esc(n.comment)})</i>` : '';
-      if (url || text) r.push(`<div><b>📖 [NCERT]</b> ${esc(text)}${comment}${url ? ' — ' + lk(url) : ''}</div>`);
+      if (url || text) r.push(`<div><b>📖 [NCERT]</b> ${esc(text)}${comment}${url ? ` <button type="button" class="np-media-btn" data-np-ncert="${esc(url)}" data-np-ntitle="${esc(text || 'NCERT Reference')}">📖 View NCERT</button> — ${lk(url)}` : ''}</div>`);
     });
     (q.videoLinks||[]).forEach(v => {
       const url = fixHtmlUrls(v.videoUrl || '');
       const ts = v.timestampStart != null ? ` @ ${fmtTs(v.timestampStart)}` : '';
       const comment = v.comment ? ` <i>(${esc(v.comment)})</i>` : '';
-      if (url || v.videoName) r.push(`<div><b>🎬 [VIDEO]</b> ${esc(v.videoName || 'Video Explanation')}${esc(ts)}${comment}${url ? ' — ' + lk(url) : ''}</div>`);
+      if (url || v.videoName) r.push(`<div><b>🎬 [VIDEO]</b> ${esc(v.videoName || 'Video Explanation')}${esc(ts)}${comment}${url ? ` <button type="button" class="np-media-btn" data-np-vid="${esc(url)}" data-np-vtitle="${esc(v.videoName || 'Video Explanation')}">▶ Watch in Player</button> — ${lk(url)}` : ''}</div>`);
     });
-    return r.length ? `<div class="${cls}">${r.join('')}</div>` : '';
+    return r.length ? `<div class="${cls}">${r.join('')}<div class="np-inline-mount"></div></div>` : '';
   };
   const analyticsText = (q) => q.analytics
     ? `Correct by students: ${Math.round(parseFloat(q.analytics.correctPercentage))}% · Options: ${['A','B','C','D'].map((l,i)=>l+' '+(q.analytics['option'+(i+1)+'Percentage']||0)+'%').join(' ')}`
@@ -3018,6 +3022,56 @@ window.MathJax = {
     }
   });
   init();
+  document.addEventListener('click', e => {
+    const vidBtn = e.target.closest('[data-np-vid]');
+    if (vidBtn) {
+      const box = vidBtn.closest('.mx, .np-media-box');
+      const mount = box?.querySelector('.np-inline-mount') || box;
+      if (mount && window.openInlineVideoPlayer) {
+        window.openInlineVideoPlayer(mount, vidBtn.dataset.npVid, vidBtn.dataset.npVtitle || 'Video Explanation');
+      }
+      return;
+    }
+    const ncertBtn = e.target.closest('[data-np-ncert]');
+    if (ncertBtn) {
+      const box = ncertBtn.closest('.mx, .np-media-box');
+      const mount = box?.querySelector('.np-inline-mount') || box;
+      const url = ncertBtn.dataset.npNcert;
+      if (!mount || !url) return;
+      const existing = mount.querySelector('.vp-box');
+      if (existing && existing.dataset.vpUrl === url) { existing.remove(); return; }
+      const hashIdx = url.indexOf('#');
+      const basePart = hashIdx >= 0 ? url.slice(0, hashIdx) : url;
+      const hashPart = hashIdx >= 0 ? url.slice(hashIdx) : '';
+      const proxyUrl = `/api/neetprep?action=ncertPage&url=${encodeURIComponent(basePart)}${hashPart}`;
+      mount.innerHTML = `<div class="vp-box" data-vp-url="${esc(url)}">
+        <div class="vp-bar">
+          <span class="vp-title">📖 ${esc(ncertBtn.dataset.npNtitle || 'NCERT Reference')}</span>
+          <button type="button" class="vp-btn" data-ncert-zoom="-0.15">－</button>
+          <button type="button" class="vp-btn" data-ncert-zoom="reset">100%</button>
+          <button type="button" class="vp-btn" data-ncert-zoom="0.15">＋</button>
+          <a class="vp-btn" href="${esc(url)}" target="_blank" rel="noopener" style="text-decoration:none">↗ External</a>
+          <button type="button" class="vp-btn" data-ncert-max>⤢ Maximize</button>
+          <button type="button" class="vp-btn" data-ncert-close>✕ Close</button>
+        </div>
+        <div class="vp-stage" style="min-height:460px;background:#fff"><iframe src="${esc(proxyUrl)}" allowfullscreen></iframe></div>
+      </div>`;
+      const ifr = mount.querySelector('iframe');
+      ifr.onerror = () => { window.open(url, '_blank', 'noopener'); };
+      mount.querySelectorAll('[data-ncert-zoom]').forEach(zb => {
+        zb.onclick = () => {
+          const v = zb.dataset.ncertZoom;
+          ifr.contentWindow?.postMessage({ type: 'NCERT_ZOOM', reset: v === 'reset', delta: v === 'reset' ? 0 : Number(v) }, '*');
+        };
+      });
+      mount.querySelector('[data-ncert-max]').onclick = btn => {
+        const vp = mount.querySelector('.vp-box');
+        const isMax = vp.classList.toggle('vp-max');
+        btn.currentTarget.textContent = isMax ? '⤡ Restore' : '⤢ Maximize';
+      };
+      mount.querySelector('[data-ncert-close]').onclick = () => { mount.innerHTML = ''; };
+    }
+  });
 })();
 </script>
 </body>

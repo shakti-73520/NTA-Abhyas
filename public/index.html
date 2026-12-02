@@ -1419,6 +1419,10 @@ function renderCbtResults(){
   app.onclick=async event=>{
     const cbtVid=event.target.closest('[data-cbt-vid]');
     if(cbtVid){const mount=$(`#cbtVidMount_${cbtVid.dataset.cbtVidx}`);if(mount&&window.openInlineVideoPlayer)window.openInlineVideoPlayer(mount,cbtVid.dataset.cbtVid,"CBT Video Solution");return;}
+    const npVid=event.target.closest('[data-np-vid]');
+    if(npVid){const box=npVid.closest('.exam-review-explanation');const mount=box?.querySelector('.np-inline-mount')||box;if(mount&&window.openInlineVideoPlayer)window.openInlineVideoPlayer(mount,npVid.dataset.npVid,npVid.dataset.npVtitle||"Video Solution");return;}
+    const npNcert=event.target.closest('[data-np-ncert]');
+    if(npNcert){const box=npNcert.closest('.exam-review-explanation');const mount=box?.querySelector('.np-inline-mount')||box;const url=npNcert.dataset.npNcert;if(mount&&url){const hi=url.indexOf('#');const pu=`/api/neetprep?action=ncertPage&url=${encodeURIComponent(hi>=0?url.slice(0,hi):url)}${hi>=0?url.slice(hi):""}`;mount.innerHTML=`<div class="vp-box"><div class="vp-bar"><span class="vp-title">📖 ${esc(npNcert.dataset.npNtitle||"NCERT Reference")}</span><a class="vp-btn" href="${esc(url)}" target="_blank" rel="noopener" style="text-decoration:none">↗ External</a><button type="button" class="vp-btn" onclick="this.closest('.vp-box').classList.toggle('vp-max')">⤢ Maximize</button><button type="button" class="vp-btn" onclick="this.closest('.vp-box').remove()">✕ Close</button></div><div class="vp-stage" style="min-height:420px;background:#fff"><iframe src="${esc(pu)}" allowfullscreen></iframe></div></div>`;}return;}
     const revFav=event.target.closest('[data-exam-action="toggle-review-fav"]');
     if(revFav&&window.NtaDirectStore){
       const idx=Number(revFav.dataset.revIdx);

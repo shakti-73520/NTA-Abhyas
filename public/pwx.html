@@ -66,8 +66,9 @@ button.violet{background:var(--violet);color:#fff}
 .book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
 .book-card{display:flex;flex-direction:column;background:var(--card);border:2px solid var(--ink);border-top:5px solid var(--gold);box-shadow:4px 4px 0 var(--shade);overflow:hidden}
 .book-card-top{display:flex;gap:12px;padding:12px;flex:1}
-.book-cover{width:78px;height:106px;flex:none;border:2px solid var(--ink);background:var(--ink2);display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:2px 2px 0 var(--shade)}
-.book-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.book-cover{position:relative;width:82px;height:110px;flex:none;border:2px solid var(--ink);background:var(--ink2);display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:2px 2px 0 var(--shade)}
+.book-cover img{width:100%;height:100%;object-fit:contain;display:block;flex:none;background:var(--ink2)}
+.book-cover img+.book-cover-fallback{display:none}
 .book-cover-fallback{padding:6px;text-align:center;color:var(--gold);font:700 11px "Pixelify Sans",monospace;text-transform:uppercase}
 .book-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
 .book-badges{display:flex;flex-wrap:wrap;gap:4px}
@@ -1313,7 +1314,7 @@ button.violet{background:var(--violet);color:#fff}
         ln.replaceWith(styleEl);
       }
 
-      // Inline/rewrite all images
+      // Inline/rewrite all images (including srcset & data-full zoom targets)
       const imgs = [...doc.querySelectorAll('img, image')];
       for (const img of imgs) {
         const attr = img.hasAttribute('src') ? 'src' : (img.hasAttribute('href') ? 'href' : 'xlink:href');
@@ -1322,6 +1323,23 @@ button.violet{background:var(--violet);color:#fff}
         if (zImg) {
           const bUrl = await getBlobUrl(zImg);
           if (bUrl) img.setAttribute(attr, bUrl);
+        }
+        img.removeAttribute('srcset');
+        const df = img.getAttribute('data-full');
+        if (df) {
+          const zDf = resolveZipPath(df, baseDir);
+          if (zDf) {
+            const bDf = await getBlobUrl(zDf);
+            if (bDf) img.setAttribute('data-full', bDf);
+          }
+        }
+      }
+      for (const srcEl of [...doc.querySelectorAll('picture source[srcset]')]) {
+        const firstRef = String(srcEl.getAttribute('srcset') || '').split(',')[0].trim().split(/\s+/)[0];
+        const zRef = resolveZipPath(firstRef, baseDir);
+        if (zRef) {
+          const bRef = await getBlobUrl(zRef);
+          if (bRef) srcEl.setAttribute('srcset', bRef);
         }
       }
 

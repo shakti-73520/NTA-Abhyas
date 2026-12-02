@@ -552,6 +552,219 @@
     }
   }
 
+  function installRetroSmartScrollbar() {
+    if (typeof document === 'undefined' || !document.body) return;
+    if (document.getElementById('smart-scroll-track')) return;
+    if (!document.getElementById('retro-smart-scroll-css')) {
+      const st = document.createElement('style');
+      st.id = 'retro-smart-scroll-css';
+      st.textContent = `
+#smart-scroll-track{position:fixed;z-index:99999;top:64px;right:4px;bottom:10px;width:30px;touch-action:none;opacity:0;transition:opacity .2s ease;pointer-events:none}
+#smart-scroll-track.visible,#smart-scroll-track.dragging{opacity:1;pointer-events:auto}
+#smart-scroll-track::before{content:"";position:absolute;top:0;bottom:0;left:7px;right:7px;background:rgba(30,26,23,.45);border:2px solid rgba(224,178,74,.6);box-shadow:2px 2px 0 rgba(0,0,0,.35)}
+#smart-scroll-thumb{position:absolute;left:3px;right:3px;top:0;min-height:54px;border:2px solid #1e1a17;border-top-color:#fff3c4;background:linear-gradient(180deg,#f3cb6a 0%,#e0b24a 58%,#b67b18 100%);box-shadow:3px 3px 0 #1e1a17;cursor:grab;touch-action:none}
+#smart-scroll-thumb::after{content:"";position:absolute;left:4px;right:4px;top:50%;height:8px;transform:translateY(-50%);background:repeating-linear-gradient(to bottom,#1e1a17 0px,#1e1a17 2px,transparent 2px,transparent 4px);opacity:.72}
+#smart-scroll-track.visible #smart-scroll-thumb:hover,#smart-scroll-track.dragging #smart-scroll-thumb{left:1px;right:1px;background:linear-gradient(180deg,#fde68a 0%,#e0b24a 60%,#d97706 100%);box-shadow:0 0 0 2px #fff,3px 3px 0 #1e1a17;cursor:grabbing}
+[data-retro-scroller]{scrollbar-width:none;-ms-overflow-style:none}
+[data-retro-scroller]::-webkit-scrollbar:vertical{width:0;display:none}
+@media print{#smart-scroll-track{display:none!important}}`;
+      document.head.appendChild(st);
+    }
+
+    const track = document.createElement('div');
+    track.id = 'smart-scroll-track';
+    track.setAttribute('role', 'scrollbar');
+    track.setAttribute('aria-label', 'Page scroll position');
+    const thumb = document.createElement('div');
+    thumb.id = 'smart-scroll-thumb';
+    track.appendChild(thumb);
+    document.body.appendChild(track);
+    document.documentElement.setAttribute('data-retro-scroller', '1');
+    document.body.setAttribute('data-retro-scroller', '1');
+
+    let activeEl = null;
+    let hideTimer = 0;
+    let hovering = false;
+    let dragging = false;
+    let dragY = 0;
+    let dragStartTop = 0;
+
+    const isContainerScrollable = el => {
+      if (!el || el.nodeType !== 1 || el === document.documentElement || el === document.body || el === track || el === thumb) return false;
+      if (el.clientHeight < 120 || el.scrollHeight <= el.clientHeight + 8) return false;
+      const oy = getComputedStyle(el).overflowY;
+      return oy === 'auto' || oy === 'scroll';
+    };
+
+    const getTopInset = () => {
+      const hdr = document.querySelector('.topbar, .hd');
+      if (!hdr) return 10;
+      const cs = getComputedStyle(hdr);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return 10;
+      if (cs.position === 'sticky' || cs.position === 'fixed') {
+        const r = hdr.getBoundingClientRect();
+        if (r.height > 0 && r.bottom > 0 && r.bottom < 120) return Math.round(r.bottom + 6);
+      }
+      return 10;
+    };
+
+    const resolveTarget = () => {
+      if (activeEl && document.contains(activeEl) && isContainerScrollable(activeEl)) {
+        const r = activeEl.getBoundingClientRect();
+        if (r.height >= 120 && r.width >= 120) return activeEl;
+      }
+      if (document.documentElement.scrollHeight > window.innerHeight + 8) return null;
+      // Fallback: find the largest visible inner vertical scroller
+      let best = null, bestArea = 0;
+      document.querySelectorAll('.body,.results,.detail,.list,.exam-screen,#cbtMount .exam-screen').forEach(el => {
+        if (!isContainerScrollable(el)) return;
+        const r = el.getBoundingClientRect();
+        const area = r.width * r.height;
+        if (area > bestArea) { bestArea = area; best = el; }
+      });
+      return best;
+    };
+
+    const getMetrics = () => {
+      const target = resolveTarget();
+      if (target) {
+        target.setAttribute('data-retro-scroller', '1');
+        const r = target.getBoundingClientRect();
+        const max = Math.max(0, target.scrollHeight - target.clientHeight);
+        const topPx = Math.max(4, Math.round(r.top + 6));
+        const bottomPx = Math.max(4, Math.round(window.innerHeight - r.bottom + 6));
+        const rightPx = Math.max(2, Math.round(window.innerWidth - r.right + 4));
+        return {
+          target,
+          max,
+          scrollTop: target.scrollTop,
+          scrollHeight: target.scrollHeight,
+          clientHeight: target.clientHeight,
+          topPx,
+          bottomPx,
+          rightPx,
+          setScroll: y => { target.scrollTop = y; }
+        };
+      }
+      const docEl = document.scrollingElement || document.documentElement;
+      const max = Math.max(0, docEl.scrollHeight - window.innerHeight);
+      return {
+        target: null,
+        max,
+        scrollTop: window.scrollY || docEl.scrollTop || 0,
+        scrollHeight: docEl.scrollHeight,
+        clientHeight: window.innerHeight,
+        topPx: getTopInset(),
+        bottomPx: 10,
+        rightPx: 4,
+        setScroll: y => window.scrollTo({ top: y, behavior: 'instant' })
+      };
+    };
+
+    const sync = () => {
+      const m = getMetrics();
+      track.style.top = m.topPx + 'px';
+      track.style.bottom = m.bottomPx + 'px';
+      track.style.right = m.rightPx + 'px';
+      if (m.max <= 0) {
+        track.hidden = true;
+        track.classList.remove('visible', 'dragging');
+        return;
+      }
+      track.hidden = false;
+      const h = track.clientHeight || Math.max(120, window.innerHeight - m.topPx - m.bottomPx);
+      const th = Math.max(54, Math.min(h, Math.round(h * (m.clientHeight / m.scrollHeight))));
+      const top = Math.max(0, Math.min(h - th, Math.round((h - th) * (m.scrollTop / m.max))));
+      thumb.style.height = th + 'px';
+      thumb.style.transform = `translateY(${top}px)`;
+    };
+
+    const scheduleHide = () => {
+      clearTimeout(hideTimer);
+      if (dragging || hovering) return;
+      hideTimer = setTimeout(() => {
+        if (!dragging && !hovering) track.classList.remove('visible');
+      }, 1600);
+    };
+
+    const reveal = () => {
+      sync();
+      if (!track.hidden) {
+        track.classList.add('visible');
+        scheduleHide();
+      }
+    };
+
+    document.addEventListener('scroll', e => {
+      const t = e.target;
+      if (t === document || t === document.documentElement || t === document.body) {
+        activeEl = null;
+      } else if (isContainerScrollable(t)) {
+        activeEl = t;
+      } else {
+        return;
+      }
+      reveal();
+    }, { capture: true, passive: true });
+
+    thumb.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      const m = getMetrics();
+      if (m.max <= 0) return;
+      dragging = true;
+      dragY = e.clientY;
+      dragStartTop = m.scrollTop;
+      clearTimeout(hideTimer);
+      track.classList.add('visible', 'dragging');
+      thumb.setPointerCapture(e.pointerId);
+    });
+
+    thumb.addEventListener('pointermove', e => {
+      if (!dragging || !thumb.hasPointerCapture(e.pointerId)) return;
+      const m = getMetrics();
+      const range = Math.max(1, (track.clientHeight || 1) - thumb.offsetHeight);
+      if (m.max > 0) {
+        const nextTop = Math.max(0, Math.min(m.max, dragStartTop + ((e.clientY - dragY) * m.max) / range));
+        m.setScroll(nextTop);
+        sync();
+      }
+    });
+
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      track.classList.remove('dragging');
+      scheduleHide();
+    };
+    thumb.addEventListener('pointerup', endDrag);
+    thumb.addEventListener('pointercancel', endDrag);
+
+    track.addEventListener('pointerdown', e => {
+      if (e.target === thumb) return;
+      e.preventDefault();
+      const m = getMetrics();
+      if (m.max <= 0) return;
+      const r = track.getBoundingClientRect();
+      const h = thumb.offsetHeight || 54;
+      const ratio = Math.max(0, Math.min(1, (e.clientY - r.top - h / 2) / Math.max(1, r.height - h)));
+      m.setScroll(ratio * m.max);
+      reveal();
+    });
+
+    track.addEventListener('pointerenter', () => { hovering = true; clearTimeout(hideTimer); });
+    track.addEventListener('pointerleave', () => { hovering = false; scheduleHide(); });
+    window.addEventListener('resize', sync, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(sync).observe(document.body);
+    sync();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', installRetroSmartScrollbar, { once: true });
+  } else {
+    installRetroSmartScrollbar();
+  }
+
   window.NtaDirectStore = {
     ntaHeaders,
     getCatalog,
@@ -573,6 +786,7 @@
     getCbtHistory,
     launchInParentCbt,
     openInParentPdf,
-    navigateParentModule
+    navigateParentModule,
+    installRetroSmartScrollbar
   };
 })();

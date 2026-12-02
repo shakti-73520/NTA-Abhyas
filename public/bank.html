@@ -145,10 +145,6 @@ body.embedded .topbar{display:none}
 .question.has-x-overflow::after,.answer.has-x-overflow::after,.explanation.has-x-overflow::after{content:"↔ Swipe to view more";position:sticky;left:8px;bottom:6px;display:table;width:max-content;max-width:calc(100% - 16px);margin:6px 0 2px;padding:4px 9px;border:1px solid var(--gold);background:#27201c;color:var(--gold);font:700 10px "Space Mono",monospace;pointer-events:none}
 .rich-table-scroll{display:block;width:100%;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;border:1px solid var(--gold);background:#0b1525}
 .rich-table-scroll table{display:table!important;width:max-content!important;min-width:100%;max-width:none!important;table-layout:auto!important;border-collapse:collapse}
-#smart-scroll-track{position:fixed;z-index:9999;top:76px;right:3px;bottom:10px;width:22px;touch-action:none;opacity:0;transition:opacity .18s ease;pointer-events:none}
-#smart-scroll-track.visible{opacity:1;pointer-events:auto}
-#smart-scroll-track::before{content:"";position:absolute;inset:0 7px;background:#ffffff0a}
-#smart-scroll-thumb{position:absolute;left:2px;right:2px;top:0;min-height:46px;border:2px solid var(--gold);background:linear-gradient(180deg,#60a5fa,#8b5cf6);touch-action:none;cursor:grab}
 @media(max-width:1150px){.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.filters input:first-child{grid-column:1/-1}}
 @media(max-width:600px){.wrap{padding:14px 12px 48px}.intro{align-items:flex-start}.filters{grid-template-columns:1fr}.filters input:first-child{grid-column:auto}.card-body{padding:12px}}
 </style>
@@ -1475,45 +1471,6 @@ body.embedded .topbar{display:none}
   horizontalHintObserver.observe(document.body, { childList: true, subtree: true });
   window.addEventListener('resize', () => updateHorizontalScrollHints());
   document.fonts?.ready.then(() => updateHorizontalScrollHints());
-
-  (() => {
-    const track = document.createElement('div');
-    track.id = 'smart-scroll-track';
-    track.setAttribute('role', 'scrollbar');
-    track.setAttribute('aria-label', 'Page scroll position');
-    const thumb = document.createElement('div');
-    thumb.id = 'smart-scroll-thumb';
-    track.append(thumb);
-    document.body.append(track);
-    let hideTimer = 0, dragY = 0, dragScroll = 0;
-    const metrics = () => {
-      const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
-      const h = track.clientHeight;
-      const th = max ? Math.max(46, h * innerHeight / document.documentElement.scrollHeight) : h;
-      const top = max ? (h - th) * scrollY / max : 0;
-      thumb.style.height = th + 'px';
-      thumb.style.transform = `translateY(${top}px)`;
-      track.hidden = max === 0;
-    };
-    const reveal = () => { metrics(); track.classList.add('visible'); clearTimeout(hideTimer); hideTimer = setTimeout(() => track.classList.remove('visible'), 1300); };
-    const jump = e => {
-      const r = track.getBoundingClientRect(), max = Math.max(0, document.documentElement.scrollHeight - innerHeight), h = thumb.offsetHeight;
-      window.scrollTo({ top: Math.max(0, Math.min(max, (e.clientY - r.top - h / 2) / (r.height - h) * max)), behavior: 'instant' });
-    };
-    thumb.addEventListener('pointerdown', e => { e.preventDefault(); dragY = e.clientY; dragScroll = scrollY; thumb.setPointerCapture(e.pointerId); track.classList.add('visible'); });
-    thumb.addEventListener('pointermove', e => {
-      if (!thumb.hasPointerCapture(e.pointerId)) return;
-      const max = document.documentElement.scrollHeight - innerHeight, range = track.clientHeight - thumb.offsetHeight;
-      if (range > 0) window.scrollTo({ top: dragScroll + (e.clientY - dragY) * max / range, behavior: 'instant' });
-      metrics();
-    });
-    thumb.addEventListener('pointerup', reveal);
-    track.addEventListener('pointerdown', e => { if (e.target !== thumb) { jump(e); reveal(); } });
-    window.addEventListener('scroll', reveal, { passive: true });
-    window.addEventListener('resize', metrics);
-    new ResizeObserver(metrics).observe(document.body);
-    metrics();
-  })();
 })();
 </script>
 </body>

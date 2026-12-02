@@ -13,13 +13,8 @@
 <style>
 :root{--bg:#0b1220;--panel:#111b2d;--line:rgba(255,255,255,.12);--text:#e2e8f0;--muted:#94a3b8;--blue:#60a5fa;--green:#34d399;--red:#fb7185;--amber:#fbbf24;--violet:#a78bfa;--gold:#e0b24a;--ink:#1e1a17}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:radial-gradient(900px 650px at 10% -20%,#1e3a8a45,transparent 60%),var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;scrollbar-width:thin;scrollbar-color:transparent transparent}
+body{margin:0;background:radial-gradient(900px 650px at 10% -20%,#1e3a8a45,transparent 60%),var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
 body.embedded .topbar{display:none}
-body.is-scrolling{scrollbar-color:#60a5fa #ffffff08}
-body::-webkit-scrollbar{width:9px}
-body::-webkit-scrollbar-track{background:transparent}
-body::-webkit-scrollbar-thumb{background:transparent;border:2px solid transparent;border-radius:99px;background-clip:padding-box}
-body.is-scrolling::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#60a5fa,#a78bfa);border:2px solid transparent;background-clip:padding-box;box-shadow:0 0 12px #60a5fa88}
 a{color:inherit;text-decoration:none}
 .topbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:13px 24px;background:#0f172add;backdrop-filter:blur(14px);border-bottom:2px solid var(--gold)}
 .brand{font-family:"Pixelify Sans",monospace;font-weight:700;font-size:1.2rem;color:var(--gold)}
@@ -102,10 +97,6 @@ a{color:inherit;text-decoration:none}
 .question.has-x-overflow::after,.option-content.has-x-overflow::after,.explanation.has-x-overflow::after,.directive.has-x-overflow::after{content:"↔ Swipe to view more";position:sticky;left:8px;bottom:6px;display:table;width:max-content;max-width:calc(100% - 16px);margin:6px 0 2px;padding:4px 9px;border:1px solid var(--gold);background:#27201c;color:var(--gold);font:700 10px "Space Mono",monospace;pointer-events:none}
 .rich-table-scroll{display:block;width:100%;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;border:1px solid var(--gold);background:#0b1525}
 .rich-table-scroll table{display:table!important;width:max-content!important;min-width:100%;max-width:none!important;table-layout:auto!important;border-collapse:collapse}
-#smart-scroll-track{position:fixed;z-index:9999;top:76px;right:3px;bottom:10px;width:22px;touch-action:none;opacity:0;transition:opacity .18s ease;pointer-events:none}
-#smart-scroll-track.visible{opacity:1;pointer-events:auto}
-#smart-scroll-track::before{content:"";position:absolute;inset:0 7px;background:#ffffff0a}
-#smart-scroll-thumb{position:absolute;left:2px;right:2px;top:0;min-height:46px;border:2px solid var(--gold);background:linear-gradient(180deg,#60a5fa,#8b5cf6);touch-action:none;cursor:grab}
 </style>
 </head>
 <body>
@@ -539,45 +530,6 @@ a{color:inherit;text-decoration:none}
   new MutationObserver(() => requestAnimationFrame(() => updateHorizontalScrollHints())).observe(document.body, { childList: true, subtree: true });
   window.addEventListener('resize', () => updateHorizontalScrollHints());
   document.fonts?.ready.then(() => updateHorizontalScrollHints());
-
-  (() => {
-    const track = document.createElement('div');
-    track.id = 'smart-scroll-track';
-    track.setAttribute('role', 'scrollbar');
-    track.setAttribute('aria-label', 'Page scroll position');
-    const thumb = document.createElement('div');
-    thumb.id = 'smart-scroll-thumb';
-    track.append(thumb);
-    document.body.append(track);
-    let hideTimer = 0, dragY = 0, dragScroll = 0;
-    const metrics = () => {
-      const max = Math.max(0, document.documentElement.scrollHeight - innerHeight);
-      const h = track.clientHeight;
-      const th = max ? Math.max(46, h * innerHeight / document.documentElement.scrollHeight) : h;
-      const top = max ? (h - th) * scrollY / max : 0;
-      thumb.style.height = th + 'px';
-      thumb.style.transform = `translateY(${top}px)`;
-      track.hidden = max === 0;
-    };
-    const reveal = () => { metrics(); track.classList.add('visible'); clearTimeout(hideTimer); hideTimer = setTimeout(() => track.classList.remove('visible'), 1300); };
-    const jump = e => {
-      const r = track.getBoundingClientRect(), max = Math.max(0, document.documentElement.scrollHeight - innerHeight), h = thumb.offsetHeight;
-      window.scrollTo({ top: Math.max(0, Math.min(max, (e.clientY - r.top - h / 2) / (r.height - h) * max)), behavior: 'instant' });
-    };
-    thumb.addEventListener('pointerdown', e => { e.preventDefault(); dragY = e.clientY; dragScroll = scrollY; thumb.setPointerCapture(e.pointerId); track.classList.add('visible'); });
-    thumb.addEventListener('pointermove', e => {
-      if (!thumb.hasPointerCapture(e.pointerId)) return;
-      const max = document.documentElement.scrollHeight - innerHeight, range = track.clientHeight - thumb.offsetHeight;
-      if (range > 0) window.scrollTo({ top: dragScroll + (e.clientY - dragY) * max / range, behavior: 'instant' });
-      metrics();
-    });
-    thumb.addEventListener('pointerup', reveal);
-    track.addEventListener('pointerdown', e => { if (e.target !== thumb) { jump(e); reveal(); } });
-    window.addEventListener('scroll', reveal, { passive: true });
-    window.addEventListener('resize', metrics);
-    new ResizeObserver(metrics).observe(document.body);
-    metrics();
-  })();
 })();
 </script>
 </body>

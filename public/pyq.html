@@ -18,6 +18,7 @@ button:active{transform:translate(3px,3px);box-shadow:none}
 button.gold{background:var(--gold)}button.dk{background:var(--ink2);color:var(--gold);border-color:var(--gold);box-shadow:3px 3px #000}
 button:disabled{opacity:.5;cursor:default}
 .hd{display:flex;gap:10px;align-items:center;padding:10px 12px;background:var(--ink);border-top:4px solid var(--gold);border-bottom:4px solid var(--gold);color:#fff}
+body.pyq-maximized .hd{display:none}
 .logo{width:34px;height:34px;border:2px solid var(--gold);color:var(--gold);display:grid;place-items:center;font:700 21px "Pixelify Sans"}
 .title{flex:1;min-width:0}.title b{display:block;font:700 19px/1.1 "Pixelify Sans";letter-spacing:.05em;text-transform:uppercase}.title small{display:block;margin-top:3px;color:var(--gold);font-size:8px;letter-spacing:.14em;text-transform:uppercase}
 .chip{padding:4px 7px;border:2px solid var(--gold);background:#444;color:#fff;font-size:9px;white-space:nowrap}.chip.ok{background:var(--green)}.chip.bad{background:var(--red)}
@@ -166,6 +167,29 @@ iframe.paper{flex:1;width:100%;border:0;border-top:2px solid var(--ink);backgrou
 .cbt-pdf-modal .preview-toggle{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;background:var(--ink2);border:1px solid var(--gold);color:#fff;font:700 10px "Space Mono","Courier New",monospace;cursor:pointer}
 .cbt-pdf-modal .preview-toggle input{width:14px;height:14px;margin:0;accent-color:var(--green)}
 .cbt-pdf-modal iframe{width:100%;height:min(68dvh,720px);min-height:360px;border:0;background:var(--cream)}
+.pyq-subtabs{display:flex;gap:8px;padding:8px 12px 0;align-items:center;flex-wrap:wrap}
+.pyq-subtab{padding:8px 12px;border:2px solid var(--ink);background:var(--tan);color:var(--ink);font:700 11px "Space Mono","Courier New",monospace;box-shadow:3px 3px 0 var(--ink);cursor:pointer}
+.pyq-subtab.on{background:var(--gold);color:var(--ink)}
+.subj-dlg-overlay{position:fixed;inset:0;z-index:2147483640;display:none;place-items:center;padding:12px;background:rgba(30,26,23,.84)}
+.subj-dlg-overlay.on{display:grid}
+.subj-dlg{width:min(600px,100%);max-height:92dvh;display:flex;flex-direction:column;background:var(--card);color:var(--ink);border:3px solid var(--ink);border-top:7px solid var(--gold);box-shadow:7px 7px 0 #000}
+.subj-dlg-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--ink2);color:#fff;border-bottom:2px solid var(--ink)}
+.subj-dlg-hd b{font:700 16px "Pixelify Sans","Courier New",monospace;color:var(--gold)}
+.subj-dlg-bd{flex:1;min-height:0;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--cream)}
+.subj-dlg-card{background:var(--card);border:2px solid var(--ink);border-top:4px solid #d9a93a;box-shadow:3px 3px 0 var(--shade);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.subj-dlg-lbl{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font:700 11px "Space Mono","Courier New",monospace;text-transform:uppercase}
+.subj-dlg-tools{display:flex;gap:6px;flex-wrap:wrap}
+.subj-dlg-tools button,.subj-chip{padding:4px 8px;border:2px solid var(--ink);background:var(--tan);color:var(--ink);font:700 10px "Space Mono","Courier New",monospace;box-shadow:2px 2px 0 var(--ink);cursor:pointer;text-transform:none}
+.subj-chip.on{background:var(--gold)}
+.year-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:7px}
+.year-chk{display:flex;align-items:center;gap:7px;padding:7px 9px;border:2px solid var(--ink);background:var(--tan);font:700 11px "Space Mono","Courier New",monospace;cursor:pointer}
+.year-chk input{accent-color:var(--green);width:15px;height:15px;margin:0}
+.year-chk small{margin-left:auto;color:var(--mut);font-weight:700}
+.subj-rand-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;background:#fcf1cf;border:2px solid var(--ink)}
+.subj-rand-toggle{display:inline-flex;align-items:center;gap:8px;font:700 12px "Space Mono","Courier New",monospace;cursor:pointer}
+.subj-rand-toggle input{accent-color:#7650a4;width:16px;height:16px;margin:0}
+.subj-dlg-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;background:var(--ink2);color:#fff;border-top:2px solid var(--ink)}
+.subj-note{font-size:11px;color:#cfc6b2}
 @media(max-width:850px){.exam-layout{grid-template-columns:1fr}.exam-palette{position:static;order:-1;max-height:none}.exam-palette-grid{grid-template-columns:repeat(8,minmax(0,1fr));max-height:210px;overflow:auto}}
 @media(max-width:700px){.hd{flex-wrap:wrap}.title{min-width:60%}.bar>*{min-width:100%}.toolbar>*{flex:1}.exam-layout{grid-template-columns:1fr}.exam-palette{position:static;order:-1;max-height:none}.exam-palette-grid{grid-template-columns:repeat(8,minmax(0,1fr));max-height:210px;overflow:auto}.exam-briefing,.exam-results{margin:9px;padding:12px}.item{padding:8px;gap:6px}.item-open{gap:6px;padding-right:0}.item .txt small{font-size:8px}.cbt-launch,.print-launch{position:static;transform:none;flex:none}.cbt-launch{padding:6px}.print-launch{width:32px;height:32px;padding:5px}}
 body:has(#cbtView.on)>.hd{display:none}
@@ -188,9 +212,13 @@ body:has(#cbtView.on)>.hd{display:none}
 <header class="hd"><span class="logo">P</span><div class="title"><b>PYQ Paper Studio</b><small>Previous year paper archive</small></div><span class="chip" id="statusChip">…</span><button class="dk" id="loginButton">Login</button></header>
 <section class="view" id="loginView"><div class="panel"><div class="ph">&gt;_ Login headers</div><div class="pb"><p>Paste your Bewise login headers JSON. They are saved in this browser only.</p><button type="button" id="copyPyqActualLink" style="text-align:left;text-transform:none;letter-spacing:0;font-size:11px;line-height:1.45;word-break:break-all;background:#fcf1cf">Actual link (tap to copy): https://app.bewiseclasses.com/new-courses/107-free-neet-previous-year-papers-online-cbt-mode-100-free-practice-tests</button><textarea id="headersInput" placeholder='{"Authorization":"...","Auth-Key":"...","User-ID":"..."}'></textarea><div class="row"><button class="gold" id="saveHeaders">Save</button><button id="clearHeaders">Clear login</button><button id="cancelLogin">Back</button><span id="loginMsg"></span></div></div></div></section>
 <section class="view on" id="catalogView">
-  <div class="bar"><input id="search" type="text" placeholder="Search tests…"><select id="mode"><option value="1">Paper + Key + Solutions (at end)</option><option value="2">Paper only</option><option value="3">Answer + solution under each question</option></select></div>
-  <div class="bar"><input id="testIds" type="text" placeholder="Test IDs / range e.g. 4585-4620, 4785"><button id="findTests">Find</button></div>
-  <div class="bar sm"><button id="pyqFolder">PYQ Papers</button><button id="rootFolder">Root</button><button id="backFolder" style="display:none">‹ Back</button><span id="crumb" class="crumb"></span></div>
+  <div class="pyq-subtabs">
+    <button class="pyq-subtab on" id="tabYearPyq" type="button">📄 PYQ Papers</button>
+    <button class="pyq-subtab" id="tabSubjPyq" type="button">📚 Subjectwise PYQ</button>
+  </div>
+  <div class="bar"><input id="search" type="text" placeholder="Search PYQ tests or subjects…"><select id="mode"><option value="1">Paper + Key + Solutions (at end)</option><option value="2">Paper only</option><option value="3">Answer + solution under each question</option></select></div>
+  <div class="bar" id="pyqFindBar"><input id="testIds" type="text" placeholder="Test IDs / range e.g. 4585-4620, 4785"><button id="findTests">Find</button></div>
+  <div class="bar sm" id="pyqCrumbBar"><button id="pyqFolder">PYQ Papers</button><button id="backFolder" style="display:none">‹ Back</button><span id="crumb" class="crumb"></span></div>
   <div class="list" id="testList"></div>
   <div class="foot" id="statusText">Ready</div>
 </section>
@@ -198,21 +226,194 @@ body:has(#cbtView.on)>.hd{display:none}
   <div class="toolbar">
     <button class="dk" id="backToTests">‹ Tests</button>
     <button class="gold" id="printPaper" disabled>Save as PDF</button>
+    <button class="dk" id="subjCbtBtn" type="button" style="display:none;background:#27201c;color:#e0b24a;border-color:#e0b24a">▣ Start CBT</button>
+    <button class="dk" id="subjOrderBtn" type="button" style="display:none;background:#7650a4;color:#fff;border-color:#1e1a17">🎲 Shuffle Any Year</button>
+    <button class="dk" id="subjMergeBtn" type="button" style="display:none">📅 Merge by Year</button>
     <button class="dk" id="downloadHtml" disabled>↓ HTML</button>
     <button class="dk" id="openHtml" disabled>↗ Tab</button>
     <label class="sw"><span>AnsAtLast</span><input id="ansAtLast" type="checkbox"><b id="ansAtLastState">OFF</b></label>
     <span id="previewStatus">Choose a test to preview it.</span>
   </div>
-  <iframe class="paper" id="paperFrame" title="Question paper preview"></iframe>
+  <iframe class="paper" id="paperFrame" title="Question paper preview" allow="fullscreen" allowfullscreen></iframe>
 </section>
 <section class="view" id="cbtView"><div id="cbtMount"></div></section>
+
+<!-- Subjectwise PYQ PDF & CBT Builder Dialog -->
+<div class="subj-dlg-overlay" id="__pyqSubjDlg" role="dialog" aria-modal="true" aria-labelledby="subjDlgTitle">
+  <div class="subj-dlg">
+    <div class="subj-dlg-hd">
+      <b id="subjDlgTitle">SUBJECTWISE PYQ</b>
+      <button type="button" id="subjDlgClose" style="background:var(--red);color:#fff;padding:4px 9px;font-size:11px">✕ CLOSE</button>
+    </div>
+    <div class="subj-dlg-bd">
+      <div class="subj-dlg-card">
+        <div class="subj-dlg-lbl">
+          <span>Select PYQ Years (<span id="subjDlgSelCount">0 Qs</span>)</span>
+          <div class="subj-dlg-tools">
+            <button type="button" id="subjYearsAll">Select All</button>
+            <button type="button" id="subjYearsClear">Clear</button>
+          </div>
+        </div>
+        <div class="year-grid" id="subjYearGrid"></div>
+      </div>
+
+      <div class="subj-dlg-card">
+        <div class="subj-rand-row">
+          <label class="subj-rand-toggle"><input type="checkbox" id="subjDlgRand"> <span>Randomize questions across ticked years</span></label>
+        </div>
+        <div id="subjDlgSerialInfo" style="font-size:11px;color:var(--mut)">All questions from ticked years in <b>serial order, yearwise merged</b>.</div>
+        <div id="subjDlgRandBox" style="display:none;flex-direction:column;gap:8px">
+          <div class="subj-dlg-lbl">
+            <span>How many questions?</span>
+            <button type="button" id="subjDlgReroll" style="background:#7650a4;color:#fff;padding:4px 9px;font-size:10px;box-shadow:2px 2px 0 #000">🎲 Seed #<span id="subjDlgSeedLbl">1</span></button>
+          </div>
+          <div class="row" style="gap:6px">
+            <input type="number" id="subjDlgCount" min="1" max="2000" value="45" style="flex:0 0 96px;padding:6px 8px">
+            <div class="subj-dlg-tools" id="subjDlgPresets">
+              <button type="button" class="subj-chip" data-n="15">15</button>
+              <button type="button" class="subj-chip" data-n="30">30</button>
+              <button type="button" class="subj-chip" data-n="45">45</button>
+              <button type="button" class="subj-chip" data-n="60">60</button>
+              <button type="button" class="subj-chip" data-n="90">90</button>
+              <button type="button" class="subj-chip" data-n="max">ALL</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subj-dlg-card" id="subjDlgPdfOpts">
+        <div class="subj-dlg-lbl"><span>PDF Options</span></div>
+        <div class="row">
+          <label class="sw" style="box-shadow:2px 2px 0 #000"><span>AnsAtLast</span><input id="subjDlgAnsLast" type="checkbox"><b id="subjDlgAnsLastState">OFF</b></label>
+        </div>
+      </div>
+
+      <div class="subj-dlg-card" id="subjDlgCbtOpts" style="display:none">
+        <div class="subj-dlg-lbl"><span>CBT Exam Options (1, 2, 3, 4 format)</span></div>
+        <div class="row">
+          <select id="subjDlgDur">
+            <option value="auto">⏱ Auto Timer (1 min / question)</option>
+            <option value="45">⏱ 45 min</option>
+            <option value="60">⏱ 60 min</option>
+            <option value="180">⏱ 180 min</option>
+            <option value="0">⏱ No Timer (Untimed)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="subj-dlg-ft">
+      <span class="subj-note" id="subjDlgStatus">Ready.</span>
+      <button type="button" class="gold" id="subjDlgGo">▶ GO</button>
+    </div>
+  </div>
+</div>
 <script>
 const $=id=>document.getElementById(id);
 const storageKey="pyqStudioHeaders";
+const PYQ_FOLDER_ID="59981";
+const PYQ_LOCKED_IDS=new Set(["4597","4602","4589","4785","4786"]);
+const PYQ_UNLOCKED_META=[
+  {tid:"4600",year:"2017",label:"NEET 2017",title:"1. NEET 2017 - Code A",durationMinutes:180,counts:{Physics:45,Chemistry:32,Biology:0,total:77}},
+  {tid:"4596",year:"2019",label:"NEET 2019",title:"4. NEET 2019 - Code P1",durationMinutes:180,counts:{Physics:45,Chemistry:45,Biology:90,total:180}},
+  {tid:"4787",year:"2020",label:"NEET 2020",title:"5. NEET 2020 - Code G1",durationMinutes:180,counts:{Physics:45,Chemistry:45,Biology:90,total:180}},
+  {tid:"4790",year:"2021",label:"NEET 2021",title:"6. NEET 2021 - Code M1",durationMinutes:200,counts:{Physics:50,Chemistry:50,Biology:100,total:200}},
+  {tid:"4789",year:"2022",label:"NEET 2022",title:"7. NEET 2022 - Code Q1",durationMinutes:200,counts:{Physics:50,Chemistry:50,Biology:100,total:200}},
+  {tid:"4788",year:"2023",label:"NEET 2023",title:"8. NEET 2023 - Code E1",durationMinutes:200,counts:{Physics:50,Chemistry:50,Biology:100,total:200}},
+  {tid:"4590",year:"ReNEET 2024",label:"ReNEET 2024",title:"11. ReNEET 2024 - Code C1",durationMinutes:200,counts:{Physics:50,Chemistry:50,Biology:100,total:200}},
+  {tid:"4588",year:"2025",label:"NEET 2025",title:"12. NEET 2025 Paper – Code 46",durationMinutes:180,counts:{Physics:45,Chemistry:45,Biology:90,total:180}}
+];
+const PYQ_PHY_SECTIONS=new Set(["270","303","282","283","344","348","356","357","364","365","345","296"]);
+const PYQ_CHEM_SECTIONS=new Set(["271","304","284","285","349","350","358","359","366","367","267","346","298"]);
+const PYQ_SECTION_NAMES={
+  "303":"Physics","304":"Chemistry",
+  "296":"Physics","298":"Chemistry","297":"Biology",
+  "345":"Physics","346":"Chemistry","347":"Biology",
+  "364":"Physics Sec A","365":"Physics Sec B","366":"Chemistry Sec A","367":"Chemistry Sec B","368":"Botany Sec A","369":"Botany Sec B","370":"Zoology Sec A","371":"Zoology Sec B",
+  "356":"Physics Sec A","357":"Physics Sec B","358":"Chemistry Sec A","359":"Chemistry Sec B","360":"Botany Sec A","361":"Botany Sec B","362":"Zoology Sec A","363":"Zoology Sec B",
+  "344":"Physics Sec A","348":"Physics Sec B","349":"Chemistry Sec A","350":"Chemistry Sec B","352":"Botany Sec A","353":"Botany Sec B","354":"Zoology Sec A","355":"Zoology Sec B",
+  "282":"Physics Sec A","283":"Physics Sec B","284":"Chemistry Sec A","285":"Chemistry Sec B","286":"Botany Sec A","287":"Botany Sec B","288":"Zoology Sec A","289":"Zoology Sec B",
+  "270":"Physics","271":"Chemistry","272":"Biology"
+};
+const PYQ_SUBJECTS=[
+  {name:"Physics",icon:"⚛",desc:"Mechanics, Electrodynamics, Optics, Modern Physics · Sections 270, 303, 282–283, 344, 348, 356–357, 364–365, 345, 296"},
+  {name:"Chemistry",icon:"🧪",desc:"Physical, Inorganic & Organic Chemistry · Sections 271, 304, 284–285, 349–350, 358–359, 366–367, 346, 298"},
+  {name:"Biology",icon:"🧬",desc:"Botany & Zoology · All remaining sections across 2019–2025 papers"}
+];
+const pyqTestMemCache=new Map();
+let pyqIdbPromise=null;
+function openPyqCacheDb(){
+  if(pyqIdbPromise)return pyqIdbPromise;
+  pyqIdbPromise=new Promise((resolve,reject)=>{
+    if(!window.indexedDB){reject(new Error("No IndexedDB"));return}
+    const req=indexedDB.open("pyqArchiveCacheV1",1);
+    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("tests"))req.result.createObjectStore("tests",{keyPath:"id"})};
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+  return pyqIdbPromise;
+}
+async function getCachedPyqTest(tid){
+  const k=String(tid);
+  if(pyqTestMemCache.has(k))return pyqTestMemCache.get(k);
+  try{
+    const db=await openPyqCacheDb();
+    const row=await new Promise((res,rej)=>{const tx=db.transaction("tests","readonly");const r=tx.objectStore("tests").get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+    if(row?.data){pyqTestMemCache.set(k,row.data);return row.data}
+  }catch{}
+  const data=await api("test",{id:k});
+  if(data?.t&&!data.t.id)data.t.id=k;
+  pyqTestMemCache.set(k,data);
+  openPyqCacheDb().then(db=>new Promise((res,rej)=>{const tx=db.transaction("tests","readwrite");tx.objectStore("tests").put({id:k,data,at:Date.now()});tx.oncomplete=res;tx.onerror=rej})).catch(()=>{});
+  return data;
+}
+function subjectOfQuestion(q){
+  const sid=String(q?.section_id??"");
+  if(PYQ_PHY_SECTIONS.has(sid))return"Physics";
+  if(PYQ_CHEM_SECTIONS.has(sid))return"Chemistry";
+  return"Biology";
+}
+function subjectTotalCount(subj){
+  return PYQ_UNLOCKED_META.reduce((s,m)=>s+(m.counts[subj]||0),0);
+}
 const known=new Map();
-let entries=[],manual=[],folders=[{id:"-1",name:"Root"}],currentTest=null,currentMode="1",currentCbt=null,restoringRoute=false;
+let catalogMode="papers";
+let entries=[],manual=[],folders=[{id:PYQ_FOLDER_ID,name:"PYQ Papers"}],currentTest=null,currentMode="1",currentCbt=null,restoringRoute=false;
+let activeSubjectState={subject:"",seed:1,randomOrder:true,filterYear:null,rawQuestions:[]};
+let activePaperState={rawData:null,filterSection:null};
+let pyqMaximized=false;
+const PYQ_EXPAND_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>';
+const PYQ_RESTORE_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/></svg>';
+function syncPyqMaxUi(next){
+  pyqMaximized=Boolean(next);
+  document.body?.classList?.toggle("pyq-maximized",pyqMaximized);
+  const fdoc=$("paperFrame")?.contentDocument;
+  if(fdoc){
+    fdoc.querySelectorAll("[data-pyq-maximize]").forEach(btn=>{
+      btn.classList.toggle("on",pyqMaximized);
+      btn.title=pyqMaximized?"Restore screen":"Maximize screen";
+      btn.setAttribute("aria-label",btn.title);
+      btn.setAttribute("aria-pressed",String(pyqMaximized));
+      btn.innerHTML=pyqMaximized?PYQ_RESTORE_SVG:PYQ_EXPAND_SVG;
+    });
+  }
+}
+async function setPyqMaximized(next){
+  syncPyqMaxUi(next);
+  if(window.parent&&window.parent!==window){
+    try{window.parent.postMessage({type:"PYQ_SET_MAXIMIZED",maximized:pyqMaximized},location.origin);}catch{}
+  }else{
+    try{
+      if(pyqMaximized&&!document.fullscreenElement)await document.documentElement.requestFullscreen?.();
+      else if(!pyqMaximized&&document.fullscreenElement)await document.exitFullscreen?.();
+    }catch{}
+  }
+}
 const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
-function currentFolderRoute(){const cur=folders[folders.length-1]?.id||"-1";return cur==="-1"?"/pyq":`/pyq/folder/${encodeURIComponent(cur)}`}
+function currentFolderRoute(){
+  if(catalogMode==="subjects")return"/pyq/subjectwise";
+  const cur=folders[folders.length-1]?.id||PYQ_FOLDER_ID;
+  return cur===PYQ_FOLDER_ID||cur==="-1"?"/pyq":`/pyq/folder/${encodeURIComponent(cur)}`;
+}
 function previewQuery(){const q=new URLSearchParams();if($("mode").value&&$("mode").value!=="1")q.set("mode",$("mode").value);if($("ansAtLast").checked)q.set("ansAtLast","1");const s=q.toString();return s?`?${s}`:""}
 function syncPyqRoute(path,replace=false){if(restoringRoute)return;if(window.parent&&window.parent!==window){try{window.parent.postMessage({type:"ROUTE_SYNC",module:"pyq",path,replace},location.origin)}catch{}}}
 const headers=()=>{try{return JSON.parse(localStorage.getItem(storageKey)||"{}")}catch{return {}}};
@@ -226,9 +427,62 @@ function setStatus(message){$("statusText").textContent=message;$("previewStatus
 function show(view){for(const id of ["loginView","catalogView","previewView","cbtView"])$(id).classList.toggle("on",id===view)}
 function updateChip(ok){$("statusChip").textContent=ok?"■ LOGIN OK":"■ NO LOGIN";$("statusChip").className=`chip ${ok?"ok":"bad"}`;$("loginButton").textContent=ok?"Change login":"Login"}
 function rowsOf(value){const out=[],seen=new Set();(function walk(node){if(Array.isArray(node)){node.forEach(walk);return}if(!node||typeof node!=="object")return;const title=node.Title||node.title||node.name;if(node.id!==undefined&&typeof title==="string"&&title){if(!seen.has(node.id)){seen.add(node.id);out.push(node)}return}Object.values(node).forEach(walk)})(value);return out}
-function normalize(row){const title=String(row.Title||row.title||row.name).trim(),type=String(row.material_type||row.type||""),tid=Number(row.quiz_title_id)>0?String(row.quiz_title_id):"";const item={key:`f${row.id}`,id:String(row.id),tid,title,kind:tid||/test/i.test(type)?"test":"folder",info:type,durationMinutes:Number(row.duration_minutes??row.durationMinutes??row.time_limit_minutes)||0};known.set(item.key,item);return item}
-async function loadFolder(parent,sync=true){if(sync)syncPyqRoute(parent==="-1"?"/pyq":`/pyq/folder/${encodeURIComponent(parent)}`);setStatus("Loading list…");$("testList").innerHTML='<div class="empty">Loading…</div>';try{const all=[],seen=new Set();for(let page=0;page<12;page++){const data=await api("list",{parent,start:page?all.length:0});const rows=rowsOf(data).filter(row=>!seen.has(row.id));if(!rows.length)break;rows.forEach(row=>{seen.add(row.id);all.push(row)})}entries=all.map(normalize);renderList();setStatus(`${entries.length} items`)}catch(error){$("testList").innerHTML=`<div class="empty">${escapeHtml(error.message)}</div>`;setStatus(`List failed: ${error.message}`)}}
-function renderList(){const term=$("search").value.toLowerCase();const list=[...manual,...entries].filter(item=>!term||item.title.toLowerCase().includes(term));$("backFolder").style.display=folders.length>1?"":"none";$("crumb").textContent=folders.map(folder=>folder.name).join(" › ");$("testList").innerHTML=list.length?list.map(item=>`<div class="item ${item.kind==="folder"?"folder":""}" role="group"><button class="item-open" type="button" data-key="${escapeHtml(item.key)}"><span class="tag">${item.kind==="folder"?"DIR":"TEST"}</span><span class="txt"><b>${escapeHtml(item.title)}</b><small>${item.kind==="folder"?"Folder":`Test ID ${escapeHtml(item.tid)}${item.extra?` · ${escapeHtml(item.extra)}`:""}`}</small></span><span aria-hidden="true">›</span></button>${item.kind==="test"?'<button class="print-launch" type="button" data-print-key aria-label="Print this test" title="Print this test"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/><path d="M17 11h.01"/></svg></button><button class="cbt-launch" type="button" data-cbt-key aria-label="Start this test in CBT mode">▣ CBT</button>':""}</div>`).join(""):'<div class="empty">NO TESTS YET<br>Save login, tap PYQ PAPERS,<br>or use the ID box.</div>'}
+function normalize(row){const title=String(row.Title||row.title||row.name).trim(),type=String(row.material_type||row.type||""),tid=Number(row.quiz_title_id)>0?String(row.quiz_title_id):"";const meta=PYQ_UNLOCKED_META.find(m=>m.tid===tid);const item={key:`f${row.id}`,id:String(row.id),tid,title,kind:tid||/test/i.test(type)?"test":"folder",info:type,durationMinutes:Number(row.duration_minutes??row.durationMinutes??row.time_limit_minutes)||meta?.durationMinutes||0,extra:meta?`${meta.counts.total} Qs (${meta.label})`:""};known.set(item.key,item);return item}
+async function loadFolder(parent=PYQ_FOLDER_ID,sync=true){
+  const target=parent==="-1"?PYQ_FOLDER_ID:String(parent||PYQ_FOLDER_ID);
+  if(sync)syncPyqRoute(target===PYQ_FOLDER_ID?"/pyq":`/pyq/folder/${encodeURIComponent(target)}`);
+  setStatus("Loading PYQ papers…");
+  $("testList").innerHTML='<div class="empty">Loading…</div>';
+  try{
+    const all=[],seen=new Set();
+    for(let page=0;page<12;page++){
+      const data=await api("list",{parent:target,start:page?all.length:0});
+      const rows=rowsOf(data).filter(row=>!seen.has(row.id));
+      if(!rows.length)break;
+      rows.forEach(row=>{seen.add(row.id);all.push(row)});
+    }
+    entries=all.map(normalize).filter(item=>item.kind!=="test"||!PYQ_LOCKED_IDS.has(item.tid));
+    renderList();
+    setStatus(`${entries.length} unlocked PYQ tests ready`);
+  }catch(error){
+    $("testList").innerHTML=`<div class="empty">${escapeHtml(error.message)}</div>`;
+    setStatus(`List failed: ${error.message}`);
+  }
+}
+function switchCatalogMode(mode,sync=true){
+  catalogMode=mode==="subjects"?"subjects":"papers";
+  $("tabYearPyq").classList.toggle("on",catalogMode==="papers");
+  $("tabSubjPyq").classList.toggle("on",catalogMode==="subjects");
+  $("pyqFindBar").style.display=catalogMode==="papers"?"":"none";
+  $("pyqCrumbBar").style.display=catalogMode==="papers"?"":"none";
+  if(sync)syncPyqRoute(currentFolderRoute());
+  renderList();
+}
+function renderList(){
+  const term=$("search").value.toLowerCase();
+  if(catalogMode==="subjects"){
+    const subjList=PYQ_SUBJECTS.filter(s=>!term||s.name.toLowerCase().includes(term)||s.desc.toLowerCase().includes(term));
+    $("testList").innerHTML=subjList.length?subjList.map(s=>{
+      const cnt=subjectTotalCount(s.name);
+      const yrs=PYQ_UNLOCKED_META.filter(m=>(m.counts[s.name]||0)>0).length;
+      return `<div class="item" role="group">
+        <button class="item-open" type="button" data-sub-open="${escapeHtml(s.name)}">
+          <span class="tag">${s.icon} SUBJ</span>
+          <span class="txt"><b>${escapeHtml(s.name)} PYQ (${cnt.toLocaleString()} Qs)</b><small>${yrs} years merged · ${escapeHtml(s.desc)}</small></span>
+          <span aria-hidden="true">›</span>
+        </button>
+        <button class="print-launch" type="button" data-sub-pdf="${escapeHtml(s.name)}" aria-label="${escapeHtml(s.name)} PDF builder" title="${escapeHtml(s.name)} PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/><path d="M17 11h.01"/></svg></button>
+        <button class="cbt-launch" type="button" data-sub-cbt="${escapeHtml(s.name)}" aria-label="${escapeHtml(s.name)} CBT builder">▣ CBT</button>
+      </div>`;
+    }).join(""):'<div class="empty">No matching subject.</div>';
+    setStatus(`Subjectwise PYQ · Physics ${subjectTotalCount("Physics")} · Chemistry ${subjectTotalCount("Chemistry")} · Biology ${subjectTotalCount("Biology")} (${subjectTotalCount("Physics")+subjectTotalCount("Chemistry")+subjectTotalCount("Biology")} total Qs)`);
+    return;
+  }
+  const list=[...manual,...entries].filter(item=>!term||item.title.toLowerCase().includes(term));
+  $("backFolder").style.display=folders.length>1?"":"none";
+  $("crumb").textContent=folders.map(folder=>folder.name).join(" › ");
+  $("testList").innerHTML=list.length?list.map(item=>`<div class="item ${item.kind==="folder"?"folder":""}" role="group"><button class="item-open" type="button" data-key="${escapeHtml(item.key)}"><span class="tag">${item.kind==="folder"?"DIR":"TEST"}</span><span class="txt"><b>${escapeHtml(item.title)}</b><small>${item.kind==="folder"?"Folder":`Test ID ${escapeHtml(item.tid)}${item.extra?` · ${escapeHtml(item.extra)}`:""}`}</small></span><span aria-hidden="true">›</span></button>${item.kind==="test"?'<button class="print-launch" type="button" data-print-key aria-label="Print this test" title="Print this test"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/><path d="M17 11h.01"/></svg></button><button class="cbt-launch" type="button" data-cbt-key aria-label="Start this test in CBT mode">▣ CBT</button>':""}</div>`).join(""):'<div class="empty">NO TESTS YET<br>Save login or use Find by ID.</div>';
+}
 function parseIds(value){const ids=[];for(const token of value.split(/[ ,]+/).filter(Boolean)){const range=token.match(/^(\d+)-(\d+)$/);if(range){for(let id=Number(range[1]);id<=Math.min(Number(range[2]),Number(range[1])+200);id++)ids.push(String(id))}else if(/^\d+$/.test(token))ids.push(token)}return ids}
 function imageProxy(source){if(/^data:/i.test(source))return source;const url=/^https?:/i.test(source)?source:new URL(source,"https://app.bewiseclasses.com").href;return`/api/pyq?action=image&url=${encodeURIComponent(url)}`}
 function clean(html){if(!html)return"";const doc=new DOMParser().parseFromString(html,"text/html");doc.querySelectorAll("style,script,iframe,object,embed,link,meta,form").forEach(node=>node.remove());doc.querySelectorAll("*").forEach(node=>[...node.attributes].forEach(attr=>{if(/^on/i.test(attr.name)||/^\s*javascript:/i.test(attr.value))node.removeAttribute(attr.name)}));doc.querySelectorAll("img").forEach(image=>{image.removeAttribute("srcset");image.removeAttribute("loading");const src=image.getAttribute("src");if(src)image.src=imageProxy(src)});doc.querySelectorAll("table").forEach(table=>{if(table.parentElement?.classList.contains("rich-table-scroll"))return;const wrapper=doc.createElement("div");wrapper.className="rich-table-scroll";table.parentNode.insertBefore(wrapper,table);wrapper.appendChild(table)});return doc.body.innerHTML.trim()}
@@ -289,55 +543,108 @@ function questionCard(question,index,testTitle,sectionTitle,inline,interactive,o
   }).join("");
   const exp=inline&&showExp?solutionBox(question,"inl"):interactive&&showExp?solutionBox(question,"practice-ex"):"";
   const pickTg=inline&&pick?`<span class="tg" style="background:${pick.status==="CORRECT"?"#2e8b4a":pick.status==="INCORRECT"?"#b3261e":"#27201c"}">${escapeHtml(pick.status)}</span>`:"";
-  const testId=opts.testId||"";
+  const testId=question.__testId||opts.testId||"";
   const fk=pyqFavKey(question,testId,qNum);
   const isFav=!opts.hideFav&&window.NtaDirectStore?.isFavorited(fk,question.question_code);
   const favHtml=opts.hideFav?"":`<button class="fav-q-btn${isFav?" active":""}" type="button" data-pyq-fav="${qNum}" data-pyq-sec="${escapeHtml(sectionTitle)}" title="${isFav?"Remove from favorites":"Add to favorites"}" aria-label="Toggle favorite">♥</button>`;
-  return`<article class="q" data-question-index="${qNum}"><header class="qhd"><span class="qn">Q${String(qNum).padStart(2,"0")}</span><span class="qs">${escapeHtml(sectionTitle)} › ${escapeHtml(testTitle)}</span>${pick&&pick.marked?'<span class="tg">REVIEW</span>':""}${showMeta?`<span class="tg">+${Number(question.positive_marks)||0} / −${Number(question.negative_marks)||0}</span>`:""}${pickTg}<span class="tg red ans">ANS ${escapeHtml(key.label)}</span>${favHtml}</header><div class="qb">${has(clean(question.directive))?`<div class="dir">${cleanRich(clean(question.directive))}</div>`:""}<div class="qt">${cleanRich(clean(question.question))}${questionImages}</div><ul class="o">${optionHtml}</ul>${exp}${showMeta?`<div class="meta">Difficulty: ${["—","Easy","Medium","Hard"][Number(question.difficulty_level)]||"—"} · Marks: +${Number(question.positive_marks)||0} / −${Number(question.negative_marks)||0} · Section: ${escapeHtml(sectionTitle)}</div>`:""}</div></article>`;
+  const metaTail=opts.subjMode?`Year: ${escapeHtml(sectionTitle)}`:`Section: ${escapeHtml(sectionTitle)}`;
+  return`<article class="q" data-question-index="${qNum}"><header class="qhd"><span class="qn">Q${String(qNum).padStart(2,"0")}</span><span class="qs">${escapeHtml(sectionTitle)} › ${escapeHtml(testTitle)}</span>${pick&&pick.marked?'<span class="tg">REVIEW</span>':""}${showMeta?`<span class="tg">+${Number(question.positive_marks)||0} / −${Number(question.negative_marks)||0}</span>`:""}${pickTg}<span class="tg red ans">ANS ${escapeHtml(key.label)}</span>${favHtml}</header><div class="qb">${has(clean(question.directive))?`<div class="dir">${cleanRich(clean(question.directive))}</div>`:""}<div class="qt">${cleanRich(clean(question.question))}${questionImages}</div><ul class="o">${optionHtml}</ul>${exp}${showMeta?`<div class="meta">Difficulty: ${["—","Easy","Medium","Hard"][Number(question.difficulty_level)]||"—"} · Marks: +${Number(question.positive_marks)||0} / −${Number(question.negative_marks)||0} · ${metaTail}</div>`:""}</div></article>`;
 }
 function makePaper(data,mode,interactive=false,opts={}){
-  const mergedOpts={...opts,testId:opts.testId||data.t?.id||""};
-  const title=String(mergedOpts.title||data.t?.title||"Test").replace(/^\s*\d+\.\s*/,""),sections=new Map();
+  const isSubjectwise=Boolean(data.t?.isSubjectwise||opts.isSubjectwise);
+  const subjRandomized=Boolean(data.t?.randomizeAnyYear||opts.subjRandomized);
+  const mergedOpts={...opts,testId:opts.testId||data.t?.id||"",subjMode:isSubjectwise};
+  const title=String(mergedOpts.title||data.t?.title||"Test").replace(/^\s*\d+\.\s*/,"");
   const showExp=mergedOpts.showExp!==false;
   const showImages=mergedOpts.showImages!==false;
   const paperSize=mergedOpts.paper==="a4"?"A4":"Letter";
   const premiumOff=mergedOpts.premiumRetro===false;
-  for(const question of data.qs||[]){const key=String(question.section_id??"other");if(!sections.has(key))sections.set(key,[]);sections.get(key).push(question)}
   let number=0;
-  const groups=[...sections.values()].map((questions,index)=>{
-    questions.forEach(question=>question.__number=question.__pdfNum||(++number));
-    const found=(data.secs||[]).find(section=>String(section.section_id)===String(questions[0]?.section_id));
-    return{title:String(found?.section_title||`Section ${index+1}`).replace(/\s*\d+$/,""),questions};
-  });
+  let groups=[];
+  const yearBreakdown=new Map();
+  const activeFilter=isSubjectwise?(data.t?.activeYearFilter||null):(data.t?.activeSectionFilter||null);
+  if(isSubjectwise){
+    if(Array.isArray(data.t?.yearCounts)&&data.t.yearCounts.length){
+      data.t.yearCounts.forEach(([y,c])=>yearBreakdown.set(y,c));
+    }else{
+      (data.qs||[]).forEach(q=>{
+        const y=q.__yearLabel||"PYQ";
+        yearBreakdown.set(y,(yearBreakdown.get(y)||0)+1);
+      });
+    }
+    if(subjRandomized){
+      const qs=(data.qs||[]).map(q=>{q.__number=q.__pdfNum||(++number);return q;});
+      groups=[{title:`${data.t?.subject||title}${activeFilter?` — ${activeFilter}`:" — Random Mix"}`,questions:qs,perCardSec:true}];
+    }else{
+      const byYear=new Map();
+      for(const q of data.qs||[]){
+        const y=q.__yearLabel||"PYQ";
+        if(!byYear.has(y))byYear.set(y,[]);
+        byYear.get(y).push(q);
+      }
+      groups=[...byYear.entries()].map(([yearLabel,questions])=>{
+        questions.forEach(q=>q.__number=q.__pdfNum||(++number));
+        return{title:yearLabel,questions,perCardSec:false};
+      });
+    }
+  }else{
+    const sections=new Map();
+    for(const question of data.qs||[]){const key=String(question.section_id??"other");if(!sections.has(key))sections.set(key,[]);sections.get(key).push(question)}
+    groups=[...sections.values()].map((questions,index)=>{
+      questions.forEach(question=>question.__number=question.__pdfNum||(++number));
+      const sid=String(questions[0]?.section_id??"");
+      const found=(data.secs||[]).find(section=>String(section.section_id)===sid);
+      const secTitle=found?.section_title||PYQ_SECTION_NAMES[sid]||`Section ${index+1}`;
+      return{title:String(secTitle).replace(/\s*\d+$/,""),questions,perCardSec:false};
+    });
+  }
   const when=new Date().toLocaleString("en-GB");
-  let html=`<main class="test"><header class="hdr"><div class="lab">PYQ PAPER STUDIO // PREVIOUS YEAR PAPER ARCHIVE</div><h1>${escapeHtml(title.toUpperCase())}</h1><div class="sub">Exported: ${escapeHtml(when)} · ${data.qs.length} questions</div><div class="bd"><span class="b t">TOTAL: ${data.qs.length}</span>${groups.map(group=>`<span class="b ${subjectClass(group.title)}">${escapeHtml(group.title)}: ${group.questions.length}</span>`).join("")}<span class="b gen">MARKS: ${escapeHtml(data.t?.marks??"—")}</span></div></header>`;
+  const headerChipEntries=isSubjectwise
+    ?[...yearBreakdown.entries()].map(([y,c])=>[y,c,"gen"])
+    :(Array.isArray(data.t?.allSectionCounts)&&data.t.allSectionCounts.length
+      ?data.t.allSectionCounts.map(([sec,c])=>[sec,c,subjectClass(sec)])
+      :groups.map(group=>[group.title,group.questions.length,subjectClass(group.title)]));
+  const interactiveChips=!mergedOpts.hideFav&&headerChipEntries.length>1&&(isSubjectwise||Array.isArray(data.t?.allSectionCounts));
+  const totalAllCount=Number(data.t?.totalAllCount)||(data.qs||[]).length;
+  const bdChips=headerChipEntries.map(([label,count,cls])=>interactiveChips
+    ?`<button type="button" class="b ${cls} yr-chip${activeFilter===label?" active":activeFilter?" dim":""}" data-pyq-chip-filter="${escapeHtml(label)}" title="Filter ${escapeHtml(label)}">${activeFilter===label?"✓ ":""}${escapeHtml(label)}: ${count}</button>`
+    :`<span class="b ${cls}">${escapeHtml(label)}: ${count}</span>`).join("");
+  const totalChip=interactiveChips
+    ?`<button type="button" class="b t yr-chip${!activeFilter?" active":""}" data-pyq-chip-filter="ALL" title="Show all">${!activeFilter?"✓ ":""}TOTAL: ${totalAllCount}</button>${activeFilter?`<span class="b phy">SHOWING (${escapeHtml(activeFilter)}): ${data.qs.length}</span>`:""}`
+    :`<span class="b t">TOTAL: ${data.qs.length}</span>`;
+  const chipHint=interactiveChips?`<div class="yr-hint">${activeFilter?`Filtered to <b>${escapeHtml(activeFilter)}</b> (${data.qs.length} Qs) · Tap chip again or <b>TOTAL</b> to show all`:`Tap any ${isSubjectwise?"NEET year":"section"} chip above to filter questions`}</div>`:"";
+  let html=`<main class="test"><header class="hdr"><div class="lab">PYQ PAPER STUDIO // ${isSubjectwise?"SUBJECTWISE ARCHIVE":"PREVIOUS YEAR PAPER ARCHIVE"}</div><h1>${escapeHtml(title.toUpperCase())}</h1><div class="sub">Exported: ${escapeHtml(when)} · ${data.qs.length} questions</div><div class="bd">${totalChip}${bdChips}<span class="b gen">MARKS: ${escapeHtml(data.t?.marks??(data.qs.length*4))}</span></div>${chipHint}</header>`;
+  const bandMaxHtml=mergedOpts.hideFav?"":`<button type="button" class="band-max-btn${pyqMaximized?" on":""}" data-pyq-maximize aria-label="${pyqMaximized?"Restore screen":"Maximize screen"}" aria-pressed="${pyqMaximized}" title="${pyqMaximized?"Restore screen":"Maximize screen"}">${pyqMaximized?PYQ_RESTORE_SVG:PYQ_EXPAND_SVG}</button>`;
   for(const group of groups){
-    html+=`<div class="band ${subjectClass(group.title)}"><span>${escapeHtml(group.title)}</span><small>${group.questions.length} questions</small></div>${group.questions.map(question=>questionCard(question,question.__number,title,group.title,mode==="3",interactive,mergedOpts)).join("")}`;
+    html+=`<div class="band ${subjectClass(isSubjectwise?(data.t?.subject||group.title):group.title)}"><span>${escapeHtml(group.title)}</span><div class="band-right"><small>${group.questions.length} questions</small>${bandMaxHtml}</div></div>${group.questions.map(question=>questionCard(question,question.__number,title,group.perCardSec?(question.__yearLabel||group.title):group.title,mode==="3",interactive,mergedOpts)).join("")}`;
   }
   if(mode==="1"){
     html+=`<section class="tail"><div class="band gen brk"><span>ANSWER KEY</span><small>${escapeHtml(title)}</small></div>`;
     for(const group of groups){
-      html+=`<div class="band ${subjectClass(group.title)}"><span>${escapeHtml(group.title)}</span><small>${group.questions.length} Qs</small></div><div class="key">${group.questions.map(question=>`<div><i>${String(question.__number).padStart(2,"0")}</i><b>${escapeHtml(answer(question,options(question)).label)}</b></div>`).join("")}</div>`;
+      html+=`<div class="band ${subjectClass(isSubjectwise?(data.t?.subject||group.title):group.title)}"><span>${escapeHtml(group.title)}</span><small>${group.questions.length} Qs</small></div><div class="key">${group.questions.map(question=>`<div><i>${String(question.__number).padStart(2,"0")}</i><b>${escapeHtml(answer(question,options(question)).label)}</b></div>`).join("")}</div>`;
     }
     if(showExp){
       html+=`<div class="band gen brk"><span>DETAILED SOLUTIONS</span><small>${escapeHtml(title)}</small></div>`;
       for(const group of groups){
-        html+=`<div class="band ${subjectClass(group.title)}"><span>${escapeHtml(group.title)}</span><small>${group.questions.length} Qs</small></div>${group.questions.map(question=>{
+        html+=`<div class="band ${subjectClass(isSubjectwise?(data.t?.subject||group.title):group.title)}"><span>${escapeHtml(group.title)}</span><small>${group.questions.length} Qs</small></div>${group.questions.map(question=>{
           const pk=opts.showMyPicks&&question.__cbtPick?question.__cbtPick:null;
           const pkStr=pk&&pk.selected.length?` (${pk.selected.map(letter).join(", ")})`:"";
           const pkTag=pk?`<span class="tg" style="background:${pk.status==="CORRECT"?"#2e8b4a":pk.status==="INCORRECT"?"#b3261e":"#27201c"}">${escapeHtml(pk.status)}${escapeHtml(pkStr)}</span>`:"";
-          return`<article class="q"><header class="qhd"><span class="qn">Q${String(question.__number).padStart(2,"0")}</span><span class="qs">${escapeHtml(group.title)} › ${escapeHtml(title)}</span>${pkTag}<span class="tg red">ANS ${escapeHtml(answer(question,options(question)).label)}</span></header><div class="qb">${showImages?solutionBox(question):solutionBox(question).replace(/<img[^>]*>/gi,"[image]")}</div></article>`;
+          const cardSec=group.perCardSec?(question.__yearLabel||group.title):group.title;
+          return`<article class="q"><header class="qhd"><span class="qn">Q${String(question.__number).padStart(2,"0")}</span><span class="qs">${escapeHtml(cardSec)} › ${escapeHtml(title)}</span>${pkTag}<span class="tg red">ANS ${escapeHtml(answer(question,options(question)).label)}</span></header><div class="qb">${showImages?solutionBox(question):solutionBox(question).replace(/<img[^>]*>/gi,"[image]")}</div></article>`;
         }).join("")}`;
       }
     }
     html+="</section>";
   }
   const bodyClasses=[mode==="3"?"sol":"",`mode-${mode}`,interactive?"practice":"",mode==="3"&&opts.showMyPicks?"show-picks":"",premiumOff?"premium-off":""].filter(Boolean).join(" ");
-  const extraCss=`@page{size:${paperSize};margin:0}.show-picks .o li.k{background:#d9f0de;border:2px solid #2e8b4a}.show-picks .o li.k>b{background:#2e8b4a;color:#fff}.show-picks .o li.k .cr{display:inline-block}.o li.wrong-pick{background:#f8dfd8;border:2px solid #b3261e}.o li.wrong-pick>b{background:#b3261e;color:#fff}.cr.wrong-cr{display:inline-block;background:#b3261e;color:#fff}.premium-off .band,.premium-off .qhd,.premium-off .exh,.premium-off .hdr{background:#fffaf0!important;color:#1e1a17!important}.premium-off .o li>b{background:#f4eddc;color:#1e1a17}.fav-q-btn{padding:3px 8px;border:1px solid #f472b688;background:#f472b622;color:#fda4af;font:700 12px "Space Mono",monospace;cursor:pointer;line-height:1}.fav-q-btn.active{background:#be185d;color:#fff;border-color:#fff}@media print{.fav-q-btn{display:none!important}}`;
-  const favScript=mergedOpts.hideFav?"":`<script>(function(){document.addEventListener("click",function(e){var b=e.target.closest("[data-pyq-fav]");if(!b)return;e.stopPropagation();b.classList.toggle("active");window.parent.postMessage({type:"PYQ_PREVIEW_TOGGLE_FAV",idx:Number(b.dataset.pyqFav),sec:b.dataset.pyqSec||""},location.origin)});})();<\/script>`;
+  const extraCss=`@page{size:${paperSize};margin:0}.show-picks .o li.k{background:#d9f0de;border:2px solid #2e8b4a}.show-picks .o li.k>b{background:#2e8b4a;color:#fff}.show-picks .o li.k .cr{display:inline-block}.o li.wrong-pick{background:#f8dfd8;border:2px solid #b3261e}.o li.wrong-pick>b{background:#b3261e;color:#fff}.cr.wrong-cr{display:inline-block;background:#b3261e;color:#fff}.premium-off .band,.premium-off .qhd,.premium-off .exh,.premium-off .hdr{background:#fffaf0!important;color:#1e1a17!important}.premium-off .o li>b{background:#f4eddc;color:#1e1a17}button.b{font:700 13px "Space Mono","Courier New",monospace;appearance:none;-webkit-appearance:none}.b.yr-chip{cursor:pointer;transition:transform .12s,background .12s,border-color .12s,opacity .12s}.b.yr-chip:hover{transform:translateY(-1px);border-color:#fff}.b.yr-chip.active{background:#e0b24a;color:#1e1a17;border-color:#fff;box-shadow:0 0 0 2px #e0b24a55}.b.t.yr-chip.active{background:#b3261e;color:#fff;border-color:#fff}.b.yr-chip.dim{opacity:.55}.yr-hint{margin-top:8px;font-size:11px;color:#cfc6b2}.band{align-items:center;gap:10px}.band-right{display:inline-flex;align-items:center;gap:8px;flex:none}.band-max-btn{display:inline-flex;align-items:center;justify-content:center;padding:3px 7px;border:1px solid #e0b24a;background:#27201c;color:#e0b24a;cursor:pointer;line-height:1;box-shadow:none}.band-max-btn:hover,.band-max-btn.on{background:#e0b24a;color:#1e1a17}.band-max-btn.on{border-color:#fff}.band-max-btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4}.fav-q-btn{padding:3px 8px;border:1px solid #f472b688;background:#f472b622;color:#fda4af;font:700 12px "Space Mono",monospace;cursor:pointer;line-height:1}.fav-q-btn.active{background:#be185d;color:#fff;border-color:#fff}@media print{.fav-q-btn,.yr-hint,.band-max-btn{display:none!important}.b.yr-chip{opacity:1!important;box-shadow:none!important}}`;
+  const postTargetOrigin=location.origin&&location.origin!=="null"?location.origin:"*";
+  const favScript=mergedOpts.hideFav?"":`<script>(function(){document.addEventListener("click",function(e){var b=e.target.closest("[data-pyq-fav]");if(b){e.stopPropagation();b.classList.toggle("active");window.parent.postMessage({type:"PYQ_PREVIEW_TOGGLE_FAV",idx:Number(b.dataset.pyqFav),sec:b.dataset.pyqSec||""},${JSON.stringify(postTargetOrigin)});return;}var m=e.target.closest("[data-pyq-maximize]");if(m){e.preventDefault();window.parent.postMessage({type:"PYQ_TOGGLE_MAXIMIZE"},${JSON.stringify(postTargetOrigin)});}});})();<\/script>`;
+  const yearFilterScript=interactiveChips?`<script>(function(){document.addEventListener("click",function(e){var btn=e.target.closest("[data-pyq-chip-filter]");if(!btn)return;e.preventDefault();window.parent.postMessage({type:"PYQ_CHIP_FILTER",value:btn.dataset.pyqChipFilter||"ALL"},${JSON.stringify(postTargetOrigin)});});})();<\/script>`:"";
   const practiceScript=interactive?`<script>(function(){const root=document.querySelector(".wrap");function selectOption(option){if(!document.body.classList.contains("practice"))return;const question=option.closest(".q");if(!question||question.classList.contains("answered"))return;question.classList.add("answered");question.querySelectorAll(".practice-option").forEach(choice=>{choice.setAttribute("aria-disabled","true");choice.setAttribute("aria-pressed",choice===option?"true":"false");choice.tabIndex=-1;if(choice===option&&!choice.classList.contains("k"))choice.classList.add("wrong")})}root.addEventListener("click",event=>{const option=event.target.closest(".practice-option");if(option)selectOption(option)});root.addEventListener("keydown",event=>{if((event.key==="Enter"||event.key===" ")&&event.target.matches(".practice-option")){event.preventDefault();selectOption(event.target)}})})();<\/script>`:"";
   const overflowHintScript=`<script>(function(){const root=document.querySelector(".wrap"),selector=".qt,.dir,.o li>div,.exb,.rich-table-scroll";function update(){root.querySelectorAll(selector).forEach(node=>node.classList.toggle("has-x-overflow",node.clientWidth>0&&node.scrollWidth>node.clientWidth+3))}const observer=new MutationObserver(()=>requestAnimationFrame(update));observer.observe(root,{childList:true,subtree:true,characterData:true});window.addEventListener("resize",update);window.addEventListener("load",update,true);document.fonts?.ready.then(update);update()})();<\/script>`;
-  return`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"><style>${paperCss}${extraCss}</style></head><body class="${bodyClasses}"><div class="wrap">${html}</div>${overflowHintScript}${practiceScript}${favScript}</body></html>`;
+  return`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"><style>${paperCss}${extraCss}</style></head><body class="${bodyClasses}"><div class="wrap">${html}</div>${overflowHintScript}${practiceScript}${favScript}${yearFilterScript}</body></html>`;
 }
 const paperCss=`@page{size:Letter;margin:0}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -428,22 +735,294 @@ img{max-width:100%;height:auto;vertical-align:middle}
 }
 .test+.test{break-before:page}`;
 function effectivePaperMode(mode,ansAtLast){return mode==="1"&&!ansAtLast?"3":mode}
-function updatePreview(){if(!currentTest)return;currentMode=$("mode").value;const ansAtLast=$("ansAtLast").checked,outputMode=effectivePaperMode(currentMode,ansAtLast);$("paperFrame").srcdoc=makePaper(currentTest,outputMode,ansAtLast);$("ansAtLastState").textContent=ansAtLast?"ON":"OFF";$("printPaper").disabled=$("downloadHtml").disabled=$("openHtml").disabled=false;const layout=currentMode==="2"?"paper only":ansAtLast&&currentMode==="1"?"interactive practice · answers at the end when printed":"answers and explanations with each question";$("previewStatus").textContent=`${currentTest.qs.length} questions · ${layout} · Letter paper · zero margins`;if($("previewView").classList.contains("on")&&currentTest?.t?.id)syncPyqRoute(`/pyq/preview/${encodeURIComponent(currentTest.t.id)}${previewQuery()}`,true)}
+function updatePreview(){
+  if(!currentTest)return;
+  currentMode=$("mode").value;
+  const isSubj=Boolean(currentTest.t?.isSubjectwise);
+  $("subjCbtBtn").style.display=isSubj?"":"none";
+  $("subjOrderBtn").style.display=isSubj?"":"none";
+  $("subjMergeBtn").style.display=isSubj?"":"none";
+  if(isSubj){
+    $("subjOrderBtn").textContent=activeSubjectState.randomOrder?`🎲 Shuffle Any Year · #${activeSubjectState.seed}`:"🎲 Shuffle Any Year";
+    $("subjOrderBtn").style.background=activeSubjectState.randomOrder?"#7650a4":"#fffaf0";
+    $("subjOrderBtn").style.color=activeSubjectState.randomOrder?"#fff":"#1e1a17";
+    $("subjMergeBtn").textContent=activeSubjectState.randomOrder?"📅 Merge by Year":"✓ Merged by Year";
+    $("subjMergeBtn").style.background=activeSubjectState.randomOrder?"#fffaf0":"#27201c";
+    $("subjMergeBtn").style.color=activeSubjectState.randomOrder?"#1e1a17":"#e0b24a";
+  }
+  const ansAtLast=$("ansAtLast").checked,outputMode=effectivePaperMode(currentMode,ansAtLast);
+  $("paperFrame").srcdoc=makePaper(currentTest,outputMode,ansAtLast);
+  $("ansAtLastState").textContent=ansAtLast?"ON":"OFF";
+  $("printPaper").disabled=$("downloadHtml").disabled=$("openHtml").disabled=false;
+  const layout=currentMode==="2"?"paper only":ansAtLast&&currentMode==="1"?"interactive practice · answers at the end when printed":"answers and explanations with each question";
+  const chipFilterLabel=isSubj?activeSubjectState.filterYear:currentTest.t?.activeSectionFilter;
+  const totalUnfiltered=isSubj?activeSubjectState.rawQuestions.length:(currentTest.t?.totalAllCount||currentTest.qs.length);
+  const yrStatus=chipFilterLabel?` (${chipFilterLabel} · of ${totalUnfiltered})`:"";
+  $("previewStatus").textContent=`${currentTest.qs.length} questions${yrStatus} · ${isSubj?(activeSubjectState.randomOrder?"random across any year":"merged by year")+" · ":""}${layout} · Letter paper · zero margins`;
+  if($("previewView").classList.contains("on")){
+    if(isSubj&&currentTest.t?.subject)syncPyqRoute(`/pyq/subject/${encodeURIComponent(currentTest.t.subject.toLowerCase())}${previewQuery()}`,true);
+    else if(currentTest?.t?.id)syncPyqRoute(`/pyq/preview/${encodeURIComponent(currentTest.t.id)}${previewQuery()}`,true);
+  }
+}
+function pyqMakeRng(seed){let a=(seed>>>0)||1;return()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+function pyqSeededShuffle(arr,rng){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+async function ensureSubjectQuestions(subject,onProgress=()=>{}){
+  const relevant=PYQ_UNLOCKED_META.filter(m=>(m.counts[subject]||0)>0);
+  const out=[];
+  let done=0;
+  for(let i=0;i<relevant.length;i+=4){
+    const batch=relevant.slice(i,i+4);
+    const results=await Promise.all(batch.map(async m=>{
+      const data=await getCachedPyqTest(m.tid);
+      const picked=(data.qs||[]).filter(q=>subjectOfQuestion(q)===subject).map(q=>({...q,__year:m.year,__yearLabel:m.label,__testId:m.tid,__subjectName:subject}));
+      return{meta:m,questions:picked};
+    }));
+    results.sort((a,b)=>PYQ_UNLOCKED_META.indexOf(a.meta)-PYQ_UNLOCKED_META.indexOf(b.meta));
+    results.forEach(r=>out.push(...r.questions));
+    done+=batch.length;
+    onProgress(`Loading ${subject} PYQ (${done}/${relevant.length} papers · ${out.length} Qs)…`);
+  }
+  return out;
+}
+function sampleSubjectQuestions(allQs,{tickedYears,randomize,count,seed}){
+  const inScope=allQs.filter(q=>tickedYears.has(q.__yearLabel));
+  if(!randomize)return inScope;
+  const rng=pyqMakeRng(seed*2654435761+31);
+  const want=Math.max(1,Math.min(count||inScope.length,inScope.length));
+  if(want>=inScope.length)return pyqSeededShuffle(inScope,rng);
+  const byYear=new Map();
+  inScope.forEach(q=>{const k=q.__yearLabel;if(!byYear.has(k))byYear.set(k,[]);byYear.get(k).push(q)});
+  const pools=[...byYear.entries()].map(([,list])=>pyqSeededShuffle(list,rng));
+  const chosen=[];
+  let added=true;
+  while(chosen.length<want&&added){
+    added=false;
+    for(const pool of pyqSeededShuffle(pools,rng)){
+      if(chosen.length>=want)break;
+      if(pool.length){chosen.push(pool.shift());added=true}
+    }
+  }
+  return pyqSeededShuffle(chosen,rng);
+}
+function buildSubjectPreviewTest(subject,rawQs,randomOrder,seed,filterYear=null){
+  const countsMap=new Map();
+  rawQs.forEach(q=>{const y=q.__yearLabel||"PYQ";countsMap.set(y,(countsMap.get(y)||0)+1)});
+  const scoped=filterYear?rawQs.filter(q=>(q.__yearLabel||"PYQ")===filterYear):rawQs;
+  const list=randomOrder?pyqSeededShuffle(scoped,pyqMakeRng(seed*2654435761+17)):scoped;
+  return{
+    t:{id:`subj-${subject}`,title:`${subject} PYQ Archive (2017–2025)`,marks:list.length*4,durationMinutes:list.length,isSubjectwise:true,randomizeAnyYear:randomOrder,subject,yearCounts:[...countsMap.entries()],totalAllCount:rawQs.length,activeYearFilter:filterYear||null},
+    secs:[],
+    qs:list
+  };
+}
+async function openSubjectPreview(subject,{presetMode=null,presetAnsAtLast=null}={}){
+  catalogMode="subjects";
+  $("tabYearPyq").classList.remove("on");
+  $("tabSubjPyq").classList.add("on");
+  show("previewView");
+  $("subjCbtBtn").style.display="";
+  $("subjOrderBtn").style.display="";
+  $("subjMergeBtn").style.display="";
+  if(presetMode)$("mode").value=presetMode;
+  if(presetAnsAtLast!==null)$("ansAtLast").checked=presetAnsAtLast;else $("ansAtLast").checked=false;
+  syncPyqRoute(`/pyq/subject/${encodeURIComponent(subject.toLowerCase())}${previewQuery()}`);
+  $("previewStatus").textContent=`Loading ${subject} PYQ questions…`;
+  $("printPaper").disabled=$("downloadHtml").disabled=$("openHtml").disabled=true;
+  try{
+    const qs=await ensureSubjectQuestions(subject,msg=>{$("previewStatus").textContent=msg});
+    activeSubjectState={subject,seed:1,randomOrder:true,filterYear:null,rawQuestions:qs};
+    currentTest=buildSubjectPreviewTest(subject,qs,true,1,null);
+    updatePreview();
+  }catch(error){
+    $("previewStatus").textContent=`Could not load ${subject} PYQ: ${error.message}`;
+  }
+}
+function openSubjectPdfModal(subject,list,opts={}){
+  const settings={paper:"letter",order:opts.ansAtLast?"end":"inline",showExp:true,showImages:true,showMeta:true,premiumRetro:true,subjRandomized:Boolean(opts.randomize)};
+  let curList=list;
+  let curSeed=opts.seed||1;
+  const overlay=document.createElement("div");overlay.className="modal-overlay";
+  overlay.innerHTML=`<div class="cbt-pdf-modal" role="dialog" aria-modal="true"><div class="modal-head"><div><h2>🖨 ${escapeHtml(subject)} PYQ · PDF Export</h2><div class="sub" id="subjPdfSub"></div></div><button class="close-btn" type="button" id="subjPdfClose">✕</button></div><div class="pdf-bar"><select class="preview-select" id="subjPdfPaper"><option value="letter">US Letter (Edge-to-Edge)</option><option value="a4">A4 Paper</option></select><label class="preview-toggle"><input id="subjPdfExp" type="checkbox" checked>EXP</label><label class="preview-toggle"><input id="subjPdfEnd" type="checkbox"${settings.order==="end"?" checked":""}>ANS END</label><label class="preview-toggle"><input id="subjPdfRetro" type="checkbox" checked>RETRO</label><label class="preview-toggle"><input id="subjPdfImg" type="checkbox" checked>IMG</label><label class="preview-toggle"><input id="subjPdfMeta" type="checkbox" checked>META</label>${opts.rerollFn?`<button class="btn" type="button" id="subjPdfRand" style="background:#7650a4;color:#fff;border-color:#1e1a17">🎲 RANDOMIZE</button>`:""}<button class="btn" type="button" id="subjPdfDl">⬇ HTML</button><button class="btn green" type="button" id="subjPdfPrint">🖨 Print / Save PDF</button></div><iframe id="subjPdfFrame" title="Subjectwise PYQ PDF Preview"></iframe></div>`;
+  document.body.appendChild(overlay);
+  const frame=overlay.querySelector("#subjPdfFrame"),paperSel=overlay.querySelector("#subjPdfPaper"),expChk=overlay.querySelector("#subjPdfExp"),endChk=overlay.querySelector("#subjPdfEnd"),retroChk=overlay.querySelector("#subjPdfRetro"),imgChk=overlay.querySelector("#subjPdfImg"),metaChk=overlay.querySelector("#subjPdfMeta"),sub=overlay.querySelector("#subjPdfSub"),dl=overlay.querySelector("#subjPdfDl"),pr=overlay.querySelector("#subjPdfPrint"),randBtn=overlay.querySelector("#subjPdfRand");
+  let lastHtml="";
+  const refresh=()=>{
+    settings.paper=paperSel.value;settings.showExp=expChk.checked;settings.order=endChk.checked?"end":"inline";settings.premiumRetro=retroChk.checked;settings.showImages=imgChk.checked;settings.showMeta=metaChk.checked;
+    const yearsDesc=opts.randomize?`Random mix (${curList.length} Qs · Seed #${curSeed})`:`Serial yearwise merged (${curList.length} Qs)`;
+    sub.textContent=`${yearsDesc} · ${settings.paper.toUpperCase()} · Options 1,2,3,4 · ${settings.order==="end"?"Answers at End":"Answers Inline"}`;
+    const paperData={t:{id:`subj-${subject}`,title:`${subject} PYQ (${curList.length} Qs)`,marks:curList.length*4,isSubjectwise:true,randomizeAnyYear:Boolean(opts.randomize),subject},secs:[],qs:curList};
+    lastHtml=makePaper(paperData,settings.order==="end"?"1":"3",false,{...settings,hideFav:true});
+    frame.srcdoc=lastHtml;
+  };
+  [paperSel,expChk,endChk,retroChk,imgChk,metaChk].forEach(el=>el.onchange=refresh);
+  if(randBtn)randBtn.onclick=()=>{curSeed++;curList=opts.rerollFn(curSeed);refresh()};
+  overlay.querySelector("#subjPdfClose").onclick=()=>overlay.remove();
+  overlay.onclick=e=>{if(e.target===overlay)overlay.remove()};
+  dl.onclick=()=>{if(!lastHtml)return;const b=new Blob([lastHtml],{type:"text/html"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`${subject}_PYQ_${curList.length}Qs.html`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
+  pr.onclick=async()=>{if(frame.contentDocument?.fonts?.ready)await frame.contentDocument.fonts.ready;frame.contentWindow.focus();frame.contentWindow.print()};
+  refresh();
+}
+const subjDlgState={subject:"Physics",mode:"pdf",seed:1,running:false};
+function updateSubjDialogUi(){
+  const subj=subjDlgState.subject;
+  const isPdf=subjDlgState.mode==="pdf";
+  $("subjDlgTitle").textContent=isPdf?`🖨️ ${subj.toUpperCase()} PYQ — PDF BUILDER`:`▣ ${subj.toUpperCase()} PYQ — START CBT`;
+  $("subjDlgPdfOpts").style.display=isPdf?"":"none";
+  $("subjDlgCbtOpts").style.display=isPdf?"none":"";
+  $("subjDlgGo").textContent=isPdf?"🖨 Open PDF Dialog":"▣ Start CBT Exam";
+  const chks=[...$("subjYearGrid").querySelectorAll('input[type="checkbox"]')];
+  const tickedCount=chks.filter(c=>c.checked).reduce((s,c)=>s+Number(c.dataset.count||0),0);
+  const tickedYears=chks.filter(c=>c.checked).length;
+  $("subjDlgSelCount").textContent=`${tickedCount} Qs across ${tickedYears} yr${tickedYears===1?"":"s"}`;
+  const randOn=$("subjDlgRand").checked;
+  $("subjDlgSerialInfo").style.display=randOn?"none":"";
+  $("subjDlgRandBox").style.display=randOn?"flex":"none";
+  $("subjDlgSeedLbl").textContent=String(subjDlgState.seed);
+  if(!randOn){
+    $("subjDlgSerialInfo").innerHTML=`All <b>${tickedCount}</b> questions from ticked years in <b>serial order, yearwise merged</b>.`;
+  }else{
+    const cur=parseInt($("subjDlgCount").value)||0;
+    if(tickedCount>0&&cur>tickedCount)$("subjDlgCount").value=String(tickedCount);
+    const val=parseInt($("subjDlgCount").value)||0;
+    $("subjDlgPresets").querySelectorAll(".subj-chip").forEach(b=>{
+      const target=b.dataset.n==="max"?tickedCount:parseInt(b.dataset.n);
+      b.classList.toggle("on",val>0&&val===target);
+    });
+  }
+  $("subjDlgAnsLastState").textContent=$("subjDlgAnsLast").checked?"ON":"OFF";
+  $("subjDlgGo").disabled=tickedCount===0||subjDlgState.running;
+}
+function openSubjectBuilderDialog(subject,mode="pdf"){
+  subjDlgState.subject=subject;
+  subjDlgState.mode=mode;
+  subjDlgState.seed=1;
+  subjDlgState.running=false;
+  const yearItems=PYQ_UNLOCKED_META.filter(m=>(m.counts[subject]||0)>0);
+  $("subjYearGrid").innerHTML=yearItems.map(m=>`<label class="year-chk"><input type="checkbox" value="${escapeHtml(m.label)}" data-tid="${escapeHtml(m.tid)}" data-count="${m.counts[subject]}" checked><span>${escapeHtml(m.label)}</span><small>${m.counts[subject]} Qs</small></label>`).join("");
+  $("subjYearGrid").querySelectorAll("input").forEach(chk=>chk.onchange=updateSubjDialogUi);
+  $("subjDlgRand").checked=false;
+  $("subjDlgCount").value=String(Math.min(45,subjectTotalCount(subject)||45));
+  $("subjDlgAnsLast").checked=$("previewView").classList.contains("on")?$("ansAtLast").checked:false;
+  $("subjDlgStatus").textContent="Select years & mode, then click GO.";
+  updateSubjDialogUi();
+  $("__pyqSubjDlg").classList.add("on");
+}
+$("subjDlgClose").onclick=()=>{if(!subjDlgState.running)$("__pyqSubjDlg").classList.remove("on")};
+$("__pyqSubjDlg").onclick=e=>{if(e.target===$("__pyqSubjDlg")&&!subjDlgState.running)$("__pyqSubjDlg").classList.remove("on")};
+$("subjYearsAll").onclick=()=>{$("subjYearGrid").querySelectorAll("input").forEach(c=>c.checked=true);updateSubjDialogUi()};
+$("subjYearsClear").onclick=()=>{$("subjYearGrid").querySelectorAll("input").forEach(c=>c.checked=false);updateSubjDialogUi()};
+$("subjDlgRand").onchange=updateSubjDialogUi;
+$("subjDlgCount").oninput=updateSubjDialogUi;
+$("subjDlgAnsLast").onchange=updateSubjDialogUi;
+$("subjDlgReroll").onclick=()=>{subjDlgState.seed++;updateSubjDialogUi()};
+$("subjDlgPresets").onclick=e=>{
+  const btn=e.target.closest(".subj-chip");if(!btn)return;
+  const chks=[...$("subjYearGrid").querySelectorAll('input[type="checkbox"]')];
+  const max=chks.filter(c=>c.checked).reduce((s,c)=>s+Number(c.dataset.count||0),0)||45;
+  $("subjDlgCount").value=String(btn.dataset.n==="max"?max:Math.min(max,parseInt(btn.dataset.n)||45));
+  updateSubjDialogUi();
+};
+$("subjDlgGo").onclick=async()=>{
+  if(subjDlgState.running)return;
+  const chks=[...$("subjYearGrid").querySelectorAll('input[type="checkbox"]')].filter(c=>c.checked);
+  if(!chks.length)return;
+  const tickedYears=new Set(chks.map(c=>c.value));
+  const subj=subjDlgState.subject;
+  const randomize=$("subjDlgRand").checked;
+  const count=Math.max(1,parseInt($("subjDlgCount").value)||45);
+  const seed=subjDlgState.seed;
+  subjDlgState.running=true;
+  updateSubjDialogUi();
+  try{
+    const selectedMetas=PYQ_UNLOCKED_META.filter(m=>tickedYears.has(m.label)&&(m.counts[subj]||0)>0);
+    const pool=[];
+    let done=0;
+    for(let i=0;i<selectedMetas.length;i+=4){
+      const batch=selectedMetas.slice(i,i+4);
+      $("subjDlgStatus").textContent=`Fetching ${batch.map(m=>m.label).join(", ")}…`;
+      const parts=await Promise.all(batch.map(async m=>{
+        const data=await getCachedPyqTest(m.tid);
+        return{m,qs:(data.qs||[]).filter(q=>subjectOfQuestion(q)===subj).map(q=>({...q,__year:m.year,__yearLabel:m.label,__testId:m.tid,__subjectName:subj}))};
+      }));
+      parts.sort((a,b)=>selectedMetas.indexOf(a.m)-selectedMetas.indexOf(b.m));
+      parts.forEach(p=>pool.push(...p.qs));
+      done+=batch.length;
+      $("subjDlgStatus").textContent=`Loaded ${done}/${selectedMetas.length} year papers (${pool.length} Qs)…`;
+    }
+    const picked=sampleSubjectQuestions(pool,{tickedYears,randomize,count,seed});
+    if(!picked.length)throw new Error("No questions found for selected years.");
+    $("__pyqSubjDlg").classList.remove("on");
+    subjDlgState.running=false;
+    if(subjDlgState.mode==="pdf"){
+      openSubjectPdfModal(subj,picked,{
+        ansAtLast:$("subjDlgAnsLast").checked,
+        randomize,
+        seed,
+        rerollFn:randomize?(nextSeed=>sampleSubjectQuestions(pool,{tickedYears,randomize:true,count,seed:nextSeed})):null
+      });
+    }else{
+      const durVal=$("subjDlgDur").value;
+      const durMin=durVal==="auto"?picked.length:(parseInt(durVal)||0);
+      const yrDesc=picked.length===pool.length&&!randomize?"Serial All Years":randomize?`Random ${picked.length}`:`${tickedYears.size} Years`;
+      const cbtData={t:{id:`subj-${subj}`,title:`${subj} PYQ · ${yrDesc}`,marks:picked.length*4,durationMinutes:durMin,isSubjectwise:true,subject:subj},secs:[],qs:picked};
+      show("cbtView");
+      syncPyqRoute(`/pyq/subject/${encodeURIComponent(subj.toLowerCase())}/cbt`);
+      launchPyqCbt(cbtData,`${subj} PYQ (${yrDesc})`,durMin,`subj-${subj}-${Date.now()}`);
+    }
+  }catch(err){
+    $("subjDlgStatus").textContent=`Error: ${err.message}`;
+  }finally{
+    subjDlgState.running=false;
+    updateSubjDialogUi();
+  }
+};
+function buildYearwisePreviewTest(rawData,filterSection=null){
+  const secs=rawData.secs||[];
+  const allQs=rawData.qs||[];
+  const secNames=new Map();
+  const secCounts=new Map();
+  let nextIdx=1;
+  for(const q of allQs){
+    const sid=String(q.section_id??"other");
+    if(!secNames.has(sid)){
+      const found=secs.find(s=>String(s.section_id)===sid);
+      const rawTitle=found?.section_title||PYQ_SECTION_NAMES[sid]||`Section ${nextIdx++}`;
+      secNames.set(sid,String(rawTitle).replace(/\s*\d+$/,""));
+    }
+    const label=secNames.get(sid);
+    secCounts.set(label,(secCounts.get(label)||0)+1);
+  }
+  const filtered=filterSection?allQs.filter(q=>secNames.get(String(q.section_id??"other"))===filterSection):allQs;
+  return{
+    ...rawData,
+    t:{...(rawData.t||{}),marks:(!filterSection&&rawData.t?.marks!=null)?rawData.t.marks:filtered.length*4,allSectionCounts:[...secCounts.entries()],totalAllCount:allQs.length,activeSectionFilter:filterSection||null},
+    qs:filtered
+  };
+}
 async function openTest(id,title,cbtMode=false,durationMinutes=0,presetMode=null,presetAnsAtLast=null){
   show(cbtMode?"cbtView":"previewView");
+  $("subjCbtBtn").style.display="none";
+  $("subjOrderBtn").style.display="none";
+  $("subjMergeBtn").style.display="none";
   if(cbtMode){syncPyqRoute(`/pyq/cbt/${encodeURIComponent(id)}`);$("cbtMount").innerHTML=`<div class="empty">Loading ${escapeHtml(title)} for CBT…</div>`}
   else{if(presetMode)$("mode").value=presetMode;if(presetAnsAtLast!==null)$("ansAtLast").checked=presetAnsAtLast;syncPyqRoute(`/pyq/preview/${encodeURIComponent(id)}${previewQuery()}`);$("previewStatus").textContent=`Loading ${title}…`;$("printPaper").disabled=$("downloadHtml").disabled=$("openHtml").disabled=true;if(presetAnsAtLast===null)$("ansAtLast").checked=false}
   try{
-    currentTest=await api("test",{id});
-    if(currentTest?.t&&!currentTest.t.id)currentTest.t.id=id;
-    if(cbtMode)launchPyqCbt(currentTest,title,durationMinutes,id);
-    else updatePreview();
+    const rawData=await getCachedPyqTest(id);
+    if(rawData?.t&&!rawData.t.id)rawData.t.id=id;
+    if(cbtMode){currentTest=rawData;launchPyqCbt(currentTest,title,durationMinutes,id);}
+    else{activePaperState={rawData,filterSection:null};currentTest=buildYearwisePreviewTest(rawData,null);updatePreview();}
   }catch(error){
     if(cbtMode)$("cbtMount").innerHTML=`<div class="empty">Could not load test: ${escapeHtml(error.message)}</div>`;
     else $("previewStatus").textContent=`Could not load test: ${error.message}`;
   }
 }
 $("testList").addEventListener("click",event=>{
+  const subOpen=event.target.closest("[data-sub-open]");
+  if(subOpen){openSubjectPreview(subOpen.dataset.subOpen);return}
+  const subPdf=event.target.closest("[data-sub-pdf]");
+  if(subPdf){openSubjectBuilderDialog(subPdf.dataset.subPdf,"pdf");return}
+  const subCbt=event.target.closest("[data-sub-cbt]");
+  if(subCbt){openSubjectBuilderDialog(subCbt.dataset.subCbt,"cbt");return}
   const printButton=event.target.closest("[data-print-key]");
   const cbtButton=event.target.closest("[data-cbt-key]");
   const button=event.target.closest("[data-key]");
@@ -460,7 +1039,7 @@ async function printPyqTest(item,button){
   button.disabled=true;
   setStatus(`Preparing ${item.title} for print…`);
   try{
-    const data=await api("test",{id:item.tid});
+    const data=await getCachedPyqTest(item.tid);
     if(!data.qs?.length)throw new Error("This test has no questions to print.");
     await printHtmlDirect(makePaper(data,"1",false));
     setStatus(`Print opened for ${item.title}.`);
@@ -499,10 +1078,12 @@ function printHtmlDirect(html){
   });
 }
 function pyqSection(question,index){
+  if(currentCbt?.data?.t?.isSubjectwise||question.__yearLabel)return question.__yearLabel||"PYQ";
   if(question.section_title)return String(question.section_title).replace(/\s*\d+$/,"");
   if(question.section_id==null)return"General";
-  const section=(currentTest?.secs||[]).find(item=>String(item.section_id)===String(question.section_id));
-  return String(section?.section_title||"Section").replace(/\s*\d+$/,"");
+  const sid=String(question.section_id);
+  const section=(currentTest?.secs||currentCbt?.data?.secs||[]).find(item=>String(item.section_id)===sid);
+  return String(section?.section_title||PYQ_SECTION_NAMES[sid]||"Section").replace(/\s*\d+$/,"");
 }
 function pyqCbtDuration(data,listedMinutes=0){
   const raw=data.t?.duration_minutes??data.t?.durationMinutes??data.t?.time_limit_minutes;
@@ -512,7 +1093,14 @@ function pyqCbtDuration(data,listedMinutes=0){
 function launchPyqCbt(data,title,listedMinutes=0,storageId=""){
   const questions=data.qs||[];
   if(!questions.length){$("cbtMount").innerHTML='<div class="empty">This test has no questions to start in CBT mode.</div>';return}
-  const sections=[...new Set(questions.map((question,index)=>pyqSection(question,index)))];
+  const sections=[...new Set(questions.map((question,index)=>{
+    if(data.t?.isSubjectwise||question.__yearLabel)return question.__yearLabel||"PYQ";
+    if(question.section_title)return String(question.section_title).replace(/\s*\d+$/,"");
+    if(question.section_id==null)return"General";
+    const sid=String(question.section_id);
+    const sec=(data.secs||[]).find(s=>String(s.section_id)===sid);
+    return String(sec?.section_title||PYQ_SECTION_NAMES[sid]||"Section").replace(/\s*\d+$/,"");
+  }))];
   const duration=pyqCbtDuration(data,listedMinutes);
   currentCbt={data,title:String(data.t?.title||title),questions,sections,storageKey:`pyq-cbt:${storageId}`,answers:questions.map(()=>[]),pending:[],marked:new Set(),visited:new Set(),times:questions.map(()=>0),index:0,section:"all",duration,remaining:duration,startedAt:0,questionStartedAt:0,timer:null,phase:"instructions",modal:null,filter:"all",consentRead:false,storageWarning:""};
   currentCbt.resumeDraft=readPyqCbtDraft(currentCbt);
@@ -702,19 +1290,50 @@ function submitPyqCbt(expired){
   accountPyqCbtTime();cbt.submitted=true;cbt.expired=expired;cbt.phase="done";if(cbt.timer)clearInterval(cbt.timer);clearPyqCbtDraft();renderPyqCbtResults();
 }
 $("search").addEventListener("input",renderList);
-$("pyqFolder").onclick=()=>{folders=[{id:"-1",name:"Root"},{id:"59981",name:"PYQ"}];entries=[];loadFolder("59981")};
-$("rootFolder").onclick=()=>{folders=[{id:"-1",name:"Root"}];entries=[];loadFolder("-1")};
+$("tabYearPyq").onclick=()=>switchCatalogMode("papers");
+$("tabSubjPyq").onclick=()=>switchCatalogMode("subjects");
+$("pyqFolder").onclick=()=>{folders=[{id:PYQ_FOLDER_ID,name:"PYQ Papers"}];entries=[];switchCatalogMode("papers");loadFolder(PYQ_FOLDER_ID)};
 $("backFolder").onclick=()=>{if(folders.length>1)folders.pop();entries=[];loadFolder(folders[folders.length-1].id)};
 $("findTests").onclick=async()=>{const ids=parseIds($("testIds").value);if(!ids.length){setStatus("Type test IDs first.");return}setStatus("Searching test IDs…");try{const found=await api("find",{ids:ids.join(",")});for(const test of found){if(manual.some(item=>item.tid===test.id))continue;const item={key:`m${test.id}`,id:test.id,tid:test.id,title:test.title,kind:"test",durationMinutes:Number(test.duration_minutes??test.durationMinutes??test.time_limit_minutes)||0,extra:`${test.q??"?"} Qs · ${test.marks??"?"} marks`};known.set(item.key,item);manual.push(item)}manual.sort((a,b)=>a.title.localeCompare(b.title,undefined,{numeric:true}));renderList();setStatus(`Found ${found.length} test(s)`)}catch(error){setStatus(`Search failed: ${error.message}`)}};
 $("loginButton").onclick=()=>{const isVisible=$("loginView").classList.contains("on");show(isVisible?"catalogView":"loginView");syncPyqRoute(isVisible?currentFolderRoute():"/pyq/login");$("headersInput").value=JSON.stringify(headers(),null,2)};
-$("saveHeaders").onclick=async()=>{try{const value=JSON.parse($("headersInput").value);if(!value||Array.isArray(value)||typeof value!=="object"||!Object.keys(value).some(key=>key.toLowerCase()==="authorization"))throw new Error("Headers JSON must include Authorization.");localStorage.setItem(storageKey,JSON.stringify(value));const result=await api("status");updateChip(result.hasHeaders);$("loginMsg").textContent="Saved ✔";show("catalogView");loadFolder("-1")}catch(error){$("loginMsg").textContent=error.message}};
+$("saveHeaders").onclick=async()=>{try{const value=JSON.parse($("headersInput").value);if(!value||Array.isArray(value)||typeof value!=="object"||!Object.keys(value).some(key=>key.toLowerCase()==="authorization"))throw new Error("Headers JSON must include Authorization.");localStorage.setItem(storageKey,JSON.stringify(value));const result=await api("status");updateChip(result.hasHeaders);$("loginMsg").textContent="Saved ✔";show("catalogView");loadFolder(PYQ_FOLDER_ID)}catch(error){$("loginMsg").textContent=error.message}};
 $("clearHeaders").onclick=()=>{localStorage.removeItem(storageKey);updateChip(false);$("headersInput").value="";$("loginMsg").textContent="Login cleared from this browser.";entries=[];manual=[];renderList();show("loginView");syncPyqRoute("/pyq/login")};
 $("cancelLogin").onclick=()=>{show("catalogView");syncPyqRoute(currentFolderRoute())};
 $("copyPyqActualLink").onclick=async()=>{const u="https://app.bewiseclasses.com/new-courses/107-free-neet-previous-year-papers-online-cbt-mode-100-free-practice-tests";try{await navigator.clipboard.writeText(u);$("loginMsg").textContent="Actual link copied ✔";}catch{prompt("Copy this link:",u);}};
-$("backToTests").onclick=()=>{show("catalogView");currentTest=null;currentCbt=null;syncPyqRoute(currentFolderRoute())};
+$("backToTests").onclick=()=>{if(pyqMaximized)setPyqMaximized(false);show("catalogView");currentTest=null;currentCbt=null;activePaperState={rawData:null,filterSection:null};renderList();syncPyqRoute(currentFolderRoute())};
 $("mode").onchange=updatePreview;
 $("ansAtLast").onchange=updatePreview;
-$("printPaper").onclick=async()=>{const frame=$("paperFrame");if(frame.contentDocument.fonts?.ready)await frame.contentDocument.fonts.ready;frame.contentWindow.focus();frame.contentWindow.print()};
+$("subjOrderBtn").onclick=()=>{
+  if(!currentTest?.t?.isSubjectwise)return;
+  if(activeSubjectState.randomOrder)activeSubjectState.seed++;
+  activeSubjectState.randomOrder=true;
+  currentTest=buildSubjectPreviewTest(activeSubjectState.subject,activeSubjectState.rawQuestions,true,activeSubjectState.seed,activeSubjectState.filterYear);
+  updatePreview();
+};
+$("subjMergeBtn").onclick=()=>{
+  if(!currentTest?.t?.isSubjectwise)return;
+  activeSubjectState.randomOrder=false;
+  currentTest=buildSubjectPreviewTest(activeSubjectState.subject,activeSubjectState.rawQuestions,false,activeSubjectState.seed,activeSubjectState.filterYear);
+  updatePreview();
+};
+window.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&$("__pyqSubjDlg").classList.contains("on")&&!subjDlgState.running){
+    $("__pyqSubjDlg").classList.remove("on");
+  }else if(e.key==="Escape"&&pyqMaximized&&!document.fullscreenElement){
+    setPyqMaximized(false);
+  }
+});
+document.addEventListener("fullscreenchange",()=>{
+  if(!document.fullscreenElement&&window.parent===window&&pyqMaximized)syncPyqMaxUi(false);
+});
+$("subjCbtBtn").onclick=()=>{
+  if(!currentTest?.t?.isSubjectwise)return;
+  openSubjectBuilderDialog(currentTest.t.subject,"cbt");
+};
+$("printPaper").onclick=async()=>{
+  if(currentTest?.t?.isSubjectwise){openSubjectBuilderDialog(currentTest.t.subject,"pdf");return}
+  const frame=$("paperFrame");if(frame.contentDocument.fonts?.ready)await frame.contentDocument.fonts.ready;frame.contentWindow.focus();frame.contentWindow.print();
+};
 function snapshot(){const ansAtLast=$("ansAtLast").checked;return makePaper(currentTest,effectivePaperMode($("mode").value,ansAtLast),ansAtLast)}
 $("downloadHtml").onclick=()=>{const blob=new Blob([snapshot()],{type:"text/html"});const link=document.createElement("a");link.href=URL.createObjectURL(blob);link.download=`${String(currentTest.t?.title||"paper").replace(/[^\w-]+/g,"_")}.html`;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)};
 $("openHtml").onclick=()=>window.open(URL.createObjectURL(new Blob([snapshot()],{type:"text/html"})),"_blank");
@@ -724,6 +1343,14 @@ async function applyPyqRoute(pathname,search=""){
   try{
     if(pathname==="/pyq/login"){show("loginView");$("headersInput").value=JSON.stringify(headers(),null,2);return}
     if(currentCbt?.timer){clearInterval(currentCbt.timer);currentCbt=null}
+    const sm=pathname.match(/^\/pyq\/subject\/([^/]+)$/);
+    if(sm){
+      const raw=decodeURIComponent(sm[1]).toLowerCase();
+      const subj=raw==="chemistry"?"Chemistry":raw==="biology"?"Biology":"Physics";
+      const q=new URLSearchParams(search);
+      await openSubjectPreview(subj,{presetMode:q.get("mode")||"1",presetAnsAtLast:q.get("ansAtLast")==="1"});
+      return;
+    }
     const pm=pathname.match(/^\/pyq\/preview\/([^/]+)$/);
     if(pm){
       const tid=decodeURIComponent(pm[1]);
@@ -740,16 +1367,23 @@ async function applyPyqRoute(pathname,search=""){
       return;
     }
     show("catalogView");
+    if(pathname==="/pyq/subjectwise"){
+      switchCatalogMode("subjects",false);
+      if(!entries.length)await loadFolder(PYQ_FOLDER_ID,false);
+      return;
+    }
+    switchCatalogMode("papers",false);
     const fm=pathname.match(/^\/pyq\/folder\/([^/]+)$/);
     if(fm){
       const fid=decodeURIComponent(fm[1]);
-      folders=fid==="59981"?[{id:"-1",name:"Root"},{id:"59981",name:"PYQ"}]:[{id:"-1",name:"Root"},{id:fid,name:`Folder ${fid}`}];
+      const target=fid==="-1"?PYQ_FOLDER_ID:fid;
+      folders=[{id:target,name:target===PYQ_FOLDER_ID?"PYQ Papers":`Folder ${target}`}];
       entries=[];
-      await loadFolder(fid,false);
+      await loadFolder(target,false);
       return;
     }
-    folders=[{id:"-1",name:"Root"}];entries=[];
-    await loadFolder("-1",false);
+    folders=[{id:PYQ_FOLDER_ID,name:"PYQ Papers"}];entries=[];
+    await loadFolder(PYQ_FOLDER_ID,false);
   }finally{restoringRoute=false}
 }
 function getParentPyqRoute(){try{if(window.parent&&window.parent!==window&&window.parent.location.pathname.startsWith("/pyq"))return{path:window.parent.location.pathname,search:window.parent.location.search}}catch{}return null}
@@ -759,20 +1393,35 @@ async function init(){
     const pr=getParentPyqRoute();
     if(result.hasHeaders){
       if(pr)await applyPyqRoute(pr.path,pr.search);
-      else{show("catalogView");await loadFolder("-1",false)}
+      else{show("catalogView");folders=[{id:PYQ_FOLDER_ID,name:"PYQ Papers"}];await loadFolder(PYQ_FOLDER_ID,false)}
     }else{
       show("loginView");
     }
   }catch{updateChip(false);show("loginView")}
 }
 window.addEventListener("message",event=>{
-  if(event.origin!==location.origin)return;
+  const fromPaperFrame=Boolean($("paperFrame")?.contentWindow&&event.source===$("paperFrame").contentWindow);
+  if(!fromPaperFrame&&event.origin!==location.origin)return;
   if(event.data?.type==="PYQ_REFRESH_AUTH")init();
   if(event.data?.type==="PYQ_NAVIGATE")applyPyqRoute(event.data.path,event.data.search||"");
+  if(event.data?.type==="PYQ_TOGGLE_MAXIMIZE")setPyqMaximized(!pyqMaximized);
+  if(event.data?.type==="PYQ_MAXIMIZE_SYNC")syncPyqMaxUi(Boolean(event.data.maximized));
+  if((event.data?.type==="PYQ_CHIP_FILTER"||event.data?.type==="PYQ_SUBJECT_YEAR_FILTER")&&currentTest){
+    const val=String(event.data.value??event.data.year??"");
+    if(currentTest.t?.isSubjectwise){
+      activeSubjectState.filterYear=(!val||val==="ALL"||activeSubjectState.filterYear===val)?null:val;
+      currentTest=buildSubjectPreviewTest(activeSubjectState.subject,activeSubjectState.rawQuestions,activeSubjectState.randomOrder,activeSubjectState.seed,activeSubjectState.filterYear);
+      updatePreview();
+    }else if(activePaperState.rawData){
+      activePaperState.filterSection=(!val||val==="ALL"||activePaperState.filterSection===val)?null:val;
+      currentTest=buildYearwisePreviewTest(activePaperState.rawData,activePaperState.filterSection);
+      updatePreview();
+    }
+  }
   if(event.data?.type==="PYQ_PREVIEW_TOGGLE_FAV"&&currentTest?.qs){
     const idx=Number(event.data.idx);
     const q=currentTest.qs.find(x=>(x.__number||x.__pdfNum)===idx)||currentTest.qs[idx-1];
-    if(q)togglePyqQuestionFav(q,String(currentTest.t?.title||"PYQ Test").replace(/^\s*\d+\.\s*/,""),event.data.sec||"General",currentTest.t?.id||"",idx);
+    if(q)togglePyqQuestionFav(q,String(currentTest.t?.title||"PYQ Test").replace(/^\s*\d+\.\s*/,""),event.data.sec||q.__yearLabel||"General",q.__testId||currentTest.t?.id||"",idx);
   }
   if(event.data?.type==="FAVORITES_UPDATED"){
     if($("previewView").classList.contains("on"))updatePreview();

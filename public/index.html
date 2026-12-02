@@ -196,7 +196,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 #pyqFrame{width:100%;height:100%;border:0;background:#f5ebd7}
 #neetprepPanel{display:none;height:calc(100vh - 70px);min-height:500px}
 #neetprepPanel.active{display:block}
-#neetprepPanel.maximized{position:fixed;inset:0;width:100vw;height:100dvh!important;z-index:1600}
+#pyqPanel.maximized,#neetprepPanel.maximized{position:fixed;inset:0;width:100vw;height:100dvh!important;z-index:1600}
 #neetprepFrame{width:100%;height:100%;border:0;background:#0a0d16}
 #qbankPanel,#cbtPanel,#favoritesPanel{display:none;height:calc(100vh - 70px);min-height:500px}
 #qbankPanel.active,#cbtPanel.active,#favoritesPanel.active{display:block}
@@ -483,7 +483,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
   </div>
 </div>
 <div class="wrap" id="app"><div class="loading"><div class="spinner"></div>Loading catalog…</div></div>
-<div id="pyqPanel"><iframe id="pyqFrame" title="PYQ Paper Studio" src="/pyq.html"></iframe></div>
+<div id="pyqPanel"><iframe id="pyqFrame" title="PYQ Paper Studio" src="/pyq.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="neetprepPanel"><iframe id="neetprepFrame" title="NeetPrep Offline Dumper &amp; Live Question Bank" src="/neetprep.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="qbankPanel"><iframe id="qbankFrame" title="Abhyas Question Bank" src="/bank.html"></iframe></div>
 <div id="cbtPanel"><iframe id="cbtFrame" title="Custom CBT Builder" src="/cbt.html"></iframe></div>
@@ -2803,8 +2803,8 @@ window.addEventListener("message",event=>{
   }else if(event.origin===location.origin&&data.type==="ROUTE_SYNC"&&data.path){
     if(data.module==="pyq"||data.module==="neetprep")lastModuleRoutes[data.module]=data.path;
     if(state.module===data.module&&!vaultState.overlay)setAppRoute(data.path,{replace:Boolean(data.replace)});
-  }else if(event.origin===location.origin&&data.type==="NEETPREP_SET_MAXIMIZED"){
-    const panel=$("#neetprepPanel");
+  }else if(event.origin===location.origin&&(data.type==="NEETPREP_SET_MAXIMIZED"||data.type==="PYQ_SET_MAXIMIZED")){
+    const panel=$(data.type==="PYQ_SET_MAXIMIZED"?"#pyqPanel":"#neetprepPanel");
     const want=Boolean(data.maximized);
     panel?.classList.toggle("maximized",want);
     try{
@@ -2828,11 +2828,13 @@ window.addEventListener("message",event=>{
 
 document.addEventListener("fullscreenchange",()=>{
   if(!document.fullscreenElement){
-    const panel=$("#neetprepPanel");
-    if(panel?.classList.contains("maximized")){
-      panel.classList.remove("maximized");
-      try{$("#neetprepFrame")?.contentWindow?.postMessage({type:"NEETPREP_MAXIMIZE_SYNC",maximized:false},location.origin);}catch{}
-    }
+    [["#neetprepPanel","#neetprepFrame","NEETPREP_MAXIMIZE_SYNC"],["#pyqPanel","#pyqFrame","PYQ_MAXIMIZE_SYNC"]].forEach(([pSel,fSel,msgType])=>{
+      const panel=$(pSel);
+      if(panel?.classList.contains("maximized")){
+        panel.classList.remove("maximized");
+        try{$(fSel)?.contentWindow?.postMessage({type:msgType,maximized:false},location.origin);}catch{}
+      }
+    });
   }
 });
 

@@ -203,6 +203,10 @@ button.violet{background:var(--violet);color:#fff}
   .opts{grid-template-columns:1fr 1fr}
 }
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="/video-player.js"></script>
 </head>
 <body>
 <header class="hd">
@@ -662,6 +666,19 @@ button.violet{background:var(--violet);color:#fff}
         </div>
       </article>`;
     }).join('');
+    if (typeof renderMathInElement === 'function') {
+      try {
+        renderMathInElement(exBox, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '\\[', right: '\\]', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false }
+          ],
+          throwOnError: false
+        });
+      } catch {}
+    }
   }
 
   async function loadCatalog(force = false) {
@@ -894,7 +911,24 @@ button.violet{background:var(--violet);color:#fff}
         const rawSolDesc = Array.isArray(q.solutionDescription) ? q.solutionDescription[0] : q.solutionDescription;
         const solImgRaw = resolveMediaUrl(rawSolDesc?.imageIds?.en || rawSolDesc?.imageIds);
         const solImg = proxyImg(solImgRaw);
-        const solText = String(rawSolDesc?.texts?.en || '').trim();
+        function formatPwxText(raw) {
+          if (Array.isArray(raw)) return raw.map(x => String(x || '').trim()).filter(Boolean).join('<br>');
+          const s = String(raw || '').trim();
+          if (s.startsWith('[') && s.endsWith(']')) {
+            try {
+              const arr = JSON.parse(s);
+              if (Array.isArray(arr)) return arr.map(x => String(x || '').trim()).filter(Boolean).join('<br>');
+            } catch {
+              const inner = s.slice(1, -1).trim();
+              if (inner.startsWith("'") || inner.startsWith('"')) {
+                const parts = inner.split(/['"]\s*,\s*['"]/).map(p => p.replace(/^['"]|['"]$/g, '').replace(/\\\\/g, '\\'));
+                if (parts.length > 1) return parts.join('<br>');
+              }
+            }
+          }
+          return s;
+        }
+        const solText = formatPwxText(rawSolDesc?.texts?.en || '');
         const videoUrl = String(rawSolDesc?.videos?.en?.videoUrl || rawSolDesc?.videoDetails?.embedCode || '').trim();
         const videoDuration = String(rawSolDesc?.videoDetails?.duration || '').trim();
         const ytId = parseYoutubeId(videoUrl);
@@ -1140,6 +1174,19 @@ button.violet{background:var(--violet);color:#fff}
         </div>
       </article>`;
     }).join('');
+    if (typeof renderMathInElement === 'function') {
+      try {
+        renderMathInElement(exBox, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '\\[', right: '\\]', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false }
+          ],
+          throwOnError: false
+        });
+      } catch {}
+    }
   }
 
   // ---------- Parent CBT & PDF Integration ----------
@@ -1545,16 +1592,9 @@ button.violet{background:var(--violet);color:#fff}
       const idx = vidBtn.dataset.toggleVid;
       const mount = $(`pwxVid_${idx}`);
       if (!mount) return;
-      if (mount.innerHTML.trim()) {
-        mount.innerHTML = '';
-        vidBtn.textContent = vidBtn.textContent.replace('✕ Hide Video', '▶ Watch Video Solution');
-      } else {
-        const ytId = vidBtn.dataset.ytId;
-        const url = vidBtn.dataset.vidUrl;
-        mount.innerHTML = ytId
-          ? `<iframe class="vid-frame" src="https://www.youtube-nocookie.com/embed/${esc(ytId)}?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
-          : `<a class="vid-link" href="${esc(url)}" target="_blank" rel="noopener">Open Video: ${esc(url)}</a>`;
-        vidBtn.textContent = vidBtn.textContent.replace('▶ Watch Video Solution', '✕ Hide Video');
+      const url = vidBtn.dataset.vidUrl;
+      if (window.openInlineVideoPlayer && url) {
+        window.openInlineVideoPlayer(mount, url, vidBtn.textContent.replace(/^▶\s*/, '').trim() || 'Video Solution');
       }
       return;
     }

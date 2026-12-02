@@ -93,7 +93,15 @@ button.violet{background:var(--violet);color:#fff}
 .attach-preview{display:none;align-items:center;gap:8px;font-size:11px;color:var(--gold)}
 .attach-preview.on{display:flex}
 .attach-preview img{height:36px;border:1px solid var(--gold)}
+  .msg.bot .msg-bubble{position:relative;padding-right:34px}
+  .copy-msg-btn{position:absolute;top:8px;right:8px;appearance:none;border:1px solid var(--border,#2f3241);background:var(--panel2,#171923);color:var(--text,#f0f2f8);border-radius:6px;padding:2px 6px;font-size:11px;cursor:pointer;opacity:.78}
+  .copy-msg-btn:hover{opacity:1;border-color:var(--accent,#ff7a18)}
+  .typing-dots span{animation:tpBlink 1.2s infinite;opacity:.2}
+  .typing-dots span:nth-child(2){animation-delay:.2s}
+  .typing-dots span:nth-child(3){animation-delay:.4s}
+  @keyframes tpBlink{0%,80%,100%{opacity:.2}40%{opacity:1}}
 </style>
+<script src="/video-player.js"></script>
 </head>
 <body>
 <header class="hd">
@@ -103,6 +111,7 @@ button.violet{background:var(--violet);color:#fff}
     <small>PW Academic &amp; Mentor Assistant</small>
   </div>
   <span class="chip" id="authChip">Checking…</span>
+  <button type="button" class="dk" id="newChatBtn" title="Start new chat (preserves history)">＋ New Chat</button>
   <button type="button" class="dk" id="loginBtn">Login / Token</button>
   <button type="button" class="max-btn" id="maxBtn" title="Maximize screen" aria-label="Maximize screen">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>
@@ -278,8 +287,10 @@ button.violet{background:var(--violet);color:#fff}
 
   // ---------- Markdown / LaTeX Helper ----------
   function formatBotHtml(raw) {
-    let s = esc(String(raw || ''));
+    let s = esc(String(raw || '').trim());
+    s = s.replace(/&lt;(\/?(?:strong|em|b|i|u|code|sup|sub|ul|ol|li|h3|h4|br))&gt;/gi, '<$1>');
     s = s.replace(/```([\s\S]*?)```/g, (_, c) => `<pre>${c}</pre>`);
+    s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
     s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
     return `<p>${s}</p>`;
@@ -296,7 +307,7 @@ button.violet{background:var(--violet);color:#fff}
       state.messages.map((m, idx) => {
         const isUser = m.role === 'user';
         const vids = Array.isArray(m.videos) && m.videos.length
-          ? `<div class="vid-grid">${m.videos.map(v => `<div class="vid-card">${v.thumb ? `<img src="${esc(v.thumb)}" alt="">` : ''}<div class="vid-card-ft"><span>${esc(v.title || 'Video Solution')}</span><a href="${esc(v.url)}" target="_blank" rel="noopener">▶ Watch</a></div></div>`).join('')}</div>`
+          ? `<div class="vid-grid">${m.videos.map(v => `<div class="vid-card">${v.thumb ? `<img src="${esc(v.thumb)}" alt="">` : ''}<div class="vid-card-ft"><span>${esc(v.title || 'Video Solution')}</span><button type="button" class="vp-btn" data-watch-vid="${esc(v.url)}" data-vid-title="${esc(v.title || 'Video Solution')}">▶ Watch</button></div></div>`).join('')}</div>`
           : '';
         const fbHtml = !isUser && m.id
           ? `<span class="fb-btns">Was this helpful? <button type="button" class="fb-btn${m.feedback === 'up' ? ' on' : ''}" data-fb="up" data-idx="${idx}">👍</button><button type="button" class="fb-btn down${m.feedback === 'down' ? ' on' : ''}" data-fb="down" data-idx="${idx}">👎</button></span>`
@@ -304,11 +315,14 @@ button.violet{background:var(--violet);color:#fff}
         return `<div class="msg ${isUser ? 'user' : 'bot'}">
           <div class="msg-av">${isUser ? 'U' : 'G'}</div>
           <div class="msg-bubble">
+            ${!isUser ? `<button type="button" class="copy-msg-btn" data-copy-idx="${idx}" title="Copy response">📋</button>` : ''}
             <div class="msg-body">${isUser ? `<p>${esc(m.text)}</p>` : formatBotHtml(m.text)}${m.img ? `<img src="${esc(m.img)}" alt="">` : ''}${vids}</div>
             <div class="msg-meta"><span>${esc(m.time || '')}</span>${fbHtml}</div>
           </div>
         </div>`;
-      }).join('');
+      }).join('') + (state.sending
+        ? `<div class="msg bot"><div class="msg-av">G</div><div class="msg-bubble"><div class="msg-body"><p class="typing-dots">Gyan Guru is thinking<span>.</span><span>.</span><span>.</span></p></div></div></div>`
+        : '');
     thread.scrollTop = thread.scrollHeight;
     if (window.MathJax?.typesetPromise) MathJax.typesetPromise([thread]).catch(() => {});
   }
@@ -321,12 +335,21 @@ button.violet{background:var(--violet);color:#fff}
       state.conversationId = String(list[0]?.conversation_id || list[0]?._id || list[0]?.id || '');
       if (state.conversationId) {
         const msgRes = await api('messages', { qs: `&id=${encodeURIComponent(state.conversationId)}&limit=20` });
-        const rawMsgs = Array.isArray(msgRes?.data) ? msgRes.data : Array.isArray(msgRes) ? msgRes : [];
-        state.messages = rawMsgs.map(item => ({
+        const rawMsgs = Array.isArray(msgRes?.data?.messages) ? msgRes.data.messages
+          : Array.isArray(msgRes?.data) ? msgRes.data
+          : Array.isArray(msgRes) ? msgRes : [];
+        state.messages = rawMsgs.slice().reverse().map(item => ({
           id: item._id || item.id || '',
-          role: String(item.sender || item.role || '').toLowerCase().includes('user') ? 'user' : 'bot',
+          role: (item.message_type === 'human' || String(item.sender || item.role || '').toLowerCase().includes('user')) ? 'user' : 'bot',
           text: item.text || item.message || item.content || '',
-          time: item.createdAt ? new Date(item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''
+          videos: Array.isArray(item.metadata)
+            ? item.metadata.filter(v => v?.embedCode || v?.url).map(v => ({
+                title: v.duration ? `${v.video_title || 'Video Solution'} (${v.duration})` : (v.video_title || 'Video Solution'),
+                thumb: v.image || '',
+                url: v.embedCode || v.url
+              }))
+            : [],
+          time: (item.created_at || item.createdAt) ? new Date(item.created_at || item.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''
         }));
       } else {
         state.messages = [];
@@ -338,25 +361,38 @@ button.violet{background:var(--violet);color:#fff}
     }
   }
 
-  function extractStreamReply(res) {
-    if (typeof res?.data?.text === 'string') return res.data.text;
-    if (typeof res?.text === 'string') return res.text;
-    if (typeof res?.message === 'string') return res.message;
+  function extractStreamResult(res) {
+    if (typeof res?.data?.text === 'string') return { text: res.data.text, videos: [] };
+    if (typeof res?.text === 'string') return { text: res.text, videos: [] };
+    if (typeof res?.message === 'string') return { text: res.message, videos: [] };
     if (typeof res?.streamText === 'string') {
       const chunks = [];
+      const videos = [];
+      let currentEvent = '';
       for (const line of res.streamText.split(/\r?\n/)) {
         const trimmed = line.trim();
+        if (trimmed.startsWith('event:')) {
+          currentEvent = trimmed.slice(6).trim();
+          continue;
+        }
         if (!trimmed.startsWith('data:')) continue;
         const payload = trimmed.slice(5).trim();
         if (!payload || payload === '[DONE]') continue;
+        if (currentEvent === 'human_message_details' || currentEvent === 'ai_message_details' || currentEvent === 'tools_used' || currentEvent === 'consolidated_output' || currentEvent === 'end') continue;
         try {
           const obj = JSON.parse(payload);
+          if (currentEvent === 'error') return { text: obj.message || obj.error || payload, videos: [] };
+          if (currentEvent === 'video_metadata') {
+            const url = obj.embedCode || obj.url || obj.videoUrl || '';
+            if (url) videos.push({ title: obj.duration ? `Video Solution (${obj.duration})` : (obj.name || 'Video Solution'), thumb: obj.image || obj.thumbnail || '', url });
+            continue;
+          }
           if (obj.text || obj.delta || obj.content) chunks.push(obj.text || obj.delta || obj.content);
         } catch { chunks.push(payload); }
       }
-      return chunks.join('') || res.streamText;
+      return { text: chunks.join('') || res.streamText, videos };
     }
-    return JSON.stringify(res);
+    return { text: JSON.stringify(res), videos: [] };
   }
 
   async function sendMessage() {
@@ -391,7 +427,7 @@ button.violet{background:var(--violet);color:#fff}
         ...(imgToSend ? { image: imgToSend } : {})
       };
       const res = await api('chat', { body: { payload } });
-      const replyText = extractStreamReply(res);
+      const { text: replyText, videos } = extractStreamResult(res);
       if (res?.conversationId || res?.data?.conversationId) {
         state.conversationId = String(res.conversationId || res.data.conversationId);
       }
@@ -399,6 +435,7 @@ button.violet{background:var(--violet);color:#fff}
         id: res?.messageId || res?.data?._id || String(Date.now()),
         role: 'bot',
         text: replyText || 'No response received.',
+        videos,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       });
     } catch (err) {
@@ -415,6 +452,12 @@ button.violet{background:var(--violet);color:#fff}
   }
 
   // ---------- Event Handlers ----------
+  $('newChatBtn').onclick = () => {
+    state.messages = [];
+    $('convStatus').textContent = 'New chat (history saved)';
+    renderMessages();
+    $('msgInput').focus();
+  };
   $('loginBtn').onclick = () => {
     const on = $('loginView').classList.contains('on');
     showView(on ? 'chatView' : 'loginView');
@@ -485,14 +528,41 @@ button.violet{background:var(--violet);color:#fff}
 
   $('micBtn').onclick = () => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { alert('Voice input not supported in this browser.'); return; }
-    const rec = new SR();
-    rec.lang = 'en-IN';
-    rec.onresult = ev => { $('msgInput').value = ev.results[0][0].transcript; };
-    rec.start();
+    if (!SR) { $('convStatus').textContent = 'Voice input not supported in this browser.'; return; }
+    try {
+      const rec = new SR();
+      rec.lang = 'en-IN';
+      rec.onstart = () => { $('micBtn').textContent = '🔴'; $('convStatus').textContent = 'Listening…'; };
+      rec.onend = () => { $('micBtn').textContent = '🎤'; };
+      rec.onerror = ev => { $('micBtn').textContent = '🎤'; $('convStatus').textContent = `Mic error: ${ev.error || 'blocked'}`; };
+      rec.onresult = ev => { $('msgInput').value = ev.results[0][0].transcript; $('msgInput').focus(); };
+      rec.start();
+    } catch (err) {
+      $('micBtn').textContent = '🎤';
+      $('convStatus').textContent = `Mic error: ${err.message}`;
+    }
   };
 
   $('chatThread').addEventListener('click', async e => {
+    const copyBtn = e.target.closest('[data-copy-idx]');
+    if (copyBtn) {
+      const m = state.messages[Number(copyBtn.dataset.copyIdx)];
+      if (m?.text && navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(m.text).then(() => {
+          copyBtn.textContent = '✓';
+          setTimeout(() => { copyBtn.textContent = '📋'; }, 1500);
+        }).catch(() => {});
+      }
+      return;
+    }
+    const watchBtn = e.target.closest('[data-watch-vid]');
+    if (watchBtn) {
+      const msgBody = watchBtn.closest('.msg-body');
+      if (msgBody && window.openInlineVideoPlayer) {
+        window.openInlineVideoPlayer(msgBody, watchBtn.dataset.watchVid, watchBtn.dataset.vidTitle || 'Video Solution');
+      }
+      return;
+    }
     const fb = e.target.closest('[data-fb]');
     if (!fb) return;
     const idx = Number(fb.dataset.idx);

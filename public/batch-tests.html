@@ -93,6 +93,23 @@
     </div>
   </div>
 
+  <div class="toolbar" id="selectorBar" style="gap:10px">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:100%">
+      <label style="font:700 12px JetBrains Mono,monospace;display:flex;align-items:center;gap:6px;flex:1;min-width:240px">
+        <span>Batch:</span>
+        <select id="batchSelect" style="flex:1;min-width:180px;padding:6px 8px;border:2px solid var(--border);background:#fff;font:600 12px JetBrains Mono,monospace">
+          <option value="698ec4d979fb4aa23c1fd2c3">★ Yakeen 2.0 2027 (Loading batches…)</option>
+        </select>
+      </label>
+      <label style="font:700 12px JetBrains Mono,monospace;display:flex;align-items:center;gap:6px;flex:1;min-width:240px">
+        <span>Subject:</span>
+        <select id="subjectSelect" style="flex:1;min-width:180px;padding:6px 8px;border:2px solid var(--border);background:#fff;font:600 12px JetBrains Mono,monospace">
+          <option value="69f71f0157a46e7c6a66d2b3">All Resources (Test Paper / NBT / AIR)</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
   <div id="cfgPanel" class="toolbar" style="display:none">
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%">
       <label style="font:700 11px JetBrains Mono,monospace">Batch ID:
@@ -658,17 +675,89 @@
     }
   };
 
+  // Batch & Subject dropdown loaders
+  async function loadBatches() {
+    const headers = getSavedHeaders();
+    if (!headers) return;
+    try {
+      const res = await fetch('/api/batch-tests?action=batches', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ headers })
+      });
+      const data = await res.json();
+      if (!res.ok || !Array.isArray(data.batches) || !data.batches.length) return;
+      const sel = $('batchSelect');
+      sel.innerHTML = data.batches.map(b => {
+        const prefix = b.isStarred ? '★ ' : (b.group ? `[${b.group}] ` : '');
+        return `<option value="${esc(b.batchId)}">${esc(prefix + b.name)}</option>`;
+      }).join('');
+      if (data.batches.some(b => b.batchId === state.batchId)) {
+        sel.value = state.batchId;
+      } else {
+        state.batchId = data.batches[0].batchId;
+        sel.value = state.batchId;
+      }
+      $('batchIdInput').value = state.batchId;
+      await loadSubjects(state.batchId, { keepCurrent: true });
+    } catch {}
+  }
+
+  async function loadSubjects(batchId, { keepCurrent = false } = {}) {
+    const headers = getSavedHeaders();
+    if (!headers || !batchId) return;
+    const sel = $('subjectSelect');
+    sel.innerHTML = '<option value="">Loading subjects…</option>';
+    try {
+      const res = await fetch('/api/batch-tests?action=subjects', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ batchId, headers })
+      });
+      const data = await res.json();
+      const subjects = Array.isArray(data.subjects) ? data.subjects : [];
+      if (!subjects.length) {
+        sel.innerHTML = '<option value="">No subjects found</option>';
+        return;
+      }
+      sel.innerHTML = subjects.map(s => `<option value="${esc(s.subjectId)}">${esc(s.isResourceHub ? '📌 ' + s.name : s.name)}</option>`).join('');
+      if (keepCurrent && subjects.some(s => s.subjectId === state.subjectId)) {
+        sel.value = state.subjectId;
+      } else {
+        const preferred = subjects.find(s => s.isResourceHub) || subjects[0];
+        state.subjectId = preferred.subjectId;
+        sel.value = state.subjectId;
+      }
+      $('subjectIdInput').value = state.subjectId;
+      localStorage.setItem(CFG_KEY, JSON.stringify({ batchId: state.batchId, subjectId: state.subjectId }));
+    } catch {}
+  }
+
+  $('batchSelect').onchange = async e => {
+    state.batchId = e.target.value;
+    $('batchIdInput').value = state.batchId;
+    await loadSubjects(state.batchId, { keepCurrent: false });
+    fetchAll(true);
+  };
+
+  $('subjectSelect').onchange = e => {
+    state.subjectId = e.target.value;
+    $('subjectIdInput').value = state.subjectId;
+    localStorage.setItem(CFG_KEY, JSON.stringify({ batchId: state.batchId, subjectId: state.subjectId }));
+    fetchAll(true);
+  };
+
   // Init
   loadCfg();
   try {
     const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
-    if (cached && cached.batchId === state.batchId && Array.isArray(cached.items) && cached.items.length) {
+    if (cached && cached.batchId === state.batchId && cached.subjectId === state.subjectId && Array.isArray(cached.items) && cached.items.length) {
       state.items = cached.items;
       $('syncTime').textContent = cached.fetchedAt ? `Cached: ${new Date(cached.fetchedAt).toLocaleTimeString()}` : '';
       render();
     }
   } catch {}
-  fetchAll(false);
+  loadBatches().then(() => fetchAll(false));
 })();
 </script>
 </body>

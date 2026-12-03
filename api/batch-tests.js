@@ -93,7 +93,7 @@ function buildAttachmentUrl(att) {
 function classifyCategory(name = "", tagId = "") {
   if (tagId === "6a566d66423ef2a8f1166849" || /\bnbt\b/i.test(name)) return "nbt";
   if (tagId === "6a4f59459ceefde5b0244b2d" || /\bair\b|proctored/i.test(name)) return "air";
-  if (tagId === "6a411f5c03816a52269ffaf6" || /test\s*paper|aits|rank\s*booster/i.test(name)) return "test_paper";
+  if (tagId === "6a411f5c03816a52269ffaf6" || /test\s*paper|aits|rank\s*booster|practice\s*test|mock\s*test|full\s*syllabus|part\s*test|minor\s*test|major\s*test|test\s*series/i.test(name)) return "test_paper";
   return "other";
 }
 
@@ -172,20 +172,118 @@ async function fetchJson(url, headers) {
   return { ok: r.ok, status: r.status, json, text };
 }
 
-async function fetchTopics(batchId, subjectId, headers) {
-  const discovered = new Map();
-  for (const t of FALLBACK_TEST_TAGS) {
-    discovered.set(t.tagId, { ...t });
+async function fetchBatches(headers) {
+  const seen = new Map();
+  const addList = (list, group) => {
+    if (!Array.isArray(list)) return;
+    for (const b of list) {
+      if (!b || typeof b !== "object") continue;
+      const id = String(b._id || b.batchId || b.id || "").trim();
+      const name = String(b.name || b.batchName || b.title || "").trim();
+      if (!id || !name) continue;
+      if (!seen.has(id)) {
+        seen.set(id, {
+          batchId: id,
+          name,
+          group,
+          isStarred: group === "Starred" || Boolean(b.isStarred || b.starred)
+        });
+      }
+    }
+  };
+
+  // 1. Try /v3/batches/all-purchased-batches (handles array or any nested object keys)
+  const rAll = await fetchJson(`${PENPENCIL_BASE}/v3/batches/all-purchased-batches`, headers);
+  if (rAll.status === 401) throw Object.assign(new Error("PW Authorization expired or invalid."), { status: 401 });
+  if (rAll.ok && rAll.json?.data) {
+    const d = rAll.json.data;
+    if (Array.isArray(d)) addList(d, "Enrolled");
+    else if (typeof d === "object") {
+      for (const [k, val] of Object.entries(d)) {
+        if (Array.isArray(val)) {
+          const grp = /star/i.test(k) ? "Starred" : /free/i.test(k) ? "Free" : /paid/i.test(k) ? "Paid" : "Enrolled";
+          addList(val, grp);
+        }
+      }
+    }
   }
 
-  for (let page = 1; page <= 4; page++) {
+  // 2. Also fetch paginated purchased-batches (paid + free) used by /study-v2/study/my-batches
+  for (const amount of ["paid", "free"]) {
+    for (let page = 1; page <= 4; page++) {
+      const url = `${PENPENCIL_BASE}/batch-service/v1/batches/purchased-batches?page=${page}&type=ALL&amount=${amount}`;
+      const r = await fetchJson(url, headers);
+      if (!r.ok) break;
+      const list = Array.isArray(r.json?.data) ? r.json.data : [];
+      if (!list.length) break;
+      addList(list, amount === "free" ? "Free" : "Paid");
+      if (list.length < 10) break;
+    }
+  }
+
+  if (!seen.has(DEFAULT_BATCH_ID)) {
+    seen.set(DEFAULT_BATCH_ID, {
+      batchId: DEFAULT_BATCH_ID,
+      name: "Yakeen 2.0 2027",
+      group: "Starred",
+      isStarred: true
+    });
+  }
+  const out = Array.from(seen.values());
+  out.sort((a, b) => Number(b.isStarred) - Number(a.isStarred));
+  return out;
+}
+
+async function fetchSubjects(batchId, headers) {
+  const r = await fetchJson(`${PENPENCIL_BASE}/v3/batches/${encodeURIComponent(batchId)}/details?source=study_page`, headers);
+  if (!r.ok && r.status === 401) {
+    throw Object.assign(new Error("PW Authorization expired or invalid."), { status: 401 });
+  }
+  const rawSubjects = Array.isArray(r.json?.data?.subjects) ? r.json.data.subjects : [];
+  const seen = new Map();
+  for (const s of rawSubjects) {
+    const id = String(s?._id || s?.batchSubjectId || s?.id || "").trim();
+    const name = String(s?.subject || s?.name || s?.slug || "").trim();
+    if (!id || !name) continue;
+    const isResourceHub = id === DEFAULT_SUBJECT_ID || /notice|resource|all\s*class|test|announcement/i.test(name);
+    seen.set(id, {
+      subjectId: id,
+      name,
+      slug: String(s?.slug || ""),
+      isResourceHub
+    });
+  }
+  if (batchId === DEFAULT_BATCH_ID && !seen.has(DEFAULT_SUBJECT_ID)) {
+    seen.set(DEFAULT_SUBJECT_ID, {
+      subjectId: DEFAULT_SUBJECT_ID,
+      name: "All Resources (Test Paper / NBT / AIR)",
+      slug: "all-resources",
+      isResourceHub: true
+    });
+  }
+  const list = Array.from(seen.values());
+  list.sort((a, b) => Number(b.isResourceHub) - Number(a.isResourceHub));
+  return list;
+}
+
+async function fetchTopics(batchId, subjectId, headers) {
+  const discovered = new Map();
+  if (batchId === DEFAULT_BATCH_ID && subjectId === DEFAULT_SUBJECT_ID) {
+    for (const t of FALLBACK_TEST_TAGS) {
+      discovered.set(t.tagId, { ...t });
+    }
+  }
+
+  for (let page = 1; page <= 6; page++) {
     const url = `${PENPENCIL_BASE}/batch-service/v1/batch-tags/${encodeURIComponent(batchId)}/topics?page=${page}&batchSubjectIds=${encodeURIComponent(subjectId)}`;
     const r = await fetchJson(url, headers);
     if (!r.ok) {
       if (page === 1 && r.status === 401) throw Object.assign(new Error("PW Authorization expired or invalid."), { status: 401 });
       break;
     }
-    const list = Array.isArray(r.json?.data) ? r.json.data : (Array.isArray(r.json) ? r.json : []);
+    const list = Array.isArray(r.json?.data?.data)
+      ? r.json.data.data
+      : (Array.isArray(r.json?.data) ? r.json.data : (Array.isArray(r.json) ? r.json : []));
     if (!list.length) break;
 
     for (const raw of list) {
@@ -205,7 +303,7 @@ async function fetchTopics(batchId, subjectId, headers) {
         });
       }
     }
-    if (list.length < 20) break;
+    if (list.length < 10) break;
   }
 
   return Array.from(discovered.values());
@@ -223,6 +321,9 @@ async function fetchAllContentsForTag(batchId, subjectId, tagInfo, headers) {
       break;
     }
     const list = Array.isArray(r.json?.data) ? r.json.data : (Array.isArray(r.json) ? r.json : []);
+    if (page === 1) {
+      console.log("[batch-tests] topics status=" + r.status + " batch=" + batchId + " subj=" + subjectId + " headerKeys=" + Object.keys(headers).join(",") + " body=" + r.text.slice(0, 400));
+    }
     if (!list.length) break;
     for (const raw of list) {
       items.push(...normalizeContentItems(raw, tagInfo));
@@ -274,6 +375,16 @@ export default async function handler(req, res) {
   const subjectId = isSafeId(req.query.subjectId || body.subjectId || "") ? String(req.query.subjectId || body.subjectId).trim() : DEFAULT_SUBJECT_ID;
 
   try {
+    if (action === "batches") {
+      const batches = await fetchBatches(reqHeaders);
+      return res.status(200).json({ batches, total: batches.length });
+    }
+
+    if (action === "subjects") {
+      const subjects = await fetchSubjects(batchId, reqHeaders);
+      return res.status(200).json({ batchId, subjects, total: subjects.length });
+    }
+
     if (action === "topics") {
       const topics = await fetchTopics(batchId, subjectId, reqHeaders);
       return res.status(200).json({ batchId, subjectId, topics });

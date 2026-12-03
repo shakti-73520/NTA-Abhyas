@@ -1,6 +1,7 @@
 {
   "name": "nta-viewer",
   "version": "1.0.0",
+  "type": "module",
   "private": true,
   "description": "Personal NTA Abhyas viewer — Retro PDF export",
   "scripts": {

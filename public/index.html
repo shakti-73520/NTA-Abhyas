@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Abhyas AI + PYQ Studio — Pixel Retro</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#e0b24a">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -500,7 +505,7 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
 </head>
 <body>
 <div class="topbar">
-  <div class="brand"><div class="dot"></div><h1>Abhyas AI</h1><span class="tag">study</span><button type="button" id="topMaxBtn" title="Toggle Fullscreen" aria-label="Toggle Fullscreen" style="margin-left:8px;padding:3px 8px;font-size:14px;line-height:1;background:#2d2621;color:#e0b24a;border:1.5px solid #e0b24a;cursor:pointer;font-weight:700">⛶</button></div>
+  <div class="brand"><div class="dot"></div><h1>Abhyas AI</h1><span class="tag">study</span><button type="button" id="topMaxBtn" title="Toggle Fullscreen" aria-label="Toggle Fullscreen" style="margin-left:8px;padding:3px 8px;font-size:14px;line-height:1;background:#2d2621;color:#e0b24a;border:1.5px solid #e0b24a;cursor:pointer;font-weight:700">⛶</button><button type="button" id="pwaInstallBtn" title="Install App (PWA)" aria-label="Install App" style="margin-left:6px;padding:3px 8px;font-size:14px;line-height:1;background:#2d2621;color:#e0b24a;border:1.5px solid #e0b24a;cursor:pointer;font-weight:700">📲</button></div>
   <div class="module-tabs" role="tablist" aria-label="App">
     <button class="module-tab active" type="button" data-module="abhyas">Abhyas AI</button>
     <button class="module-tab" type="button" data-module="pyq">PYQ</button>
@@ -2780,7 +2785,10 @@ function renderVaultView(){
     </div>
     <div class="vault-foot">
       <span>Saved locally in this browser — works on both localhost &amp; Vercel.</span>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button class="vault-btn" type="button" id="vaultExportBtn" title="Download all credentials &amp; API keys as JSON">📤 Export Keys</button>
+        <button class="vault-btn" type="button" id="vaultImportBtn" title="Restore credentials &amp; API keys from JSON">📥 Import Keys</button>
+        <input type="file" id="vaultImportFile" accept=".json,application/json" style="display:none">
         ${!st.allReady?`<button class="vault-btn ghost" type="button" id="vaultSkipBtn">Skip for now</button>`:""}
         <button class="vault-btn ${st.allReady?"green":"dark"}" type="button" id="vaultLaunchBtn">${st.allReady?"▶ LAUNCH STUDY APP":"CONTINUE TO APP →"}</button>
       </div>
@@ -2797,6 +2805,42 @@ function renderVaultView(){
   });
   $("#vaultGeminiKey")?.addEventListener("input",e=>{try{localStorage.setItem("geminiApiKeyV1",e.target.value.trim());}catch{}});
   $("#vaultGroqKey")?.addEventListener("input",e=>{try{localStorage.setItem("groqApiKeyV1",e.target.value.trim());}catch{}});
+  const VAULT_BACKUP_KEYS=["ntaToken","ntaEcdhKeyJwk","pyqStudioHeaders","neetprepStudioHeaders","pwAiGuruHeadersV1","geminiApiKeyV1","groqApiKeyV1","pwBatchTestsCfgV1"];
+  $("#vaultExportBtn")?.addEventListener("click",()=>{
+    const keys={};
+    for(const k of VAULT_BACKUP_KEYS){
+      try{const v=localStorage.getItem(k);if(v)keys[k]=v;}catch{}
+    }
+    const payload=JSON.stringify({app:"AbhyasAI",version:1,exportedAt:new Date().toISOString(),keys},null,2);
+    const blob=new Blob([payload],{type:"application/json"});
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download=`abhyas-credentials-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  });
+  $("#vaultImportBtn")?.addEventListener("click",()=>$("#vaultImportFile")?.click());
+  $("#vaultImportFile")?.addEventListener("change",async e=>{
+    const file=e.target.files?.[0];
+    if(!file)return;
+    try{
+      const data=JSON.parse(await file.text());
+      const keys=(data&&typeof data.keys==="object"&&!Array.isArray(data.keys))?data.keys:data;
+      let count=0;
+      for(const k of VAULT_BACKUP_KEYS){
+        if(typeof keys?.[k]==="string"&&keys[k].trim()){
+          localStorage.setItem(k,keys[k].trim());
+          count++;
+        }
+      }
+      updateKeysBadge();
+      refreshAiguruFrame();
+      renderVaultView();
+      alert(`Imported ${count} credential(s) & API key(s) successfully!`);
+    }catch(err){
+      alert("Invalid credentials backup file: "+(err?.message||"Parse error"));
+    }
+  });
   overlay.querySelector("#vaultCloseBtn")?.addEventListener("click",()=>closeVaultModal({loadApp:false}));
   overlay.querySelector("#vaultSkipBtn")?.addEventListener("click",()=>closeVaultModal({loadApp:true}));
   overlay.querySelector("#vaultLaunchBtn")?.addEventListener("click",()=>closeVaultModal({loadApp:true}));
@@ -3143,6 +3187,20 @@ document.addEventListener("fullscreenchange",()=>{
 $("#topMaxBtn")?.addEventListener("click",async()=>{
   if(document.fullscreenElement){try{await document.exitFullscreen()}catch{}}
   else if(document.documentElement.requestFullscreen){try{await document.documentElement.requestFullscreen()}catch{}}
+});
+if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(()=>{});}
+let deferredPwaPrompt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPwaPrompt=e;});
+$("#pwaInstallBtn")?.addEventListener("click",async()=>{
+  if(deferredPwaPrompt){
+    deferredPwaPrompt.prompt();
+    try{await deferredPwaPrompt.userChoice;}catch{}
+    deferredPwaPrompt=null;
+  }else if(window.matchMedia?.("(display-mode: standalone)").matches){
+    alert("Abhyas AI is already installed as an app.");
+  }else{
+    alert("To install Abhyas AI:\n• Android/Desktop Chrome: Menu (⋮) → Install App / Add to Home Screen\n• iPhone/iPad Safari: Share (⬆) → Add to Home Screen");
+  }
 });
 
 window.addEventListener("focus",async()=>{

@@ -7,7 +7,13 @@
     #aiFloatHd{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#27201c;color:#e0b24a;border-bottom:2px solid #1e1a17;cursor:move;user-select:none}
     #aiFloatHd b{font:700 13px "Pixelify Sans",monospace;flex:1}
     .af-btn{appearance:none;border:1px solid #e0b24a;background:#1e1a17;color:#e0b24a;padding:2px 7px;font:700 11px "Space Mono",monospace;cursor:pointer}
-    .af-btn:hover{background:#e0b24a;color:#1e1a17}
+    .af-btn:hover,.af-btn.on{background:#e0b24a;color:#1e1a17}
+    .af-api-wrap{position:relative;display:inline-flex;align-items:center}
+    #afApiPop{position:absolute;top:100%;right:0;margin-top:6px;display:none;gap:6px;padding:6px;background:#27201c;border:2px solid #e0b24a;box-shadow:4px 4px 0 #1e1a17;z-index:10}
+    #afApiPop.on{display:flex}
+    .af-prov-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid #e0b24a;background:#1e1a17;color:#fff;padding:5px 8px;font:700 11px "Space Mono",monospace;cursor:pointer;white-space:nowrap}
+    .af-prov-btn.sel,.af-prov-btn:hover{background:#e0b24a;color:#1e1a17}
+    .af-prov-btn img{width:16px;height:16px;border-radius:3px}
     #aiFloatThread{flex:1;overflow-y:auto;padding:10px;background:#f5ebd7;display:flex;flex-direction:column;gap:10px}
     .af-msg{display:flex;gap:8px;align-items:flex-start}
     .af-msg.user{flex-direction:row-reverse}
@@ -36,8 +42,9 @@
   st.textContent = CSS;
   document.head.appendChild(st);
 
+  const isTop = !window.parent || window.parent === window;
   function initFloat() {
-    if (!document.body || document.getElementById('aiFloatWin')) return;
+    if (!isTop || !document.body || document.getElementById('aiFloatWin')) return;
     document.body.appendChild(win);
     document.body.appendChild(fab);
     makeDraggable(win, document.getElementById('aiFloatHd'));
@@ -47,6 +54,57 @@
     document.getElementById('aiFloatInput').addEventListener('keydown', e => {
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
     });
+    let engine = 'aiguru'; // 'aiguru' | 'api'
+    let apiProvider = localStorage.getItem('abhyas_free_ai_prov') || 'gemini';
+    const syncApiUi = () => {
+      const btn = document.getElementById('afApiBtn');
+      const ttl = document.getElementById('afHdTitle');
+      const keyBar = document.getElementById('afKeyBar');
+      const keyInp = document.getElementById('afKeyInput');
+      btn.classList.toggle('on', engine === 'api');
+      btn.textContent = engine === 'api' ? (apiProvider === 'groq' ? '⚡ Groq' : '✨ Gemini') : '✨ API';
+      ttl.textContent = engine === 'api' ? (apiProvider === 'groq' ? 'Groq · Vision' : 'Gemini · Vision') : 'AI Guru · Academic';
+      document.querySelectorAll('[data-af-prov]').forEach(p => p.classList.toggle('sel', p.dataset.afProv === apiProvider));
+      const lsKey = apiProvider === 'groq' ? 'groqApiKeyV1' : 'geminiApiKeyV1';
+      const hasKey = Boolean((localStorage.getItem(lsKey) || '').trim());
+      keyBar.classList.toggle('on', engine === 'api' && !hasKey);
+      keyInp.placeholder = apiProvider === 'groq' ? 'Paste free Groq API key (gsk_...)…' : 'Paste free Gemini API key (AIza...)…';
+    };
+    document.getElementById('afKeySaveBtn').onclick = () => {
+      const v = document.getElementById('afKeyInput').value.trim();
+      if (!v) return;
+      const lsKey = apiProvider === 'groq' ? 'groqApiKeyV1' : 'geminiApiKeyV1';
+      try { localStorage.setItem(lsKey, v); } catch {}
+      document.getElementById('afKeyInput').value = '';
+      syncApiUi();
+    };
+    syncApiUi();
+
+    let pressTimer = null, longPressed = false;
+    const apiBtn = document.getElementById('afApiBtn');
+    const apiPop = document.getElementById('afApiPop');
+    apiBtn.addEventListener('pointerdown', () => {
+      longPressed = false;
+      pressTimer = setTimeout(() => { longPressed = true; apiPop.classList.add('on'); }, 420);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => apiBtn.addEventListener(ev, () => clearTimeout(pressTimer)));
+    apiBtn.addEventListener('contextmenu', e => { e.preventDefault(); longPressed = true; apiPop.classList.add('on'); });
+    apiBtn.onclick = () => {
+      if (longPressed) { longPressed = false; return; }
+      apiPop.classList.remove('on');
+      engine = engine === 'api' ? 'aiguru' : 'api';
+      syncApiUi();
+    };
+    document.querySelectorAll('[data-af-prov]').forEach(p => {
+      p.onclick = () => {
+        apiProvider = p.dataset.afProv;
+        try { localStorage.setItem('abhyas_free_ai_prov', apiProvider); } catch {}
+        engine = 'api';
+        apiPop.classList.remove('on');
+        syncApiUi();
+      };
+    });
+    window.__afGetEngine = () => ({ engine, apiProvider });
     document.getElementById('afImgBtn').onclick = () => document.getElementById('afFileInput').click();
     function setAttachedDataUrl(dataUrl, label) {
       const img = new Image();
@@ -77,6 +135,15 @@
       };
       img.src = dataUrl;
     }
+    window.__afSetAttached = setAttachedDataUrl;
+    document.getElementById('afCtxThumb').onclick = () => {
+      if (!attachedImg) return;
+      document.getElementById('afImgModalPic').src = attachedImg;
+      document.getElementById('afImgModal').style.display = 'flex';
+    };
+    document.getElementById('afImgModalClose').onclick = () => {
+      document.getElementById('afImgModal').style.display = 'none';
+    };
     function attachImageFile(file) {
       if (!file || !file.type.startsWith('image/')) return;
       const reader = new FileReader();
@@ -92,6 +159,131 @@
       }
     });
     win.addEventListener('dragleave', () => { win.style.outline = ''; });
+    async function attachImageFromUrl(imgUrl, label) {
+      if (!imgUrl) return;
+      document.getElementById('afCtxLbl').textContent = 'Preparing image…';
+      document.getElementById('afCtx').classList.add('on');
+      try {
+        if (imgUrl.startsWith('data:image/')) { setAttachedDataUrl(imgUrl, label || 'Image ready'); return; }
+        const fetchUrl = imgUrl.startsWith(location.origin) || imgUrl.startsWith('/') ? imgUrl : `/api/pwx?action=asset&url=${encodeURIComponent(imgUrl)}`;
+        const r = await fetch(fetchUrl);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const blob = await r.blob();
+        const reader = new FileReader();
+        reader.onload = () => setAttachedDataUrl(String(reader.result || ''), label || 'Image ready');
+        reader.readAsDataURL(blob);
+      } catch {
+        attachedImg = imgUrl;
+        document.getElementById('afCtxLbl').textContent = label || 'Image attached';
+      }
+    }
+    function startRegionCrop(onDone, onAutoExtract) {
+      loadHtml2Canvas().catch(() => {});
+      const ov = document.createElement('div');
+      ov.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(15,12,10,.35);cursor:crosshair;user-select:none;touch-action:none';
+      const tip = document.createElement('div');
+      tip.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#27201c;color:#e0b24a;border:2px solid #e0b24a;padding:6px 12px;font:700 12px "Space Mono",monospace;box-shadow:3px 3px 0 #000';
+      tip.innerHTML = '<span>Drag to select question area • Esc to cancel</span>' +
+        (onAutoExtract ? '<button type="button" id="afCropAutoBtn" style="border:1px solid #e0b24a;background:#e0b24a;color:#1e1a17;padding:3px 8px;font:700 11px Space Mono,monospace;cursor:pointer">📝 Auto Extract Text</button>' : '');
+      const box = document.createElement('div');
+      box.style.cssText = 'position:fixed;border:2px dashed #e0b24a;background:rgba(224,178,74,.14);display:none;pointer-events:none';
+      ov.append(tip, box);
+      document.body.appendChild(ov);
+
+      let sx = 0, sy = 0, drawing = false;
+      const cleanup = () => { ov.remove(); window.removeEventListener('keydown', onKey); };
+      const onKey = e => { if (e.key === 'Escape') { cleanup(); onDone(null); } };
+      window.addEventListener('keydown', onKey);
+      const autoBtn = tip.querySelector('#afCropAutoBtn');
+      if (autoBtn) {
+        autoBtn.addEventListener('pointerdown', e => e.stopPropagation());
+        autoBtn.onclick = e => { e.stopPropagation(); cleanup(); onAutoExtract(); };
+      }
+
+      ov.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        drawing = true;
+        sx = e.clientX; sy = e.clientY;
+        box.style.left = sx + 'px'; box.style.top = sy + 'px';
+        box.style.width = '0px'; box.style.height = '0px';
+        box.style.display = 'block';
+      });
+      ov.addEventListener('pointermove', e => {
+        if (!drawing) return;
+        const x = Math.min(sx, e.clientX), y = Math.min(sy, e.clientY);
+        const w = Math.abs(e.clientX - sx), h = Math.abs(e.clientY - sy);
+        box.style.left = x + 'px'; box.style.top = y + 'px';
+        box.style.width = w + 'px'; box.style.height = h + 'px';
+      });
+      ov.addEventListener('pointerup', async e => {
+        if (!drawing) return;
+        drawing = false;
+        const x = Math.min(sx, e.clientX), y = Math.min(sy, e.clientY);
+        const w = Math.abs(e.clientX - sx), h = Math.abs(e.clientY - sy);
+        cleanup();
+        if (w < 12 || h < 12) { onDone(null); return; }
+        try {
+          const h2c = await loadHtml2Canvas();
+          const hit = document.elementFromPoint(x + w / 2, y + h / 2);
+          const card = hit?.closest('article, .q, .qcard, .card, .exam-question-card, .exam-review-card, .qbox, .np-qcard');
+          let target = document.body, cx = x + window.scrollX, cy = y + window.scrollY;
+          if (card) {
+            const cr = card.getBoundingClientRect();
+            if (x >= cr.left - 24 && y >= cr.top - 24 && x + w <= cr.right + 24 && y + h <= cr.bottom + 24) {
+              target = card;
+              cx = Math.max(0, x - cr.left);
+              cy = Math.max(0, y - cr.top);
+            }
+          }
+          if (target === document.body) {
+            let p = hit;
+            while (p && p !== document.body) {
+              if (p.scrollTop > 0 || p.scrollLeft > 0) {
+                const pr = p.getBoundingClientRect();
+                target = p;
+                cx = Math.max(0, x - pr.left + p.scrollLeft);
+                cy = Math.max(0, y - pr.top + p.scrollTop);
+                break;
+              }
+              p = p.parentElement;
+            }
+          }
+          const canvas = await h2c(target, {
+            x: cx,
+            y: cy,
+            width: w,
+            height: h,
+            backgroundColor: '#ffffff',
+            scale: 2,
+            useCORS: true,
+            logging: false
+          });
+          onDone(canvas.toDataURL('image/png'));
+        } catch {
+          onDone(null);
+        }
+      });
+    }
+
+    function loadHtml2Canvas() {
+      if (window.html2canvas) return Promise.resolve(window.html2canvas);
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+        s.onload = () => resolve(window.html2canvas);
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+    window.__afStartCrop = startRegionCrop;
+    document.getElementById('afCropBtn').onclick = () => {
+      win.classList.remove('on');
+      startRegionCrop(dataUrl => {
+        win.classList.add('on');
+        if (dataUrl) setAttachedDataUrl(dataUrl, 'Cropped image ready');
+      });
+    };
+
     win.addEventListener('drop', async e => {
       win.style.outline = '';
       const file = [...(e.dataTransfer?.files || [])].find(f => f.type.startsWith('image/'));
@@ -102,21 +294,7 @@
       const imgUrl = (imgMatch && imgMatch[1]) || uri;
       if (!imgUrl) return;
       e.preventDefault();
-      document.getElementById('afCtxLbl').textContent = 'Caching dragged image…';
-      document.getElementById('afCtx').classList.add('on');
-      try {
-        if (imgUrl.startsWith('data:image/')) { setAttachedDataUrl(imgUrl, 'Dragged image ready'); return; }
-        const fetchUrl = imgUrl.startsWith(location.origin) || imgUrl.startsWith('/') ? imgUrl : `/api/pwx?action=asset&url=${encodeURIComponent(imgUrl)}`;
-        const r = await fetch(fetchUrl);
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        const blob = await r.blob();
-        const reader = new FileReader();
-        reader.onload = () => setAttachedDataUrl(String(reader.result || ''), 'Dragged image ready');
-        reader.readAsDataURL(blob);
-      } catch {
-        attachedImg = imgUrl;
-        document.getElementById('afCtxLbl').textContent = 'Image URL attached';
-      }
+      attachImageFromUrl(imgUrl, 'Dragged image ready');
     });
     document.getElementById('afMicBtn').onclick = async () => {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -168,8 +346,16 @@
   win.innerHTML = `
     <div id="aiFloatHd">
       <span>🤖</span>
-      <b>AI Guru · Academic</b>
+      <b id="afHdTitle">AI Guru · Academic</b>
+      <span class="af-api-wrap">
+        <button type="button" class="af-btn" id="afApiBtn" title="Click: toggle API (Gemini/Groq) · Long-press: choose provider">✨ API</button>
+        <div id="afApiPop">
+          <button type="button" class="af-prov-btn sel" data-af-prov="gemini"><img src="https://www.google.com/s2/favicons?domain=gemini.google.com&sz=32" alt="">Gemini</button>
+          <button type="button" class="af-prov-btn" data-af-prov="groq"><img src="https://www.google.com/s2/favicons?domain=groq.com&sz=32" alt="">Groq</button>
+        </div>
+      </span>
       <input type="file" id="afFileInput" accept="image/*" hidden>
+      <button type="button" class="af-btn" id="afCropBtn" title="Draw boundary to capture question">✂️</button>
       <button type="button" class="af-btn" id="afImgBtn" title="Upload doubt image">🖼</button>
       <button type="button" class="af-btn" id="afMicBtn" title="Voice input">🎤</button>
       <button type="button" class="af-btn" id="afClearBtn" title="New / clear chat">↺</button>
@@ -179,10 +365,18 @@
     <div id="aiFloatThread">
       <div class="af-msg"><div class="af-av">G</div><div class="af-bub">Tap 🤖 on any question to attach it here, then press Send!</div></div>
     </div>
+    <div class="af-ctx" id="afKeyBar" style="background:#f4eddc">
+      <input type="password" id="afKeyInput" placeholder="Paste Gemini / Groq API key…" style="flex:1;padding:4px 7px;border:1px solid #1e1a17;font:11px 'Space Mono',monospace">
+      <button type="button" class="af-btn" id="afKeySaveBtn" style="background:#e0b24a;color:#1e1a17">Save Key</button>
+    </div>
     <div class="af-ctx" id="afCtx">
-      <img id="afCtxThumb" alt="" style="display:none;width:28px;height:28px;object-fit:cover;border:1px solid #1e1a17">
+      <img id="afCtxThumb" alt="Preview" title="Click to preview image" style="display:none;width:30px;height:30px;object-fit:cover;border:1px solid #1e1a17;cursor:pointer">
       <span id="afCtxLbl">Question attached</span>
       <button type="button" class="af-btn" id="afCtxClr">✕</button>
+    </div>
+    <div id="afImgModal" style="display:none;position:absolute;inset:0;z-index:20;background:rgba(20,16,12,.88);padding:12px;flex-direction:column;gap:8px;align-items:center;justify-content:center">
+      <img id="afImgModalPic" alt="Preview" style="max-width:100%;max-height:calc(100% - 40px);border:2px solid #e0b24a;background:#fff">
+      <button type="button" class="af-btn" id="afImgModalClose" style="background:#e0b24a;color:#1e1a17">✕ Close Preview</button>
     </div>
     <div class="af-ft">
       <textarea id="aiFloatInput" placeholder="Ask AI Guru (Academic)…"></textarea>
@@ -280,12 +474,24 @@
     if (sending) return;
     const inp = document.getElementById('aiFloatInput');
     const text = inp.value.trim();
-    if (!text) return;
+    if (!text && !attachedImg) return;
+    const eng = window.__afGetEngine ? window.__afGetEngine() : { engine: 'aiguru', apiProvider: 'gemini' };
     const headers = getHeaders();
-    if (!headers.Authorization) {
-      msgs.push({ role: 'bot', text: 'Add your PW AI Guru token in Keys 3/3 first.' });
+    if (eng.engine === 'aiguru' && !headers.Authorization) {
+      msgs.push({ role: 'bot', text: 'Add your PW AI Guru token in Keys 3/3 (or click ✨ API for free Gemini/Groq).' });
       render();
       return;
+    }
+    let freeKey = '';
+    if (eng.engine === 'api') {
+      const lsKey = eng.apiProvider === 'groq' ? 'groqApiKeyV1' : 'geminiApiKeyV1';
+      freeKey = (localStorage.getItem(lsKey) || document.getElementById('afKeyInput')?.value || '').trim();
+      if (!freeKey) {
+        document.getElementById('afKeyBar').classList.add('on');
+        document.getElementById('afKeyInput').focus();
+        return;
+      }
+      try { localStorage.setItem(lsKey, freeKey); } catch {}
     }
     inp.value = '';
     const imgToSend = attachedImg;
@@ -294,9 +500,22 @@
     if (th) { th.src = ''; th.style.display = 'none'; }
     document.getElementById('afCtx').classList.remove('on');
     sending = true;
-    msgs.push({ role: 'user', text, img: imgToSend });
+    const historySnap = msgs.slice(-10).map(m => ({ role: m.role, text: m.text }));
+    msgs.push({ role: 'user', text: text || '(Image attached)', img: imgToSend });
     render();
     try {
+      if (eng.engine === 'api') {
+        const absImg = imgToSend && imgToSend.startsWith('/') ? (location.origin + imgToSend) : imgToSend;
+        const r = await fetch('/api/free-ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider: eng.apiProvider, apiKey: freeKey, text, image: absImg, history: historySnap })
+        });
+        const data = await r.json().catch(() => null);
+        if (!r.ok) throw new Error(data?.error || `HTTP ${r.status}`);
+        msgs.push({ role: 'bot', text: data.text || 'No response.', videos: [] });
+        return;
+      }
       if (!convId) {
         const lr = await fetch('/api/aiguru?action=conversations&type=ACADEMIC', {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ headers })
@@ -367,31 +586,42 @@
     fab.classList.remove('on');
     const inp = document.getElementById('aiFloatInput');
     if (qData) {
-      const lines = [];
-      if (qData.question) lines.push(qData.question);
-      if (Array.isArray(qData.options) && qData.options.length) {
-        lines.push('\nOptions:\n' + qData.options.map((o, i) => `${String.fromCharCode(65 + i)}) ${o}`).join('\n'));
-      }
       if (qData.imageUrl) {
-        attachedImg = qData.imageUrl;
-        lines.push(`\n[Question Image: ${qData.imageUrl}]`);
-        document.getElementById('afCtxLbl').textContent = 'Question + Image attached';
-        document.getElementById('afCtx').classList.add('on');
+        if (qData.imageUrl.startsWith('data:image/')) {
+          window.__afSetAttached?.(qData.imageUrl, 'Cropped question ready');
+        } else {
+          fetch(qData.imageUrl.startsWith(location.origin) || qData.imageUrl.startsWith('/') ? qData.imageUrl : `/api/pwx?action=asset&url=${encodeURIComponent(qData.imageUrl)}`)
+            .then(r => r.blob()).then(b => {
+              const rd = new FileReader();
+              rd.onload = () => window.__afSetAttached?.(String(rd.result || ''), 'Question image ready');
+              rd.readAsDataURL(b);
+            }).catch(() => {});
+        }
       }
-      inp.value = lines.join('\n').trim();
+      if (!qData.cropOnly) {
+        const lines = [];
+        if (qData.question) lines.push(qData.question);
+        if (Array.isArray(qData.options) && qData.options.length) {
+          lines.push('\nOptions:\n' + qData.options.map((o, i) => `${String.fromCharCode(65 + i)}) ${o}`).join('\n'));
+        }
+        inp.value = lines.join('\n').trim();
+      } else {
+        inp.value = '';
+      }
     }
     inp.focus();
   };
 
   window.addEventListener('message', ev => {
-    if (ev.origin !== location.origin) return;
+    if (!isTop || ev.origin !== location.origin) return;
     if (ev.data?.type === 'ASK_AI_QUESTION') window.openAskAiFloat(ev.data.qData);
   });
 
   function extractCleanText(el) {
     if (!el) return '';
     const clone = el.cloneNode(true);
-    clone.querySelectorAll('.opt-mark, .cr, .wrong-cr, .meta, .badges, .ex, .mx, .np-media-box, .option-code, .answer-label, .option-id, .ol, .lab, .letter, mjx-assistive-mml, style, script:not([type*="math/tex"])').forEach(n => n.remove());
+    clone.querySelectorAll('.opt-mark, .cr, .wrong-cr, .meta, .q-meta, .badges, .ex, .exp, .vid-bar, .mx, .np-media-box, .option-code, .answer-label, .option-id, .ol, .lab, .letter, mjx-assistive-mml, style, script:not([type*="math/tex"])').forEach(n => n.remove());
+    if (el.classList?.contains('qbody')) clone.querySelectorAll('.opts').forEach(n => n.remove());
     clone.querySelectorAll('.katex').forEach(k => {
       const ann = k.querySelector('annotation[encoding="application/x-tex"]');
       if (ann) k.replaceWith(document.createTextNode(`$${ann.textContent.trim()}$`));
@@ -413,30 +643,46 @@
     if (!btn) return;
     const card = btn.closest('article, .q, .qcard, .card, .exam-question-card, .exam-review-card, .qbox, .np-qcard') || btn.parentElement?.parentElement;
     if (!card) return;
-    let qEl = null;
-    for (const sel of ['.qtext', '.q-prompt-txt', '.qtxt', '.question', '.exam-question-body', '.exam-review-question', '.qt', '.qbody', '.qb']) {
-      qEl = card.querySelector(sel);
-      if (qEl) break;
-    }
-    let optEls = [];
-    for (const sel of ['.option-content', '.answer', '.exam-option > span:not(.lab)', '.exam-review-choice > span', '.opts li > div', '.opts li > .ot', '.opts li', '.o li > div']) {
-      const found = [...card.querySelectorAll(sel)];
-      if (found.length) { optEls = found; break; }
-    }
     const imgEl = card.querySelector('.qtext img, .qbody img, .q-prompt-img, .question img, .exam-question-body img, .exam-review-question img, .qt img');
-    const qData = {
-      question: extractCleanText(qEl),
-      options: optEls.map(o => {
-        let t = extractCleanText(o);
-        t = t.replace(/^\(?[A-D1-4]\)?[.)\s]+/, '').trim();
-        return t;
-      }).filter(t => t && !/^[✓✕✔✗]$/.test(t)),
-      imageUrl: imgEl?.src || ''
+    const hasMath = Boolean(card.querySelector('mjx-container, .katex, math, sup, sub'));
+    const sendExtracted = () => {
+      let qEl = null;
+      for (const sel of ['.qtext', '.q-prompt-txt', '.qtxt', '.question', '.exam-question-body', '.exam-review-question', '.qt', '.qbody', '.qb']) {
+        qEl = card.querySelector(sel);
+        if (qEl) break;
+      }
+      let optEls = [];
+      for (const sel of ['.option-content', '.answer', '.exam-option > span:not(.lab)', '.exam-review-choice > span', '.opts li > div', '.opts li > .ot', '.opts li', '.o li > div']) {
+        const found = [...card.querySelectorAll(sel)];
+        if (found.length) { optEls = found; break; }
+      }
+      const qData = {
+        question: extractCleanText(qEl),
+        options: optEls.map(o => {
+          let t = extractCleanText(o);
+          t = t.replace(/^\(?[A-D]\)?[.)]\s+/i, '').trim();
+          return t;
+        }).filter(t => t && !/^[✓✕✔✗]$/.test(t)),
+        imageUrl: imgEl?.src || ''
+      };
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'ASK_AI_QUESTION', qData }, location.origin);
+      } else {
+        window.openAskAiFloat(qData);
+      }
     };
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({ type: 'ASK_AI_QUESTION', qData }, location.origin);
-    } else {
-      window.openAskAiFloat(qData);
+    if (hasMath && !imgEl?.src && window.__afStartCrop) {
+      window.__afStartCrop(dataUrl => {
+        if (!dataUrl) return;
+        const qData = { imageUrl: dataUrl, cropOnly: true };
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'ASK_AI_QUESTION', qData }, location.origin);
+        } else {
+          window.openAskAiFloat(qData);
+        }
+      }, sendExtracted);
+      return;
     }
+    sendExtracted();
   });
 })();

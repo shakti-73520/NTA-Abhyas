@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kit · Preparation Meter — Abhyas AI + PYQ Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script src="/nta-direct-store.js"></script>
+<script src="/video-player.js"></script>
+<script src="/ai-float.js"></script>
+<style>
+  :root{
+    --bg:#f5ebd7;--panel:#fffaf0;--panel2:#f4eddc;--ink:#1e1a17;--muted:#6b6254;
+    --border:#1e1a17;--accent:#e0b24a;--ok:#2e8b4a;--bad:#b3261e;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:var(--bg);
+    background-image:linear-gradient(to right,rgba(30,26,23,.05) 1px,transparent 1px),linear-gradient(to bottom,rgba(30,26,23,.05) 1px,transparent 1px);
+    background-size:24px 24px;
+    color:var(--ink);
+    font:13px/1.55 "Space Mono","Courier New",monospace;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+  .hd{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#27201c;color:#fff;border-bottom:3px solid #1e1a17;position:sticky;top:0;z-index:20}
+  .logo{width:30px;height:30px;border:2px solid #e0b24a;background:#e0b24a;color:#1e1a17;font-weight:900;display:grid;place-items:center;flex:none;font-family:"Pixelify Sans",monospace}
+  .title b{display:block;font-size:15px;color:#e0b24a;font-family:"Pixelify Sans",monospace}
+  .title small{display:block;font-size:11px;color:#d6cbb8}
+  .spacer{flex:1}
+  .chip{padding:3px 9px;border:1px solid #d9a93a;background:#3a302a;color:#e0b24a;font-size:11px;font-weight:700;text-transform:uppercase}
+  .chip.ok{background:#1f6f3a;color:#fff;border-color:#2e8b4a}
+  .chip.bad{background:#b3261e;color:#fff;border-color:#ff7b72}
+  .btn{appearance:none;border:2px solid #1e1a17;background:#f4eddc;color:#1e1a17;padding:7px 12px;font:700 11px "Space Mono",monospace;cursor:pointer;box-shadow:3px 3px 0 #1e1a17;text-transform:uppercase}
+  .btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #1e1a17}
+  .btn.pri{background:#e0b24a;color:#1e1a17}
+  .btn.dark{background:#27201c;color:#e0b24a;border-color:#e0b24a;box-shadow:3px 3px 0 #000}
+  .wrap{max-width:1040px;width:100%;margin:0 auto;padding:18px 16px;flex:1}
+  .hero-hd{display:flex;align-items:center;gap:10px;margin-bottom:4px;flex-wrap:wrap}
+  .hero-hd h1{margin:0;font:700 20px "Pixelify Sans",monospace}
+  .hero-sub{color:var(--muted);font-size:12px;margin-bottom:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .info-dot{width:20px;height:20px;border-radius:50%;border:2px solid #1e1a17;background:#e0b24a;color:#1e1a17;font-weight:900;display:inline-grid;place-items:center;cursor:pointer;font-size:11px}
+  .prep-grid{display:grid;grid-template-columns:280px 1fr;gap:16px;align-items:stretch}
+  @media(max-width:800px){.prep-grid{grid-template-columns:1fr}}
+  .box{background:#fffaf0;border:2px solid #1e1a17;border-top:5px solid #d9a93a;padding:14px;box-shadow:3px 3px 0 #dcc58f}
+  .meter-track{display:flex;align-items:center;gap:8px;margin:18px 0;padding:12px;background:#f4eddc;border:2px solid #1e1a17}
+  .meter-pin{display:inline-flex;flex-direction:column;align-items:center;font-size:10px;font-weight:700;color:#1f4e8c}
+  .meter-line{flex:1;height:0;border-top:2px dashed #1e1a17}
+  .meter-flag{font-size:11px;font-weight:900;color:#1f6f3a;background:#d9f0de;padding:2px 6px;border:1px solid #2e8b4a}
+  .subj-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:12px 0 14px}
+  .subj-card{background:#f4eddc;border:2px solid #1e1a17;padding:10px;cursor:pointer;box-shadow:2px 2px 0 #1e1a17}
+  .subj-card:hover{background:#fff;transform:translate(-1px,-1px)}
+  .subj-card h4{margin:0 0 6px;font-size:14px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .tab{padding:6px 12px;border:2px solid #1e1a17;background:#fffaf0;font:700 11px "Space Mono",monospace;cursor:pointer}
+  .tab.on{background:#27201c;color:#e0b24a;box-shadow:2px 2px 0 #1e1a17}
+  .chap-card{background:#fffaf0;border:2px solid #1e1a17;margin-bottom:10px;box-shadow:2px 2px 0 #dcc58f}
+  .chap-hd{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#f4eddc;border-bottom:1px solid #1e1a17;cursor:pointer;flex-wrap:wrap}
+  .chap-bd{padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .drawer-bg{position:fixed;inset:0;background:rgba(28,20,16,.55);z-index:100;display:none;justify-content:flex-end}
+  .drawer-bg.on{display:flex}
+  .drawer{width:min(460px,95vw);height:100%;background:#fffaf0;border-left:3px solid #1e1a17;display:flex;flex-direction:column;overflow:hidden}
+  .drawer-hd{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#27201c;color:#e0b24a;border-bottom:2px solid #1e1a17}
+  .drawer-bd{flex:1;overflow-y:auto;padding:14px}
+  table.kit-tbl{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:14px}
+  table.kit-tbl th,table.kit-tbl td{border:1px solid #1e1a17;padding:5px 7px;text-align:left}
+  table.kit-tbl th{background:#f4eddc}
+  .err{color:var(--bad);font-weight:700;margin:8px 0}
+  /* Test View */
+  .qlist .q{margin:0 0 14px;border:2px solid #1e1a17;border-top:5px solid #d9a93a;background:#fffaf0;box-shadow:3px 3px 0 #dcc58f}
+  .qlist .qhead{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 10px;background:#27201c;color:#fff;border-bottom:2px solid #1e1a17}
+  .qlist .qnum{padding:4px 8px;background:#e0b24a;color:#1e1a17;font:700 13px "Pixelify Sans",monospace}
+  .qlist .qbody{padding:12px 14px;font-weight:700}
+  .qlist .opts{padding:0 14px 12px;display:flex;flex-direction:column;gap:6px}
+  .qlist .opt{display:flex;align-items:stretch;border:1px solid #bdb4a2;background:#f4eddc;cursor:pointer;text-align:left;padding:0;font:400 13px "Space Mono",monospace}
+  .qlist .opt .lab{flex:0 0 34px;display:grid;place-items:center;background:#1e1a17;color:#e0b24a;font:700 13px "Pixelify Sans",monospace}
+  .qlist .option-content{flex:1;padding:8px 10px}
+  .qlist .opt.correct{background:#d9f0de;border:2px solid #2e8b4a;font-weight:700}
+  .qlist .opt.correct .lab{background:#2e8b4a;color:#fff}
+  .qlist .opt.incorrect{background:#f8dfd8;border:2px solid #b3261e}
+  .qlist .opt.incorrect .lab{background:#b3261e;color:#fff}
+  .qlist .exp{margin:0 14px 14px;border:1px solid #1e1a17;border-left:4px solid #d9a93a;background:#fcf1cf}
+  .qlist .exp h4{margin:0;padding:5px 9px;background:#1e1a17;color:#e0b24a;font:700 11px "Pixelify Sans",monospace}
+  .qlist .exp-content{padding:9px 11px}
+  .fav-q-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 7px;border:1px solid #f472b688;background:#f472b61a;color:#fda4af;font:700 11px "Space Mono",monospace;cursor:pointer;line-height:1}
+  .fav-q-btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.1}
+  .fav-q-btn.active{background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;border-color:#fff}
+  .fav-q-btn.active svg{fill:currentColor}
+</style>
+</head>
+<body>
+<header class="hd">
+  <span class="logo">🧰</span>
+  <div class="title">
+    <b>Kit · Preparation Meter</b>
+    <small>PW Sahayak · NEET Toppers Benchmark</small>
+  </div>
+  <span class="spacer"></span>
+  <span class="chip" id="authChip">Checking…</span>
+  <button type="button" class="btn dark" id="maxBtn" title="Maximize screen">⤢</button>
+</header>
+
+<main class="wrap">
+  <div id="errBox" class="err"></div>
+  <div id="stage"></div>
+</main>
+
+<div class="drawer-bg" id="infoDrawer">
+  <div class="drawer">
+    <div class="drawer-hd">
+      <b id="drawerTitle">How is your preparation measured?</b>
+      <button type="button" class="btn" id="drawerClose">✕</button>
+    </div>
+    <div class="drawer-bd" id="drawerBody">Loading…</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+  const SUBJECTS = [
+    { id: 'iydv16vvyph4i0hajzqbqxk2t', name: 'Physics' },
+    { id: '7rgg2rb3rbirmrkpguofa7sor', name: 'Chemistry' },
+    { id: 'fpx64zbsdhwyc2a6vu0tnebga', name: 'Zoology' },
+    { id: '734chcfe1nhx5ay0lh0n5d4qj', name: 'Botany' }
+  ];
+
+  const state = {
+    view: 'goals', // 'goals' | 'details' | 'studypath' | 'test'
+    overview: null,
+    activeSubjectId: 'iydv16vvyph4i0hajzqbqxk2t',
+    filterStatus: '',
+    sortFilter: '',
+    chapters: [],
+    activeChapter: null,
+    studyPath: null,
+    examLevel: null,
+    questions: [],
+    answers: {},
+    ansAtLast: false
+  };
+
+  function getHeaders() {
+    for (const k of ['pwAiGuruHeadersV1', 'abhyas_aiguru_headers_v1', 'pwx_headers_v1', 'pw_headers']) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const p = JSON.parse(raw);
+        if (p && typeof p === 'object' && p.Authorization) return p;
+      } catch {}
+    }
+    return {};
+  }
+
+  async function api(action, qs = '') {
+    const headers = getHeaders();
+    const r = await fetch(`/api/kit?action=${encodeURIComponent(action)}${qs}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ headers })
+    });
+    const data = await r.json().catch(() => null);
+    if (!r.ok) throw new Error(data?.error || data?.message || `HTTP ${r.status}`);
+    return data;
+  }
+
+  function renderMath(el) {
+    if (typeof renderMathInElement === 'function') {
+      try {
+        renderMathInElement(el, {
+          delimiters: [{ left: '$$', right: '$$', display: true }, { left: '\\[', right: '\\]', display: true }, { left: '$', right: '$', display: false }, { left: '\\(', right: '\\)', display: false }],
+          throwOnError: false
+        });
+      } catch {}
+    }
+  }
+
+  function meterHtml(pct, label = 'NEET') {
+    const p = Math.max(0, Math.min(100, Number(pct) || 0));
+    return `<div class="meter-track">
+      <span class="meter-pin">📍<span>You (${p}%)</span></span>
+      <span class="meter-line"></span>
+      <span class="meter-flag">🏁 ${esc(label)}</span>
+    </div>`;
+  }
+
+  function render() {
+    const st = $('stage');
+    if (state.view === 'goals') {
+      const progArr = Array.isArray(state.overview?.progress) ? state.overview.progress : [];
+      const overall = progArr.find(x => x.progressFor === 'Overall') || {};
+      const lvl = overall.levels?.[0] || {};
+      const solved = Math.max(0, (lvl.totalBenchMark || 0) - (lvl.questionsToSolveCorrectly || 0));
+      const pct = lvl.totalBenchMark ? Math.round((solved / lvl.totalBenchMark) * 100) : 0;
+
+      st.innerHTML = `
+        <div class="hero-hd">
+          <h1>🎖 Your Preparation for NEET</h1>
+          <span class="info-dot" id="infoBtn" title="How is your preparation measured?">i</span>
+        </div>
+        <div class="hero-sub">Assigned based on comparison with <b>NEET Toppers</b> · ${solved}/${lvl.totalBenchMark || 0} benchmark questions</div>
+        <div class="prep-grid">
+          <div class="box">
+            <b>Overall Preparation Level</b>
+            ${meterHtml(pct, 'NEET')}
+            <p style="margin:0;font-size:11px;color:var(--muted)">Questions left to reach NEET Topper benchmark: <b>${lvl.questionsToSolveCorrectly ?? '—'}</b></p>
+          </div>
+          <div class="box">
+            <b>Subject wise Progress</b>
+            <div class="subj-row">${SUBJECTS.map(s => {
+              const sp = progArr.find(x => x.qbgSubjectId === s.id || x.progressFor === s.name) || {};
+              const sl = sp.levels?.[0] || {};
+              const sSolved = Math.max(0, (sl.totalBenchMark || 0) - (sl.questionsToSolveCorrectly || 0));
+              const sPct = sl.totalBenchMark ? Math.round((sSolved / sl.totalBenchMark) * 100) : 0;
+              return `<div class="subj-card" data-open-subj="${s.id}">
+                <h4>${esc(s.name)}</h4>
+                ${meterHtml(sPct, 'NEET')}
+                <div style="font-size:10px;color:var(--muted)">${sSolved}/${sl.totalBenchMark || 0} solved</div>
+              </div>`;
+            }).join('')}</div>
+            <button type="button" class="btn pri" id="viewAllSubjBtn" style="width:100%">View Subject Details →</button>
+          </div>
+        </div>`;
+      $('infoBtn').onclick = openBoosterInfo;
+      $('viewAllSubjBtn').onclick = () => openSubjectDetails(state.activeSubjectId);
+      st.querySelectorAll('[data-open-subj]').forEach(c => { c.onclick = () => openSubjectDetails(c.dataset.openSubj); });
+      return;
+    }
+
+    if (state.view === 'details') {
+      const filters = [['', 'All'], ['In Progress', 'In Progress'], ['Not Started', 'Not Started'], ['Completed', 'Completed'], ['Important', '🔥 Important']];
+      st.innerHTML = `
+        <div class="hero-hd">
+          <button type="button" class="btn" id="backGoalsBtn">← Preparation Meter</button>
+          <h1>Subject Details</h1>
+        </div>
+        <div class="tabs">${SUBJECTS.map(s => `<button type="button" class="tab${state.activeSubjectId === s.id ? ' on' : ''}" data-tab-subj="${s.id}">${esc(s.name)}</button>`).join('')}</div>
+        <div class="tabs">${filters.map(([v, l]) => `<button type="button" class="tab${state.filterStatus === v ? ' on' : ''}" data-flt="${esc(v)}">${esc(l)}</button>`).join('')}</div>
+        <div>${state.chapters.map((ch, i) => {
+          const pp = ch.practicePath || {};
+          const chId = ch.chapterId || pp.qbgChapterId || '';
+          const subjId = pp.qbgSubjectId || state.activeSubjectId;
+          const status = pp.status || 'NOT_STARTED';
+          return `<div class="chap-card">
+            <div class="chap-hd">
+              <b>${i + 1}. ${esc(ch.chapterName || 'Chapter')}</b>
+              ${ch.isImportant ? '<span class="chip">🔥 Important</span>' : ''}
+              <span class="chip">${esc(status)}</span>
+              <span class="spacer"></span>
+              <button type="button" class="btn pri" data-study-path="${esc(chId)}" data-subj="${esc(subjId)}" data-cname="${esc(ch.chapterName || '')}">${status === 'NOT_STARTED' ? 'Start Learning →' : 'Keep Learning →'}</button>
+            </div>
+            <div class="chap-bd">
+              <span>Attempted: <b>${pp.attemptedQuestionCount || 0}</b> · Correct: <b>${pp.correctQuestionCount || 0}</b></span>
+              <span>Missed Topics: <b>${ch.missedTopicsCount ?? '—'}</b></span>
+            </div>
+          </div>`;
+        }).join('') || '<div class="box">No chapters found for this filter.</div>'}</div>`;
+      $('backGoalsBtn').onclick = () => { state.view = 'goals'; render(); };
+      st.querySelectorAll('[data-tab-subj]').forEach(b => { b.onclick = () => openSubjectDetails(b.dataset.tabSubj); });
+      st.querySelectorAll('[data-flt]').forEach(b => { b.onclick = () => { state.filterStatus = b.dataset.flt; openSubjectDetails(state.activeSubjectId); }; });
+      st.querySelectorAll('[data-study-path]').forEach(b => {
+        b.onclick = () => openStudyPath(b.dataset.subj, b.dataset.studyPath, b.dataset.cname);
+      });
+      return;
+    }
+
+    if (state.view === 'studypath') {
+      const sp = state.studyPath || {};
+      const el = state.examLevel || {};
+      const missed = Array.isArray(el.missedTopics) ? el.missedTopics : [];
+      const vidUrl = sp.contents?.videoUrls?.[0] || sp.contents?.videoLinks?.[0] || sp.oneShotVideo?.videoUrl || sp.videoUrl || '';
+      const rawNotesUrl = sp.contents?.noteLinks?.[0] || sp.notesUrl || sp.chapterNotes?.url || '';
+      const driveMatch = rawNotesUrl.match(/[?&]id=([A-Za-z0-9_-]+)|\/file\/d\/([A-Za-z0-9_-]+)/);
+      const notesUrl = driveMatch ? `https://drive.google.com/file/d/${driveMatch[1] || driveMatch[2]}/preview` : rawNotesUrl;
+      const firstPath = sp.practicePaths?.paths?.[0] || {};
+      const mappingId = firstPath._id || sp.testStudentMappingId || sp.practicePath?.testStudentMappingId || sp._id || '';
+      st.innerHTML = `
+        <div class="hero-hd">
+          <button type="button" class="btn" id="backDetBtn">← Subject Details</button>
+          <h1>Study Path · ${esc(state.activeChapter?.name || '')}</h1>
+          <span class="spacer"></span>
+          <button type="button" class="btn" id="missedBtn">View Missed Topics (${missed.length})</button>
+        </div>
+        <div class="prep-grid">
+          <div class="box">
+            <b>🚀 One-Shot Video</b>
+            <p style="font-size:12px;color:var(--muted)">${vidUrl ? 'Watch chapter one-shot revision inline.' : 'No one-shot video linked for this chapter.'}</p>
+            ${vidUrl ? `<button type="button" class="btn dark" id="watchOneShotBtn">▶ Watch One-Shot</button><div id="oneShotMount"></div>` : ''}
+            <hr style="margin:14px 0;border:0;border-top:2px solid #1e1a17">
+            <b>✏️ Chapter Notes</b>
+            <p style="font-size:12px;color:var(--muted)">${notesUrl ? 'Open chapter revision notes inside our viewer.' : 'No notes PDF attached.'}</p>
+            ${notesUrl ? `<button type="button" class="btn" id="openNotesBtn">📄 View Notes</button><div id="notesMount"></div>` : ''}
+          </div>
+          <div class="box">
+            <b>📚 Your Practice Path</b>
+            <p style="font-size:12px;color:var(--muted)">Estimated Time: <b>${esc(sp.estimatedTime || '15–30 mins')}</b> · Missed Topics: <b>${missed.length}</b></p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+              <button type="button" class="btn pri" id="openTestViewBtn" ${mappingId ? '' : 'disabled'}>📄 Open Test Page</button>
+              <button type="button" class="btn dark" id="openCbtBtn" ${mappingId ? '' : 'disabled'}>▣ Open in CBT</button>
+              <button type="button" class="btn" id="openPdfBtn" ${mappingId ? '' : 'disabled'}>🖨 Print / PDF</button>
+            </div>
+          </div>
+        </div>`;
+      $('backDetBtn').onclick = () => { state.view = 'details'; render(); };
+      $('missedBtn').onclick = () => {
+        $('drawerTitle').textContent = 'Your Exam Preparation · Missed Topics';
+        $('drawerBody').innerHTML = missed.length
+          ? `<ol>${missed.map(t => `<li style="margin-bottom:6px">${esc(t.topicName || t.name || t)}</li>`).join('')}</ol>`
+          : '<p>No missed topics recorded for this chapter.</p>';
+        $('infoDrawer').classList.add('on');
+      };
+      if (vidUrl) $('watchOneShotBtn').onclick = () => window.openInlineVideoPlayer?.($('oneShotMount'), vidUrl, `${state.activeChapter?.name || ''} One-Shot`);
+      if (notesUrl) $('openNotesBtn').onclick = () => {
+        const m = $('notesMount');
+        if (m.innerHTML.trim()) { m.innerHTML = ''; return; }
+        m.innerHTML = `<div class="vp-box"><div class="vp-bar"><span class="vp-title">📄 ${esc(state.activeChapter?.name || 'Chapter')} Notes</span><a class="vp-btn" href="${esc(rawNotesUrl)}" target="_blank" rel="noopener" style="text-decoration:none">↗ Download</a><button type="button" class="vp-btn" id="notesMaxBtn">⤢ Maximize</button><button type="button" class="vp-btn" id="notesClsBtn">✕ Close</button></div><div class="vp-stage" style="min-height:460px;background:#fff"><iframe src="${esc(notesUrl)}" allowfullscreen></iframe></div></div>`;
+        $('notesMaxBtn').onclick = () => { const isMax = m.querySelector('.vp-box').classList.toggle('vp-max'); $('notesMaxBtn').textContent = isMax ? '⤡ Restore' : '⤢ Maximize'; };
+        $('notesClsBtn').onclick = () => { m.innerHTML = ''; };
+      };
+      if (mappingId) {
+        $('openTestViewBtn').onclick = () => loadPracticeQuestions(mappingId, 'test');
+        $('openCbtBtn').onclick = () => loadPracticeQuestions(mappingId, 'cbt');
+        $('openPdfBtn').onclick = () => loadPracticeQuestions(mappingId, 'pdf');
+      }
+      return;
+    }
+
+    if (state.view === 'test') {
+      st.innerHTML = `
+        <div class="hero-hd">
+          <button type="button" class="btn" id="backSpBtn">← Study Path</button>
+          <h1>${esc(state.activeChapter?.name || 'Kit Practice')} (${state.questions.length} Qs)</h1>
+          <span class="spacer"></span>
+          <label style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;background:#27201c;color:#e0b24a;border:2px solid #e0b24a;font-size:11px;cursor:pointer">
+            <input type="checkbox" id="kitAnsAtLast" ${state.ansAtLast ? 'checked' : ''}> AnsAtLast <b>${state.ansAtLast ? 'ON' : 'OFF'}</b>
+          </label>
+          <button type="button" class="btn pri" id="tvPdfBtn">🖨 Print / PDF</button>
+          <button type="button" class="btn dark" id="tvCbtBtn">▣ CBT</button>
+        </div>
+        <div class="qlist">${state.questions.map((q, idx) => {
+          const qid = q.qbgQuestionId || q.questionId || q._id || String(idx);
+          const chosen = state.answers[qid];
+          const reveal = !state.ansAtLast || chosen !== undefined;
+          const opts = Array.isArray(q.options) ? q.options : [];
+          const solTxt = q.solution || q.solutions?.[0]?.text || q.solutions?.[0]?.otherSolution || '';
+          const vidUrl = q.videoUrl || q.solutions?.[0]?.videoSolution?.url || '';
+          const isFav = window.NtaDirectStore?.isFavorited(`kit:${qid}`, qid);
+          return `<article class="q">
+            <header class="qhead">
+              <span class="qnum">Q${String(idx + 1).padStart(2, '0')}</span>
+              <span class="spacer"></span>
+              <button type="button" class="fav-q-btn${isFav ? ' active' : ''}" data-kit-fav="${idx}" title="${isFav ? 'Remove from favorites' : 'Add to favorites'}"><svg viewBox="0 0 20 20"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg></button>
+              <button type="button" class="fav-q-btn" data-ask-ai title="Ask AI Guru">🤖</button>
+            </header>
+            <div class="qbody">${q.content || q.texts?.en || q.question || ''}</div>
+            <div class="opts">${opts.map((o, i) => {
+              const oid = String(o._id || o.id || i);
+              const isCor = Boolean(o.isCorrect);
+              const isSel = chosen === oid;
+              const cls = ['opt'];
+              if (reveal && isCor) cls.push('correct');
+              else if (reveal && isSel && !isCor) cls.push('incorrect');
+              return `<button type="button" class="${cls.join(' ')}" data-q="${esc(qid)}" data-oid="${esc(oid)}">
+                <span class="lab">${String.fromCharCode(65 + i)}</span>
+                <div class="option-content">${o.text || o.texts?.en || o.content || ''}</div>
+              </button>`;
+            }).join('')}</div>
+            ${reveal && (solTxt || vidUrl) ? `<div class="exp"><h4>DETAILED SOLUTION</h4><div class="exp-content">${solTxt}${vidUrl ? `<div style="margin-top:8px"><button type="button" class="btn dark" data-kvid="${esc(vidUrl)}" data-kvidx="${idx}">▶ Watch Video Solution</button></div><div id="kVid_${idx}"></div>` : ''}</div></div>` : ''}
+          </article>`;
+        }).join('')}</div>`;
+      renderMath(st);
+      $('backSpBtn').onclick = () => { state.view = 'studypath'; render(); };
+      $('kitAnsAtLast').onchange = e => { state.ansAtLast = e.target.checked; render(); };
+      $('tvPdfBtn').onclick = () => launchExternal('pdf');
+      $('tvCbtBtn').onclick = () => launchExternal('cbt');
+      st.querySelectorAll('[data-q]').forEach(b => {
+        b.onclick = async () => {
+          const qid = b.dataset.q;
+          const oid = b.dataset.oid;
+          state.answers[qid] = oid;
+          render();
+          const qIdx = state.questions.findIndex(x => (x.qbgQuestionId || x.questionId || x._id) === qid);
+          const qObj = state.questions[qIdx];
+          const hasAns = (qObj?.options || []).some(o => o.isCorrect);
+          if (qObj && !hasAns && state.activeMappingId && qObj.qbgTopicId) {
+            try {
+              const optIdx = Number(oid);
+              const payload = {
+                questionResponse: {
+                  qbgQuestionId: qid,
+                  qbgTopicId: qObj.qbgTopicId,
+                  timeTaken: 0,
+                  status: 'ATTEMPTED',
+                  questionNumber: qObj.questionNumber || (qIdx + 1),
+                  difficulty: qObj.difficulty || 1,
+                  markedSolution: [Number.isFinite(optIdx) ? optIdx + 1 : 1]
+                }
+              };
+              const r = await fetch(`/api/kit?action=submitQuestion&mappingId=${encodeURIComponent(state.activeMappingId)}`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ headers: getHeaders(), payload })
+              });
+              const j = await r.json().catch(() => null);
+              if (j?.data?.options) qObj.options = j.data.options;
+              if (j?.data?.solutions) qObj.solutions = j.data.solutions;
+              render();
+            } catch {}
+          }
+        };
+      });
+      st.querySelectorAll('[data-kit-fav]').forEach(b => {
+        b.onclick = () => {
+          const q = state.questions[Number(b.dataset.kitFav)];
+          if (!q || !window.NtaDirectStore) return;
+          const qid = q.qbgQuestionId || q.questionId || q._id || b.dataset.kitFav;
+          const fk = `kit:${qid}`;
+          const subjName = SUBJECTS.find(s => s.id === state.activeChapter?.subjectId)?.name || 'NEET';
+          const solTxt = q.solution || q.solutions?.[0]?.text || '';
+          const vidUrl = q.videoUrl || q.solutions?.[0]?.videoSolution?.url || '';
+          const res = window.NtaDirectStore.toggleFavoriteRecord({
+            key: fk,
+            question_code: qid,
+            sourceScreen: 'kit',
+            sourceLabel: 'Kit · Sahayak',
+            test_name: `Kit: ${state.activeChapter?.name || 'NEET'}`,
+            subject: subjName,
+            section: subjName,
+            chapter: state.activeChapter?.name || '',
+            positive_marks: 4,
+            negative_marks: 1,
+            body_html: q.content || q.texts?.en || q.question || '',
+            mediaHtml: vidUrl ? `<a href="${esc(vidUrl)}" target="_blank" rel="noopener">▶ Video Solution</a>` : '',
+            answers: (q.options || []).map((o, i) => ({
+              code: String.fromCharCode(65 + i),
+              body_html: o.text || o.texts?.en || o.content || '',
+              is_correct: Boolean(o.isCorrect),
+              explanation_html: o.isCorrect ? solTxt : ''
+            }))
+          });
+          try { window.parent?.postMessage({ type: 'FAVORITES_UPDATED', key: fk, active: res.active }, location.origin); } catch {}
+          render();
+        };
+      });
+      st.querySelectorAll('[data-kvid]').forEach(b => { b.onclick = () => window.openInlineVideoPlayer?.($(`kVid_${b.dataset.kvidx}`), b.dataset.kvid, 'Kit Video Solution'); });
+    }
+  }
+
+  async function openBoosterInfo() {
+    $('drawerTitle').textContent = 'How is your preparation measured?';
+    $('drawerBody').innerHTML = '<p>Loading NEET Topper chapter benchmarks…</p>';
+    $('infoDrawer').classList.add('on');
+    try {
+      const res = await api('booster');
+      const d = res?.data || res || {};
+      const subjs = Array.isArray(d.subjects) ? d.subjects : (Array.isArray(d) ? d : []);
+      $('drawerBody').innerHTML = `<p>Compares your practice accuracy and volume against <b>NEET Toppers</b> across <b>NEET Pro</b> and <b>NEET Advanced</b>.</p>` +
+        subjs.map(s => `<h4>${esc(s.subjectName || s.name || 'Subject')}</h4>
+          <table class="kit-tbl"><thead><tr><th>Chapter</th><th>NEET Pro</th><th>NEET Adv</th></tr></thead>
+          <tbody>${(s.chapters || []).map(c => `<tr><td>${esc(c.chapterName || c.name || '')}</td><td>${esc(c.neetPro ?? c.NEET_PRO ?? '—')}</td><td>${esc(c.neetAdvanced ?? c.NEET_ADVANCED ?? '—')}</td></tr>`).join('')}</tbody></table>`).join('');
+    } catch (e) {
+      $('drawerBody').innerHTML = `<p class="err">${esc(e.message)}</p>`;
+    }
+  }
+
+  async function openSubjectDetails(subjectId) {
+    state.activeSubjectId = subjectId;
+    state.view = 'details';
+    $('errBox').textContent = '';
+    try {
+      const qs = `&subjectId=${encodeURIComponent(subjectId)}${state.filterStatus ? `&filterStatus=${encodeURIComponent(state.filterStatus)}` : ''}`;
+      const res = await api('chapters', qs);
+      state.chapters = Array.isArray(res?.data) ? res.data : [];
+      render();
+    } catch (e) {
+      $('errBox').textContent = e.message;
+      render();
+    }
+  }
+
+  async function openStudyPath(subjectId, chapterId, chapterName) {
+    state.activeChapter = { subjectId, chapterId, name: chapterName };
+    state.view = 'studypath';
+    $('errBox').textContent = '';
+    try {
+      const qs = `&subjectId=${encodeURIComponent(subjectId)}&chapterId=${encodeURIComponent(chapterId)}`;
+      const [spRes, elRes] = await Promise.all([api('studyPath', qs), api('examLevel', qs).catch(() => null)]);
+      state.studyPath = spRes?.data || spRes || {};
+      state.examLevel = elRes?.data || elRes || {};
+      render();
+    } catch (e) {
+      $('errBox').textContent = e.message;
+      render();
+    }
+  }
+
+  function toAbhyasMerged() {
+    return state.questions.map((q, idx) => ({
+      question_code: q.qbgQuestionId || q.questionId || q._id || `KIT-${idx + 1}`,
+      section: SUBJECTS.find(s => s.id === state.activeChapter?.subjectId)?.name || 'NEET',
+      category: 'Single Choice',
+      chapter: state.activeChapter?.name || '',
+      pmarks: 4,
+      nmarks: 1,
+      videoUrl: q.videoUrl || q.solutions?.[0]?.videoSolution?.url || '',
+      body: q.content || q.texts?.en || q.question || '',
+      answers: (q.options || []).map((o, i) => ({
+        label: String.fromCharCode(65 + i),
+        body: o.text || o.texts?.en || o.content || '',
+        correct: Boolean(o.isCorrect),
+        explanation: o.isCorrect ? (q.solution || q.solutions?.[0]?.text || '') : ''
+      }))
+    }));
+  }
+
+  function launchExternal(mode) {
+    const merged = toAbhyasMerged();
+    const test = { title: `Kit: ${state.activeChapter?.name || 'NEET'} (${merged.length} Qs)`, xpath: `/kit/${state.activeChapter?.chapterId || Date.now()}` };
+    if (window.parent && window.parent !== window) {
+      if (mode === 'cbt') window.parent.postMessage({ type: 'EXTERNAL_LAUNCH_CBT', test, merged, returnModule: 'kit', xpath: test.xpath }, location.origin);
+      else window.parent.postMessage({ type: 'EXTERNAL_OPEN_PDF', test, merged, opts: {} }, location.origin);
+    }
+  }
+
+  async function loadPracticeQuestions(mappingId, target) {
+    $('errBox').textContent = 'Loading all questions & unlocking solutions…';
+    state.activeMappingId = mappingId;
+    try {
+      const res = await api('startTest', `&mappingId=${encodeURIComponent(mappingId)}`);
+      $('errBox').textContent = '';
+      const d = res?.data || res || {};
+      state.questions = Array.isArray(d.questions) ? d.questions : (Array.isArray(d.questionList) ? d.questionList : []);
+      state.answers = {};
+      if (!state.questions.length) throw new Error('No practice questions returned.');
+      if (target === 'cbt' || target === 'pdf') launchExternal(target);
+      else { state.view = 'test'; render(); }
+    } catch (e) {
+      $('errBox').textContent = e.message;
+    }
+  }
+
+  $('drawerClose').onclick = () => $('infoDrawer').classList.remove('on');
+  let isMax = false;
+  $('maxBtn').onclick = () => {
+    isMax = !isMax;
+    $('maxBtn').textContent = isMax ? '⤡' : '⤢';
+    if (window.parent && window.parent !== window) {
+      try { window.parent.postMessage({ type: 'KIT_SET_MAXIMIZED', maximized: isMax }, location.origin); } catch {}
+    }
+  };
+
+  (async function init() {
+    try {
+      const st = await api('status');
+      $('authChip').textContent = st.hasHeaders ? 'PW Ready' : 'Login needed';
+      $('authChip').className = `chip ${st.hasHeaders ? 'ok' : 'bad'}`;
+      if (st.hasHeaders) state.overview = await api('overview');
+    } catch (e) {
+      $('authChip').textContent = 'Login needed';
+      $('authChip').className = 'chip bad';
+      $('errBox').textContent = e.message;
+    }
+    render();
+  })();
+})();
+</script>
+</body>
+</html>

@@ -100,6 +100,14 @@ button.violet{background:var(--violet);color:#fff}
   .typing-dots span:nth-child(2){animation-delay:.2s}
   .typing-dots span:nth-child(3){animation-delay:.4s}
   @keyframes tpBlink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+  .ag-api-wrap{position:relative;display:inline-flex;align-items:center}
+  #agApiPop{position:absolute;top:100%;right:0;margin-top:6px;display:none;gap:6px;padding:6px;background:#27201c;border:2px solid #e0b24a;box-shadow:4px 4px 0 #1e1a17;z-index:30}
+  #agApiPop.on{display:flex}
+  .ag-prov-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid #e0b24a;background:#1e1a17;color:#fff;padding:5px 8px;font:700 11px "Space Mono",monospace;cursor:pointer;white-space:nowrap}
+  .ag-prov-btn.sel,.ag-prov-btn:hover{background:#e0b24a;color:#1e1a17}
+  .ag-prov-btn img{width:16px;height:16px;border-radius:3px}
+  #agKeyBar{display:none;gap:8px;align-items:center;padding:6px 10px;background:#f4eddc;border:2px solid #1e1a17;margin-bottom:6px}
+  #agKeyBar.on{display:flex}
 </style>
 <script src="/video-player.js"></script>
 </head>
@@ -111,6 +119,13 @@ button.violet{background:var(--violet);color:#fff}
     <small>PW Academic &amp; Mentor Assistant</small>
   </div>
   <span class="chip" id="authChip">Checking…</span>
+  <span class="ag-api-wrap">
+    <button type="button" class="dk" id="agApiBtn" title="Click: toggle API (Gemini/Groq) · Long-press: choose provider">✨ API</button>
+    <div id="agApiPop">
+      <button type="button" class="ag-prov-btn sel" data-ag-prov="gemini"><img src="https://www.google.com/s2/favicons?domain=gemini.google.com&sz=32" alt="">Gemini</button>
+      <button type="button" class="ag-prov-btn" data-ag-prov="groq"><img src="https://www.google.com/s2/favicons?domain=groq.com&sz=32" alt="">Groq</button>
+    </div>
+  </span>
   <button type="button" class="dk" id="newChatBtn" title="Start new chat (preserves history)">＋ New Chat</button>
   <button type="button" class="dk" id="loginBtn">Login / Token</button>
   <button type="button" class="max-btn" id="maxBtn" title="Maximize screen" aria-label="Maximize screen">
@@ -158,6 +173,10 @@ button.violet{background:var(--violet);color:#fff}
         <button type="button" class="mode-pill active" id="modeAcademicBtn">🎓 Academic</button>
         <button type="button" class="mode-pill" id="modeMentorBtn">💬 Emotional Support</button>
         <span id="convStatus" style="margin-left:auto;font-size:10px;color:#cfc6b2"></span>
+      </div>
+      <div id="agKeyBar">
+        <input type="password" id="agKeyInput" placeholder="Paste Gemini / Groq API key…" style="flex:1;padding:5px 8px;border:1px solid #1e1a17;font:12px 'Space Mono',monospace">
+        <button type="button" class="gold" id="agKeySaveBtn" style="padding:5px 10px">Save Key</button>
       </div>
       <div class="attach-preview" id="attachPreview">
         <img id="attachImg" alt="Attachment">
@@ -399,7 +418,39 @@ button.violet{background:var(--violet);color:#fff}
   async function sendMessage() {
     if (state.sending) return;
     const text = $('msgInput').value.trim();
-    if (!text) return;
+    if (!text && !state.attachmentDataUrl) return;
+    if (state.engine === 'api') {
+      const lsKey = state.apiProvider === 'groq' ? 'groqApiKeyV1' : 'geminiApiKeyV1';
+      let freeKey = (localStorage.getItem(lsKey) || $('agKeyInput')?.value || '').trim();
+      if (!freeKey) { $('agKeyBar').classList.add('on'); $('agKeyInput').focus(); return; }
+      try { localStorage.setItem(lsKey, freeKey); } catch {}
+      state.sending = true;
+      $('sendBtn').disabled = true;
+      $('msgInput').value = '';
+      const imgToSend = state.attachmentDataUrl;
+      state.attachmentDataUrl = '';
+      $('attachPreview').classList.remove('on');
+      const hist = state.messages.slice(-10).map(m => ({ role: m.role, text: m.text }));
+      state.messages.push({ id: String(Date.now()), role: 'user', text: text || '(Image attached)', img: imgToSend, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      renderMessages();
+      try {
+        const r = await fetch('/api/free-ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider: state.apiProvider, apiKey: freeKey, text, image: imgToSend, history: hist })
+        });
+        const data = await r.json().catch(() => null);
+        if (!r.ok) throw new Error(data?.error || `HTTP ${r.status}`);
+        state.messages.push({ id: String(Date.now()), role: 'bot', text: data.text || 'No response.', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      } catch (err) {
+        state.messages.push({ role: 'bot', text: `Error: ${err.message}`, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      } finally {
+        state.sending = false;
+        $('sendBtn').disabled = false;
+        renderMessages();
+      }
+      return;
+    }
     const auth = getHeaders();
     if (!auth.Authorization) {
       showView('loginView');
@@ -534,13 +585,58 @@ button.violet{background:var(--violet);color:#fff}
 
   const HIDE_ROWS_KEY = 'abhyas_aiguru_hide_rows_v1';
   function applyHideRows(hide) {
-    $('suggestRow').style.display = hide ? 'none' : '';
+    const forceHide = state.engine === 'api' || hide;
+    $('suggestRow').style.display = forceHide ? 'none' : '';
     const mr = document.querySelector('.mode-row');
-    if (mr) mr.style.display = hide ? 'none' : '';
-    $('toggleRowsBtn').textContent = hide ? '▴' : '▾';
-    $('toggleRowsBtn').title = hide ? 'Show suggestions & mode rows' : 'Hide suggestions & mode rows';
+    if (mr) mr.style.display = forceHide ? 'none' : '';
+    $('toggleRowsBtn').textContent = forceHide ? '▴' : '▾';
+    $('toggleRowsBtn').title = forceHide ? 'Show suggestions & mode rows' : 'Hide suggestions & mode rows';
   }
-  applyHideRows(localStorage.getItem(HIDE_ROWS_KEY) === '1');
+  state.engine = 'aiguru';
+  state.apiProvider = localStorage.getItem('abhyas_free_ai_prov') || 'gemini';
+  function syncAgApiUi() {
+    const btn = $('agApiBtn');
+    const isApi = state.engine === 'api';
+    btn.classList.toggle('gold', isApi);
+    btn.textContent = isApi ? (state.apiProvider === 'groq' ? '⚡ Groq' : '✨ Gemini') : '✨ API';
+    document.querySelectorAll('[data-ag-prov]').forEach(p => p.classList.toggle('sel', p.dataset.agProv === state.apiProvider));
+    const lsKey = state.apiProvider === 'groq' ? 'groqApiKeyV1' : 'geminiApiKeyV1';
+    const hasKey = Boolean((localStorage.getItem(lsKey) || '').trim());
+    $('agKeyBar').classList.toggle('on', isApi && !hasKey);
+    $('agKeyInput').placeholder = state.apiProvider === 'groq' ? 'Paste free Groq API key (gsk_...)…' : 'Paste free Gemini API key (AIza...)…';
+    applyHideRows(localStorage.getItem(HIDE_ROWS_KEY) === '1');
+  }
+  $('agKeySaveBtn').onclick = () => {
+    const v = $('agKeyInput').value.trim();
+    if (!v) return;
+    const lsKey = state.apiProvider === 'groq' ? 'groqApiKeyV1' : 'geminiApiKeyV1';
+    try { localStorage.setItem(lsKey, v); } catch {}
+    $('agKeyInput').value = '';
+    syncAgApiUi();
+  };
+  let agPress = null, agLong = false;
+  $('agApiBtn').addEventListener('pointerdown', () => {
+    agLong = false;
+    agPress = setTimeout(() => { agLong = true; $('agApiPop').classList.add('on'); }, 420);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('agApiBtn').addEventListener(ev, () => clearTimeout(agPress)));
+  $('agApiBtn').addEventListener('contextmenu', e => { e.preventDefault(); agLong = true; $('agApiPop').classList.add('on'); });
+  $('agApiBtn').onclick = () => {
+    if (agLong) { agLong = false; return; }
+    $('agApiPop').classList.remove('on');
+    state.engine = state.engine === 'api' ? 'aiguru' : 'api';
+    syncAgApiUi();
+  };
+  document.querySelectorAll('[data-ag-prov]').forEach(p => {
+    p.onclick = () => {
+      state.apiProvider = p.dataset.agProv;
+      try { localStorage.setItem('abhyas_free_ai_prov', state.apiProvider); } catch {}
+      state.engine = 'api';
+      $('agApiPop').classList.remove('on');
+      syncAgApiUi();
+    };
+  });
+  syncAgApiUi();
   $('toggleRowsBtn').onclick = () => {
     const next = localStorage.getItem(HIDE_ROWS_KEY) !== '1';
     try { localStorage.setItem(HIDE_ROWS_KEY, next ? '1' : '0'); } catch {}

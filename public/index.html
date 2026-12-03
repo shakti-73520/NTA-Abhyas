@@ -2788,9 +2788,15 @@ function renderVaultView(){
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <button class="vault-btn" type="button" id="vaultExportBtn" title="Download all credentials &amp; API keys as JSON">📤 Export Keys</button>
         <button class="vault-btn" type="button" id="vaultImportBtn" title="Restore credentials &amp; API keys from JSON">📥 Import Keys</button>
+        <button class="vault-btn" type="button" id="vaultPasteToggleBtn" title="Paste credentials JSON">✏️</button>
         <input type="file" id="vaultImportFile" accept=".json,application/json" style="display:none">
         ${!st.allReady?`<button class="vault-btn ghost" type="button" id="vaultSkipBtn">Skip for now</button>`:""}
         <button class="vault-btn ${st.allReady?"green":"dark"}" type="button" id="vaultLaunchBtn">${st.allReady?"▶ LAUNCH STUDY APP":"CONTINUE TO APP →"}</button>
+      </div>
+      <div id="vaultPasteBar" style="display:none;width:100%;margin-top:8px;gap:6px;align-items:center">
+        <input id="vaultPasteInput" type="text" placeholder="Paste abhyas-credentials JSON here…" style="flex:1;min-width:180px;padding:6px 8px;border:2px solid #e0b24a;background:#2d2621;color:#fff;font:12px monospace">
+        <button class="vault-btn" type="button" id="vaultPasteClipBtn" title="Paste from clipboard">📋 Paste</button>
+        <button class="vault-btn green" type="button" id="vaultPasteApplyBtn">Apply</button>
       </div>
     </div>
   </div>`;
@@ -2819,12 +2825,9 @@ function renderVaultView(){
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),1500);
   });
-  $("#vaultImportBtn")?.addEventListener("click",()=>$("#vaultImportFile")?.click());
-  $("#vaultImportFile")?.addEventListener("change",async e=>{
-    const file=e.target.files?.[0];
-    if(!file)return;
+  function importVaultJsonText(rawText){
     try{
-      const data=JSON.parse(await file.text());
+      const data=JSON.parse(String(rawText||"").trim());
       const keys=(data&&typeof data.keys==="object"&&!Array.isArray(data.keys))?data.keys:data;
       let count=0;
       for(const k of VAULT_BACKUP_KEYS){
@@ -2838,8 +2841,32 @@ function renderVaultView(){
       renderVaultView();
       alert(`Imported ${count} credential(s) & API key(s) successfully!`);
     }catch(err){
-      alert("Invalid credentials backup file: "+(err?.message||"Parse error"));
+      alert("Invalid credentials backup JSON: "+(err?.message||"Parse error"));
     }
+  }
+  $("#vaultImportBtn")?.addEventListener("click",()=>$("#vaultImportFile")?.click());
+  $("#vaultImportFile")?.addEventListener("change",async e=>{
+    const file=e.target.files?.[0];
+    if(file)importVaultJsonText(await file.text());
+  });
+  $("#vaultPasteToggleBtn")?.addEventListener("click",()=>{
+    const bar=$("#vaultPasteBar");
+    if(!bar)return;
+    const show=bar.style.display==="none";
+    bar.style.display=show?"flex":"none";
+    if(show)$("#vaultPasteInput")?.focus();
+  });
+  $("#vaultPasteClipBtn")?.addEventListener("click",async()=>{
+    try{
+      const txt=(await navigator.clipboard.readText()).trim();
+      if(txt&&$("#vaultPasteInput"))$("#vaultPasteInput").value=txt;
+    }catch{
+      alert("Clipboard access blocked — please paste manually into the box.");
+    }
+  });
+  $("#vaultPasteApplyBtn")?.addEventListener("click",()=>{
+    const txt=$("#vaultPasteInput")?.value||"";
+    if(txt.trim())importVaultJsonText(txt);
   });
   overlay.querySelector("#vaultCloseBtn")?.addEventListener("click",()=>closeVaultModal({loadApp:false}));
   overlay.querySelector("#vaultSkipBtn")?.addEventListener("click",()=>closeVaultModal({loadApp:true}));

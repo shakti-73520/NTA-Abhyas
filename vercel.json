@@ -8,7 +8,7 @@
   },
   "rewrites": [
     {
-      "source": "/((?!api/|pyq\\.html$|neetprep\\.html$|pwx\\.html$|aiguru\\.html$|bank\\.html$|cbt\\.html$|favorites\\.html$|nta-direct-store\\.js$|index\\.html$).*)",
+      "source": "/((?!api/|pyq\\.html$|neetprep\\.html$|pwx\\.html$|aiguru\\.html$|infinite\\.html$|kit\\.html$|batch-tests\\.html$|bank\\.html$|cbt\\.html$|favorites\\.html$|nta-direct-store\\.js$|index\\.html$).*)",
       "destination": "/index.html"
     }
   ]

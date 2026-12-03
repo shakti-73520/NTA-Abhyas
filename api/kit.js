@@ -39,6 +39,86 @@ async function forwardGet(url, headers, res) {
   try { return res.status(r.status).json(JSON.parse(text)); } catch { return res.status(r.status).send(text); }
 }
 
+async function loadKitQuestions(mappingId, batchId, reqHeaders, unlockLimit = 12) {
+  const sr = await fetch(`${PENPENCIL_BASE}/sahayak/user/ai-personalisation/start-test/${encodeURIComponent(mappingId)}?isCalledInternally=false`, {
+    method: "GET",
+    headers: reqHeaders,
+    signal: AbortSignal.timeout(15000)
+  });
+  const sj = await sr.json().catch(() => null);
+  if (!sr.ok) return { ok: false, status: sr.status, json: sj || { error: `HTTP ${sr.status}` } };
+
+  const qs = Array.isArray(sj?.data?.questions) ? sj.data.questions : [];
+  const ids = qs.map(q => q.qbgQuestionId).filter(Boolean);
+  if (ids.length) {
+    const dr = await fetch(`${PENPENCIL_BASE}/sahayak/user/ai-personalisation/get-question-details/${encodeURIComponent(batchId)}`, {
+      method: "POST",
+      headers: { ...reqHeaders, "Content-Type": "application/json" },
+      body: JSON.stringify(ids),
+      signal: AbortSignal.timeout(15000)
+    });
+    const dj = await dr.json().catch(() => null);
+    const detailMap = new Map((Array.isArray(dj?.data) ? dj.data : []).map(d => [d.qbgQuestionId, d]));
+    for (const q of qs) {
+      const d = detailMap.get(q.qbgQuestionId);
+      if (d) {
+        q.content = d.content?.english || (typeof d.content === "string" ? d.content : "") || q.content || "";
+        if (!Array.isArray(q.options) || !q.options.length) {
+          const opts = Array.isArray(d.option) ? d.option : (d.option?.english || d.options || []);
+          if (Array.isArray(opts)) q.options = opts;
+        }
+      }
+    }
+  }
+
+  let totalHydrated = 0;
+  const isUnlocked = (q) => (q.options || []).some(o => o.isCorrect);
+  const needAns = qs.filter(q => q.qbgTopicId && !isUnlocked(q));
+  const batchToUnlock = unlockLimit > 0 ? needAns.slice(0, unlockLimit) : [];
+  for (const q of batchToUnlock) {
+    try {
+      const sr2 = await fetch(`${PENPENCIL_BASE}/sahayak/user/ai-personalisation/submit-question/${encodeURIComponent(mappingId)}`, {
+        method: "POST",
+        headers: { ...reqHeaders, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          questionResponse: {
+            qbgQuestionId: q.qbgQuestionId,
+            qbgTopicId: q.qbgTopicId,
+            timeTaken: 0,
+            status: "ATTEMPTED",
+            questionNumber: q.questionNumber || 1,
+            difficulty: q.difficulty || 1,
+            markedSolution: [1]
+          }
+        }),
+        signal: AbortSignal.timeout(10000)
+      });
+      const sj2 = await sr2.json().catch(() => null);
+      if (sj2?.data?.options) { q.options = sj2.data.options; totalHydrated++; }
+      if (sj2?.data?.solutions) q.solutions = sj2.data.solutions;
+    } catch {}
+  }
+
+  if (totalHydrated > 0) {
+    const srFinal = await fetch(`${PENPENCIL_BASE}/sahayak/user/ai-personalisation/start-test/${encodeURIComponent(mappingId)}?isCalledInternally=false`, {
+      method: "GET", headers: reqHeaders, signal: AbortSignal.timeout(15000)
+    });
+    const sjFinal = await srFinal.json().catch(() => null);
+    const fqs = Array.isArray(sjFinal?.data?.questions) ? sjFinal.data.questions : [];
+    const fMap = new Map(fqs.map(fq => [fq.qbgQuestionId, fq]));
+    for (const q of qs) {
+      const fq = fMap.get(q.qbgQuestionId);
+      if (fq?.options?.length) q.options = fq.options;
+      if (fq?.solutions?.length) q.solutions = fq.solutions;
+    }
+  }
+
+  const unlocked = qs.filter(isUnlocked).length;
+  const total = qs.length;
+  sj._kitMeta = { total, unlocked, remaining: Math.max(0, total - unlocked), newlyUnlocked: totalHydrated };
+  return { ok: true, status: 200, json: sj };
+}
+
 export default async function handler(req, res) {
   const body = parseBody(req);
   const action = String(req.query.action || "").trim();
@@ -94,79 +174,38 @@ export default async function handler(req, res) {
       return await forwardGet(`${PENPENCIL_BASE}/sahayak/user/ai-personalisation/study-path/${encodeURIComponent(batchId)}/${encodeURIComponent(subjectId)}/${encodeURIComponent(chapterId)}`, reqHeaders, res);
     }
 
-    if (action === "startTest") {
+    if (action === "startTest" || action === "unlockNext" || action === "checkSolutions") {
       const mappingId = String(req.query.mappingId || body.mappingId || "").trim();
       if (!isSafeId(mappingId)) return res.status(400).json({ error: "Invalid mappingId." });
-      const sr = await fetch(`${PENPENCIL_BASE}/sahayak/user/ai-personalisation/start-test/${encodeURIComponent(mappingId)}?isCalledInternally=false`, {
-        method: "GET",
-        headers: reqHeaders,
-        signal: AbortSignal.timeout(15000)
-      });
-      const sj = await sr.json().catch(() => null);
-      if (!sr.ok) return res.status(sr.status).json(sj || { error: `HTTP ${sr.status}` });
-      const qs = Array.isArray(sj?.data?.questions) ? sj.data.questions : [];
-      const ids = qs.map(q => q.qbgQuestionId).filter(Boolean);
-      if (ids.length) {
-        const dr = await fetch(`${PENPENCIL_BASE}/sahayak/user/ai-personalisation/get-question-details/${encodeURIComponent(batchId)}`, {
+      const limit = action === "checkSolutions" ? 0 : (Number(req.query.unlockLimit ?? body.unlockLimit ?? 12) || 12);
+      const result = await loadKitQuestions(mappingId, batchId, reqHeaders, limit);
+      return res.status(result.status).json(result.json);
+    }
+
+    if (action === "signVideo") {
+      const rawUrl = String(req.query.url || body.url || "").trim();
+      if (!rawUrl || !rawUrl.startsWith("https://")) return res.status(400).json({ error: "Invalid video url." });
+      const attempts = [
+        () => fetch(`${PENPENCIL_BASE}/v1/videos/video-url-details?videoUrl=${encodeURIComponent(rawUrl)}&type=SAHAYAK`, { headers: reqHeaders, signal: AbortSignal.timeout(10000) }),
+        () => fetch(`${PENPENCIL_BASE}/v1/videos/video-url-details?videoUrl=${encodeURIComponent(rawUrl)}&type=BATCHES`, { headers: reqHeaders, signal: AbortSignal.timeout(10000) }),
+        () => fetch(`${PENPENCIL_BASE}/v1/videos/get-video-url`, {
           method: "POST",
           headers: { ...reqHeaders, "Content-Type": "application/json" },
-          body: JSON.stringify(ids),
-          signal: AbortSignal.timeout(15000)
-        });
-        const dj = await dr.json().catch(() => null);
-        const detailMap = new Map((Array.isArray(dj?.data) ? dj.data : []).map(d => [d.qbgQuestionId, d]));
-        for (const q of qs) {
-          const d = detailMap.get(q.qbgQuestionId);
-          if (d) {
-            q.content = d.content?.english || (typeof d.content === "string" ? d.content : "") || q.content || "";
-            if (!Array.isArray(q.options) || !q.options.length) {
-              const opts = Array.isArray(d.option) ? d.option : (d.option?.english || d.options || []);
-              if (Array.isArray(opts)) q.options = opts;
-            }
-          }
-        }
-      }
-      // Hydrate answers & video solutions for all unattempted questions sequentially (avoids PW chunk lock race)
-      let totalHydrated = 0;
-      const needAns = qs.filter(q => q.qbgTopicId && !(q.options || []).some(o => o.isCorrect));
-      for (const q of needAns) {
+          body: JSON.stringify({ url: rawUrl, type: "SAHAYAK" }),
+          signal: AbortSignal.timeout(10000)
+        })
+      ];
+      for (const fn of attempts) {
         try {
-          const sr2 = await fetch(`${PENPENCIL_BASE}/sahayak/user/ai-personalisation/submit-question/${encodeURIComponent(mappingId)}`, {
-            method: "POST",
-            headers: { ...reqHeaders, "Content-Type": "application/json" },
-            body: JSON.stringify({
-              questionResponse: {
-                qbgQuestionId: q.qbgQuestionId,
-                qbgTopicId: q.qbgTopicId,
-                timeTaken: 0,
-                status: "ATTEMPTED",
-                questionNumber: q.questionNumber || 1,
-                difficulty: q.difficulty || 1,
-                markedSolution: [1]
-              }
-            }),
-            signal: AbortSignal.timeout(10000)
-          });
-          const sj2 = await sr2.json().catch(() => null);
-          if (sj2?.data?.options) { q.options = sj2.data.options; totalHydrated++; }
-          if (sj2?.data?.solutions) q.solutions = sj2.data.solutions;
+          const vr = await fn();
+          const vj = await vr.json().catch(() => null);
+          const signed = vj?.data?.signedUrl || vj?.data?.url || vj?.signedUrl || vj?.url || "";
+          if (vr.ok && signed) {
+            return res.status(200).json({ signedUrl: signed, data: vj?.data || vj });
+          }
         } catch {}
       }
-      // Re-fetch start-test once after hydration so full text solutions (solutions[0].text) are included
-      if (totalHydrated > 0) {
-        const srFinal = await fetch(`${PENPENCIL_BASE}/sahayak/user/ai-personalisation/start-test/${encodeURIComponent(mappingId)}?isCalledInternally=false`, {
-          method: "GET", headers: reqHeaders, signal: AbortSignal.timeout(15000)
-        });
-        const sjFinal = await srFinal.json().catch(() => null);
-        const fqs = Array.isArray(sjFinal?.data?.questions) ? sjFinal.data.questions : [];
-        const fMap = new Map(fqs.map(fq => [fq.qbgQuestionId, fq]));
-        for (const q of qs) {
-          const fq = fMap.get(q.qbgQuestionId);
-          if (fq?.options?.length) q.options = fq.options;
-          if (fq?.solutions?.length) q.solutions = fq.solutions;
-        }
-      }
-      return res.status(200).json(sj);
+      return res.status(200).json({ signedUrl: rawUrl });
     }
 
     if (action === "submitQuestion") {

@@ -73,6 +73,44 @@ export default async function handler(req, res) {
     return res.status(200).json({ hasHeaders: hasAuthHeaders(body.headers) });
   }
 
+  if (action === "hlsProxy") {
+    const rawUrl = String(req.query.url || "").trim();
+    let parsed;
+    try { parsed = new URL(rawUrl); } catch { return res.status(400).send("Invalid HLS URL"); }
+    const host = parsed.hostname.toLowerCase();
+    if (parsed.protocol !== "https:" || !(host.endsWith(".cloudfront.net") || host.endsWith(".neetprep.com") || host.endsWith(".amazonaws.com"))) {
+      return res.status(403).send("Host not allowed for HLS proxy");
+    }
+    try {
+      const r = await fetch(parsed.toString(), {
+        headers: { "User-Agent": "Mozilla/5.0" },
+        signal: AbortSignal.timeout(20000)
+      });
+      if (!r.ok) return res.status(r.status).send(`Upstream HTTP ${r.status}`);
+      const ct = r.headers.get("content-type") || "";
+      if (/\.m3u8(\?|$)/i.test(parsed.pathname) || /mpegurl/i.test(ct)) {
+        const text = await r.text();
+        const proxyLine = (u) => `/api/neetprep?action=hlsProxy&url=${encodeURIComponent(new URL(u, parsed).toString())}`;
+        const rewritten = text.split(/\r?\n/).map(line => {
+          const t = line.trim();
+          if (!t) return line;
+          if (t.startsWith("#")) {
+            return line.replace(/URI="([^"]+)"/g, (_, u) => `URI="${proxyLine(u)}"`);
+          }
+          return proxyLine(t);
+        }).join("\n");
+        res.setHeader("Content-Type", "application/vnd.apple.mpegurl");
+        res.setHeader("Cache-Control", "no-cache");
+        return res.status(200).send(rewritten);
+      }
+      res.setHeader("Content-Type", ct || "video/mp2t");
+      res.setHeader("Cache-Control", "public, max-age=3600");
+      return res.status(200).send(Buffer.from(await r.arrayBuffer()));
+    } catch {
+      return res.status(502).send("HLS proxy error");
+    }
+  }
+
   if (action === "ncertPage") {
     const rawUrl = String(req.query.url || "").trim();
     let parsed;

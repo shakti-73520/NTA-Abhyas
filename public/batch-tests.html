@@ -152,52 +152,12 @@
       <b id="pdfModalTitle">PDF Viewer</b>
       <div class="modal-hd-actions">
         <button type="button" class="btn gold" id="pdfSwitchSolBtn" style="display:none">💡 View Solutions PDF</button>
-        <button type="button" class="btn green" id="pdfOpenCbtBtn">🧠 Open in CBT</button>
-        <button type="button" class="btn blue" id="pdfRetroBtn">🖨 Retro PDF Dialog</button>
         <a class="btn" id="pdfDownloadBtn" href="#" download>⬇ Download</a>
         <a class="btn dark" id="pdfRawBtn" href="#" target="_blank" rel="noopener">↗ Raw</a>
         <button type="button" class="btn accent" id="pdfCloseBtn">✕ Close</button>
       </div>
     </div>
     <iframe class="pdf-frame" id="pdfFrame" title="PW Test Paper PDF"></iframe>
-  </div>
-</div>
-
-<!-- Split PDF + OMR CBT Dialog -->
-<div class="overlay" id="omrOverlay" role="dialog" aria-modal="true">
-  <div class="modal">
-    <div class="modal-hd">
-      <b id="omrTitle">Split PDF + OMR CBT</b>
-      <div class="modal-hd-actions">
-        <span id="omrTimer" style="font:700 13px JetBrains Mono,monospace;color:#ffd166;padding:0 6px">03:00:00</span>
-        <button type="button" class="btn gold" id="omrShowSolBtn" style="display:none">💡 Switch to Solutions PDF</button>
-        <button type="button" class="btn blue" id="omrSendMainCbtBtn">🚀 Send to Main CBT</button>
-        <button type="button" class="btn accent" id="omrCloseBtn">✕ Exit CBT</button>
-      </div>
-    </div>
-    <div class="cbt-split">
-      <div class="cbt-left">
-        <iframe class="pdf-frame" id="omrPdfFrame" title="Question Paper PDF"></iframe>
-      </div>
-      <div class="cbt-right">
-        <div class="omr-head">
-          <span>Questions:
-            <select id="omrCountSel" style="font:700 12px JetBrains Mono,monospace;padding:2px 4px">
-              <option value="45">45 Qs</option>
-              <option value="90">90 Qs</option>
-              <option value="180" selected>180 Qs (NEET)</option>
-              <option value="200">200 Qs</option>
-            </select>
-          </span>
-          <span id="omrStats">Answered: 0 / 180</span>
-        </div>
-        <div class="omr-body" id="omrBody"></div>
-        <div class="omr-foot">
-          <button type="button" class="btn" id="omrClearAllBtn">Reset OMR</button>
-          <button type="button" class="btn green" id="omrFinishBtn">✅ Finish &amp; View Solutions</button>
-        </div>
-      </div>
-    </div>
   </div>
 </div>
 
@@ -336,10 +296,8 @@
           </div>
           <div class="card-actions">
             <button type="button" class="btn gold" data-act="pdf" data-id="${safeId}" ${hasPdf ? '' : 'disabled'}>📄 View PDF</button>
-            <button type="button" class="btn green" data-act="cbt" data-id="${safeId}" ${hasPdf ? '' : 'disabled'}>🧠 CBT</button>
-            <button type="button" class="btn blue" data-act="retro" data-id="${safeId}" ${hasPdf ? '' : 'disabled'}>🖨 PDF Dialog</button>
-            ${hasSol ? `<button type="button" class="btn" data-act="sol" data-id="${safeId}">💡 Sol PDF</button>` : ''}
-            ${hasPdf ? `<a class="btn" href="${esc(proxyPdfUrl(item.primaryPdf, item.title, true))}" download>⬇</a>` : ''}
+            ${hasSol ? `<button type="button" class="btn green" data-act="sol" data-id="${safeId}">💡 Sol PDF</button>` : ''}
+            ${hasPdf ? `<a class="btn" href="${esc(proxyPdfUrl(item.primaryPdf, item.title, true))}" download>⬇ Download</a>` : ''}
           </div>
         </div>
       `;
@@ -407,155 +365,6 @@
     $('pdfOverlay').classList.add('open');
   }
 
-  async function extractPdfQuestionsIfPossible(pdfUrl, title) {
-    try {
-      if (!window.pdfjsLib) {
-        await new Promise((resolve, reject) => {
-          const s = document.createElement('script');
-          s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-          s.onload = resolve;
-          s.onerror = reject;
-          document.head.appendChild(s);
-        });
-        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-      }
-      const doc = await window.pdfjsLib.getDocument(proxyPdfUrl(pdfUrl, title, false)).promise;
-      const maxPages = Math.min(doc.numPages, 40);
-      let fullText = '';
-      for (let p = 1; p <= maxPages; p++) {
-        const page = await doc.getPage(p);
-        const content = await page.getTextContent();
-        fullText += '\n' + content.items.map(it => it.str).join(' ');
-      }
-      const blocks = fullText.split(/(?=\b(?:Q\.?\s*\d+|\d+\.)\s+[A-Z(])/).map(b => b.trim()).filter(Boolean);
-      const parsed = [];
-      for (let i = 0; i < blocks.length && parsed.length < 200; i++) {
-        const blk = blocks[i];
-        const m = blk.match(/^(?:Q\.?\s*)?(\d+)[.)]\s+([\s\S]+)/);
-        if (!m) continue;
-        const bodyAndOpts = m[2];
-        const optSplit = bodyAndOpts.split(/\((?:A|1)\)\s*/);
-        const qBody = (optSplit[0] || bodyAndOpts).slice(0, 1200).trim();
-        if (qBody.length < 8) continue;
-        const optsText = optSplit[1] || '';
-        const optMatches = optsText.split(/\((?:B|C|D|2|3|4)\)\s*/);
-        const answers = ['A', 'B', 'C', 'D'].map((lbl, idx) => ({
-          label: lbl,
-          body: (optMatches[idx] || `Option ${lbl}`).slice(0, 300).trim(),
-          correct: false,
-          explanation: ''
-        }));
-        parsed.push({
-          question_code: `PW-PDF-${m[1]}`,
-          section: 'NEET Test Paper',
-          category: 'Single Choice',
-          chapter: title,
-          pmarks: 4,
-          nmarks: 1,
-          body: `<p>${esc(qBody)}</p>`,
-          answers
-        });
-      }
-      if (parsed.length >= 10) return parsed;
-    } catch {}
-    return null;
-  }
-
-  function buildOmrMergedFallback(item, count = 180) {
-    const pdfHref = proxyPdfUrl(item.primaryPdf, item.title, false);
-    const solHref = item.pairedSolution?.primaryPdf ? proxyPdfUrl(item.pairedSolution.primaryPdf, item.title + '-sol', false) : '';
-    return Array.from({ length: count }, (_, i) => ({
-      question_code: `PW-${i + 1}`,
-      section: i < 45 ? 'Physics' : i < 90 ? 'Chemistry' : i < 135 ? 'Botany' : 'Zoology',
-      category: 'Single Choice',
-      chapter: item.title,
-      pmarks: 4,
-      nmarks: 1,
-      body: `<p><b>Question ${i + 1}</b> from <i>${esc(item.title)}</i>.</p><p><a href="${esc(pdfHref)}" target="_blank" rel="noopener">📄 Open Question Paper PDF in new tab</a>${solHref ? ` · <a href="${esc(solHref)}" target="_blank" rel="noopener">💡 Solutions PDF</a>` : ''}</p>`,
-      answers: ['A', 'B', 'C', 'D'].map(lbl => ({ label: lbl, body: `Option ${lbl}`, correct: false, explanation: '' }))
-    }));
-  }
-
-  async function sendToParentBridge(item, mode) {
-    if (!(window.parent && window.parent !== window)) {
-      openPdfDialog(item, false);
-      return;
-    }
-    $('statusText').textContent = `Preparing ${item.title} for ${mode === 'cbt' ? 'Main CBT' : 'PDF Dialog'}…`;
-    let merged = await extractPdfQuestionsIfPossible(item.primaryPdf, item.title);
-    if (!merged) {
-      merged = buildOmrMergedFallback(item, state.omrCount || 180);
-    }
-    const test = {
-      id: item.id,
-      testName: item.title,
-      title: item.title,
-      durationMinutes: 180,
-      maxMarks: merged.length * 4
-    };
-    if (mode === 'cbt') {
-      window.parent.postMessage({
-        type: 'EXTERNAL_LAUNCH_CBT',
-        test,
-        merged,
-        returnModule: 'batch-tests',
-        xpath: `/batch-tests/${item.id}`
-      }, location.origin);
-    } else {
-      window.parent.postMessage({
-        type: 'EXTERNAL_OPEN_PDF',
-        test,
-        merged,
-        opts: {}
-      }, location.origin);
-    }
-    $('statusText').textContent = `Showing ${state.items.length} PW test resources`;
-  }
-
-  function renderOmrRows() {
-    const n = state.omrCount;
-    const answered = Object.keys(state.omrAnswers).length;
-    $('omrStats').textContent = `Answered: ${answered} / ${n}`;
-    let html = '';
-    for (let i = 1; i <= n; i++) {
-      const sel = state.omrAnswers[i] || '';
-      html += `
-        <div class="omr-row">
-          <span class="omr-qno">Q.${i}</span>
-          ${['A', 'B', 'C', 'D'].map(opt => `<button type="button" class="omr-opt ${sel === opt ? 'sel' : ''}" data-q="${i}" data-opt="${opt}">${opt}</button>`).join('')}
-          <button type="button" class="omr-clr" data-clr="${i}">Clear</button>
-        </div>
-      `;
-    }
-    $('omrBody').innerHTML = html;
-  }
-
-  function openSplitOmrCbt(item) {
-    state.omrItem = item;
-    state.omrAnswers = {};
-    state.omrSeconds = 180 * 60;
-    $('omrTitle').textContent = `CBT · ${item.title}`;
-    $('omrPdfFrame').src = proxyPdfUrl(item.primaryPdf, item.title, false);
-    const solBtn = $('omrShowSolBtn');
-    if (item.pairedSolution?.primaryPdf) {
-      solBtn.style.display = 'inline-flex';
-      solBtn.dataset.showingSol = '0';
-      solBtn.textContent = '💡 Switch to Solutions PDF';
-    } else {
-      solBtn.style.display = 'none';
-    }
-    renderOmrRows();
-    if (state.omrTimerId) clearInterval(state.omrTimerId);
-    state.omrTimerId = setInterval(() => {
-      if (state.omrSeconds > 0) state.omrSeconds--;
-      const h = String(Math.floor(state.omrSeconds / 3600)).padStart(2, '0');
-      const m = String(Math.floor((state.omrSeconds % 3600) / 60)).padStart(2, '0');
-      const s = String(state.omrSeconds % 60).padStart(2, '0');
-      $('omrTimer').textContent = `${h}:${m}:${s}`;
-    }, 1000);
-    $('omrOverlay').classList.add('open');
-  }
-
   // Event listeners
   $('catTabs').addEventListener('click', e => {
     const btn = e.target.closest('[data-cat]');
@@ -578,8 +387,6 @@
     const act = btn.dataset.act;
     if (act === 'pdf') openPdfDialog(item, false);
     else if (act === 'sol') openPdfDialog(item, true);
-    else if (act === 'cbt') openSplitOmrCbt(item);
-    else if (act === 'retro') sendToParentBridge(item, 'pdf');
   });
 
   $('syncBtn').onclick = () => fetchAll(true);
@@ -612,67 +419,6 @@
   $('pdfCloseBtn').onclick = () => { $('pdfOverlay').classList.remove('open'); $('pdfFrame').src = 'about:blank'; };
   $('pdfSwitchSolBtn').onclick = () => {
     if (state.activePdfItem) openPdfDialog(state.activePdfItem, !state.showingSolInModal);
-  };
-  $('pdfOpenCbtBtn').onclick = () => {
-    if (!state.activePdfItem) return;
-    const item = state.activePdfItem;
-    $('pdfOverlay').classList.remove('open');
-    openSplitOmrCbt(item);
-  };
-  $('pdfRetroBtn').onclick = () => {
-    if (state.activePdfItem) sendToParentBridge(state.activePdfItem, 'pdf');
-  };
-
-  // Split OMR CBT controls
-  $('omrCloseBtn').onclick = () => {
-    $('omrOverlay').classList.remove('open');
-    $('omrPdfFrame').src = 'about:blank';
-    if (state.omrTimerId) clearInterval(state.omrTimerId);
-  };
-  $('omrCountSel').onchange = e => {
-    state.omrCount = Number(e.target.value) || 180;
-    renderOmrRows();
-  };
-  $('omrBody').onclick = e => {
-    const optBtn = e.target.closest('[data-opt]');
-    if (optBtn) {
-      const q = Number(optBtn.dataset.q);
-      state.omrAnswers[q] = optBtn.dataset.opt;
-      renderOmrRows();
-      return;
-    }
-    const clrBtn = e.target.closest('[data-clr]');
-    if (clrBtn) {
-      delete state.omrAnswers[Number(clrBtn.dataset.clr)];
-      renderOmrRows();
-    }
-  };
-  $('omrClearAllBtn').onclick = () => { state.omrAnswers = {}; renderOmrRows(); };
-  $('omrShowSolBtn').onclick = () => {
-    const item = state.omrItem;
-    if (!item?.pairedSolution?.primaryPdf) return;
-    const btn = $('omrShowSolBtn');
-    const showSol = btn.dataset.showingSol !== '1';
-    btn.dataset.showingSol = showSol ? '1' : '0';
-    btn.textContent = showSol ? '📄 Back to Question Paper' : '💡 Switch to Solutions PDF';
-    $('omrPdfFrame').src = showSol
-      ? proxyPdfUrl(item.pairedSolution.primaryPdf, item.title + '-sol', false)
-      : proxyPdfUrl(item.primaryPdf, item.title, false);
-  };
-  $('omrFinishBtn').onclick = () => {
-    const answered = Object.keys(state.omrAnswers).length;
-    if (state.omrItem?.pairedSolution?.primaryPdf) {
-      $('omrShowSolBtn').dataset.showingSol = '1';
-      $('omrShowSolBtn').textContent = '📄 Back to Question Paper';
-      $('omrPdfFrame').src = proxyPdfUrl(state.omrItem.pairedSolution.primaryPdf, state.omrItem.title + '-sol', false);
-    }
-    alert(`Submitted! You answered ${answered} / ${state.omrCount} questions.${state.omrItem?.pairedSolution?.primaryPdf ? ' Hints & Solutions PDF loaded on the left.' : ''}`);
-  };
-  $('omrSendMainCbtBtn').onclick = () => {
-    if (state.omrItem) {
-      $('omrCloseBtn').click();
-      sendToParentBridge(state.omrItem, 'cbt');
-    }
   };
 
   // Batch & Subject dropdown loaders

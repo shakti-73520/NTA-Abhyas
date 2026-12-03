@@ -557,12 +557,14 @@
 
   function makeDraggable(el, handle) {
     let sx = 0, sy = 0, sl = 0, stTop = 0, moved = false;
+    handle.style.touchAction = 'none';
     handle.addEventListener('pointerdown', e => {
       if (e.target !== handle && e.target.closest('button')) return;
       const rect = el.getBoundingClientRect();
       sx = e.clientX; sy = e.clientY; sl = rect.left; stTop = rect.top; moved = false;
       el.style.right = 'auto'; el.style.bottom = 'auto';
       el.style.left = sl + 'px'; el.style.top = stTop + 'px';
+      try { handle.setPointerCapture?.(e.pointerId); } catch {}
       const onMove = ev => {
         if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 4) moved = true;
         el.style.left = Math.max(4, Math.min(window.innerWidth - 60, sl + ev.clientX - sx)) + 'px';
@@ -571,9 +573,11 @@
       const onUp = () => {
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
       };
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
     });
     return () => moved;
   }

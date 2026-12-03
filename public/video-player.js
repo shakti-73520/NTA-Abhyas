@@ -23,6 +23,36 @@
     document.head.appendChild(st);
   }
 
+  function getPwHeaders() {
+    for (const k of ['pwAiGuruHeadersV1', 'abhyas_aiguru_headers_v1', 'pwx_headers_v1', 'pw_headers']) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const s = String(raw).trim();
+        if (s.startsWith('{')) {
+          const parsed = JSON.parse(s);
+          if (parsed && typeof parsed === 'object' && Object.keys(parsed).some(key => key.toLowerCase() === 'authorization')) return parsed;
+        } else if (s.length > 15) {
+          return { Authorization: s.startsWith('Bearer ') ? s : `Bearer ${s}` };
+        }
+      } catch {}
+    }
+    return null;
+  }
+
+  function loadScriptOnce(src) {
+    window.__abhyasScriptCache = window.__abhyasScriptCache || {};
+    if (window.__abhyasScriptCache[src]) return window.__abhyasScriptCache[src];
+    window.__abhyasScriptCache[src] = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+    return window.__abhyasScriptCache[src];
+  }
+
   function toEmbedUrl(raw, hideYtUi) {
     const s = String(raw || '').trim();
     if (!s) return { kind: 'none', src: '' };
@@ -31,13 +61,30 @@
       const ctrl = hideYtUi ? '0' : '1';
       return { kind: 'iframe', src: `https://www.youtube.com/embed/${m[1]}?autoplay=1&rel=0&modestbranding=1&iv_load_policy=3&playsinline=1&controls=${ctrl}` };
     }
+    if (/\.mpd(\?|$)/i.test(s)) return { kind: 'dash', src: s };
+    if (/\.m3u8(\?|$)/i.test(s)) return { kind: 'hls', src: s };
     if (/\.(mp4|webm|ogg)(\?|$)/i.test(s)) return { kind: 'video', src: s };
     return { kind: 'iframe', src: s };
   }
 
-  window.openInlineVideoPlayer = function (container, url, title) {
+  window.openInlineVideoPlayer = async function (container, url, title) {
     if (!container) return;
-    const media = toEmbedUrl(url);
+    let resolvedUrl = String(url || '').trim();
+    if (/\.mpd(\?|$)/i.test(resolvedUrl) && /cloudfront\.net/i.test(resolvedUrl) && !/Key-Pair-Id=/i.test(resolvedUrl)) {
+      const headers = getPwHeaders();
+      if (headers) {
+        try {
+          const r = await fetch('/api/kit?action=signVideo', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url: resolvedUrl, headers })
+          });
+          const j = await r.json().catch(() => null);
+          if (j?.signedUrl) resolvedUrl = j.signedUrl;
+        } catch {}
+      }
+    }
+    const media = toEmbedUrl(resolvedUrl);
     if (!media.src) return;
 
     const existing = container.querySelector('.vp-box');
@@ -94,12 +141,41 @@
 
     const stage = document.createElement('div');
     stage.className = 'vp-stage';
-    if (media.kind === 'video') {
+    if (media.kind === 'dash' || media.kind === 'hls' || media.kind === 'video') {
       const v = document.createElement('video');
-      v.src = media.src;
       v.controls = true;
       v.autoplay = true;
+      v.playsInline = true;
       stage.appendChild(v);
+      if (media.kind === 'dash') {
+        loadScriptOnce('https://cdn.dashjs.org/v4.7.4/dash.all.min.js')
+          .then(() => {
+            if (window.dashjs?.MediaPlayer) {
+              const player = window.dashjs.MediaPlayer().create();
+              player.initialize(v, media.src, true);
+            } else { v.src = media.src; }
+          })
+          .catch(() => { v.src = media.src; });
+      } else if (media.kind === 'hls') {
+        const hlsSrc = /cloudfront\.net|neetprep\.com/i.test(media.src)
+          ? `/api/neetprep?action=hlsProxy&url=${encodeURIComponent(media.src)}`
+          : media.src;
+        loadScriptOnce('https://cdn.jsdelivr.net/npm/hls.js@latest')
+          .then(() => {
+            if (window.Hls?.isSupported()) {
+              const hls = new window.Hls();
+              hls.loadSource(hlsSrc);
+              hls.attachMedia(v);
+            } else if (v.canPlayType('application/vnd.apple.mpegurl')) {
+              v.src = media.src;
+            } else {
+              v.src = hlsSrc;
+            }
+          })
+          .catch(() => { v.src = media.src; });
+      } else {
+        v.src = media.src;
+      }
     } else {
       const ifr = document.createElement('iframe');
       ifr.src = media.src;

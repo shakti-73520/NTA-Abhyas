@@ -187,6 +187,12 @@
     render();
   }
 
+  function wrapBareLatex(s) {
+    const str = String(s || '');
+    if (/\$\$|\\\[/.test(str)) return str;
+    return str.replace(/(^|[^$\\])(\\begin\{(?:array|aligned|cases|matrix|pmatrix|bmatrix)\}[\s\S]*\\end\{(?:array|aligned|cases|matrix|pmatrix|bmatrix)\})/g, '$1$$$$$2$$$$');
+  }
+
   function renderMath(el) {
     if (typeof renderMathInElement === 'function') {
       try {
@@ -230,7 +236,7 @@
         pmarks: 4,
         nmarks: 1,
         videoUrl: vidUrl,
-        body: q.content || q.plainQuestionText || q.texts?.en || q.question || '',
+        body: wrapBareLatex(q.content || q.plainQuestionText || q.texts?.en || q.question || ''),
         answers: opts.map((o, i) => ({
           label: String.fromCharCode(65 + i),
           body: o.text || o.texts?.en || o.content || '',
@@ -334,7 +340,7 @@
           const reveal = !state.ansAtLast || answered;
           const opts = Array.isArray(q.options) ? q.options : [];
           const { solTxt, vidUrl } = extractSol(q);
-          const qHtml = q.content || q.plainQuestionText || q.texts?.en || q.question || '';
+          const qHtml = wrapBareLatex(q.content || q.plainQuestionText || q.texts?.en || q.question || '');
           const sec = q.subjectName || state.subject?.name || 'Biology';
           const isFav = window.NtaDirectStore ? window.NtaDirectStore.isFavorited(`infinite:${qid}`, qid) : state.favs.has(qid);
           return `<article class="q">

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PW All Tests · Every Batch Test Series</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f5ebd7;--card:#fffaf0;--ink:#1e1a17;--muted:#6f6458;
+      --accent:#c65424;--gold:#d99a26;--green:#2e8b4a;--blue:#28559a;--purple:#6c3cb0;
+      --border:#1e1a17;--shadow:4px 4px 0 #1e1a17;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:14px}
+    .wrap{max-width:1280px;margin:0 auto}
+    .hd{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;padding:12px 16px;border:3px solid var(--border);border-top:6px solid var(--gold);box-shadow:var(--shadow);margin-bottom:14px}
+    .hd-title h1{margin:0;font:700 20px "Pixelify Sans",monospace;color:var(--gold)}
+    .hd-title p{margin:2px 0 0;font-size:12px;color:#dfd4c3}
+    .hd-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .btn{cursor:pointer;font:700 12px "JetBrains Mono",monospace;padding:7px 12px;border:2px solid var(--border);background:var(--card);color:var(--ink);box-shadow:2px 2px 0 var(--border);display:inline-flex;align-items:center;gap:6px}
+    .btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--border)}
+    .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+    .btn.gold{background:var(--gold);color:#111}
+    .btn.green{background:var(--green);color:#fff}
+    .btn.blue{background:var(--blue);color:#fff}
+    .btn.accent{background:var(--accent);color:#fff}
+    .btn.dark{background:#2d2621;color:var(--gold);border-color:var(--gold)}
+
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:2px solid var(--border);box-shadow:var(--shadow);padding:10px 12px;margin-bottom:12px}
+    .tabs{display:flex;flex-wrap:wrap;gap:6px}
+    .tab{cursor:pointer;font:700 12px "JetBrains Mono",monospace;padding:6px 10px;border:2px solid var(--border);background:#efe4ce;color:var(--ink)}
+    .tab.active{background:var(--ink);color:var(--gold)}
+    .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .controls select,.controls input{padding:6px 9px;border:2px solid var(--border);background:#fff;font:600 12px "JetBrains Mono",monospace}
+
+    .status-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font:12px "JetBrains Mono",monospace;color:var(--muted);margin-bottom:10px;padding:0 2px}
+    .err{background:#fde8e4;border:2px solid #b42318;color:#7a1c13;padding:10px 12px;margin-bottom:12px;font-weight:600;display:none}
+    .err.show{display:block}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+    .card{background:var(--card);border:2px solid var(--border);box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:8px;justify-content:space-between}
+    .card-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+    .badge{font:700 10px "JetBrains Mono",monospace;padding:2px 7px;border:1.5px solid var(--border);text-transform:uppercase;display:inline-block}
+    .badge.Attempted{background:#d9f0de;color:#14532d}
+    .badge.Available{background:#dce9ff;color:#143a73}
+    .badge.Missed{background:#ffe6cc;color:#7a2e0e}
+    .badge.Upcoming{background:#eadcff;color:#4a1d88}
+    .date-tag{font:600 11px "JetBrains Mono",monospace;color:var(--muted);white-space:nowrap}
+    .card-title{font:700 14px/1.35 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);margin:2px 0}
+    .card-meta{font:11px "JetBrains Mono",monospace;color:var(--muted)}
+    .card-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:4px}
+    .card-actions .btn{padding:6px 4px;font-size:10.5px;justify-content:center;gap:4px;white-space:nowrap;min-width:0}
+
+    .overlay{position:fixed;inset:0;z-index:2200;background:rgba(20,16,14,.86);display:none;align-items:center;justify-content:center;padding:12px}
+    .overlay.open{display:flex}
+    .modal{width:min(760px,100%);max-height:88dvh;background:var(--card);border:3px solid var(--border);border-top:7px solid var(--gold);box-shadow:7px 7px 0 #000;display:flex;flex-direction:column;overflow:hidden}
+    .modal-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--ink);color:#fff;border-bottom:3px solid var(--gold)}
+    .modal-hd b{font:700 15px "Pixelify Sans",monospace;color:var(--gold)}
+    .modal-body{padding:14px;overflow:auto;font-size:13px;line-height:1.6}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="hd-title">
+      <h1>PW All Tests · Interactive Test Series</h1>
+      <p>Every PW batch test category (Recommended, AITS, NBT, Reality Check, Practice Tests) — wired to CBT &amp; Retro PDF</p>
+    </div>
+    <div class="hd-actions">
+      <button type="button" class="btn gold" id="syncBtn">🔄 Refresh</button>
+      <button type="button" class="btn dark" id="maxBtn" title="Toggle Fullscreen">⛶</button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:100%">
+      <label style="font:700 12px JetBrains Mono,monospace;display:flex;align-items:center;gap:6px;flex:1;min-width:260px">
+        <span>Batch:</span>
+        <select id="batchSelect" style="flex:1;min-width:200px;padding:6px 8px;border:2px solid var(--border);background:#fff;font:600 12px JetBrains Mono,monospace">
+          <option value="698ec4d979fb4aa23c1fd2c3">★ Yakeen 2.0 2027</option>
+        </select>
+      </label>
+      <div class="controls">
+        <select id="attemptSelect" title="Attempt Status">
+          <option value="All">All Attempts</option>
+          <option value="Attempted">Attempted</option>
+          <option value="Non-Attempted">Non-Attempted</option>
+          <option value="Resume">Resume</option>
+        </select>
+        <input id="searchInput" type="search" placeholder="Search AITS, NBT, Practice Test..." style="min-width:210px" />
+      </div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="tabs" id="catTabs">
+      <button type="button" class="tab active" data-sec="">All Tests</button>
+    </div>
+  </div>
+
+  <div id="errBox" class="err"></div>
+  <div class="status-bar">
+    <span id="statusText">Loading PW All Tests…</span>
+    <span id="syncTime"></span>
+  </div>
+
+  <div class="grid" id="cardsGrid"></div>
+</div>
+
+<div class="overlay" id="infoOverlay" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-hd">
+      <b id="infoTitle">Test Syllabus &amp; Instructions</b>
+      <button type="button" class="btn accent" id="infoCloseBtn">✕ Close</button>
+    </div>
+    <div class="modal-body" id="infoBody">Loading…</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const DEFAULT_BATCH_ID = '698ec4d979fb4aa23c1fd2c3';
+  const $ = id => document.getElementById(id);
+
+  let state = {
+    batchId: DEFAULT_BATCH_ID,
+    categories: [],
+    activeCatId: '',
+    activeSecId: '',
+    attemptStatus: 'All',
+    search: '',
+    tests: [],
+    maximized: false
+  };
+
+  function getSavedHeaders() {
+    for (const k of ['pwAiGuruHeadersV1', 'abhyas_aiguru_headers_v1', 'pwx_headers_v1', 'pw_headers']) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const s = String(raw).trim();
+        if (!s) continue;
+        if (s.startsWith('{')) {
+          const parsed = JSON.parse(s);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            const authKey = Object.keys(parsed).find(key => key.toLowerCase() === 'authorization' && String(parsed[key] || '').trim());
+            if (authKey) return parsed;
+          }
+        } else if (s.length > 15) {
+          return { Authorization: s.startsWith('Bearer ') ? s : `Bearer ${s}` };
+        }
+      } catch {}
+    }
+    return null;
+  }
+
+  function esc(str) {
+    return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function formatDate(d) {
+    if (!d) return '';
+    const dt = new Date(d);
+    if (Number.isNaN(dt.getTime())) return '';
+    return dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function renderTabs() {
+    const tabs = [{ categoryId: '', categorySectionId: '', name: 'All Tests' }, ...state.categories];
+    $('catTabs').innerHTML = tabs.map(c => {
+      const active = c.categorySectionId === state.activeSecId;
+      return `<button type="button" class="tab ${active ? 'active' : ''}" data-cat="${esc(c.categoryId)}" data-sec="${esc(c.categorySectionId)}">${esc(c.name)}</button>`;
+    }).join('');
+  }
+
+  function render() {
+    const q = state.search.trim().toLowerCase();
+    const list = state.tests.filter(t => {
+      if (q && !(`${t.name} ${t.type} ${t.status}`.toLowerCase()).includes(q)) return false;
+      return true;
+    });
+    $('statusText').textContent = `Showing ${list.length} of ${state.tests.length} tests`;
+
+    if (!list.length) {
+      $('cardsGrid').innerHTML = `<div class="card"><b>No tests found in this view.</b><div class="card-meta">Try another category tab, attempt filter, or batch.</div></div>`;
+      return;
+    }
+
+    $('cardsGrid').innerHTML = list.map(t => {
+      const upcoming = t.status === 'Upcoming';
+      return `
+        <div class="card" data-id="${esc(t.testId)}">
+          <div>
+            <div class="card-top">
+              <span class="badge ${esc(t.status)}">${esc(t.status)}</span>
+              <span class="date-tag">${esc(formatDate(t.startTime))}</span>
+            </div>
+            <div class="card-title">${esc(t.name)}</div>
+            <div class="card-meta">${t.totalQuestions} Qs · ${t.totalMarks} Marks · ${t.maxDuration} Mins · Attempts: ${t.attempts}</div>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="btn gold" data-act="open" data-id="${esc(t.testId)}" title="Open Test" ${upcoming ? 'disabled' : ''}>📖 Open</button>
+            <button type="button" class="btn green" data-act="cbt" data-id="${esc(t.testId)}" title="Launch CBT" ${upcoming ? 'disabled' : ''}>🧠 CBT</button>
+            <button type="button" class="btn blue" data-act="pdf" data-id="${esc(t.testId)}" title="Open PDF Dialog" ${upcoming ? 'disabled' : ''}>🖨 PDF</button>
+            <button type="button" class="btn" data-act="info" data-id="${esc(t.testId)}" title="View Syllabus">📋 Syllabus</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function apiPost(action, extra = {}) {
+    const headers = getSavedHeaders();
+    if (!headers) throw new Error('PW Authorization token not found. Save your PW token in Keys (3/3).');
+    const res = await fetch(`/api/all-tests?action=${encodeURIComponent(action)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ batchId: state.batchId, headers, ...extra })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+    return data;
+  }
+
+  async function loadBatches() {
+    try {
+      const data = await apiPost('batches');
+      if (Array.isArray(data.batches) && data.batches.length) {
+        const sel = $('batchSelect');
+        sel.innerHTML = data.batches.map(b => {
+          const prefix = b.isStarred ? '★ ' : (b.group ? `[${b.group}] ` : '');
+          return `<option value="${esc(b.batchId)}">${esc(prefix + b.name)}</option>`;
+        }).join('');
+        sel.value = data.batches.some(b => b.batchId === state.batchId) ? state.batchId : data.batches[0].batchId;
+        state.batchId = sel.value;
+      }
+    } catch {}
+  }
+
+  async function loadFiltersAndTests() {
+    $('errBox').classList.remove('show');
+    $('statusText').textContent = 'Loading test categories & tests…';
+    try {
+      const fData = await apiPost('filters');
+      state.categories = Array.isArray(fData.categories) ? fData.categories : [];
+      state.activeCatId = '';
+      state.activeSecId = '';
+      renderTabs();
+      await loadTests();
+    } catch (err) {
+      $('errBox').textContent = err.message;
+      $('errBox').classList.add('show');
+      $('statusText').textContent = 'Failed to load tests.';
+    }
+  }
+
+  async function loadTests() {
+    $('errBox').classList.remove('show');
+    $('statusText').textContent = 'Fetching tests…';
+    try {
+      const data = await apiPost('tests', {
+        categoryId: state.activeCatId,
+        categorySectionId: state.activeSecId,
+        attemptStatus: state.attemptStatus
+      });
+      state.tests = Array.isArray(data.tests) ? data.tests : [];
+      $('syncTime').textContent = `Updated: ${new Date().toLocaleTimeString()}`;
+      render();
+    } catch (err) {
+      $('errBox').textContent = err.message;
+      $('errBox').classList.add('show');
+    }
+  }
+
+  async function launchTest(testItem, mode) {
+    $('errBox').classList.remove('show');
+    $('statusText').textContent = `Loading questions & solutions for ${testItem.name}…`;
+    try {
+      const data = await apiPost('questions', {
+        testId: testItem.testId,
+        testMappingId: testItem.testMappingId,
+        testName: testItem.name
+      });
+      const merged = Array.isArray(data.merged) ? data.merged : [];
+      if (!merged.length) throw new Error('No questions returned for this test.');
+      if (data.testMappingId) testItem.testMappingId = data.testMappingId;
+
+      const testObj = {
+        id: testItem.testId,
+        testName: testItem.name,
+        title: testItem.name,
+        durationMinutes: testItem.maxDuration || 180,
+        maxMarks: testItem.totalMarks || merged.length * 4
+      };
+
+      if (window.parent && window.parent !== window) {
+        if (mode === 'open') {
+          window.parent.postMessage({
+            type: 'EXTERNAL_OPEN_TEST',
+            test: testObj,
+            merged,
+            returnModule: 'all-tests',
+            xpath: `/all-tests/${testItem.testId}`
+          }, location.origin);
+        } else if (mode === 'cbt') {
+          window.parent.postMessage({
+            type: 'EXTERNAL_LAUNCH_CBT',
+            test: testObj,
+            merged,
+            returnModule: 'all-tests',
+            xpath: `/all-tests/${testItem.testId}`
+          }, location.origin);
+        } else {
+          window.parent.postMessage({
+            type: 'EXTERNAL_OPEN_PDF',
+            test: testObj,
+            merged,
+            opts: {}
+          }, location.origin);
+        }
+      }
+      render();
+      if (data.hasSolutions === false) {
+        $('statusText').textContent = `Loaded ${merged.length} Qs for ${testItem.name} (solutions unlock on PW once this attempt is submitted).`;
+      }
+    } catch (err) {
+      $('errBox').textContent = err.message;
+      $('errBox').classList.add('show');
+      render();
+    }
+  }
+
+  function extractHtmlText(val) {
+    if (!val) return '';
+    if (typeof val === 'string') return val;
+    if (typeof val === 'object') {
+      return String(val.en || val.hi || val.text || val.content || Object.values(val).find(v => typeof v === 'string' && v.trim()) || '');
+    }
+    return String(val);
+  }
+
+  async function showSyllabus(testItem) {
+    $('infoTitle').textContent = `Syllabus · ${testItem.name}`;
+    $('infoBody').innerHTML = 'Loading syllabus…';
+    $('infoOverlay').classList.add('open');
+    try {
+      const res = await apiPost('instructions', { testId: testItem.testId });
+      const d = res?.data || res || {};
+      const syl = extractHtmlText(d.syllabus || d.multiSyllabus || d.testSyllabus);
+      const gen = extractHtmlText(d.multiGeneralInstructions || d.generalInstructions || d.instructions);
+      const testInst = extractHtmlText(d.multiTestInstructions || d.testInstructions);
+      const meta = `<p style="font:700 12px JetBrains Mono,monospace;margin-top:0">Questions: ${d.totalQuestions || testItem.totalQuestions || 0} · Marks: ${d.totalMarks || testItem.totalMarks || 0} · Duration: ${d.maxDuration || testItem.maxDuration || 0} mins</p>`;
+      if (syl) {
+        const instBlock = (gen || testInst)
+          ? `<details style="margin-top:12px"><summary style="cursor:pointer;font:700 12px JetBrains Mono,monospace">📜 View CBT Instructions</summary><div style="margin-top:8px">${gen}${testInst ? `<hr>${testInst}` : ''}</div></details>`
+          : '';
+        $('infoBody').innerHTML = `${meta}${syl}${instBlock}`;
+      } else if (gen || testInst) {
+        $('infoBody').innerHTML = `${meta}${gen}${testInst ? `<hr>${testInst}` : ''}`;
+      } else {
+        $('infoBody').innerHTML = `${meta}<pre style="white-space:pre-wrap">${esc(JSON.stringify(d, null, 2))}</pre>`;
+      }
+    } catch (err) {
+      $('infoBody').textContent = err.message;
+    }
+  }
+
+  $('batchSelect').onchange = e => {
+    state.batchId = e.target.value;
+    loadFiltersAndTests();
+  };
+  $('attemptSelect').onchange = e => {
+    state.attemptStatus = e.target.value;
+    loadTests();
+  };
+  $('searchInput').oninput = e => {
+    state.search = e.target.value;
+    render();
+  };
+  $('catTabs').onclick = e => {
+    const btn = e.target.closest('[data-sec]');
+    if (!btn) return;
+    state.activeCatId = btn.dataset.cat || '';
+    state.activeSecId = btn.dataset.sec || '';
+    renderTabs();
+    loadTests();
+  };
+  $('cardsGrid').onclick = e => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    const item = state.tests.find(t => t.testId === btn.dataset.id);
+    if (!item) return;
+    if (btn.dataset.act === 'open') launchTest(item, 'open');
+    else if (btn.dataset.act === 'cbt') launchTest(item, 'cbt');
+    else if (btn.dataset.act === 'pdf') launchTest(item, 'pdf');
+    else if (btn.dataset.act === 'info') showSyllabus(item);
+  };
+  $('syncBtn').onclick = () => loadFiltersAndTests();
+  $('infoCloseBtn').onclick = () => $('infoOverlay').classList.remove('open');
+  $('maxBtn').onclick = () => {
+    state.maximized = !state.maximized;
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'ALL_TESTS_SET_MAXIMIZED', maximized: state.maximized }, location.origin);
+    }
+  };
+
+  loadBatches().then(() => loadFiltersAndTests());
+})();
+</script>
+</body>
+</html>

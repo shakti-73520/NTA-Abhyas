@@ -196,11 +196,11 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 #pyqFrame{width:100%;height:100%;border:0;background:#f5ebd7}
 #neetprepPanel{display:none;height:calc(100vh - 70px);min-height:500px}
 #neetprepPanel.active{display:block}
-#pyqPanel.maximized,#neetprepPanel.maximized,#pwxPanel.maximized,#aiguruPanel.maximized,#infinitePanel.maximized,#kitPanel.maximized,#batchTestsPanel.maximized{position:fixed;inset:0;width:100vw;height:100dvh!important;z-index:1600}
+#pyqPanel.maximized,#neetprepPanel.maximized,#pwxPanel.maximized,#aiguruPanel.maximized,#infinitePanel.maximized,#kitPanel.maximized,#batchTestsPanel.maximized,#allTestsPanel.maximized,#qbankPanel.maximized,#favoritesPanel.maximized{position:fixed;inset:0;width:100vw;height:100dvh!important;z-index:1600}
 #neetprepFrame{width:100%;height:100%;border:0;background:#0a0d16}
-#pwxPanel,#aiguruPanel,#infinitePanel,#kitPanel,#batchTestsPanel,#qbankPanel,#cbtPanel,#favoritesPanel{display:none;height:calc(100vh - 70px);min-height:500px}
-#pwxPanel.active,#aiguruPanel.active,#infinitePanel.active,#kitPanel.active,#batchTestsPanel.active,#qbankPanel.active,#cbtPanel.active,#favoritesPanel.active{display:block}
-#pwxFrame,#aiguruFrame,#infiniteFrame,#kitFrame,#batchTestsFrame{width:100%;height:100%;border:0;background:#f5ebd7}
+#pwxPanel,#aiguruPanel,#infinitePanel,#kitPanel,#batchTestsPanel,#allTestsPanel,#qbankPanel,#cbtPanel,#favoritesPanel{display:none;height:calc(100vh - 70px);min-height:500px}
+#pwxPanel.active,#aiguruPanel.active,#infinitePanel.active,#kitPanel.active,#batchTestsPanel.active,#allTestsPanel.active,#qbankPanel.active,#cbtPanel.active,#favoritesPanel.active{display:block}
+#pwxFrame,#aiguruFrame,#infiniteFrame,#kitFrame,#batchTestsFrame,#allTestsFrame{width:100%;height:100%;border:0;background:#f5ebd7}
 #qbankFrame,#cbtFrame,#favoritesFrame{width:100%;height:100%;border:0;background:#0b1220}
 .fav-q-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 7px;border:1px solid #f472b688;background:#f472b61a;color:#fda4af;font:700 11px "Space Mono","Courier New",monospace;cursor:pointer;line-height:1;flex:none}
 .fav-q-btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.1}
@@ -500,7 +500,7 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
 </head>
 <body>
 <div class="topbar">
-  <div class="brand"><div class="dot"></div><h1>Abhyas AI</h1><span class="tag">study</span></div>
+  <div class="brand"><div class="dot"></div><h1>Abhyas AI</h1><span class="tag">study</span><button type="button" id="topMaxBtn" title="Toggle Fullscreen" aria-label="Toggle Fullscreen" style="margin-left:8px;padding:3px 8px;font-size:14px;line-height:1;background:#2d2621;color:#e0b24a;border:1.5px solid #e0b24a;cursor:pointer;font-weight:700">⛶</button></div>
   <div class="module-tabs" role="tablist" aria-label="App">
     <button class="module-tab active" type="button" data-module="abhyas">Abhyas AI</button>
     <button class="module-tab" type="button" data-module="pyq">PYQ</button>
@@ -510,6 +510,7 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
     <button class="module-tab" type="button" data-module="infinite">∞ Infinite</button>
     <button class="module-tab" type="button" data-module="kit">🧰 Kit</button>
     <button class="module-tab" type="button" data-module="batch-tests">📝 Batch Tests</button>
+    <button class="module-tab" type="button" data-module="all-tests">🏆 ALL TEST</button>
     <button class="module-tab" type="button" data-module="qbank">Question Bank</button>
     <button class="module-tab" type="button" data-module="cbt">CBT Builder</button>
     <button class="module-tab" type="button" data-module="favorites">♥ Favorites</button>
@@ -528,13 +529,14 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
 <div id="infinitePanel"><iframe id="infiniteFrame" title="PW Infinite Practice" src="/infinite.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="kitPanel"><iframe id="kitFrame" title="PW Kit Preparation Meter" src="/kit.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="batchTestsPanel"><iframe id="batchTestsFrame" title="PW Batch Test Papers" src="/batch-tests.html" allow="fullscreen" allowfullscreen></iframe></div>
+<div id="allTestsPanel"><iframe id="allTestsFrame" title="PW All Tests" src="/all-tests.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="qbankPanel"><iframe id="qbankFrame" title="Abhyas Question Bank" src="/bank.html"></iframe></div>
 <div id="cbtPanel"><iframe id="cbtFrame" title="Custom CBT Builder" src="/cbt.html"></iframe></div>
 <div id="favoritesPanel"><iframe id="favoritesFrame" title="Saved Favorite Questions" src="/favorites.html"></iframe></div>
 
 <script>
 const state={catalog:[],tab:"full",subject:null,test:null,cbt:null,filter:"all",search:"",module:"abhyas",restoringRoute:false,pdfSettings:{paper:"letter",theme:"retro",fontSize:"medium",showExp:true,showImages:true,showMeta:true,showCode:true,watermark:false,pageNumbers:true,marginNotes:false,order:"end"}};
-const lastModuleRoutes={abhyas:"/abhyas",pyq:"/pyq",neetprep:"/neetprep",pwx:"/pwx",aiguru:"/aiguru",infinite:"/infinite",kit:"/kit","batch-tests":"/batch-tests",qbank:"/bank",cbt:"/cbt",favorites:"/favorites"};
+const lastModuleRoutes={abhyas:"/abhyas",pyq:"/pyq",neetprep:"/neetprep",pwx:"/pwx",aiguru:"/aiguru",infinite:"/infinite",kit:"/kit","batch-tests":"/batch-tests","all-tests":"/all-tests",qbank:"/bank",cbt:"/cbt",favorites:"/favorites"};
 function setAppRoute(url,{replace=false}={}){
   if(!url||state.restoringRoute)return;
   const normalized=url.startsWith("/")?url:"/"+url;
@@ -823,15 +825,34 @@ function buildAbhyasPaperAnalysisHtml(merged,test,{interactive=false,activeChapt
 function renderTest(xpath,data,initialFilter="all"){
   const test=state.catalog.find(t=>t.xpath===xpath)||{testName:"Practice Test",maxMarks:0,durationMinutes:0};
   const merged=mergeTest(data);
-  state.test={test,merged,filter:initialFilter||"all",chapterFilter:null,analysisOpen:true,retroOrder:false,answersByQuestion:{},xpath,data};
-  const testUrl=`/abhyas/test?xpath=${encodeURIComponent(xpath)}${state.test.filter!=="all"?`&filter=${encodeURIComponent(state.test.filter)}`:""}`;
-  lastModuleRoutes.abhyas=testUrl;
-  if(state.module==="abhyas"&&!vaultState.overlay)setAppRoute(testUrl,{replace:true});
+  return renderTestScreen(test,merged,xpath,initialFilter,{data});
+}
+function openExternalTest(testObj,merged,opts={}){
+  if(!Array.isArray(merged)||!merged.length){
+    alert("No questions available to open.");
+    return;
+  }
+  const safeTest={
+    testName:String(testObj?.testName||testObj?.title||"PW Test"),
+    durationMinutes:Number(testObj?.durationMinutes)||0,
+    maxMarks:Number(testObj?.maxMarks)||merged.reduce((s,q)=>s+(Number(q.pmarks)||4),0)
+  };
+  selectModule("abhyas",{syncUrl:false});
+  return renderTestScreen(safeTest,merged,opts.xpath||`external:${Date.now()}`,opts.initialFilter||"all",{returnModule:opts.returnModule||"all-tests",isExternal:true});
+}
+function renderTestScreen(test,merged,xpath,initialFilter="all",opts={}){
+  state.test={test,merged,filter:initialFilter||"all",chapterFilter:null,analysisOpen:true,retroOrder:false,answersByQuestion:{},xpath,data:opts.data||null,returnModule:opts.returnModule||null};
+  if(!opts.isExternal){
+    const testUrl=`/abhyas/test?xpath=${encodeURIComponent(xpath)}${state.test.filter!=="all"?`&filter=${encodeURIComponent(state.test.filter)}`:""}`;
+    lastModuleRoutes.abhyas=testUrl;
+    if(state.module==="abhyas"&&!vaultState.overlay)setAppRoute(testUrl,{replace:true});
+  }
   const secs=[...new Set(merged.map(q=>q.section).filter(Boolean))];
   const secCounts={};merged.forEach(q=>secCounts[q.section||"Other"]=(secCounts[q.section||"Other"]||0)+1);
   const summary=Object.entries(secCounts).map(([s,c])=>`${s} ${c}`).join(" · ");
+  const backAction=opts.returnModule?`selectModule('${esc(opts.returnModule)}')`:`renderCatalog()`;
   let html=`<div class="backbar">
-    <button class="btn ghost" onclick="renderCatalog()">← Back</button>
+    <button class="btn ghost" onclick="${backAction}">← Back</button>
     <h2>${esc(test.testName)}</h2>
     <label class="answer-last-toggle" title="Move answers and explanations to the end of the question paper">
       <input id="ansAtLastToggle" type="checkbox" aria-label="AnsAtLast">
@@ -876,6 +897,13 @@ function renderTest(xpath,data,initialFilter="all"){
     renderQuestions();
   };
   $("#qlist").addEventListener("click",event=>{
+    const vidBtn=event.target.closest("[data-abhyas-vid]");
+    if(vidBtn){
+      event.stopPropagation();
+      const mount=$(`#abhyasVidMount_${vidBtn.dataset.abhyasVidx}`);
+      if(mount&&window.openInlineVideoPlayer)window.openInlineVideoPlayer(mount,vidBtn.dataset.abhyasVid,"Video Solution");
+      return;
+    }
     const favBtn=event.target.closest("[data-abhyas-fav]");
     if(favBtn){
       event.stopPropagation();
@@ -883,11 +911,12 @@ function renderTest(xpath,data,initialFilter="all"){
       const q=state.test?.merged?.[qIdx];
       if(!q)return;
       const key=`${state.test.xpath}#${q.question_code||(qIdx+1)}`;
+      const isAllTests=state.test.returnModule==="all-tests";
       const res=window.NtaDirectStore.toggleFavoriteRecord({
         key,
         aliases:[key,q.question_code].filter(Boolean),
-        sourceScreen:"abhyas",
-        sourceLabel:"Abhyas AI",
+        sourceScreen:isAllTests?"all-tests":"abhyas",
+        sourceLabel:isAllTests?"PW All Tests":"Abhyas AI",
         test_name:state.test.test?.testName||"Abhyas Test",
         test_xpath:state.test.xpath||"",
         question_code:q.question_code||"",
@@ -898,6 +927,7 @@ function renderTest(xpath,data,initialFilter="all"){
         category:q.category||"",
         pmarks:q.pmarks??4,
         nmarks:q.nmarks??1,
+        videoUrl:q.videoUrl||"",
         body:q.body||"",
         answers:q.answers||[]
       });
@@ -956,7 +986,7 @@ function renderQuestions(){
       const mark=reveal&&isCorrect?'<span class="opt-mark" aria-label="Correct answer">✓</span>':reveal&&isSelected?'<span class="opt-mark" style="color:#b3261e" aria-label="Your answer is incorrect">✕</span>':!retroOrder&&isCorrect?'<span class="opt-mark" aria-label="Correct answer">✓</span>':"";
       return `<div class="${classes.join(" ")}${retroOrder?" answer-choice":""}" ${attrs}><span class="lab">${esc(lab)}</span><div class="option-content">${inlineImgs(answer.body)}</div>${mark}</div>`;
     }).join("");
-    const exp=(!retroOrder||answered)&&correct?.explanation?`<div class="exp"><h4>DETAILED SOLUTION</h4><div class="exp-content">${inlineImgs(correct.explanation)}</div></div>`:"";
+    const exp=(!retroOrder||answered)&&(correct?.explanation||q.videoUrl)?`<div class="exp"><h4>DETAILED SOLUTION</h4><div class="exp-content">${correct?.explanation?inlineImgs(correct.explanation):""}${q.videoUrl?`<div style="margin-top:8px"><button type="button" class="btn" data-abhyas-vid="${esc(q.videoUrl)}" data-abhyas-vidx="${idx}">▶ Watch Video Solution</button></div><div id="abhyasVidMount_${idx}"></div>`:""}</div></div>`:"";
     const favKey=`${state.test.xpath}#${q.question_code||idx}`;
     const isFav=window.NtaDirectStore?.isFavorited(favKey,q.question_code);
     return `<article class="q" data-sec="${esc(q.section)}">
@@ -1205,8 +1235,8 @@ function renderCbtWorkspace(){
   const timer=cbt.duration?`<span class="exam-timer ${cbt.remaining<=300?"warning":""}" id="examTimer">${cbtFormatTime(cbt.remaining)}</span>`:'<span class="exam-timer">NO TIMER</span>';
   const sectionTabs=`<button type="button" class="${cbt.section==="all"?"active":""}" data-exam-section="all">All (${cbt.merged.length})</button>`+sections.map(section=>`<button type="button" class="${cbt.section===section?"active":""}" data-exam-section="${esc(section)}">${esc(section)} (${cbt.merged.filter(item=>(item.section||"General")===section).length})</button>`).join("");
   const grid=visible.map(index=>`<button type="button" data-exam-goto="${index}" class="${cbtQuestionStatus(index)} ${index===cbt.index?"current":""}" title="Question ${index+1} · ${cbtQuestionStatus(index).replace("-"," ")}">${String(index+1).padStart(2,"0")}</button>`).join("");
-  $("#app").innerHTML=`<main class="exam-screen" id="examScreen">
-    <header class="exam-top"><h2>▣ ${esc(cbt.test.testName)} · Q${cbt.index+1}/${cbt.merged.length}</h2><button class="btn ghost exam-fullscreen-btn exam-no-print" data-exam-action="fullscreen" aria-label="Toggle fullscreen" title="Toggle fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg><span>Fullscreen</span></button>${timer}<button class="btn green exam-no-print" data-exam-action="submit">Submit test</button><button class="btn ghost exam-no-print" data-exam-action="exit">Exit</button></header>
+  $("#app").innerHTML=`<main class="exam-screen${cbt.maximized?" fullscreen-fallback":""}" id="examScreen">
+    <header class="exam-top"><h2>▣ ${esc(cbt.test.testName)} · Q${cbt.index+1}/${cbt.merged.length}</h2><button class="btn ghost exam-fullscreen-btn exam-no-print" data-exam-action="fullscreen" aria-label="Toggle fullscreen" title="Toggle fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg><span>${cbt.maximized?"Minimize":"Fullscreen"}</span></button>${timer}<button class="btn green exam-no-print" data-exam-action="submit">Submit test</button><button class="btn ghost exam-no-print" data-exam-action="exit">Exit</button></header>
     <div class="exam-progress"><i style="width:${Math.round(answered/Math.max(1,cbt.merged.length)*100)}%"></i></div>
     <div class="exam-layout"><section class="exam-question-panel">
       <nav class="exam-section-tabs">${sectionTabs}</nav>
@@ -1347,17 +1377,25 @@ function openCbtSubmit(){
 
 async function toggleCbtFullscreen(){
   const screen=$("#examScreen");
-  if(!screen)return;
-  if(document.fullscreenElement===screen){await document.exitFullscreen();return}
-  if(screen.classList.contains("fullscreen-fallback")){screen.classList.remove("fullscreen-fallback");return}
-  if(screen.requestFullscreen){try{await screen.requestFullscreen()}catch{screen.classList.add("fullscreen-fallback")}}
-  else screen.classList.add("fullscreen-fallback");
+  if(!screen||!state.cbt)return;
+  const want=!state.cbt.maximized;
+  state.cbt.maximized=want;
+  screen.classList.toggle("fullscreen-fallback",want);
+  const lbl=screen.querySelector('[data-exam-action="fullscreen"] span');
+  if(lbl)lbl.textContent=want?"Minimize":"Fullscreen";
+  if(want){
+    if(!document.fullscreenElement&&document.documentElement.requestFullscreen){
+      try{await document.documentElement.requestFullscreen()}catch{}
+    }
+  }else if(document.fullscreenElement){
+    try{await document.exitFullscreen()}catch{}
+  }
 }
 
 async function exitCbtFullscreen(){
-  const screen=$("#examScreen");
-  if(document.fullscreenElement===screen)await document.exitFullscreen();
-  screen?.classList.remove("fullscreen-fallback");
+  if(state.cbt)state.cbt.maximized=false;
+  $("#examScreen")?.classList.remove("fullscreen-fallback");
+  if(document.fullscreenElement){try{await document.exitFullscreen()}catch{}}
 }
 
 function getCbtResults(){
@@ -1693,7 +1731,8 @@ function buildBodyWeb(merged,test,settings){
       const tag=showRight?' ✓':showWrong?' ✕ MY PICK':'';
       return `<div class="opt ${showRight?'correct':''}" style="${showWrong?'background:rgba(239,68,68,.15);border-left-color:#ef4444;':''}"><span class="lab">(${esc(lab)})</span>${body(a.body)}${tag}</div>`;
     }).join("");
-    const exp=inline&&settings.showExp&&correct?.explanation?`<div class="exp"><h4>💡 EXPLANATION</h4>${body(correct.explanation)}</div>`:"";
+    const expContent=inline&&settings.showExp?pdfExpHtml(q,correct,body):"";
+    const exp=expContent?`<div class="exp"><h4>💡 EXPLANATION</h4>${expContent}</div>`:"";
     const pickBadge=inline&&pick?`<span class="badge ${pick.status==='CORRECT'?'pos':pick.status==='INCORRECT'?'neg':''}">${esc(pick.status)}</span>`:"";
     const meta=settings.showMeta?`
         ${pickBadge}
@@ -1760,8 +1799,8 @@ function buildBodyRetro(merged,test,settings){
     const answerTag=inline&&pick
       ?`<span class="tg pick-status ${pick.status==="CORRECT"?"ok":pick.status==="INCORRECT"?"bad":""}">${esc(pick.status)}</span>`
       :`<span class="tg red ans ${inline?"inline-answer":""}">ANS ${esc(answerLabel(q))}</span>`;
-    const explanation=inline&&settings.showExp&&correctAns?.explanation
-      ?`<div class="ex"><div class="exh">DETAILED SOLUTION</div><div class="exb">${body(correctAns.explanation)}</div></div>`:"";
+    const expContent=inline&&settings.showExp?pdfExpHtml(q,correctAns,body):"";
+    const explanation=expContent?`<div class="ex"><div class="exh">DETAILED SOLUTION</div><div class="exb">${expContent}</div></div>`:"";
     const meta=settings.showMeta?`<div class="question-meta">Section: ${esc(q.section||"—")} · Marks: +${esc(q.pmarks||0)} / −${esc(q.nmarks||0)}${q.chapter?` · ${esc(q.chapter)}`:""}</div>`:"";
     return `<article class="q blk">
       <header class="qhd"><span class="qn">Q${String(qNum).padStart(2,"0")}</span>
@@ -1796,6 +1835,14 @@ function buildBodyRetro(merged,test,settings){
   </div>`;
 }
 
+function pdfExpHtml(question,correct,bodyFn){
+  const expHtml=correct?.explanation?bodyFn(correct.explanation):"";
+  const vUrl=String(question?.videoUrl||"").trim();
+  const hasVid=vUrl&&expHtml.includes(vUrl);
+  const vidHtml=(vUrl&&!hasVid)?`<div style="margin-top:6px;font-size:11px">▶ Video Solution: <a href="${esc(vUrl)}" target="_blank" rel="noopener">${esc(vUrl)}</a></div>`:"";
+  return `${expHtml}${vidHtml}`;
+}
+
 function answerLabel(question){
   const answers=question.answers||[];
   const index=answers.findIndex(answer=>answer.correct);
@@ -1804,18 +1851,19 @@ function answerLabel(question){
 
 function buildAnswerTail(merged,settings){
   if(settings.order!=="end")return"";
+  const bodyFn=html=>settings.showImages?inlineImgs(html):(html||"").replace(/<img[^>]*>/gi,"[image]");
   const key=merged.map((question,index)=>`<div class="key-item"><i>Q${String(question.__pdfNum||index+1).padStart(2,"0")}</i><b>${esc(answerLabel(question))}</b></div>`).join("");
   const explanations=settings.showExp?merged.map((question,index)=>{
     const correct=(question.answers||[]).find(answer=>answer.correct);
-    if(!correct?.explanation)return"";
+    const explanation=pdfExpHtml(question,correct,bodyFn);
+    if(!explanation)return"";
     const pick=settings.showMyPicks&&question.__cbtPick?question.__cbtPick:null;
     const pickedOpt=pick&&pick.selected!==null&&question.answers?.[pick.selected]?optionLabel(question.answers[pick.selected],pick.selected):"";
     const pickTag=pick?`<span class="tg pick-status ${pick.status==="CORRECT"?"ok":pick.status==="INCORRECT"?"bad":""}">${esc(pick.status)}${pickedOpt?` (${esc(pickedOpt)})`:""}</span>`:"";
-    const explanation=settings.showImages?inlineImgs(correct.explanation):(correct.explanation||"").replace(/<img[^>]*>/gi,"[image]");
     return `<article class="q blk"><header class="qhd"><span class="qn">Q${String(question.__pdfNum||index+1).padStart(2,"0")}</span><span class="qs">${esc(question.chapter||question.section||"Explanation")}</span>${pickTag}<span class="tg red">ANS ${esc(answerLabel(question))}</span></header><div class="qb"><div class="ex"><div class="exh">DETAILED SOLUTION</div><div class="exb">${explanation}</div></div></div></article>`;
   }).join(""):"";
   const keyTitle=`<div class="band blk"><span>ANSWER KEY</span><small>${merged.length} questions</small></div>`;
-  const explainTitle=settings.showExp?`<div class="band blk"><span>DETAILED SOLUTIONS</span><small>${merged.filter(question=>(question.answers||[]).some(answer=>answer.correct&&answer.explanation)).length} available</small></div>`:"";
+  const explainTitle=settings.showExp?`<div class="band blk"><span>DETAILED SOLUTIONS</span><small>${merged.filter(question=>Boolean(pdfExpHtml(question,(question.answers||[]).find(answer=>answer.correct),bodyFn))).length} available</small></div>`:"";
   return `<section class="blk">${keyTitle}<div class="answer-key">${key}</div></section>${explainTitle}${explanations}`;
 }
 
@@ -3044,8 +3092,8 @@ window.addEventListener("message",event=>{
   }else if(event.origin===location.origin&&data.type==="ROUTE_SYNC"&&data.path){
     if(data.module==="pyq"||data.module==="neetprep"||data.module==="pwx")lastModuleRoutes[data.module]=data.path;
     if(state.module===data.module&&!vaultState.overlay)setAppRoute(data.path,{replace:Boolean(data.replace)});
-  }else if(event.origin===location.origin&&(data.type==="NEETPREP_SET_MAXIMIZED"||data.type==="PYQ_SET_MAXIMIZED"||data.type==="PWX_SET_MAXIMIZED"||data.type==="AIGURU_SET_MAXIMIZED"||data.type==="INFINITE_SET_MAXIMIZED"||data.type==="KIT_SET_MAXIMIZED"||data.type==="BATCH_TESTS_SET_MAXIMIZED")){
-    const panel=$(data.type==="PYQ_SET_MAXIMIZED"?"#pyqPanel":data.type==="PWX_SET_MAXIMIZED"?"#pwxPanel":data.type==="AIGURU_SET_MAXIMIZED"?"#aiguruPanel":data.type==="INFINITE_SET_MAXIMIZED"?"#infinitePanel":data.type==="KIT_SET_MAXIMIZED"?"#kitPanel":data.type==="BATCH_TESTS_SET_MAXIMIZED"?"#batchTestsPanel":"#neetprepPanel");
+  }else if(event.origin===location.origin&&(data.type==="NEETPREP_SET_MAXIMIZED"||data.type==="PYQ_SET_MAXIMIZED"||data.type==="PWX_SET_MAXIMIZED"||data.type==="AIGURU_SET_MAXIMIZED"||data.type==="INFINITE_SET_MAXIMIZED"||data.type==="KIT_SET_MAXIMIZED"||data.type==="BATCH_TESTS_SET_MAXIMIZED"||data.type==="ALL_TESTS_SET_MAXIMIZED"||data.type==="QBANK_SET_MAXIMIZED"||data.type==="FAVORITES_SET_MAXIMIZED")){
+    const panel=$(data.type==="PYQ_SET_MAXIMIZED"?"#pyqPanel":data.type==="PWX_SET_MAXIMIZED"?"#pwxPanel":data.type==="AIGURU_SET_MAXIMIZED"?"#aiguruPanel":data.type==="INFINITE_SET_MAXIMIZED"?"#infinitePanel":data.type==="KIT_SET_MAXIMIZED"?"#kitPanel":data.type==="BATCH_TESTS_SET_MAXIMIZED"?"#batchTestsPanel":data.type==="ALL_TESTS_SET_MAXIMIZED"?"#allTestsPanel":data.type==="QBANK_SET_MAXIMIZED"?"#qbankPanel":data.type==="FAVORITES_SET_MAXIMIZED"?"#favoritesPanel":"#neetprepPanel");
     const want=Boolean(data.maximized);
     panel?.classList.toggle("maximized",want);
     try{
@@ -3061,10 +3109,12 @@ window.addEventListener("message",event=>{
     launchExternalCbt(data.test,data.merged,{returnModule:data.returnModule||"abhyas",xpath:data.xpath,storageKey:data.storageKey,recordHistory:Boolean(data.recordHistory)});
   }else if(event.origin===location.origin&&data.type==="EXTERNAL_OPEN_PDF"&&Array.isArray(data.merged)){
     openExternalPdfModal(data.test,data.merged,data.opts||{},{canReroll:Boolean(data.canReroll),sourceWindow:event.source});
+  }else if(event.origin===location.origin&&data.type==="EXTERNAL_OPEN_TEST"&&Array.isArray(data.merged)){
+    openExternalTest(data.test,data.merged,{returnModule:data.returnModule||"all-tests",xpath:data.xpath});
   }else if(event.origin===location.origin&&data.type==="SWITCH_MODULE"&&data.module){
     selectModule(data.module,{syncUrl:true});
   }else if(event.origin===location.origin&&data.type==="FAVORITES_UPDATED"){
-    ["#favoritesFrame","#qbankFrame","#pyqFrame","#neetprepFrame","#pwxFrame"].forEach(sel=>{
+    ["#favoritesFrame","#qbankFrame","#pyqFrame","#neetprepFrame","#pwxFrame","#kitFrame","#infiniteFrame","#allTestsFrame"].forEach(sel=>{
       try{$(sel)?.contentWindow?.postMessage({type:"FAVORITES_UPDATED",key:data.key,active:data.active},location.origin);}catch{}
     });
   }
@@ -3072,14 +3122,27 @@ window.addEventListener("message",event=>{
 
 document.addEventListener("fullscreenchange",()=>{
   if(!document.fullscreenElement){
-    [["#neetprepPanel","#neetprepFrame","NEETPREP_MAXIMIZE_SYNC"],["#pyqPanel","#pyqFrame","PYQ_MAXIMIZE_SYNC"],["#pwxPanel","#pwxFrame","PWX_MAXIMIZE_SYNC"],["#aiguruPanel","#aiguruFrame","AIGURU_MAXIMIZE_SYNC"]].forEach(([pSel,fSel,msgType])=>{
+    [["#neetprepPanel","#neetprepFrame","NEETPREP_MAXIMIZE_SYNC"],["#pyqPanel","#pyqFrame","PYQ_MAXIMIZE_SYNC"],["#pwxPanel","#pwxFrame","PWX_MAXIMIZE_SYNC"],["#aiguruPanel","#aiguruFrame","AIGURU_MAXIMIZE_SYNC"],["#qbankPanel","#qbankFrame","QBANK_MAXIMIZE_SYNC"],["#favoritesPanel","#favoritesFrame","FAVORITES_MAXIMIZE_SYNC"]].forEach(([pSel,fSel,msgType])=>{
       const panel=$(pSel);
       if(panel?.classList.contains("maximized")){
         panel.classList.remove("maximized");
         try{$(fSel)?.contentWindow?.postMessage({type:msgType,maximized:false},location.origin);}catch{}
       }
     });
+    if(state.cbt?.maximized){
+      state.cbt.maximized=false;
+      const screen=$("#examScreen");
+      screen?.classList.remove("fullscreen-fallback");
+      const lbl=screen?.querySelector('[data-exam-action="fullscreen"] span');
+      if(lbl)lbl.textContent="Fullscreen";
+    }
   }
+  const tBtn=$("#topMaxBtn");
+  if(tBtn)tBtn.textContent=document.fullscreenElement?"🗗":"⛶";
+});
+$("#topMaxBtn")?.addEventListener("click",async()=>{
+  if(document.fullscreenElement){try{await document.exitFullscreen()}catch{}}
+  else if(document.documentElement.requestFullscreen){try{await document.documentElement.requestFullscreen()}catch{}}
 });
 
 window.addEventListener("focus",async()=>{
@@ -3166,6 +3229,10 @@ async function applyRouteFromUrl(){
       lastModuleRoutes["batch-tests"]=pathname+search;
       selectModule("batch-tests",{syncUrl:false});
       return;
+    }else if(pathname.startsWith("/all-tests")){
+      lastModuleRoutes["all-tests"]=pathname+search;
+      selectModule("all-tests",{syncUrl:false});
+      return;
     }
     if(pathname.startsWith("/bank")){
       lastModuleRoutes.qbank=pathname+search;
@@ -3242,6 +3309,11 @@ async function bootApp(){
     selectModule("batch-tests",{syncUrl:false});
     if(st.allReady)loadCatalog({render:false});
     return;
+  }else if(pathname.startsWith("/all-tests")){
+    lastModuleRoutes["all-tests"]=pathname+search;
+    selectModule("all-tests",{syncUrl:false});
+    if(st.allReady)loadCatalog({render:false});
+    return;
   }
   if(pathname.startsWith("/bank")){
     lastModuleRoutes.qbank=pathname+search;
@@ -3292,11 +3364,12 @@ function selectModule(module,{syncUrl=true}={}){
   $("#infinitePanel").classList.toggle("active",module==="infinite");
   $("#kitPanel").classList.toggle("active",module==="kit");
   $("#batchTestsPanel").classList.toggle("active",module==="batch-tests");
+  $("#allTestsPanel").classList.toggle("active",module==="all-tests");
   $("#qbankPanel").classList.toggle("active",module==="qbank");
   $("#cbtPanel").classList.toggle("active",module==="cbt");
   $("#favoritesPanel").classList.toggle("active",module==="favorites");
   $(".searchbar").style.display=module==="abhyas"?"":"none";
-  if(module==="pyq"||module==="neetprep"||module==="pwx"||module==="aiguru"||module==="infinite"||module==="kit"||module==="batch-tests"||module==="qbank"||module==="cbt"||module==="favorites")fitPyqPanel();
+  if(module==="pyq"||module==="neetprep"||module==="pwx"||module==="aiguru"||module==="infinite"||module==="kit"||module==="batch-tests"||module==="all-tests"||module==="qbank"||module==="cbt"||module==="favorites")fitPyqPanel();
   if(module==="favorites"){
     try{$("#favoritesFrame")?.contentWindow?.postMessage({type:"FAVORITES_UPDATED"},location.origin);}catch{}
   }
@@ -3312,6 +3385,7 @@ function fitPyqPanel(){
   $("#infinitePanel").style.height=h;
   $("#kitPanel").style.height=h;
   $("#batchTestsPanel").style.height=h;
+  $("#allTestsPanel").style.height=h;
   $("#qbankPanel").style.height=h;
   $("#cbtPanel").style.height=h;
   $("#favoritesPanel").style.height=h;

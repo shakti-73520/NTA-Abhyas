@@ -136,6 +136,9 @@ a{color:inherit;text-decoration:none}
       <option value="neetprep">NeetPrep</option>
       <option value="pyq">PYQ Retro</option>
       <option value="pwx">PWX Books</option>
+      <option value="all-tests">PW All Tests</option>
+      <option value="kit">PW Kit</option>
+      <option value="infinite">PW Infinite</option>
     </select>
     <select id="status" aria-label="Filter by solve progress">
       <option value="all">All progress</option>
@@ -159,6 +162,7 @@ a{color:inherit;text-decoration:none}
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       <button type="button" class="button" id="favPdfBtn">🖨 Print / PDF</button>
       <button type="button" class="button" id="favCbtBtn">▣ CBT</button>
+      <button type="button" class="button" id="maxBtn" title="Toggle Fullscreen / Maximize" aria-label="Maximize" style="padding:6px 10px">⛶</button>
       <label class="toggle"><input id="showIds" type="checkbox"> Show option IDs</label>
     </div>
   </div>
@@ -413,10 +417,16 @@ a{color:inherit;text-decoration:none}
           btns.find(b => b.dataset.correct === 'true')?.classList.add('correct');
           if (chosenBtn.dataset.correct !== 'true') chosenBtn.classList.add('wrong');
           const rightAns = (item.answers || []).find(a => a.is_correct);
-          if (rightAns?.explanation_html) {
+          const vUrl = item.videoUrl || item.video_url || '';
+          if (rightAns?.explanation_html || vUrl) {
             const exp = cardEl.querySelector('.explanation');
             const expBody = cardEl.querySelector('.explanation-content');
-            if (exp && expBody) { expBody.innerHTML = rich(rightAns.explanation_html, Boolean(item.isPyq || item.sourceScreen === 'pyq')); exp.classList.add('visible'); }
+            if (exp && expBody) {
+              const expHtml = rightAns?.explanation_html ? rich(rightAns.explanation_html, Boolean(item.isPyq || item.sourceScreen === 'pyq')) : '';
+              const vidHtml = vUrl ? `<div style="margin-top:8px"><button type="button" class="button" data-np-vid="${esc(vUrl)}" data-np-vtitle="Video Solution">▶ Watch Video Solution</button><div class="np-inline-mount"></div></div>` : '';
+              expBody.innerHTML = `${expHtml}${vidHtml}`;
+              exp.classList.add('visible');
+            }
           }
           cardEl.querySelector('.retry')?.classList.add('visible');
         }
@@ -469,9 +479,11 @@ a{color:inherit;text-decoration:none}
     attemptBadge.textContent = `${prog.attempts} ${prog.attempts === 1 ? 'attempt' : 'attempts'}`;
 
     const expHtml = item.explanation_html || chosenAns?.explanation_html || rightAnsObj?.explanation_html || '';
-    if (expHtml || item.mediaHtml) {
+    const vUrl = item.videoUrl || item.video_url || '';
+    if (expHtml || item.mediaHtml || vUrl) {
       const exp = cardEl.querySelector('.explanation');
-      exp.querySelector('.explanation-content').innerHTML = expHtml ? rich(expHtml, isPyq) : '<i>See linked resources below.</i>';
+      const vidHtml = vUrl ? `<div style="margin-top:8px"><button type="button" class="button" data-np-vid="${esc(vUrl)}" data-np-vtitle="Video Solution">▶ Watch Video Solution</button><div class="np-inline-mount"></div></div>` : '';
+      exp.querySelector('.explanation-content').innerHTML = `${expHtml ? rich(expHtml, isPyq) : (vUrl ? '' : '<i>See linked resources below.</i>')}${vidHtml}`;
       exp.classList.add('visible');
       if (window.MathJax?.typesetPromise) MathJax.typesetPromise([exp]).catch(() => {});
     }
@@ -535,13 +547,14 @@ a{color:inherit;text-decoration:none}
         chapter: q.chapter || '',
         pmarks: q.positive_marks ?? 4,
         nmarks: q.negative_marks ?? 1,
+        videoUrl: q.videoUrl || q.video_url || q.videoLinks?.[0]?.videoUrl || '',
         directive: q.directive_html ? rich(q.directive_html, isPyq) : '',
         body: rich(q.body_html || '', isPyq),
         answers: (q.answers || []).map((a, i) => ({
           label: optionLabel(a.code, i, isPyq),
           body: rich(a.body_html || '', isPyq),
           correct: Boolean(a.is_correct),
-          explanation: a.is_correct ? ((a.explanation_html ? rich(a.explanation_html, isPyq) : '') + (q.mediaHtml ? `<div style="margin-top:6px">${q.mediaHtml}</div>` : '')) : ''
+          explanation: a.is_correct ? ((a.explanation_html ? rich(a.explanation_html, isPyq) : '') + (q.mediaHtml ? `<div style="margin-top:6px">${String(q.mediaHtml).replace(/<a\b([^>]*href=["']([^"']+)["'][^>]*)>[^<]*Video Solution[^<]*<\/a>/gi, '▶ Video Solution: <a$1>$2</a>')}</div>` : '')) : ''
         }))
       };
     });
@@ -575,9 +588,21 @@ a{color:inherit;text-decoration:none}
     if (navBtn) store.navigateParentModule(navBtn.dataset.nav);
   });
 
+  let favMaximized = false;
+  $('maxBtn').onclick = () => {
+    favMaximized = !favMaximized;
+    $('maxBtn').textContent = favMaximized ? '🗗' : '⛶';
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'FAVORITES_SET_MAXIMIZED', maximized: favMaximized }, location.origin);
+    }
+  };
+
   window.addEventListener('message', event => {
     if (event.origin === location.origin && event.data?.type === 'FAVORITES_UPDATED') {
       loadAllFavorites();
+    } else if (event.origin === location.origin && event.data?.type === 'FAVORITES_MAXIMIZE_SYNC') {
+      favMaximized = Boolean(event.data.maximized);
+      $('maxBtn').textContent = favMaximized ? '🗗' : '⛶';
     }
   });
   window.addEventListener('storage', event => {
@@ -602,10 +627,27 @@ a{color:inherit;text-decoration:none}
   document.addEventListener('click', e => {
     const vidBtn = e.target.closest('[data-np-vid]');
     if (vidBtn) {
+      e.preventDefault();
       const box = vidBtn.closest('.explanation, .body');
       const mount = box?.querySelector('.np-inline-mount') || box;
       if (mount && window.openInlineVideoPlayer) window.openInlineVideoPlayer(mount, vidBtn.dataset.npVid, vidBtn.dataset.npVtitle || 'Video Solution');
       return;
+    }
+    const vidLink = e.target.closest('.explanation a[href]');
+    if (vidLink) {
+      const href = vidLink.getAttribute('href') || '';
+      if (/youtube\.com|youtu\.be|\.(mp4|m3u8|mpd)(\?|$)/i.test(href)) {
+        e.preventDefault();
+        const box = vidLink.closest('.explanation, .body');
+        let mount = box?.querySelector('.np-inline-mount');
+        if (!mount && box) {
+          mount = document.createElement('div');
+          mount.className = 'np-inline-mount';
+          box.appendChild(mount);
+        }
+        if (mount && window.openInlineVideoPlayer) window.openInlineVideoPlayer(mount, href, 'Video Solution');
+        return;
+      }
     }
     const ncertBtn = e.target.closest('[data-np-ncert]');
     if (ncertBtn) {

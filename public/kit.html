@@ -307,6 +307,18 @@
               <button type="button" class="btn dark" id="openCbtBtn" ${mappingId ? '' : 'disabled'}>▣ Open in CBT</button>
               <button type="button" class="btn" id="openPdfBtn" ${mappingId ? '' : 'disabled'}>🖨 Print / PDF</button>
             </div>
+            <div style="margin-top:12px;padding-top:10px;border-top:1.5px dashed #b9a98b;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <button type="button" class="btn" id="unlockSolBtn" style="background:#2e8b4a;color:#fff" ${mappingId ? '' : 'disabled'}>${(() => {
+                const m = state.unlockMeta && state.unlockMeta.mappingId === mappingId ? state.unlockMeta : null;
+                if (!m) return '🔓 Unlock Solutions';
+                return m.remaining > 0 ? `🔓 Unlock Next Batch (${m.remaining} left)` : `✅ All ${m.total}/${m.total} Unlocked`;
+              })()}</button>
+              <span id="unlockMetaLine" style="font:700 11px JetBrains Mono,monospace;color:var(--muted)">${(() => {
+                const m = state.unlockMeta && state.unlockMeta.mappingId === mappingId ? state.unlockMeta : null;
+                if (!m) return 'Tap to unlock answers & solutions in batches (10–12 per tap).';
+                return m.remaining > 0 ? `${m.unlocked} / ${m.total} unlocked · ${m.remaining} solutions left` : `All ${m.total} / ${m.total} solutions unlocked!`;
+              })()}</span>
+            </div>
           </div>
         </div>`;
       $('backDetBtn').onclick = () => { state.view = 'details'; render(); };
@@ -329,6 +341,7 @@
         $('openTestViewBtn').onclick = () => loadPracticeQuestions(mappingId, 'test');
         $('openCbtBtn').onclick = () => loadPracticeQuestions(mappingId, 'cbt');
         $('openPdfBtn').onclick = () => loadPracticeQuestions(mappingId, 'pdf');
+        $('unlockSolBtn').onclick = () => unlockMoreSolutions(mappingId);
       }
       return;
     }
@@ -342,6 +355,7 @@
           <label style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;background:#27201c;color:#e0b24a;border:2px solid #e0b24a;font-size:11px;cursor:pointer">
             <input type="checkbox" id="kitAnsAtLast" ${state.ansAtLast ? 'checked' : ''}> AnsAtLast <b>${state.ansAtLast ? 'ON' : 'OFF'}</b>
           </label>
+          <button type="button" class="btn" id="tvUnlockBtn" style="background:${(() => { const m = computeUnlockMeta(state.questions, state.activeMappingId); return m.remaining > 0 ? '#2e8b4a' : '#27201c'; })()};color:#fff">${(() => { const m = computeUnlockMeta(state.questions, state.activeMappingId); return m.remaining > 0 ? `🔓 Unlock (${m.remaining} left)` : `✅ All ${m.total}/${m.total} Unlocked`; })()}</button>
           <button type="button" class="btn pri" id="tvPdfBtn">🖨 Print / PDF</button>
           <button type="button" class="btn dark" id="tvCbtBtn">▣ CBT</button>
         </div>
@@ -415,6 +429,8 @@
           }
         };
       });
+      const tvUnlock = $('tvUnlockBtn');
+      if (tvUnlock) tvUnlock.onclick = () => unlockMoreSolutions(state.activeMappingId);
       st.querySelectorAll('[data-kit-fav]').forEach(b => {
         b.onclick = () => {
           const q = state.questions[Number(b.dataset.kitFav)];
@@ -528,16 +544,50 @@
     }
   }
 
+  function computeUnlockMeta(qs, mappingId) {
+    const list = Array.isArray(qs) ? qs : [];
+    const unlocked = list.filter(q => (q.options || []).some(o => o.isCorrect)).length;
+    const total = list.length;
+    return { mappingId, total, unlocked, remaining: Math.max(0, total - unlocked) };
+  }
+
+  async function unlockMoreSolutions(mappingId) {
+    if (!mappingId) return;
+    const btn = $('unlockSolBtn') || $('tvUnlockBtn');
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Unlocking batch…'; }
+    $('errBox').textContent = '';
+    try {
+      const res = await api('unlockNext', `&mappingId=${encodeURIComponent(mappingId)}&unlockLimit=12`);
+      const d = res?.data || res || {};
+      const qs = Array.isArray(d.questions) ? d.questions : (Array.isArray(d.questionList) ? d.questionList : []);
+      if (qs.length) {
+        state.activeMappingId = mappingId;
+        state.questions = qs;
+      }
+      state.unlockMeta = res?._kitMeta ? { mappingId, ...res._kitMeta } : computeUnlockMeta(state.questions, mappingId);
+      render();
+    } catch (e) {
+      $('errBox').textContent = e.message;
+      if (btn) btn.disabled = false;
+    }
+  }
+
   async function loadPracticeQuestions(mappingId, target) {
-    $('errBox').textContent = 'Loading all questions & unlocking solutions…';
+    if (state.activeMappingId === mappingId && state.questions.length && state.unlockMeta?.mappingId === mappingId && state.unlockMeta.remaining === 0) {
+      if (target === 'cbt' || target === 'pdf') launchExternal(target);
+      else { state.view = 'test'; render(); }
+      return;
+    }
+    $('errBox').textContent = 'Loading questions & unlocking next solution batch…';
     state.activeMappingId = mappingId;
     try {
-      const res = await api('startTest', `&mappingId=${encodeURIComponent(mappingId)}`);
+      const res = await api('startTest', `&mappingId=${encodeURIComponent(mappingId)}&unlockLimit=12`);
       $('errBox').textContent = '';
       const d = res?.data || res || {};
       state.questions = Array.isArray(d.questions) ? d.questions : (Array.isArray(d.questionList) ? d.questionList : []);
       state.answers = {};
       if (!state.questions.length) throw new Error('No practice questions returned.');
+      state.unlockMeta = res?._kitMeta ? { mappingId, ...res._kitMeta } : computeUnlockMeta(state.questions, mappingId);
       if (target === 'cbt' || target === 'pdf') launchExternal(target);
       else { state.view = 'test'; render(); }
     } catch (e) {

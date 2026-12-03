@@ -197,6 +197,7 @@ body.embedded .topbar{display:none}
     <div class="bank-status-actions">
       <button class="np-retro-btn np-pdf-btn" id="filteredPdf" type="button" disabled title="Open Pixel Retro PDF Builder across active filters">🖨️ RETRO PDF</button>
       <button class="np-retro-btn np-cbt-btn" id="filteredCbt" type="button" disabled title="Open Custom CBT Exam Builder across active filters">▣ OPEN IN CBT</button>
+      <button class="np-retro-btn" id="maxBtn" type="button" title="Toggle Fullscreen / Maximize" aria-label="Maximize" style="padding:6px 10px">⛶</button>
     </div>
   </div>
   <div id="pendingBanner"></div>
@@ -1442,6 +1443,9 @@ body.embedded .topbar{display:none}
       });
     } else if (event.data.type === 'QBANK_SOLVE_UPDATED') {
       if (randomMode) applyFiltersAndRender(false);
+    } else if (event.data.type === 'QBANK_MAXIMIZE_SYNC') {
+      qbMaximized = Boolean(event.data.maximized);
+      el('maxBtn').textContent = qbMaximized ? '🗗' : '⛶';
     } else if (event.data.type === 'QBANK_REROLL_PDF' && event.data.reqId) {
       const reqId = event.data.reqId;
       try {
@@ -1470,6 +1474,15 @@ body.embedded .topbar{display:none}
       }
     }
   });
+
+  let qbMaximized = false;
+  el('maxBtn').onclick = () => {
+    qbMaximized = !qbMaximized;
+    el('maxBtn').textContent = qbMaximized ? '🗗' : '⛶';
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'QBANK_SET_MAXIMIZED', maximized: qbMaximized }, location.origin);
+    }
+  };
 
   init();
 

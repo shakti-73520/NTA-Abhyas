@@ -110,20 +110,26 @@ export default async function handler(req, res) {
       const seen = new Set();
       const batches = [];
       for (const amount of ["paid", "free"]) {
-        const r = await fetchJson(`${PENPENCIL_BASE}/batch-service/v1/batches/purchased-batches?page=1&type=ALL&amount=${amount}`, reqHeaders);
-        if (r.status === 401) throw Object.assign(new Error("PW Authorization expired or invalid."), { status: 401 });
-        if (!r.ok) continue;
-        const list = Array.isArray(r.json?.data) ? r.json.data : [];
-        for (const b of list) {
-          const id = String(b?._id || b?.id || "").trim();
-          if (!id || seen.has(id)) continue;
-          seen.add(id);
-          batches.push({
-            batchId: id,
-            name: String(b?.name || b?.batchName || "PW Batch").trim(),
-            language: String(b?.language || "").trim(),
-            type: amount.toUpperCase()
-          });
+        for (let page = 1; page <= 15; page++) {
+          const r = await fetchJson(`${PENPENCIL_BASE}/batch-service/v1/batches/purchased-batches?page=${page}&type=ALL&amount=${amount}`, reqHeaders);
+          if (r.status === 401) throw Object.assign(new Error("PW Authorization expired or invalid."), { status: 401 });
+          if (!r.ok) break;
+          const list = Array.isArray(r.json?.data) ? r.json.data : [];
+          if (!list.length) break;
+          let added = 0;
+          for (const b of list) {
+            const id = String(b?._id || b?.id || "").trim();
+            if (!id || seen.has(id)) continue;
+            seen.add(id);
+            added++;
+            batches.push({
+              batchId: id,
+              name: String(b?.name || b?.batchName || "PW Batch").trim(),
+              language: String(b?.language || "").trim(),
+              type: amount.toUpperCase()
+            });
+          }
+          if (added === 0) break;
         }
       }
       if (!seen.has("698ec4d979fb4aa23c1fd2c3")) {
@@ -164,7 +170,7 @@ export default async function handler(req, res) {
       if (!isSafeId(batchId) || !isSafeId(batchSubjectId)) return res.status(400).json({ error: "Invalid batchId or batchSubjectId." });
       const topics = [];
       const seen = new Set();
-      for (let page = 1; page <= 10; page++) {
+      for (let page = 1; page <= 30; page++) {
         const r = await fetchJson(
           `${PENPENCIL_BASE}/batch-service/v1/batch-tags/${encodeURIComponent(batchId)}/subject/${encodeURIComponent(batchSubjectId)}/topics?page=${page}&batchTagType=${batchTagType}&limit=50`,
           reqHeaders
@@ -173,10 +179,12 @@ export default async function handler(req, res) {
         if (!r.ok) break;
         const list = Array.isArray(r.json?.data) ? r.json.data : [];
         if (!list.length) break;
+        let added = 0;
         for (const t of list) {
           const id = String(t?._id || t?.id || "").trim();
           if (!id || seen.has(id)) continue;
           seen.add(id);
+          added++;
           topics.push({
             chapterId: id,
             name: String(t?.name || t?.title || "Chapter").trim(),
@@ -185,7 +193,7 @@ export default async function handler(req, res) {
             exercises: Number(t?.exercises ?? 0)
           });
         }
-        if (list.length < 40) break;
+        if (added === 0) break;
       }
       return res.status(200).json({ topics });
     }
@@ -199,7 +207,8 @@ export default async function handler(req, res) {
 
       const items = [];
       const seen = new Set();
-      for (let skip = 0; skip < 300; skip += 50) {
+      let skip = 0;
+      while (skip < 5000) {
         const qs = new URLSearchParams({
           skip: String(skip),
           limit: "50",
@@ -215,26 +224,49 @@ export default async function handler(req, res) {
         if (!r.ok) break;
         const list = Array.isArray(r.json?.data) ? r.json.data : [];
         if (!list.length) break;
+        let added = 0;
         for (const rawIt of list) {
           const it = rawIt?.data && typeof rawIt.data === "object" ? rawIt.data : rawIt;
           const id = String(it?._id || rawIt?._id || it?.id || "").trim();
           if (!id || seen.has(id)) continue;
           seen.add(id);
+          added++;
           const attachments = extractAttachments(it);
           const videoUrl = extractVideoUrl(it);
           const fallbackTitle = it?.homeworkIds?.[0]?.topic || attachments[0]?.title || "Class Item";
-          items.push({
-            scheduleId: id,
-            title: String(it?.topic || it?.title || it?.name || fallbackTitle).trim(),
-            date: String(it?.date || it?.startTime || "").slice(0, 10),
-            duration: String(it?.videoDetails?.duration || it?.duration || "").trim(),
-            thumbnail: String(it?.videoDetails?.image || "").trim(),
-            videoUrl,
-            attachments,
-            hasVideo: Boolean(videoUrl || contentType === "LECTURES" || contentType === "DPP_VIDEOS")
-          });
+          const baseTitle = String(it?.topic || it?.title || it?.name || fallbackTitle).trim();
+          const date = String(it?.date || it?.startTime || "").slice(0, 10);
+          const duration = String(it?.videoDetails?.duration || it?.duration || "").trim();
+          const thumbnail = String(it?.videoDetails?.image || "").trim();
+
+          if ((contentType === "NOTES" || contentType === "DPP_PDF") && attachments.length > 1) {
+            attachments.forEach((att, idx) => {
+              items.push({
+                scheduleId: `${id}#${idx}`,
+                title: String(att?.title || baseTitle).trim(),
+                date,
+                duration,
+                thumbnail,
+                videoUrl,
+                attachments: [att],
+                hasVideo: false
+              });
+            });
+          } else {
+            items.push({
+              scheduleId: id,
+              title: baseTitle,
+              date,
+              duration,
+              thumbnail,
+              videoUrl,
+              attachments,
+              hasVideo: Boolean(videoUrl || contentType === "LECTURES" || contentType === "DPP_VIDEOS")
+            });
+          }
         }
-        if (list.length < 40) break;
+        if (added === 0) break;
+        skip += list.length;
       }
       return res.status(200).json({ items });
     }
@@ -247,7 +279,7 @@ export default async function handler(req, res) {
 
       const tests = [];
       const seen = new Set();
-      for (let page = 1; page <= 10; page++) {
+      for (let page = 1; page <= 30; page++) {
         const qs = new URLSearchParams({
           page: String(page),
           batchId,
@@ -261,6 +293,7 @@ export default async function handler(req, res) {
         if (!r.ok) break;
         const list = Array.isArray(r.json?.data) ? r.json.data : (Array.isArray(r.json?.data?.tests) ? r.json.data.tests : []);
         if (!list.length) break;
+        let added = 0;
         for (const rawT of list) {
           const det = rawT?.dppQuizDetails && typeof rawT.dppQuizDetails === "object" ? rawT.dppQuizDetails : rawT;
           const t = det?.test && typeof det.test === "object" ? det.test : det;
@@ -268,6 +301,7 @@ export default async function handler(req, res) {
           const testId = String(t?._id || t?.testId || t?.id || "").trim();
           if (!testId || seen.has(testId)) continue;
           seen.add(testId);
+          added++;
           const isAttempted = Boolean(
             mapObj?._id ||
             det?.tag === "Resume" ||
@@ -287,7 +321,7 @@ export default async function handler(req, res) {
             attempts: Number(t?.totalAttempts || 0)
           });
         }
-        if (list.length < 20) break;
+        if (added === 0) break;
       }
       return res.status(200).json({ tests });
     }

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- 3-rack server stack + Play badge (ON) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M3,4h18v4H3V4z M5,5.5v1h5v-1H5z M17.5,6m-1,0a1,1 0 1,0 2,0a1,1 0 1,0 -2,0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M3,10h18v4H3v-4z M5,11.5v1h5v-1H5z M17.5,12m-1,0a1,1 0 1,0 2,0a1,1 0 1,0 -2,0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M3,16h10v4H3v-4z M5,17.5v1h4v-1H5z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M15,15.5l6,3.5l-6,3.5z" />
+</vector>

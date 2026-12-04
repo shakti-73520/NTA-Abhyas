@@ -93,13 +93,14 @@ async function fetchBatches(headers) {
   }
 
   for (const amount of ["paid", "free"]) {
-    for (let page = 1; page <= 4; page++) {
+    for (let page = 1; page <= 15; page++) {
       const r = await fetchJson(`${PENPENCIL_BASE}/batch-service/v1/batches/purchased-batches?page=${page}&type=ALL&amount=${amount}`, headers);
       if (!r.ok) break;
       const list = Array.isArray(r.json?.data) ? r.json.data : [];
       if (!list.length) break;
+      const before = seen.size;
       addList(list, amount === "free" ? "Free" : "Paid");
-      if (list.length < 10) break;
+      if (seen.size === before) break;
     }
   }
 
@@ -565,7 +566,7 @@ export default async function handler(req, res) {
 
       const allTests = [];
       const seen = new Set();
-      for (let page = 1; page <= (isLibrary ? 12 : 5); page++) {
+      for (let page = 1; page <= 30; page++) {
         const qs = new URLSearchParams({
           attemptStatus,
           isSubjective: "false",
@@ -598,7 +599,7 @@ export default async function handler(req, res) {
             added++;
           }
         }
-        if (added === 0 || list.length < 15) break;
+        if (added === 0) break;
       }
       return res.status(200).json({ batchId, tests: allTests, total: allTests.length });
     }
@@ -633,7 +634,7 @@ export default async function handler(req, res) {
       const testType = String(req.query.testType || body.testType || "Objective").trim();
       const allTests = [];
       const seen = new Set();
-      for (let page = 1; page <= 15; page++) {
+      for (let page = 1; page <= 30; page++) {
         const qs = new URLSearchParams({
           categoryId,
           attemptStatus,
@@ -659,7 +660,7 @@ export default async function handler(req, res) {
             added++;
           }
         }
-        if (added === 0 || rawList.length < 20) break;
+        if (added === 0) break;
       }
       return res.status(200).json({ tests: allTests, total: allTests.length });
     }

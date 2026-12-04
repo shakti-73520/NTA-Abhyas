@@ -210,14 +210,15 @@ async function fetchBatches(headers) {
 
   // 2. Also fetch paginated purchased-batches (paid + free) used by /study-v2/study/my-batches
   for (const amount of ["paid", "free"]) {
-    for (let page = 1; page <= 4; page++) {
+    for (let page = 1; page <= 15; page++) {
       const url = `${PENPENCIL_BASE}/batch-service/v1/batches/purchased-batches?page=${page}&type=ALL&amount=${amount}`;
       const r = await fetchJson(url, headers);
       if (!r.ok) break;
       const list = Array.isArray(r.json?.data) ? r.json.data : [];
       if (!list.length) break;
+      const before = seen.size;
       addList(list, amount === "free" ? "Free" : "Paid");
-      if (list.length < 10) break;
+      if (seen.size === before) break;
     }
   }
 
@@ -274,7 +275,7 @@ async function fetchTopics(batchId, subjectId, headers) {
     }
   }
 
-  for (let page = 1; page <= 6; page++) {
+  for (let page = 1; page <= 25; page++) {
     const url = `${PENPENCIL_BASE}/batch-service/v1/batch-tags/${encodeURIComponent(batchId)}/topics?page=${page}&batchSubjectIds=${encodeURIComponent(subjectId)}`;
     const r = await fetchJson(url, headers);
     if (!r.ok) {
@@ -286,24 +287,27 @@ async function fetchTopics(batchId, subjectId, headers) {
       : (Array.isArray(r.json?.data) ? r.json.data : (Array.isArray(r.json) ? r.json : []));
     if (!list.length) break;
 
+    let added = 0;
     for (const raw of list) {
       const id = String(raw?._id || raw?.id || "").trim();
       const name = String(raw?.name || raw?.topic || raw?.title || "").trim();
       if (!id || !name) continue;
       const category = classifyCategory(name, id);
       if (category !== "other" || discovered.has(id)) {
-        const prev = discovered.get(id) || {};
+        const prev = discovered.get(id);
+        if (!prev) added++;
+        const p = prev || {};
         discovered.set(id, {
           tagId: id,
-          code: prev.code || "",
+          code: p.code || "",
           name,
-          category: category !== "other" ? category : (prev.category || "other"),
-          label: prev.label || name,
-          notesCount: Number(raw?.notesCount ?? raw?.totalNotes ?? raw?.notes ?? prev.notesCount ?? 0) || undefined
+          category: category !== "other" ? category : (p.category || "other"),
+          label: p.label || name,
+          notesCount: Number(raw?.notesCount ?? raw?.totalNotes ?? raw?.notes ?? p.notesCount ?? 0) || undefined
         });
       }
     }
-    if (list.length < 10) break;
+    if (added === 0) break;
   }
 
   return Array.from(discovered.values());
@@ -311,9 +315,10 @@ async function fetchTopics(batchId, subjectId, headers) {
 
 async function fetchAllContentsForTag(batchId, subjectId, tagInfo, headers) {
   const items = [];
+  const seenIds = new Set();
   const limit = 50;
-  for (let page = 0; page < 10; page++) {
-    const skip = page * limit;
+  let skip = 0;
+  while (skip < 5000) {
     const url = `${PENPENCIL_BASE}/batch-service/v3/batch-subject-schedules/${encodeURIComponent(batchId)}/subject/${encodeURIComponent(subjectId)}/contents?skip=${skip}&limit=${limit}&contentType=ALL&contentFilter=ALL&tagId=${encodeURIComponent(tagInfo.tagId)}`;
     const r = await fetchJson(url, headers);
     if (!r.ok) {
@@ -321,15 +326,19 @@ async function fetchAllContentsForTag(batchId, subjectId, tagInfo, headers) {
       break;
     }
     const list = Array.isArray(r.json?.data) ? r.json.data : (Array.isArray(r.json) ? r.json : []);
-    if (page === 1) {
-      console.log("[batch-tests] topics status=" + r.status + " batch=" + batchId + " subj=" + subjectId + " headerKeys=" + Object.keys(headers).join(",") + " body=" + r.text.slice(0, 400));
-    }
     if (!list.length) break;
+    let added = 0;
     for (const raw of list) {
+      const rawId = String(raw?._id || raw?.id || raw?.data?._id || "").trim();
+      if (rawId) {
+        if (seenIds.has(rawId)) continue;
+        seenIds.add(rawId);
+      }
+      added++;
       items.push(...normalizeContentItems(raw, tagInfo));
     }
-    const total = Number(r.json?.paginate?.totalCount ?? r.json?.total ?? 0);
-    if (list.length < limit || (total > 0 && list.length >= total)) break;
+    if (added === 0) break;
+    skip += list.length;
   }
   return items;
 }

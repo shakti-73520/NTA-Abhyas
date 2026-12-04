@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="retro_bg">#F5EBD7</color>
+    <color name="retro_card">#FFFAF0</color>
+    <color name="retro_ink">#1E1A17</color>
+    <color name="retro_muted">#6F6458</color>
+    <color name="retro_gold">#D99A26</color>
+    <color name="retro_accent">#C65424</color>
+    <color name="retro_green">#2E8B4A</color>
+    <color name="retro_blue">#28559A</color>
+    <color name="retro_chip">#EFE4CE</color>
+</resources>

@@ -2,57 +2,87 @@
 
 > **Personal use only.** This is a private deployment for studying NEET mock tests offline. **Do NOT** share, redistribute, or make publicly accessible. Content is copyright of NTA. Violating these terms may result in account bans or legal action.
 
-A pixel-retro study app that combines the NTA Abhyas test catalog with PYQ Paper Studio.
+A pixel-retro study app that combines NTA Abhyas, PYQ Paper Studio, NeetPrep, PW Hub (Chapter Wise, NEET Modules, Short Notes PDFs, Classes & Batches), PW All Tests, Question Bank, Favorites, and AI Guru in one installable PWA.
 
 ---
 
 ## ✨ Features
 
-- 📚 **Browse Catalog** — 461 tests total (377 full mocks + 84 chapterwise)
-- 🔐 **AES-GCM Decryption** — Secure ECDH P-256 + HKDF on the serverless edge
-- 🖨 **Edge-to-edge Letter PDFs** — Zero page margins, with paper-only, end-of-paper answer key, or inline answer/solution layouts
-- 🧠 **AnsAtLast practice mode** — In PYQ preview, options start unanswered; choosing one reveals its correctness and explanation
-- 🧪 **CBT mode on every test card** — Timers when duration metadata is available, section tabs, answer palette, review flags, clear/save navigation, fullscreen, submission confirmation, score analysis, and locally saved progress across Abhyas and PYQ
-- 🖨 **CBT result PDFs** — Pixel-retro report with answers and explanations, Letter size, and zero page margins
-- 🧩 **Combined Study App** — Switch between NTA Abhyas and PYQ Paper Studio from a shared pixel-retro interface
-- 🖱 **Direct test opening** — Tap a PYQ test to open its preview; no multi-select or Generate step
-- 📦 **Bulk ZIP Download** — Automatically organizes PDFs into `Full_Mocks/` and `Chapterwise/{Subject}/`
-- 🖼 **Rich Media** — Images, MathJax formulas, and HTML formatting preserved
-- ⚡ **Serverless** — Hosted on Vercel, zero server maintenance required
-- 🎨 **Pixel-retro UI** — Shared cream, ink, and gold interface across both study tabs
-- 📱 **Mobile Optimized** — Fully responsive tablet and phone layout
+- 📚 **NTA Abhyas Catalog** — 461 tests total (377 full mocks + 84 chapterwise) with AES-GCM decryption (ECDH P-256 + HKDF)
+- ⚡ **PW Hub (`/pw`)** — Includes **Chapter Wise Practice Questions (NEET)**, **Abhyaas Master Series**, **Last 7 Years PYQ**, **Kattar NEET Series**, **NCERT Back Exercises & Exemplar**, **Short Notes (NEET Revision PDFs)** with inline PDF.js viewer + download, and **Classes & Batches** (subjects, chapters, **Study Material**, lectures, Notes PDFs, DPP PDFs, DPP videos & DPP quizzes)
+- 📝 **PW All Tests (`/all-tests`), Kit, Infinite Practice & PWX Books** — Unlocked solutions, Open Test view, CBT mode, and Retro PDF export
+- 🎬 **Inline Video Solution Player ([video-player.js](public/video-player.js))** — Signed HLS (`.m3u8` + `get-hls-key`) playback inside the app with **0.5x–4x speed control** and **in-browser decrypted video download (`⬇`)**
+- ❤️ **Favorites (`/favorites`)** — Save questions across screens (including PW Hub, PW All Tests, CBT, Abhyas AI, Question Bank, NeetPrep, PYQ) with source-screen filters, solve progress, and inline video solution playback
+- 🧪 **CBT Mode & Retro PDF Dialog** — Timers, section tabs, answer palette, review flags, score analysis, and zero-margin Letter PDF export
+- 🔐 **Credential Vault (`Keys 3/3`) & Backup** — Local credential storage with Export / Import / Paste JSON backup
+- 📱 **PWA & Termux Support** — Installable web app (`manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png`) and local server ([server.mjs](server.mjs), [termux-start.sh](termux-start.sh)) on port `3005`
+- 🖼 **Rich Media & LaTeX** — Preserved images, MathJax formulas, and HTML formatting
+- ⚡ **Serverless + Local Node** — Runs on Vercel (`api/*.js`) or locally with `node server.mjs`
 
 ---
 
 ## 🏗️ Architecture
 
 ```text
-Browser → Vercel Serverless (/api/catalog, /api/test, /api/img, /api/pyq)
-              ├── NTA API → encrypted question bundle → decrypt → browser
-              └── Bewise API → PYQ catalog/questions → browser
+Browser (PWA) → Vercel Serverless / Local Node (server.mjs) → /api/*
+                  ├── NTA API (catalog.js, test.js, img.js)
+                  ├── Bewise API (pyq.js)
+                  ├── PW APIs (all-tests.js, pw-batches.js, batch-tests.js, kit.js, infinite.js, pwx.js, aiguru.js)
+                  └── NeetPrep & AI (neetprep.js, free-ai.js)
 ```
 
-The Vercel functions proxy both services, avoiding browser CORS restrictions. NTA credentials stay in Vercel environment variables; PYQ Studio login headers are stored in the user's browser and sent with its API requests.
+The serverless / `server.mjs` routes proxy upstream APIs, avoiding browser CORS restrictions. NTA credentials stay in environment variables (or Keys vault); Bewise/PW/NeetPrep headers are stored in browser `localStorage`.
 
 ---
 
 📁 Project Structure
 
 ```text
-nta-viewer-vercel/
+NtaAbhyas/
 ├── .gitignore
 ├── .env.example
 ├── README.md
+├── PW_VIDEO_PLAYBACK_FIX.md
 ├── package.json
+├── server.mjs
+├── termux-start.sh
 ├── vercel.json
 ├── api/
+│   ├── aiguru.js
+│   ├── all-tests.js
+│   ├── batch-tests.js
 │   ├── catalog.js
-│   ├── test.js
+│   ├── free-ai.js
 │   ├── img.js
-│   └── pyq.js
+│   ├── infinite.js
+│   ├── kit.js
+│   ├── neetprep.js
+│   ├── pw-batches.js
+│   ├── pwx.js
+│   ├── pyq.js
+│   ├── status.js
+│   └── test.js
 └── public/
+    ├── ai-float.js
+    ├── aiguru.html
+    ├── all-tests.html
+    ├── bank.html
+    ├── batch-tests.html
+    ├── cbt.html
+    ├── favorites.html
+    ├── icon-192.png
+    ├── icon-512.png
     ├── index.html
-    └── pyq.html
+    ├── infinite.html
+    ├── kit.html
+    ├── manifest.webmanifest
+    ├── neetprep.html
+    ├── nta-direct-store.js
+    ├── pw.html
+    ├── pwx.html
+    ├── pyq.html
+    ├── sw.js
+    └── video-player.js
 ```
 
 ---
@@ -236,9 +266,23 @@ Time estimate: ~40-60 min for all 461 tests.
 
 ---
 
-🛠️ Local Development (Optional)
+🛠️ Local Development & Termux PWA
 
-If you want to run the project locally instead of Vercel:
+Run directly with Node.js (no build step required):
+
+```bash
+node server.mjs
+```
+
+Or on Android Termux:
+
+```bash
+bash termux-start.sh
+```
+
+Then open **`http://localhost:3005`** in Chrome to use the app and install it as a PWA.
+
+You can also use Vercel CLI if preferred:
 
 ```bash
 npm install -g vercel

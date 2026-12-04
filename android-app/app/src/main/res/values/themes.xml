@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AbhyasRetro" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">@color/retro_ink</item>
+        <item name="colorPrimaryVariant">@color/retro_ink</item>
+        <item name="colorOnPrimary">@color/retro_gold</item>
+        <item name="colorSecondary">@color/retro_gold</item>
+        <item name="colorOnSecondary">@color/retro_ink</item>
+        <item name="android:windowBackground">@color/retro_bg</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:statusBarColor">@color/retro_ink</item>
+        <item name="android:navigationBarColor">@color/retro_ink</item>
+    </style>
+</resources>

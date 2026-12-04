@@ -232,7 +232,7 @@ function normalizeTestQuestions(payload, fallbackTitle = "PW Test", ctx = {}) {
         batchId: String(ctx.batchId || ""),
         parentId: String(ctx.parentId || ctx.batchId || ""),
         childId: String(ctx.testId || ""),
-        vType: "TEST_SERIES_QUESTION",
+        vType: String(ctx.vType || (ctx.batchId ? "BATCH_TEST_SERIES_QUESTION" : "TEST_SERIES_QUESTION")),
         secondaryChildId: qId,
         src: videoUrl,
         is_comments_enabled: "false",
@@ -349,6 +349,33 @@ export default async function handler(req, res) {
     }
   }
 
+  if (action === "pdfProxy") {
+    const rawUrl = String(req.query.url || "").trim();
+    let parsed;
+    try { parsed = new URL(rawUrl); } catch { return res.status(400).send("Invalid PDF URL"); }
+    const host = parsed.hostname.toLowerCase();
+    if (parsed.protocol !== "https:" || !(host === "static.pw.live" || host.endsWith(".cloudfront.net") || host.endsWith(".penpencil.co") || host.endsWith(".pw.live"))) {
+      return res.status(403).send("Host not allowed");
+    }
+    try {
+      const r = await fetch(parsed.toString(), {
+        headers: { "User-Agent": "Mozilla/5.0" },
+        signal: AbortSignal.timeout(30000)
+      });
+      if (!r.ok) return res.status(r.status).send(`Upstream HTTP ${r.status}`);
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Cache-Control", "public, max-age=3600");
+      if (req.query.download === "1") {
+        const fname = String(req.query.filename || "notes.pdf").replace(/[^A-Za-z0-9._-]+/g, "_");
+        res.setHeader("Content-Disposition", `attachment; filename="${fname.endsWith(".pdf") ? fname : fname + ".pdf"}"`);
+      }
+      const buf = Buffer.from(await r.arrayBuffer());
+      return res.status(200).send(buf);
+    } catch {
+      return res.status(502).send("PDF proxy error");
+    }
+  }
+
   const reqHeaders = sanitizeHeaders(body.headers);
   if (!reqHeaders.Authorization) {
     return res.status(401).json({ error: "PW Authorization token required. Add it in Keys 3/3." });
@@ -420,36 +447,42 @@ export default async function handler(req, res) {
       if (!clearKeys) {
         try {
           const hlsCandidate = videoUrl.replace(/\/master\.mpd(\?.*)?$/i, "/master.m3u8");
-          for (const [tryUrl, tryType] of [[hlsCandidate, "HLS"], [videoUrl, "HLS"]]) {
-            const hqs = new URLSearchParams({
-              type: vType,
-              videoContainerType: tryType,
-              reqType: "query",
-              childId,
-              parentId,
-              videoUrl: tryUrl,
-              secondaryChildId,
-              clientVersion: "201"
-            });
-            const rHls = await fetchJson(`${PENPENCIL_BASE}/v1/videos/video-url-details?${hqs.toString()}`, reqHeaders);
-            const hd = rHls.json?.data || {};
-            const hBase = String(hd.url || tryUrl).trim();
-            const hQs = String(hd.signedUrl || hd.signedUrlParams || "").trim();
-            const hFull = hQs.startsWith("http")
-              ? hQs
-              : (hQs ? `${hBase.split("?")[0]}${hQs.startsWith("?") ? hQs : "?" + hQs}` : hBase);
-            if (rHls.ok && hQs) {
-              const rM3u8 = await fetch(hFull, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(8000) });
-              const m3u8Text = rM3u8.ok ? await rM3u8.text() : "";
-              if (rM3u8.ok && m3u8Text.includes("#EXTM3U") && !m3u8Text.includes("EXT-X-KEY")) {
-                hlsUrl = hFull;
-                break;
+          const vTypeCands = [...new Set([vType, vType === "BATCH_TEST_SERIES_QUESTION" ? "TEST_SERIES_QUESTION" : "BATCH_TEST_SERIES_QUESTION"])];
+          const parentCands = [...new Set([parentId, "", "null"])];
+          outerHls: for (const tryParent of parentCands) {
+            for (const tryVType of vTypeCands) {
+              for (const [tryUrl, tryType] of [[hlsCandidate, "HLS"], [videoUrl, "HLS"]]) {
+                const hqs = new URLSearchParams({
+                  type: tryVType,
+                  videoContainerType: tryType,
+                  reqType: "query",
+                  childId,
+                  parentId: tryParent,
+                  videoUrl: tryUrl,
+                  secondaryChildId,
+                  clientVersion: "201"
+                });
+                const rHls = await fetchJson(`${PENPENCIL_BASE}/v1/videos/video-url-details?${hqs.toString()}`, reqHeaders);
+                const hd = rHls.json?.data || {};
+                const hBase = String(hd.url || tryUrl).trim();
+                const hQs = String(hd.signedUrl || hd.signedUrlParams || "").trim();
+                const hFull = hQs.startsWith("http")
+                  ? hQs
+                  : (hQs ? `${hBase.split("?")[0]}${hQs.startsWith("?") ? hQs : "?" + hQs}` : hBase);
+                if (rHls.ok && hQs) {
+                  const rM3u8 = await fetch(hFull, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(8000) });
+                  const m3u8Text = rM3u8.ok ? await rM3u8.text() : "";
+                  if (rM3u8.ok && m3u8Text.includes("#EXTM3U") && !m3u8Text.includes("EXT-X-KEY")) {
+                    hlsUrl = hFull;
+                    break outerHls;
+                  }
+                }
               }
             }
           }
         } catch {}
       }
-      return res.status(r.status).json({ signedUrl: fullUrl, clearKeys, hlsUrl, data: d });
+      return res.status(hlsUrl ? 200 : r.status).json({ signedUrl: fullUrl, clearKeys, hlsUrl, data: d });
     }
 
     if (action === "getOtp") {
@@ -567,6 +600,76 @@ export default async function handler(req, res) {
       return res.status(200).json({ batchId, tests: allTests, total: allTests.length });
     }
 
+    if (action === "moduleDetails") {
+      const moduleId = String(req.query.moduleId || body.moduleId || "").trim();
+      if (!isSafeId(moduleId)) return res.status(400).json({ error: "Invalid moduleId." });
+      const r = await fetchJson(`${PENPENCIL_BASE}/v3/test-service/modules/${encodeURIComponent(moduleId)}/details`, reqHeaders);
+      if (r.status === 401) throw Object.assign(new Error("PW Authorization expired or invalid."), { status: 401 });
+      if (!r.ok) return res.status(r.status).json({ error: r.json?.error?.message || `Module details HTTP ${r.status}` });
+      return res.status(200).json({ data: r.json?.data || r.json || {} });
+    }
+
+    if (action === "abhyasCategoryDetails") {
+      const moduleId = String(req.query.moduleId || body.moduleId || "").trim();
+      const categoryId = String(req.query.categoryId || body.categoryId || "").trim();
+      if (!isSafeId(moduleId) || !isSafeId(categoryId)) return res.status(400).json({ error: "Invalid moduleId or categoryId." });
+      const r = await fetchJson(
+        `${PENPENCIL_BASE}/v3/test-service/modules/${encodeURIComponent(moduleId)}/abhyas-category-details?categoryId=${encodeURIComponent(categoryId)}`,
+        reqHeaders
+      );
+      if (r.status === 401) throw Object.assign(new Error("PW Authorization expired or invalid."), { status: 401 });
+      if (!r.ok) return res.status(r.status).json({ error: r.json?.error?.message || `Abhyas category details HTTP ${r.status}` });
+      return res.status(200).json({ data: r.json?.data || r.json || {} });
+    }
+
+    if (action === "categoryTests") {
+      const categoryId = String(req.query.categoryId || body.categoryId || "").trim();
+      if (!isSafeId(categoryId)) return res.status(400).json({ error: "Invalid categoryId." });
+      const sectionId = String(req.query.sectionId || body.sectionId || "All_Tests").trim();
+      const attemptStatus = String(req.query.attemptStatus || body.attemptStatus || "All").trim();
+      const testType = String(req.query.testType || body.testType || "Objective").trim();
+      const allTests = [];
+      const seen = new Set();
+      for (let page = 1; page <= 15; page++) {
+        const qs = new URLSearchParams({
+          categoryId,
+          attemptStatus,
+          filters: "true",
+          limit: "25",
+          page: String(page),
+          sectionId,
+          testType
+        });
+        const r = await fetchJson(`${PENPENCIL_BASE}/v3/test-service/v4-tests/category-tests?${qs.toString()}`, reqHeaders);
+        if (r.status === 401) throw Object.assign(new Error("PW Authorization expired or invalid."), { status: 401 });
+        if (!r.ok) break;
+        const rawList = Array.isArray(r.json?.data)
+          ? r.json.data
+          : (Array.isArray(r.json?.data?.tests) ? r.json.data.tests : []);
+        if (!rawList.length) break;
+        let added = 0;
+        for (const t of rawList) {
+          const norm = normalizeTestItem(t);
+          if (norm.testId && !seen.has(norm.testId)) {
+            seen.add(norm.testId);
+            allTests.push(norm);
+            added++;
+          }
+        }
+        if (added === 0 || rawList.length < 20) break;
+      }
+      return res.status(200).json({ tests: allTests, total: allTests.length });
+    }
+
+    if (action === "bookletPdfs") {
+      const bookletId = String(req.query.bookletId || body.bookletId || "").trim();
+      if (!isSafeId(bookletId)) return res.status(400).json({ error: "Invalid bookletId." });
+      const r = await fetchJson(`${PENPENCIL_BASE}/v3/test-service/modules/booklet-pdfs?bookletId=${encodeURIComponent(bookletId)}`, reqHeaders);
+      if (r.status === 401) throw Object.assign(new Error("PW Authorization expired or invalid."), { status: 401 });
+      if (!r.ok) return res.status(r.status).json({ error: r.json?.error?.message || `Booklet PDFs HTTP ${r.status}` });
+      return res.status(200).json({ data: r.json?.data || r.json || {} });
+    }
+
     if (action === "instructions") {
       const testId = String(req.query.testId || body.testId || "").trim();
       if (!isSafeId(testId)) return res.status(400).json({ error: "Invalid testId." });
@@ -580,6 +683,7 @@ export default async function handler(req, res) {
       const testName = String(req.query.testName || body.testName || "PW Test").trim();
       const testSource = String(req.query.testSource || body.testSource || "BATCH_TEST_SERIES").trim();
       const testModeId = String(req.query.testModeId || body.testModeId || "").trim();
+      const cohortId = String(req.query.cohortId || body.cohortId || "634fd383b08be600181ddd62").trim();
       const unlockSolutions = body.unlockSolutions !== false;
       if (!isSafeId(testId) && !isSafeId(testMappingId)) {
         return res.status(400).json({ error: "Invalid testId or testMappingId." });
@@ -587,8 +691,9 @@ export default async function handler(req, res) {
 
       const qCtx = {
         testId,
-        batchId: testSource === "LIBRARY" ? "" : batchId,
-        parentId: testSource === "LIBRARY" ? testModeId : batchId
+        batchId: (testSource === "LIBRARY" || testSource === "TEST_SERIES") ? "" : batchId,
+        parentId: testSource === "LIBRARY" ? testModeId : (testSource === "TEST_SERIES" ? "" : batchId),
+        vType: (testSource === "LIBRARY" || testSource === "TEST_SERIES") ? "TEST_SERIES_QUESTION" : "BATCH_TEST_SERIES_QUESTION"
       };
       const tryPreview = async (mapId) => {
         if (!isSafeId(mapId)) return [];
@@ -631,10 +736,14 @@ export default async function handler(req, res) {
       // 2. If still no questions or no solutions, start-test to get/create a mappingId
       if (!merged.length && isSafeId(testId)) {
         for (const modeType of ["Resume", "Start", "Reattempt"]) {
-          const sqs = new URLSearchParams({ testSource, testMode: "Online", type: modeType });
+          const sqs = new URLSearchParams({ testSource, type: modeType });
           if (testSource === "LIBRARY") {
+            sqs.set("testMode", "Online");
             if (isSafeId(testModeId)) sqs.set("testModeId", testModeId);
+          } else if (testSource === "TEST_SERIES") {
+            if (isSafeId(cohortId)) sqs.set("cohortId", cohortId);
           } else {
+            sqs.set("testMode", "Online");
             sqs.set("batchId", batchId);
           }
           const url = `${PENPENCIL_BASE}/v3/test-service/tests/${encodeURIComponent(testId)}/start-test?${sqs.toString()}`;
@@ -656,7 +765,7 @@ export default async function handler(req, res) {
               if (prevQs.length) merged = prevQs;
             }
             if (!merged.length) {
-              merged = normalizeTestQuestions(rStart.json, testName);
+              merged = normalizeTestQuestions(rStart.json, testName, qCtx);
             }
             if (merged.length) break;
           }

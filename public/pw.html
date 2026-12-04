@@ -41,6 +41,10 @@
     .tabs{display:flex;flex-wrap:wrap;gap:6px}
     .tab{cursor:pointer;font:700 12px "JetBrains Mono",monospace;padding:6px 10px;border:2px solid var(--border);background:#efe4ce;color:var(--ink)}
     .tab.active{background:var(--ink);color:var(--gold)}
+    .subtabs{display:none;flex-wrap:wrap;gap:6px;background:var(--card);border:2px solid var(--border);box-shadow:var(--shadow);padding:8px 12px;margin-bottom:12px}
+    .subtabs.show{display:flex}
+    .subtab{cursor:pointer;font:600 11px "JetBrains Mono",monospace;padding:4px 9px;border:1.5px solid var(--border);background:#fff;color:var(--ink)}
+    .subtab.active{background:var(--accent);color:#fff}
     .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
     .controls select,.controls input{padding:6px 9px;border:2px solid var(--border);background:#fff;font:600 12px "JetBrains Mono",monospace}
 
@@ -54,17 +58,23 @@
     .badge{font:700 10px "JetBrains Mono",monospace;padding:2px 7px;border:1.5px solid var(--border);text-transform:uppercase;display:inline-block}
     .badge.Attempted{background:#d9f0de;color:#14532d}
     .badge.Available{background:#dce9ff;color:#143a73}
+    .badge.PDF{background:#fff0d4;color:#8a4500}
     .card-title{font:700 14px/1.35 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);margin:2px 0}
     .card-meta{font:11px "JetBrains Mono",monospace;color:var(--muted)}
     .card-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:4px}
-    .card-actions .btn{padding:6px 4px;font-size:10.5px;justify-content:center;gap:4px;white-space:nowrap;min-width:0}
+    .card-actions.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .card-actions .btn{padding:6px 4px;font-size:10.5px;justify-content:center;gap:4px;white-space:nowrap;min-width:0;text-decoration:none}
 
     .overlay{position:fixed;inset:0;z-index:2200;background:rgba(20,16,14,.86);display:none;align-items:center;justify-content:center;padding:12px}
     .overlay.open{display:flex}
     .modal{width:min(760px,100%);max-height:88dvh;background:var(--card);border:3px solid var(--border);border-top:7px solid var(--gold);box-shadow:7px 7px 0 #000;display:flex;flex-direction:column;overflow:hidden}
+    .modal.pdf-modal{width:min(1060px,100%);height:90dvh;max-height:92dvh}
+    .modal.pdf-modal.full{width:100%;height:96dvh;max-height:96dvh}
     .modal-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--ink);color:#fff;border-bottom:3px solid var(--gold)}
-    .modal-hd b{font:700 15px "Pixelify Sans",monospace;color:var(--gold)}
+    .modal-hd b{font:700 15px "Pixelify Sans",monospace;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .modal-hd-actions{display:flex;gap:6px;align-items:center;flex:none}
     .modal-body{padding:14px;overflow:auto;font-size:13px;line-height:1.6}
+    .pdf-frame{width:100%;height:100%;border:0;background:#2a2520;flex:1}
   </style>
 </head>
 <body>
@@ -101,6 +111,8 @@
       </div>
     </div>
 
+    <div id="subTabs" class="subtabs"></div>
+
     <div id="errBox" class="err"></div>
     <div class="status-bar">
       <span id="statusText">Loading…</span>
@@ -120,11 +132,30 @@
   </div>
 </div>
 
+<div class="overlay" id="pdfOverlay" role="dialog" aria-modal="true">
+  <div class="modal pdf-modal" id="pdfModal">
+    <div class="modal-hd">
+      <b id="pdfTitle">Short Notes PDF</b>
+      <div class="modal-hd-actions">
+        <a class="btn green" id="pdfDownloadBtn" href="#" download style="text-decoration:none">⬇ Download</a>
+        <a class="btn gold" id="pdfExtBtn" href="#" target="_blank" rel="noopener" style="text-decoration:none">↗ Open</a>
+        <button type="button" class="btn dark" id="pdfMaxBtn" title="Fullscreen">⛶</button>
+        <button type="button" class="btn accent" id="pdfCloseBtn">✕ Close</button>
+      </div>
+    </div>
+    <div class="modal-body" id="pdfBody" style="flex:1;padding:0;background:#2a2520;display:flex;flex-direction:column;align-items:center;gap:10px;overflow:auto">
+      <div id="pdfStatus" style="color:#dfd4c3;font:12px JetBrains Mono,monospace;padding:18px">Loading PDF…</div>
+    </div>
+  </div>
+</div>
+
 <script>
 (() => {
+  const COHORT_ID = '634fd383b08be600181ddd62';
   const PW_HUB_CARDS = [
     {
       id: 'chapterwise-neet',
+      kind: 'library',
       icon: '📚',
       title: 'Chapter Wise Practice Questions (NEET)',
       desc: 'All NEET Physics, Chemistry & Biology chapter-wise practice tests from PW Library.',
@@ -132,6 +163,61 @@
       testModeId: '689b333dbf270c5f71455b07',
       categoryId: '689b3312d39dd605f67acee3',
       testSource: 'LIBRARY'
+    },
+    {
+      id: 'abhyaas-master',
+      kind: 'module',
+      icon: '🔥',
+      title: 'Abhyaas Master Series',
+      desc: 'Teacher-wise & chapter-wise Abhyaas practice papers integrated with Open, CBT & PDF.',
+      badge: 'NEET MODULE · TESTS',
+      moduleId: '69d64572aa94c18562a1e6a4',
+      cohortId: COHORT_ID,
+      testSource: 'TEST_SERIES',
+      isAbhyasModule: true
+    },
+    {
+      id: 'last-7-years-pyq',
+      kind: 'module',
+      icon: '📜',
+      title: 'Last 7 Years PYQ',
+      desc: 'Previous 7 years NEET papers in Open Test, CBT & Retro PDF mode.',
+      badge: 'NEET MODULE · PYQ',
+      moduleId: '69d64418fe6f23742fa42963',
+      cohortId: COHORT_ID,
+      testSource: 'TEST_SERIES'
+    },
+    {
+      id: 'kattar-neet',
+      kind: 'module',
+      icon: '⚔️',
+      title: 'Kattar NEET Series',
+      desc: 'High-yield Kattar NEET practice tests with full solutions, CBT & PDF export.',
+      badge: 'NEET MODULE · TESTS',
+      moduleId: '69d64605fe6f23742fa42b7f',
+      cohortId: COHORT_ID,
+      testSource: 'TEST_SERIES'
+    },
+    {
+      id: 'ncert-exemplar',
+      kind: 'module',
+      icon: '📖',
+      title: 'NCERT Back Exercises & Exemplar',
+      desc: 'NCERT Back Exercise & Exemplar tests wired to Open Test, CBT & PDF Dialog.',
+      badge: 'NEET MODULE · NCERT',
+      moduleId: '69d64491f2020515b1f74497',
+      cohortId: COHORT_ID,
+      testSource: 'TEST_SERIES'
+    },
+    {
+      id: 'short-notes',
+      kind: 'booklets',
+      icon: '📝',
+      title: 'Short Notes (NEET Revision PDFs)',
+      desc: '11th & 12th Physics, Chemistry, Botany & Zoology quick revision PDF booklets — view inline or download.',
+      badge: 'NEET MODULE · PDF NOTES',
+      moduleId: '69d7ac50aa94c18562a928a4',
+      cohortId: COHORT_ID
     }
   ];
 
@@ -141,11 +227,13 @@
     view: 'hub',
     activeCard: null,
     categories: [],
+    subSections: [],
     activeCatId: '',
     activeSecId: '',
     attemptStatus: 'All',
     search: '',
     tests: [],
+    pdfs: [],
     maximized: false
   };
 
@@ -193,6 +281,7 @@
         headers,
         testSource: state.activeCard?.testSource || 'LIBRARY',
         testModeId: state.activeCard?.testModeId || '',
+        cohortId: state.activeCard?.cohortId || '',
         ...extra
       })
     });
@@ -220,18 +309,99 @@
     `).join('');
   }
 
+  function extractCollection(obj, preferredKeys) {
+    if (Array.isArray(obj)) return obj;
+    if (!obj || typeof obj !== 'object') return [];
+    for (const k of preferredKeys) {
+      if (Array.isArray(obj[k]) && obj[k].length) return obj[k];
+    }
+    for (const v of Object.values(obj)) {
+      if (Array.isArray(v) && v.length && typeof v[0] === 'object' && v[0] !== null) return v;
+    }
+    return [];
+  }
+
+  function extractPdfUrl(item) {
+    if (!item || typeof item !== 'object') return '';
+    const direct = item.pdfUrl || item.url || item.fileUrl || item.link || item.downloadUrl || '';
+    if (typeof direct === 'string' && /^https?:\/\//i.test(direct)) return direct;
+    const f = item.fileId || item.file || item.attachment || item.pdf || item.noteFile;
+    if (f && typeof f === 'object') {
+      if (f.baseUrl && f.key) return `${String(f.baseUrl).replace(/\/+$/, '')}/${String(f.key).replace(/^\/+/, '')}`;
+      if (f.url) return String(f.url);
+    }
+    if (typeof f === 'string' && /^https?:\/\//i.test(f)) return f;
+    return '';
+  }
+
   function renderTabs() {
-    const tabs = [{ categoryId: state.activeCard?.categoryId || '', categorySectionId: '', name: 'All Tests' }, ...state.categories];
-    $('catTabs').innerHTML = tabs.map(c => {
-      const active = c.categorySectionId === state.activeSecId;
-      return `<button type="button" class="tab ${active ? 'active' : ''}" data-cat="${esc(c.categoryId)}" data-sec="${esc(c.categorySectionId)}">${esc(c.name)}</button>`;
+    if (state.activeCard?.kind === 'library') {
+      const tabs = [{ categoryId: state.activeCard?.categoryId || '', categorySectionId: '', name: 'All Tests' }, ...state.categories];
+      $('catTabs').innerHTML = tabs.map(c => {
+        const active = c.categorySectionId === state.activeSecId;
+        return `<button type="button" class="tab ${active ? 'active' : ''}" data-cat="${esc(c.categoryId)}" data-sec="${esc(c.categorySectionId)}">${esc(c.name)}</button>`;
+      }).join('');
+      return;
+    }
+    $('catTabs').innerHTML = state.categories.map(c => {
+      const id = String(c._id || c.id || c.categoryId || c.bookletId || '');
+      const name = String(c.name || c.title || c.categoryName || c.bookletName || 'Item');
+      const active = id === state.activeCatId;
+      return `<button type="button" class="tab ${active ? 'active' : ''}" data-cat="${esc(id)}" data-sec="">${esc(name)}</button>`;
     }).join('');
   }
 
+  function renderSubTabs() {
+    if (!state.subSections.length) {
+      $('subTabs').classList.remove('show');
+      $('subTabs').innerHTML = '';
+      return;
+    }
+    $('subTabs').classList.add('show');
+    $('subTabs').innerHTML = state.subSections.map(s => {
+      const id = String(s._id || s.id || s.sectionId || '');
+      const name = String(s.name || s.title || s.chapterName || 'Chapter');
+      const active = id === state.activeSecId;
+      return `<button type="button" class="subtab ${active ? 'active' : ''}" data-subsec="${esc(id)}">${esc(name)}</button>`;
+    }).join('');
+  }
+
+  function renderPdfList() {
+    const q = state.search.trim().toLowerCase();
+    const list = state.pdfs.filter(p => !q || p.title.toLowerCase().includes(q));
+    $('statusText').textContent = `Showing ${list.length} of ${state.pdfs.length} revision PDFs`;
+
+    if (!list.length) {
+      $('cardsGrid').innerHTML = `<div class="card"><b>No Short Notes PDFs found.</b><div class="card-meta">Try another booklet or search term.</div></div>`;
+      return;
+    }
+
+    $('cardsGrid').innerHTML = list.map((p, idx) => `
+      <div class="card" data-pdf-idx="${idx}">
+        <div>
+          <div class="card-top">
+            <span class="badge PDF">PDF NOTES</span>
+            <span class="card-meta">${esc(p.bookletName || 'Short Notes')}</span>
+          </div>
+          <div class="card-title">${esc(p.title)}</div>
+          <div class="card-meta">${p.url ? 'Ready to view inline or download' : 'PDF link unavailable'}</div>
+        </div>
+        <div class="card-actions two">
+          <button type="button" class="btn gold" data-pdf-act="view" data-pdf-url="${esc(p.url)}" data-pdf-title="${esc(p.title)}" ${p.url ? '' : 'disabled'}>👁 View PDF</button>
+          <a class="btn green" href="/api/all-tests?action=pdfProxy&url=${encodeURIComponent(p.url)}&download=1&filename=${encodeURIComponent(p.title)}" download="${esc(p.title)}.pdf" ${p.url ? '' : 'style="pointer-events:none;opacity:.5"'}>⬇ Download</a>
+        </div>
+      </div>
+    `).join('');
+  }
+
   function renderList() {
+    if (state.activeCard?.kind === 'booklets') {
+      renderPdfList();
+      return;
+    }
     const q = state.search.trim().toLowerCase();
     const list = state.tests.filter(t => !q || (`${t.name} ${t.status}`.toLowerCase()).includes(q));
-    $('statusText').textContent = `Showing ${list.length} of ${state.tests.length} chapter tests`;
+    $('statusText').textContent = `Showing ${list.length} of ${state.tests.length} tests`;
 
     if (!list.length) {
       $('cardsGrid').innerHTML = `<div class="card"><b>No tests found.</b><div class="card-meta">Try another filter or search term.</div></div>`;
@@ -263,23 +433,82 @@
     state.view = 'list';
     state.activeCatId = card.categoryId || '';
     state.activeSecId = '';
+    state.categories = [];
+    state.subSections = [];
+    state.tests = [];
+    state.pdfs = [];
+    $('subTabs').classList.remove('show');
+    $('subTabs').innerHTML = '';
+    $('attemptSelect').style.display = card.kind === 'booklets' ? 'none' : '';
+    $('searchInput').placeholder = card.kind === 'booklets' ? 'Search PDF notes…' : 'Search test or chapter name…';
     $('hubView').style.display = 'none';
     $('listView').style.display = 'block';
     $('backHubBtn').style.display = 'inline-flex';
     $('syncBtn').style.display = 'inline-flex';
     $('hdTitle').textContent = `${card.icon} ${card.title}`;
-    $('hdSub').textContent = 'All chapters — Open Test, CBT & Retro PDF Dialog with unlocked solutions';
+    $('hdSub').textContent = card.kind === 'booklets'
+      ? 'Quick revision PDFs — View inline in PDF Dialog or Download'
+      : 'Integrated with Open Test, CBT & Retro PDF Dialog';
     await loadFiltersAndTests();
   }
 
   async function loadFiltersAndTests() {
     $('errBox').classList.remove('show');
-    $('statusText').textContent = 'Loading categories & chapters…';
+    $('statusText').textContent = 'Loading categories…';
     try {
-      const fData = await apiPost('filters');
-      state.categories = Array.isArray(fData.categories) ? fData.categories : [];
+      const card = state.activeCard;
+      if (card.kind === 'library') {
+        const fData = await apiPost('filters');
+        state.categories = Array.isArray(fData.categories) ? fData.categories : [];
+        renderTabs();
+        renderSubTabs();
+        await loadTests();
+        return;
+      }
+
+      const modRes = await apiPost('moduleDetails', { moduleId: card.moduleId });
+      const d = modRes?.data || {};
+      if (card.kind === 'booklets') {
+        const booklets = extractCollection(d, ['booklets', 'categories', 'sections', 'items', 'list']);
+        state.categories = booklets.map(b => ({
+          _id: String(b._id || b.id || b.bookletId || ''),
+          name: String(b.name || b.title || b.bookletName || 'Booklet')
+        })).filter(b => b._id);
+        state.activeCatId = state.categories[0]?._id || '';
+        renderTabs();
+        renderSubTabs();
+        await loadTests();
+        return;
+      }
+
+      if (card.isAbhyasModule && Array.isArray(d.subjects)) {
+        const flat = [];
+        for (const subj of d.subjects) {
+          const sName = String(subj?.name || subj?.subjectName || '').trim();
+          const list = Array.isArray(subj?.categories) ? subj.categories : [];
+          for (const cat of list) {
+            const cid = String(cat?.categoryId || cat?._id || cat?.id || '').trim();
+            const tName = String(cat?.teacherMetadata?.name || cat?.name || cat?.title || 'Teacher').trim();
+            if (cid) flat.push({ _id: cid, name: sName ? `${tName} (${sName})` : tName });
+          }
+        }
+        state.categories = flat;
+      } else {
+        const cats = extractCollection(d, ['categories', 'teachers', 'subjects', 'sections', 'items']);
+        state.categories = cats.map(c => ({
+          _id: String(c._id || c.id || c.categoryId || ''),
+          name: String(c.name || c.title || c.categoryName || 'Category')
+        })).filter(c => c._id);
+      }
+      state.activeCatId = state.categories[0]?._id || '';
       renderTabs();
-      await loadTests();
+      if (card.isAbhyasModule && state.activeCatId) {
+        await loadAbhyasChapters();
+      } else {
+        state.subSections = [];
+        renderSubTabs();
+        await loadTests();
+      }
     } catch (err) {
       $('errBox').textContent = err.message;
       $('errBox').classList.add('show');
@@ -287,15 +516,67 @@
     }
   }
 
+  async function loadAbhyasChapters() {
+    state.subSections = [];
+    state.activeSecId = '';
+    if (!state.activeCatId) { renderSubTabs(); return; }
+    $('statusText').textContent = 'Loading chapters…';
+    const res = await apiPost('abhyasCategoryDetails', {
+      moduleId: state.activeCard.moduleId,
+      categoryId: state.activeCatId
+    });
+    const d = res?.data || {};
+    const secs = extractCollection(d, ['sections', 'chapters', 'topics', 'categories', 'items']);
+    state.subSections = secs.map(s => ({
+      _id: String(s._id || s.id || s.sectionId || ''),
+      name: String(s.name || s.title || s.chapterName || 'Chapter')
+    })).filter(s => s._id);
+    state.activeSecId = state.subSections[0]?._id || '';
+    renderSubTabs();
+    await loadTests();
+  }
+
   async function loadTests() {
     $('errBox').classList.remove('show');
-    $('statusText').textContent = 'Fetching chapter tests…';
+    const card = state.activeCard;
+    if (card.kind === 'booklets') {
+      if (!state.activeCatId) { state.pdfs = []; renderList(); return; }
+      $('statusText').textContent = 'Fetching Short Notes PDFs…';
+      try {
+        const res = await apiPost('bookletPdfs', { bookletId: state.activeCatId });
+        const rawList = extractCollection(res?.data || {}, ['pdfs', 'booklets', 'notes', 'items', 'data']);
+        const activeTab = state.categories.find(c => c._id === state.activeCatId);
+        state.pdfs = rawList.map(item => ({
+          title: String(item.title || item.name || item.chapterName || 'Short Notes PDF').trim(),
+          bookletName: activeTab?.name || 'Short Notes',
+          url: extractPdfUrl(item)
+        }));
+        $('syncTime').textContent = `Updated: ${new Date().toLocaleTimeString()}`;
+        renderList();
+      } catch (err) {
+        $('errBox').textContent = err.message;
+        $('errBox').classList.add('show');
+      }
+      return;
+    }
+
+    $('statusText').textContent = 'Fetching tests…';
     try {
-      const data = await apiPost('tests', {
-        categoryId: state.activeCatId || state.activeCard?.categoryId || '',
-        categorySectionId: state.activeSecId,
-        attemptStatus: state.attemptStatus
-      });
+      let data;
+      if (card.kind === 'library') {
+        data = await apiPost('tests', {
+          categoryId: state.activeCatId || card.categoryId || '',
+          categorySectionId: state.activeSecId,
+          attemptStatus: state.attemptStatus
+        });
+      } else {
+        if (!state.activeCatId) { state.tests = []; renderList(); return; }
+        data = await apiPost('categoryTests', {
+          categoryId: state.activeCatId,
+          sectionId: state.activeSecId || 'All_Tests',
+          attemptStatus: state.attemptStatus
+        });
+      }
       state.tests = Array.isArray(data.tests) ? data.tests : [];
       $('syncTime').textContent = `Updated: ${new Date().toLocaleTimeString()}`;
       renderList();
@@ -376,6 +657,57 @@
     }
   }
 
+  let pdfJsPromise = null;
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfJsPromise) return pdfJsPromise;
+    pdfJsPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      s.onload = () => {
+        if (window.pdfjsLib) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          resolve(window.pdfjsLib);
+        } else reject(new Error('PDF.js unavailable'));
+      };
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+    return pdfJsPromise;
+  }
+
+  async function openPdfDialog(url, title) {
+    if (!url) return;
+    const proxyView = `/api/all-tests?action=pdfProxy&url=${encodeURIComponent(url)}`;
+    const proxyDl = `${proxyView}&download=1&filename=${encodeURIComponent(title || 'notes')}`;
+    $('pdfTitle').textContent = `📝 ${title || 'Short Notes PDF'}`;
+    $('pdfDownloadBtn').href = proxyDl;
+    $('pdfExtBtn').href = url;
+    const body = $('pdfBody');
+    body.innerHTML = '<div id="pdfStatus" style="color:#dfd4c3;font:12px JetBrains Mono,monospace;padding:18px">Loading PDF pages…</div>';
+    $('pdfOverlay').classList.add('open');
+    try {
+      const pdfjs = await loadPdfJs();
+      const doc = await pdfjs.getDocument(proxyView).promise;
+      body.innerHTML = '';
+      const targetW = Math.min(960, Math.max(320, body.clientWidth - 28));
+      for (let pageNum = 1; pageNum <= doc.numPages; pageNum++) {
+        const page = await doc.getPage(pageNum);
+        const vp0 = page.getViewport({ scale: 1 });
+        const scale = Math.max(1.1, targetW / vp0.width);
+        const vp = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.floor(vp.width);
+        canvas.height = Math.floor(vp.height);
+        canvas.style.cssText = 'max-width:100%;height:auto;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.45)';
+        body.appendChild(canvas);
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+      }
+    } catch {
+      body.innerHTML = `<iframe class="pdf-frame" src="${esc(proxyView)}" title="PDF Viewer"></iframe>`;
+    }
+  }
+
   $('hubGrid').onclick = e => {
     const cardEl = e.target.closest('[data-hub-id]');
     if (!cardEl) return;
@@ -386,15 +718,31 @@
   $('syncBtn').onclick = () => loadFiltersAndTests();
   $('attemptSelect').onchange = e => { state.attemptStatus = e.target.value; loadTests(); };
   $('searchInput').oninput = e => { state.search = e.target.value; renderList(); };
-  $('catTabs').onclick = e => {
-    const btn = e.target.closest('[data-sec]');
+  $('catTabs').onclick = async e => {
+    const btn = e.target.closest('[data-cat]');
     if (!btn) return;
     state.activeCatId = btn.dataset.cat || state.activeCard?.categoryId || '';
     state.activeSecId = btn.dataset.sec || '';
     renderTabs();
+    if (state.activeCard?.isAbhyasModule) {
+      await loadAbhyasChapters();
+    } else {
+      await loadTests();
+    }
+  };
+  $('subTabs').onclick = e => {
+    const btn = e.target.closest('[data-subsec]');
+    if (!btn) return;
+    state.activeSecId = btn.dataset.subsec || '';
+    renderSubTabs();
     loadTests();
   };
   $('cardsGrid').onclick = e => {
+    const pdfBtn = e.target.closest('[data-pdf-act="view"]');
+    if (pdfBtn) {
+      openPdfDialog(pdfBtn.dataset.pdfUrl, pdfBtn.dataset.pdfTitle);
+      return;
+    }
     const btn = e.target.closest('[data-act]');
     if (!btn) return;
     const item = state.tests.find(t => t.testId === btn.dataset.id);
@@ -405,6 +753,8 @@
     else if (btn.dataset.act === 'info') showSyllabus(item);
   };
   $('infoCloseBtn').onclick = () => $('infoOverlay').classList.remove('open');
+  $('pdfCloseBtn').onclick = () => { $('pdfOverlay').classList.remove('open'); $('pdfBody').innerHTML = ''; };
+  $('pdfMaxBtn').onclick = () => $('pdfModal').classList.toggle('full');
   $('maxBtn').onclick = () => {
     state.maximized = !state.maximized;
     if (window.parent && window.parent !== window) {

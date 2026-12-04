@@ -9,8 +9,16 @@ let cachedBuildId = "";
 let cachedBuildAt = 0;
 const testCache = new Map();
 
+function parseBody(req) {
+  if (req.body && typeof req.body === "object") return req.body;
+  if (typeof req.body === "string" && req.body.trim()) {
+    try { return JSON.parse(req.body); } catch {}
+  }
+  return {};
+}
+
 function requestHeaders(req) {
-  const raw = req.body?.headers;
+  const raw = parseBody(req).headers;
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     throw new Error("Save valid login headers before using PYQ Studio.");
   }
@@ -210,7 +218,7 @@ async function findOne(id, headers) {
 }
 
 async function runAction(action, req, headers) {
-  const body = req.body || {};
+  const body = parseBody(req);
   if (action === "list") {
     const parent = String(body.parent ?? "-1");
     const start = Math.max(0, Number(body.start) || 0);
@@ -295,7 +303,7 @@ export default async function handler(req, res) {
       return res.status(200).send(result.image);
     }
     if (action === "status") {
-      const rawHeaders = req.body?.headers;
+      const rawHeaders = parseBody(req).headers;
       const hasHeaders = Boolean(rawHeaders && typeof rawHeaders === "object" &&
         Object.keys(rawHeaders).some((key) => key.toLowerCase() === "authorization"));
       return res.status(200).json({ hasHeaders, userid: hasHeaders ? userId(rawHeaders) : "" });

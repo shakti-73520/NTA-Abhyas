@@ -918,12 +918,13 @@ function renderTestScreen(test,merged,xpath,initialFilter="all",opts={}){
       const q=state.test?.merged?.[qIdx];
       if(!q)return;
       const key=`${state.test.xpath}#${q.question_code||(qIdx+1)}`;
+      const isPwHub=state.test.returnModule==="pw";
       const isAllTests=state.test.returnModule==="all-tests";
       const res=window.NtaDirectStore.toggleFavoriteRecord({
         key,
         aliases:[key,q.question_code].filter(Boolean),
-        sourceScreen:isAllTests?"all-tests":"abhyas",
-        sourceLabel:isAllTests?"PW All Tests":"Abhyas AI",
+        sourceScreen:isPwHub?"pw":(isAllTests?"all-tests":"abhyas"),
+        sourceLabel:isPwHub?"PW":(isAllTests?"PW All Tests":"Abhyas AI"),
         test_name:state.test.test?.testName||"Abhyas Test",
         test_xpath:state.test.xpath||"",
         question_code:q.question_code||"",
@@ -934,7 +935,7 @@ function renderTestScreen(test,merged,xpath,initialFilter="all",opts={}){
         category:q.category||"",
         pmarks:q.pmarks??4,
         nmarks:q.nmarks??1,
-        videoUrl:q.videoUrl||"",
+        videoUrl:q.pwWatchUrl||q.videoUrl||"",
         body:q.body||"",
         answers:q.answers||[]
       });
@@ -1309,7 +1310,7 @@ function handleCbtClick(event){
         nmarks:q.nmarks??1,
         directive:q.directive||"",
         body:q.body||"",
-        videoUrl:q.videoUrl||"",
+        videoUrl:q.pwWatchUrl||q.videoUrl||"",
         answers:q.answers||[]
       });
       renderCbtWorkspace();
@@ -1500,7 +1501,7 @@ function renderCbtResults(){
         nmarks:q.nmarks??1,
         directive:q.directive||"",
         body:q.body||"",
-        videoUrl:q.videoUrl||"",
+        videoUrl:q.pwWatchUrl||q.videoUrl||"",
         answers:q.answers||[]
       });
       revFav.classList.toggle("active",res.active);

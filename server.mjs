@@ -66,9 +66,13 @@ const server = http.createServer(async (req, res) => {
       const chunks = [];
       for await (const c of req) chunks.push(c);
       const rawBody = Buffer.concat(chunks).toString("utf8");
+      let parsedBody = rawBody;
+      if (rawBody && String(req.headers["content-type"] || "").toLowerCase().includes("application/json")) {
+        try { parsedBody = JSON.parse(rawBody); } catch {}
+      }
       const query = Object.fromEntries(u.searchParams.entries());
       const mod = await import(`${pathToFileURL(fnPath).href}?t=${fs.statSync(fnPath).mtimeMs}`);
-      const wrappedReq = { method: req.method, headers: req.headers, query, body: rawBody };
+      const wrappedReq = { method: req.method, headers: req.headers, query, body: parsedBody };
       return await mod.default(wrappedReq, createRes(res));
     }
 

@@ -201,11 +201,11 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 #pyqFrame{width:100%;height:100%;border:0;background:#f5ebd7}
 #neetprepPanel{display:none;height:calc(100vh - 70px);min-height:500px}
 #neetprepPanel.active{display:block}
-#pyqPanel.maximized,#neetprepPanel.maximized,#pwxPanel.maximized,#aiguruPanel.maximized,#infinitePanel.maximized,#kitPanel.maximized,#batchTestsPanel.maximized,#allTestsPanel.maximized,#qbankPanel.maximized,#favoritesPanel.maximized{position:fixed;inset:0;width:100vw;height:100dvh!important;z-index:1600}
+#pyqPanel.maximized,#neetprepPanel.maximized,#pwxPanel.maximized,#aiguruPanel.maximized,#infinitePanel.maximized,#kitPanel.maximized,#batchTestsPanel.maximized,#allTestsPanel.maximized,#pwPanel.maximized,#qbankPanel.maximized,#favoritesPanel.maximized{position:fixed;inset:0;width:100vw;height:100dvh!important;z-index:1600}
 #neetprepFrame{width:100%;height:100%;border:0;background:#0a0d16}
-#pwxPanel,#aiguruPanel,#infinitePanel,#kitPanel,#batchTestsPanel,#allTestsPanel,#qbankPanel,#cbtPanel,#favoritesPanel{display:none;height:calc(100vh - 70px);min-height:500px}
-#pwxPanel.active,#aiguruPanel.active,#infinitePanel.active,#kitPanel.active,#batchTestsPanel.active,#allTestsPanel.active,#qbankPanel.active,#cbtPanel.active,#favoritesPanel.active{display:block}
-#pwxFrame,#aiguruFrame,#infiniteFrame,#kitFrame,#batchTestsFrame,#allTestsFrame{width:100%;height:100%;border:0;background:#f5ebd7}
+#pwxPanel,#aiguruPanel,#infinitePanel,#kitPanel,#batchTestsPanel,#allTestsPanel,#pwPanel,#qbankPanel,#cbtPanel,#favoritesPanel{display:none;height:calc(100vh - 70px);min-height:500px}
+#pwxPanel.active,#aiguruPanel.active,#infinitePanel.active,#kitPanel.active,#batchTestsPanel.active,#allTestsPanel.active,#pwPanel.active,#qbankPanel.active,#cbtPanel.active,#favoritesPanel.active{display:block}
+#pwxFrame,#aiguruFrame,#infiniteFrame,#kitFrame,#batchTestsFrame,#allTestsFrame,#pwFrame{width:100%;height:100%;border:0;background:#f5ebd7}
 #qbankFrame,#cbtFrame,#favoritesFrame{width:100%;height:100%;border:0;background:#0b1220}
 .fav-q-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 7px;border:1px solid #f472b688;background:#f472b61a;color:#fda4af;font:700 11px "Space Mono","Courier New",monospace;cursor:pointer;line-height:1;flex:none}
 .fav-q-btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.1}
@@ -516,6 +516,7 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
     <button class="module-tab" type="button" data-module="kit">🧰 Kit</button>
     <button class="module-tab" type="button" data-module="batch-tests">📝 Batch Tests</button>
     <button class="module-tab" type="button" data-module="all-tests">🏆 ALL TEST</button>
+    <button class="module-tab" type="button" data-module="pw">⚡ PW</button>
     <button class="module-tab" type="button" data-module="qbank">Question Bank</button>
     <button class="module-tab" type="button" data-module="cbt">CBT Builder</button>
     <button class="module-tab" type="button" data-module="favorites">♥ Favorites</button>
@@ -535,13 +536,14 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
 <div id="kitPanel"><iframe id="kitFrame" title="PW Kit Preparation Meter" src="/kit.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="batchTestsPanel"><iframe id="batchTestsFrame" title="PW Batch Test Papers" src="/batch-tests.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="allTestsPanel"><iframe id="allTestsFrame" title="PW All Tests" src="/all-tests.html" allow="fullscreen" allowfullscreen></iframe></div>
+<div id="pwPanel"><iframe id="pwFrame" title="PW Hub" src="/pw.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="qbankPanel"><iframe id="qbankFrame" title="Abhyas Question Bank" src="/bank.html"></iframe></div>
 <div id="cbtPanel"><iframe id="cbtFrame" title="Custom CBT Builder" src="/cbt.html"></iframe></div>
 <div id="favoritesPanel"><iframe id="favoritesFrame" title="Saved Favorite Questions" src="/favorites.html"></iframe></div>
 
 <script>
 const state={catalog:[],tab:"full",subject:null,test:null,cbt:null,filter:"all",search:"",module:"abhyas",restoringRoute:false,pdfSettings:{paper:"letter",theme:"retro",fontSize:"medium",showExp:true,showImages:true,showMeta:true,showCode:true,watermark:false,pageNumbers:true,marginNotes:false,order:"end"}};
-const lastModuleRoutes={abhyas:"/abhyas",pyq:"/pyq",neetprep:"/neetprep",pwx:"/pwx",aiguru:"/aiguru",infinite:"/infinite",kit:"/kit","batch-tests":"/batch-tests","all-tests":"/all-tests",qbank:"/bank",cbt:"/cbt",favorites:"/favorites"};
+const lastModuleRoutes={abhyas:"/abhyas",pyq:"/pyq",neetprep:"/neetprep",pwx:"/pwx",aiguru:"/aiguru",infinite:"/infinite",kit:"/kit","batch-tests":"/batch-tests","all-tests":"/all-tests",pw:"/pw",qbank:"/bank",cbt:"/cbt",favorites:"/favorites"};
 function setAppRoute(url,{replace=false}={}){
   if(!url||state.restoringRoute)return;
   const normalized=url.startsWith("/")?url:"/"+url;
@@ -991,7 +993,8 @@ function renderQuestions(){
       const mark=reveal&&isCorrect?'<span class="opt-mark" aria-label="Correct answer">✓</span>':reveal&&isSelected?'<span class="opt-mark" style="color:#b3261e" aria-label="Your answer is incorrect">✕</span>':!retroOrder&&isCorrect?'<span class="opt-mark" aria-label="Correct answer">✓</span>':"";
       return `<div class="${classes.join(" ")}${retroOrder?" answer-choice":""}" ${attrs}><span class="lab">${esc(lab)}</span><div class="option-content">${inlineImgs(answer.body)}</div>${mark}</div>`;
     }).join("");
-    const exp=(!retroOrder||answered)&&(correct?.explanation||q.videoUrl)?`<div class="exp"><h4>DETAILED SOLUTION</h4><div class="exp-content">${correct?.explanation?inlineImgs(correct.explanation):""}${q.videoUrl?`<div style="margin-top:8px"><button type="button" class="btn" data-abhyas-vid="${esc(q.videoUrl)}" data-abhyas-vidx="${idx}">▶ Watch Video Solution</button></div><div id="abhyasVidMount_${idx}"></div>`:""}</div></div>`:"";
+    const vidTarget=q.pwWatchUrl||q.videoUrl;
+    const exp=(!retroOrder||answered)&&(correct?.explanation||vidTarget)?`<div class="exp"><h4>DETAILED SOLUTION</h4><div class="exp-content">${correct?.explanation?inlineImgs(correct.explanation):""}${vidTarget?`<div style="margin-top:8px"><button type="button" class="btn" data-abhyas-vid="${esc(vidTarget)}" data-abhyas-vidx="${idx}">▶ Watch Video Solution</button></div><div id="abhyasVidMount_${idx}"></div>`:""}</div></div>`:"";
     const favKey=`${state.test.xpath}#${q.question_code||idx}`;
     const isFav=window.NtaDirectStore?.isFavorited(favKey,q.question_code);
     return `<article class="q" data-sec="${esc(q.section)}">
@@ -1306,6 +1309,7 @@ function handleCbtClick(event){
         nmarks:q.nmarks??1,
         directive:q.directive||"",
         body:q.body||"",
+        videoUrl:q.videoUrl||"",
         answers:q.answers||[]
       });
       renderCbtWorkspace();
@@ -1451,7 +1455,7 @@ function renderCbtResults(){
     const directive=question.directive?`<div class="exam-directive">${inlineImgs(question.directive)}</div>`:"";
     const fk=question.id||`${cbt.xpath||cbt.test.testName}#${question.question_code||(index+1)}`;
     const isFav=window.NtaDirectStore?.isFavorited(fk,question.question_code);
-    return`<article class="exam-review-card"><header class="qhd"><span class="qn">Q${String(index+1).padStart(2,"0")}</span><span class="qs">${esc(question.section||"General")} › ${esc(cbt.test.testName)}</span><span class="tg red">${esc(status)}</span>${cbt.marked.has(index)?'<span class="tg">REVIEW</span>':""}<span class="tg">+${esc(question.pmarks||0)} / −${esc(question.nmarks||0)}</span><button class="fav-q-btn${isFav?" active":""}" type="button" data-exam-action="toggle-review-fav" data-rev-idx="${index}" title="${isFav?"Remove from favorites":"Add to favorites"}" aria-label="Toggle favorite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg></button><button class="fav-q-btn" type="button" data-ask-ai title="Ask AI Guru">🤖</button></header><div class="exam-review-body">${directive}<div class="exam-review-question">${inlineImgs(question.body)}</div><ul class="exam-review-options">${choices}</ul>${(answer?.explanation||question.videoUrl)?`<section class="exam-review-explanation"><h4>▶ DETAILED SOLUTION</h4><div>${answer?.explanation?inlineImgs(answer.explanation):""}${question.videoUrl?`<div style="margin-top:8px"><button type="button" class="btn" data-cbt-vid="${esc(question.videoUrl)}" data-cbt-vidx="${index}">▶ Watch Video Solution</button></div><div id="cbtVidMount_${index}"></div>`:""}</div></section>`:""}</div></article>`;
+    return`<article class="exam-review-card"><header class="qhd"><span class="qn">Q${String(index+1).padStart(2,"0")}</span><span class="qs">${esc(question.section||"General")} › ${esc(cbt.test.testName)}</span><span class="tg red">${esc(status)}</span>${cbt.marked.has(index)?'<span class="tg">REVIEW</span>':""}<span class="tg">+${esc(question.pmarks||0)} / −${esc(question.nmarks||0)}</span><button class="fav-q-btn${isFav?" active":""}" type="button" data-exam-action="toggle-review-fav" data-rev-idx="${index}" title="${isFav?"Remove from favorites":"Add to favorites"}" aria-label="Toggle favorite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg></button><button class="fav-q-btn" type="button" data-ask-ai title="Ask AI Guru">🤖</button></header><div class="exam-review-body">${directive}<div class="exam-review-question">${inlineImgs(question.body)}</div><ul class="exam-review-options">${choices}</ul>${(answer?.explanation||question.pwWatchUrl||question.videoUrl)?`<section class="exam-review-explanation"><h4>▶ DETAILED SOLUTION</h4><div>${answer?.explanation?inlineImgs(answer.explanation):""}${(question.pwWatchUrl||question.videoUrl)?`<div style="margin-top:8px"><button type="button" class="btn" data-cbt-vid="${esc(question.pwWatchUrl||question.videoUrl)}" data-cbt-vidx="${index}">▶ Watch Video Solution</button></div><div id="cbtVidMount_${index}"></div>`:""}</div></section>`:""}</div></article>`;
   }).join("");
   $("#app").innerHTML=`<main class="exam-screen">
     <header class="exam-top"><h2>CBT RESULT · ${esc(cbt.test.testName)}</h2><span class="cbt-muted">${cbt.expired?"TIME EXPIRED":"TEST SUBMITTED"}</span><button class="btn ghost exam-no-print" data-exam-action="print">▤ Print / Save PDF</button><button class="btn green exam-no-print" data-exam-action="back">Back to tests</button></header>
@@ -1496,6 +1500,7 @@ function renderCbtResults(){
         nmarks:q.nmarks??1,
         directive:q.directive||"",
         body:q.body||"",
+        videoUrl:q.videoUrl||"",
         answers:q.answers||[]
       });
       revFav.classList.toggle("active",res.active);
@@ -3163,8 +3168,8 @@ window.addEventListener("message",event=>{
   }else if(event.origin===location.origin&&data.type==="ROUTE_SYNC"&&data.path){
     if(data.module==="pyq"||data.module==="neetprep"||data.module==="pwx")lastModuleRoutes[data.module]=data.path;
     if(state.module===data.module&&!vaultState.overlay)setAppRoute(data.path,{replace:Boolean(data.replace)});
-  }else if(event.origin===location.origin&&(data.type==="NEETPREP_SET_MAXIMIZED"||data.type==="PYQ_SET_MAXIMIZED"||data.type==="PWX_SET_MAXIMIZED"||data.type==="AIGURU_SET_MAXIMIZED"||data.type==="INFINITE_SET_MAXIMIZED"||data.type==="KIT_SET_MAXIMIZED"||data.type==="BATCH_TESTS_SET_MAXIMIZED"||data.type==="ALL_TESTS_SET_MAXIMIZED"||data.type==="QBANK_SET_MAXIMIZED"||data.type==="FAVORITES_SET_MAXIMIZED")){
-    const panel=$(data.type==="PYQ_SET_MAXIMIZED"?"#pyqPanel":data.type==="PWX_SET_MAXIMIZED"?"#pwxPanel":data.type==="AIGURU_SET_MAXIMIZED"?"#aiguruPanel":data.type==="INFINITE_SET_MAXIMIZED"?"#infinitePanel":data.type==="KIT_SET_MAXIMIZED"?"#kitPanel":data.type==="BATCH_TESTS_SET_MAXIMIZED"?"#batchTestsPanel":data.type==="ALL_TESTS_SET_MAXIMIZED"?"#allTestsPanel":data.type==="QBANK_SET_MAXIMIZED"?"#qbankPanel":data.type==="FAVORITES_SET_MAXIMIZED"?"#favoritesPanel":"#neetprepPanel");
+  }else if(event.origin===location.origin&&(data.type==="NEETPREP_SET_MAXIMIZED"||data.type==="PYQ_SET_MAXIMIZED"||data.type==="PWX_SET_MAXIMIZED"||data.type==="AIGURU_SET_MAXIMIZED"||data.type==="INFINITE_SET_MAXIMIZED"||data.type==="KIT_SET_MAXIMIZED"||data.type==="BATCH_TESTS_SET_MAXIMIZED"||data.type==="ALL_TESTS_SET_MAXIMIZED"||data.type==="PW_SET_MAXIMIZED"||data.type==="QBANK_SET_MAXIMIZED"||data.type==="FAVORITES_SET_MAXIMIZED")){
+    const panel=$(data.type==="PYQ_SET_MAXIMIZED"?"#pyqPanel":data.type==="PWX_SET_MAXIMIZED"?"#pwxPanel":data.type==="AIGURU_SET_MAXIMIZED"?"#aiguruPanel":data.type==="INFINITE_SET_MAXIMIZED"?"#infinitePanel":data.type==="KIT_SET_MAXIMIZED"?"#kitPanel":data.type==="BATCH_TESTS_SET_MAXIMIZED"?"#batchTestsPanel":data.type==="ALL_TESTS_SET_MAXIMIZED"?"#allTestsPanel":data.type==="PW_SET_MAXIMIZED"?"#pwPanel":data.type==="QBANK_SET_MAXIMIZED"?"#qbankPanel":data.type==="FAVORITES_SET_MAXIMIZED"?"#favoritesPanel":"#neetprepPanel");
     const want=Boolean(data.maximized);
     panel?.classList.toggle("maximized",want);
     try{
@@ -3318,6 +3323,10 @@ async function applyRouteFromUrl(){
       lastModuleRoutes["all-tests"]=pathname+search;
       selectModule("all-tests",{syncUrl:false});
       return;
+    }else if(pathname.startsWith("/pw")){
+      lastModuleRoutes.pw=pathname+search;
+      selectModule("pw",{syncUrl:false});
+      return;
     }
     if(pathname.startsWith("/bank")){
       lastModuleRoutes.qbank=pathname+search;
@@ -3399,6 +3408,11 @@ async function bootApp(){
     selectModule("all-tests",{syncUrl:false});
     if(st.allReady)loadCatalog({render:false});
     return;
+  }else if(pathname.startsWith("/pw")){
+    lastModuleRoutes.pw=pathname+search;
+    selectModule("pw",{syncUrl:false});
+    if(st.allReady)loadCatalog({render:false});
+    return;
   }
   if(pathname.startsWith("/bank")){
     lastModuleRoutes.qbank=pathname+search;
@@ -3450,11 +3464,12 @@ function selectModule(module,{syncUrl=true}={}){
   $("#kitPanel").classList.toggle("active",module==="kit");
   $("#batchTestsPanel").classList.toggle("active",module==="batch-tests");
   $("#allTestsPanel").classList.toggle("active",module==="all-tests");
+  $("#pwPanel").classList.toggle("active",module==="pw");
   $("#qbankPanel").classList.toggle("active",module==="qbank");
   $("#cbtPanel").classList.toggle("active",module==="cbt");
   $("#favoritesPanel").classList.toggle("active",module==="favorites");
   $(".searchbar").style.display=module==="abhyas"?"":"none";
-  if(module==="pyq"||module==="neetprep"||module==="pwx"||module==="aiguru"||module==="infinite"||module==="kit"||module==="batch-tests"||module==="all-tests"||module==="qbank"||module==="cbt"||module==="favorites")fitPyqPanel();
+  if(module==="pyq"||module==="neetprep"||module==="pwx"||module==="aiguru"||module==="infinite"||module==="kit"||module==="batch-tests"||module==="all-tests"||module==="pw"||module==="qbank"||module==="cbt"||module==="favorites")fitPyqPanel();
   if(module==="favorites"){
     try{$("#favoritesFrame")?.contentWindow?.postMessage({type:"FAVORITES_UPDATED"},location.origin);}catch{}
   }
@@ -3471,6 +3486,7 @@ function fitPyqPanel(){
   $("#kitPanel").style.height=h;
   $("#batchTestsPanel").style.height=h;
   $("#allTestsPanel").style.height=h;
+  $("#pwPanel").style.height=h;
   $("#qbankPanel").style.height=h;
   $("#cbtPanel").style.height=h;
   $("#favoritesPanel").style.height=h;

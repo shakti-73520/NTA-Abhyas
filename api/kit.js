@@ -186,6 +186,12 @@ export default async function handler(req, res) {
       const rawUrl = String(req.query.url || body.url || "").trim();
       if (!rawUrl || !rawUrl.startsWith("https://")) return res.status(400).json({ error: "Invalid video url." });
       const attempts = [
+        () => fetch(`${PENPENCIL_BASE}/v1/videos/playback/start`, {
+          method: "POST",
+          headers: { ...reqHeaders, "Content-Type": "application/json" },
+          body: JSON.stringify({ url: rawUrl, type: "penpencilvdo", videoUrl: rawUrl }),
+          signal: AbortSignal.timeout(10000)
+        }),
         () => fetch(`${PENPENCIL_BASE}/v1/videos/video-url-details?videoUrl=${encodeURIComponent(rawUrl)}&type=SAHAYAK`, { headers: reqHeaders, signal: AbortSignal.timeout(10000) }),
         () => fetch(`${PENPENCIL_BASE}/v1/videos/video-url-details?videoUrl=${encodeURIComponent(rawUrl)}&type=BATCHES`, { headers: reqHeaders, signal: AbortSignal.timeout(10000) }),
         () => fetch(`${PENPENCIL_BASE}/v1/videos/get-video-url`, {

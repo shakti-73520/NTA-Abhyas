@@ -62,6 +62,26 @@
       return { kind: 'iframe', src: `https://www.youtube.com/embed/${m[1]}?autoplay=1&rel=0&modestbranding=1&iv_load_policy=3&playsinline=1&controls=${ctrl}` };
     }
     if (/\.mpd(\?|$)/i.test(s)) return { kind: 'dash', src: s };
+    if (/^https:\/\/www\.pw\.live\/watch\//i.test(s)) {
+      try {
+        const wu = new URL(s);
+        const rawSrc = wu.searchParams.get('src') || '';
+        if (/\.mpd(\?|$)/i.test(rawSrc)) {
+          return {
+            kind: 'dash',
+            src: rawSrc,
+            pwWatchUrl: s,
+            signParams: {
+              videoUrl: rawSrc,
+              type: wu.searchParams.get('vType') || 'TEST_SERIES_QUESTION',
+              childId: wu.searchParams.get('childId') || wu.searchParams.get('testId') || '',
+              parentId: wu.searchParams.get('parentId') || wu.searchParams.get('batchId') || '',
+              secondaryChildId: wu.searchParams.get('secondaryChildId') || wu.searchParams.get('questionId') || ''
+            }
+          };
+        }
+      } catch {}
+    }
     if (/\.m3u8(\?|$)/i.test(s)) return { kind: 'hls', src: s };
     if (/\.(mp4|webm|ogg)(\?|$)/i.test(s)) return { kind: 'video', src: s };
     return { kind: 'iframe', src: s };
@@ -69,23 +89,27 @@
 
   window.openInlineVideoPlayer = async function (container, url, title) {
     if (!container) return;
-    let resolvedUrl = String(url || '').trim();
-    if (/\.mpd(\?|$)/i.test(resolvedUrl) && /cloudfront\.net/i.test(resolvedUrl) && !/Key-Pair-Id=/i.test(resolvedUrl)) {
+    const resolvedUrl = String(url || '').trim();
+    let media = toEmbedUrl(resolvedUrl);
+    if (!media.src) return;
+    if (media.kind === 'dash' && !/Key-Pair-Id=/i.test(media.src)) {
       const headers = getPwHeaders();
       if (headers) {
         try {
-          const r = await fetch('/api/kit?action=signVideo', {
+          const r = await fetch('/api/all-tests?action=signDash', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ url: resolvedUrl, headers })
+            body: JSON.stringify({ headers, ...(media.signParams || { videoUrl: media.src }) })
           });
           const j = await r.json().catch(() => null);
-          if (j?.signedUrl) resolvedUrl = j.signedUrl;
+          if (j?.hlsUrl) {
+            media = { ...media, kind: 'hls', src: j.hlsUrl, useAllTestsProxy: true };
+          } else if (j?.signedUrl) {
+            media = { ...media, src: j.signedUrl, clearKeys: j.clearKeys || null };
+          }
         } catch {}
       }
     }
-    const media = toEmbedUrl(resolvedUrl);
-    if (!media.src) return;
 
     const existing = container.querySelector('.vp-box');
     if (existing && existing.dataset.vpUrl === url) {
@@ -138,6 +162,18 @@
     closeBtn.onclick = () => box.remove();
 
     bar.append(ttl, focusBtn, maxBtn, closeBtn);
+    if (media.isPwWatch || /cloudfront\.net/i.test(resolvedUrl)) {
+      const pwLink = document.createElement('a');
+      pwLink.className = 'vp-btn vp-hide-on-clean';
+      pwLink.href = /^https:\/\/www\.pw\.live\/watch\//i.test(resolvedUrl)
+        ? resolvedUrl
+        : `https://www.pw.live/watch/?type=penpencilvdo&mode=public-feeds&cameFrom=test-series&src=${encodeURIComponent(url)}`;
+      pwLink.target = '_blank';
+      pwLink.rel = 'noopener';
+      pwLink.style.textDecoration = 'none';
+      pwLink.textContent = '↗ PW Player';
+      bar.insertBefore(pwLink, maxBtn);
+    }
 
     const stage = document.createElement('div');
     stage.className = 'vp-stage';
@@ -152,18 +188,54 @@
           .then(() => {
             if (window.dashjs?.MediaPlayer) {
               const player = window.dashjs.MediaPlayer().create();
-              player.initialize(v, media.src, true);
+              let signedQs = '';
+              try { signedQs = new URL(media.src).search || ''; } catch {}
+              player.extend('RequestModifier', () => ({
+                modifyRequestURL(reqUrl) {
+                  try {
+                    if (reqUrl.includes('action=dashProxy')) return reqUrl;
+                    let target = reqUrl;
+                    if (target.startsWith(window.location.origin)) {
+                      target = target.slice(window.location.origin.length).replace(/^\/api\//, '');
+                    }
+                    const u = new URL(target, media.src);
+                    if (signedQs && !u.searchParams.has('Key-Pair-Id')) {
+                      u.search = signedQs;
+                    }
+                    return `/api/all-tests?action=dashProxy&url=${encodeURIComponent(u.toString())}`;
+                  } catch {
+                    return reqUrl;
+                  }
+                }
+              }), true);
+              if (media.clearKeys) {
+                player.setProtectionData({
+                  'org.w3.clearkey': {
+                    clearkeys: media.clearKeys
+                  }
+                });
+              }
+              player.initialize(v, `/api/all-tests?action=dashProxy&url=${encodeURIComponent(media.src)}`, true);
             } else { v.src = media.src; }
           })
           .catch(() => { v.src = media.src; });
       } else if (media.kind === 'hls') {
-        const hlsSrc = /cloudfront\.net|neetprep\.com/i.test(media.src)
-          ? `/api/neetprep?action=hlsProxy&url=${encodeURIComponent(media.src)}`
-          : media.src;
+        const hlsSrc = media.useAllTestsProxy
+          ? `/api/all-tests?action=dashProxy&url=${encodeURIComponent(media.src)}`
+          : /cloudfront\.net|neetprep\.com/i.test(media.src)
+            ? `/api/neetprep?action=hlsProxy&url=${encodeURIComponent(media.src)}`
+            : media.src;
         loadScriptOnce('https://cdn.jsdelivr.net/npm/hls.js@latest')
           .then(() => {
             if (window.Hls?.isSupported()) {
-              const hls = new window.Hls();
+              const pwHdrs = getPwHeaders();
+              const hls = new window.Hls({
+                xhrSetup(xhr, reqUrl) {
+                  if (pwHdrs?.Authorization && String(reqUrl || '').includes('get-hls-key')) {
+                    xhr.setRequestHeader('x-pw-auth', pwHdrs.Authorization);
+                  }
+                }
+              });
               hls.loadSource(hlsSrc);
               hls.attachMedia(v);
             } else if (v.canPlayType('application/vnd.apple.mpegurl')) {

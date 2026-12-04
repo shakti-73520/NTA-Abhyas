@@ -361,6 +361,7 @@
       body_html: String(payload?.body_html ?? payload?.body ?? ''),
       explanation_html: String(payload?.explanation_html ?? payload?.explanation ?? correctAns?.explanation_html ?? ''),
       mediaHtml: String(payload?.mediaHtml || ''),
+      videoUrl: String(payload?.videoUrl || payload?.video_url || ''),
       answers,
       savedAt: Number(payload?.savedAt) || Date.now()
     };

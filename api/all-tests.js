@@ -172,7 +172,7 @@ function normalizeTestItem(t) {
   };
 }
 
-function normalizeTestQuestions(payload, fallbackTitle = "PW Test") {
+function normalizeTestQuestions(payload, fallbackTitle = "PW Test", ctx = {}) {
   const data = payload?.data || payload || {};
   const sections = Array.isArray(data.sections) ? data.sections : [];
   const merged = [];
@@ -220,6 +220,34 @@ function normalizeTestQuestions(payload, fallbackTitle = "PW Test") {
       };
     });
 
+    const solDescId = String(solDesc?._id || solDesc?.id || "").trim();
+    let pwWatchUrl = "";
+    if (/\.mpd(\?|$)/i.test(videoUrl) && /cloudfront\.net/i.test(videoUrl)) {
+      const wqs = new URLSearchParams({
+        type: "penpencilvdo",
+        mode: "public-feeds",
+        cameFrom: "test-series",
+        testId: String(ctx.testId || ""),
+        questionId: qId,
+        batchId: String(ctx.batchId || ""),
+        parentId: String(ctx.parentId || ctx.batchId || ""),
+        childId: String(ctx.testId || ""),
+        vType: "TEST_SERIES_QUESTION",
+        secondaryChildId: qId,
+        src: videoUrl,
+        is_comments_enabled: "false",
+        is_report_enabled: "false",
+        is_rating_enabled: "false",
+        is_products_enabled: "false",
+        is_header_enabled: "true",
+        typeKey: "BATCH_QUIZ_VIDEO_SOLUTION",
+        reportTypeKey: "questionId",
+        typeId: solDescId || qId,
+        back_button: "false"
+      });
+      pwWatchUrl = `https://www.pw.live/watch/?${wqs.toString()}`;
+    }
+
     merged.push({
       question_code: qId,
       section: String(sectionName || q?.subjectId?.name || "NEET"),
@@ -228,6 +256,7 @@ function normalizeTestQuestions(payload, fallbackTitle = "PW Test") {
       pmarks: Number(q?.positiveMarks ?? 4) || 4,
       nmarks: Number(q?.negativeMarks ?? 1) || 1,
       videoUrl,
+      pwWatchUrl,
       body,
       answers
     });
@@ -261,6 +290,65 @@ export default async function handler(req, res) {
     return res.status(200).json({ hasHeaders: Boolean(h.Authorization) });
   }
 
+  if (action === "dashProxy") {
+    const rawUrl = String(req.query.url || "").trim();
+    let parsed;
+    try { parsed = new URL(rawUrl); } catch { return res.status(400).send("Invalid DASH URL"); }
+    const host = parsed.hostname.toLowerCase();
+    const isPenpencilKey = host === "api.penpencil.co" && parsed.pathname.startsWith("/v1/videos/get-hls-key");
+    if (parsed.protocol !== "https:" || !(host.endsWith(".cloudfront.net") || host.endsWith(".pw.live") || isPenpencilKey)) {
+      return res.status(403).send("Host not allowed");
+    }
+    try {
+      const fetchHeaders = { "User-Agent": "Mozilla/5.0" };
+      if (isPenpencilKey && req.headers["x-pw-auth"]) {
+        fetchHeaders.Authorization = String(req.headers["x-pw-auth"]);
+        fetchHeaders["client-version"] = "201";
+        fetchHeaders["randomid"] = "11111111-1111-4111-8111-111111111111";
+      }
+      const r = await fetch(parsed.toString(), {
+        headers: fetchHeaders,
+        signal: AbortSignal.timeout(20000)
+      });
+      if (!r.ok) return res.status(r.status).send(`Upstream HTTP ${r.status}`);
+      const isM3u8 = parsed.pathname.toLowerCase().endsWith(".m3u8");
+      const isMpd = parsed.pathname.toLowerCase().endsWith(".mpd");
+      const ct = r.headers.get("content-type") || (isMpd ? "application/dash+xml" : isM3u8 ? "application/vnd.apple.mpegurl" : "video/mp4");
+      res.setHeader("Content-Type", ct);
+      res.setHeader("Cache-Control", (isMpd || isM3u8) ? "no-cache" : "public, max-age=3600");
+      if (isM3u8) {
+        const text = await r.text();
+        const rewriteUri = (rawUri) => {
+          try {
+            const abs = new URL(rawUri, parsed);
+            if (abs.hostname === parsed.hostname && parsed.search && !abs.searchParams.has("Key-Pair-Id")) {
+              abs.search = parsed.search;
+            }
+            return `/api/all-tests?action=dashProxy&url=${encodeURIComponent(abs.toString())}`;
+          } catch {
+            return rawUri;
+          }
+        };
+        const rewritten = text
+          .split(/\r?\n/)
+          .map((line) => {
+            const trimmed = line.trim();
+            if (!trimmed) return line;
+            if (trimmed.startsWith("#")) {
+              return line.replace(/URI="([^"]+)"/g, (_, u) => `URI="${rewriteUri(u)}"`);
+            }
+            return rewriteUri(trimmed);
+          })
+          .join("\n");
+        return res.status(200).send(rewritten);
+      }
+      const buf = Buffer.from(await r.arrayBuffer());
+      return res.status(200).send(buf);
+    } catch {
+      return res.status(502).send("DASH proxy error");
+    }
+  }
+
   const reqHeaders = sanitizeHeaders(body.headers);
   if (!reqHeaders.Authorization) {
     return res.status(401).json({ error: "PW Authorization token required. Add it in Keys 3/3." });
@@ -269,14 +357,127 @@ export default async function handler(req, res) {
   const batchId = isSafeId(req.query.batchId || body.batchId || "") ? String(req.query.batchId || body.batchId).trim() : DEFAULT_BATCH_ID;
 
   try {
+    if (action === "signDash") {
+      const videoUrl = String(req.query.videoUrl || body.videoUrl || "").trim();
+      const childId = String(req.query.childId || body.childId || "").trim();
+      const parentId = String(req.query.parentId || body.parentId || "").trim();
+      const secondaryChildId = String(req.query.secondaryChildId || body.secondaryChildId || "").trim();
+      const vType = String(req.query.type || body.type || "TEST_SERIES_QUESTION").trim();
+      const containerType = String(req.query.videoContainerType || body.videoContainerType || "DASH").trim().toUpperCase();
+      if (!videoUrl.startsWith("https://")) return res.status(400).json({ error: "Invalid videoUrl." });
+      const vqs = new URLSearchParams({
+        type: vType,
+        videoContainerType: containerType,
+        reqType: "query",
+        childId,
+        parentId,
+        videoUrl,
+        secondaryChildId,
+        clientVersion: "201"
+      });
+      const r = await fetchJson(`${PENPENCIL_BASE}/v1/videos/video-url-details?${vqs.toString()}`, reqHeaders);
+      const d = r.json?.data || {};
+      const base = String(d.url || videoUrl).trim();
+      const qsPart = String(d.signedUrl || d.signedUrlParams || "").trim();
+      const fullUrl = qsPart.startsWith("http")
+        ? qsPart
+        : (qsPart ? `${base.split("?")[0]}${qsPart.startsWith("?") ? qsPart : "?" + qsPart}` : base);
+      let clearKeys = null;
+      try {
+        const rMpd = await fetch(fullUrl, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(10000) });
+        if (rMpd.ok) {
+          const mpdText = await rMpd.text();
+          const km = mpdText.match(/default_KID="([0-9a-fA-F-]+)"/i);
+          if (km) {
+            const kidHex = km[1].replace(/-/g, "").toLowerCase();
+            const kidB64Url = Buffer.from(kidHex, "hex").toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+            const encKey1 = Buffer.from(kidHex, "utf8").toString("base64");
+            const rOtp = await fetchJson(`${PENPENCIL_BASE}/v1/videos/get-otp?key=${encodeURIComponent(encKey1)}&isEncoded=true`, reqHeaders);
+            if (rOtp.ok && rOtp.json?.data?.otp) {
+              const otpRaw = String(rOtp.json.data.otp);
+              const authClean = String(reqHeaders.Authorization || "").replace(/^Bearer\s+/i, "");
+              const decodedBytes = Buffer.from(otpRaw, "base64");
+              let keyHex = "";
+              if (decodedBytes.length === 16) {
+                keyHex = decodedBytes.toString("hex");
+              } else {
+                const otpStr = decodedBytes.toString("utf8");
+                let xored = "";
+                for (let i = 0; i < otpStr.length; i++) {
+                  xored += String.fromCharCode(otpStr.charCodeAt(i) ^ authClean.charCodeAt(i % authClean.length));
+                }
+                keyHex = /^[0-9a-f]{32}$/i.test(xored) ? xored : Buffer.from(xored, "utf8").toString("hex");
+              }
+              if (/^[0-9a-f]{32}$/i.test(keyHex)) {
+                const keyB64Url = Buffer.from(keyHex, "hex").toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+                clearKeys = { [kidB64Url]: keyB64Url };
+              }
+            }
+          }
+        }
+      } catch {}
+      let hlsUrl = null;
+      if (!clearKeys) {
+        try {
+          const hlsCandidate = videoUrl.replace(/\/master\.mpd(\?.*)?$/i, "/master.m3u8");
+          for (const [tryUrl, tryType] of [[hlsCandidate, "HLS"], [videoUrl, "HLS"]]) {
+            const hqs = new URLSearchParams({
+              type: vType,
+              videoContainerType: tryType,
+              reqType: "query",
+              childId,
+              parentId,
+              videoUrl: tryUrl,
+              secondaryChildId,
+              clientVersion: "201"
+            });
+            const rHls = await fetchJson(`${PENPENCIL_BASE}/v1/videos/video-url-details?${hqs.toString()}`, reqHeaders);
+            const hd = rHls.json?.data || {};
+            const hBase = String(hd.url || tryUrl).trim();
+            const hQs = String(hd.signedUrl || hd.signedUrlParams || "").trim();
+            const hFull = hQs.startsWith("http")
+              ? hQs
+              : (hQs ? `${hBase.split("?")[0]}${hQs.startsWith("?") ? hQs : "?" + hQs}` : hBase);
+            if (rHls.ok && hQs) {
+              const rM3u8 = await fetch(hFull, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(8000) });
+              const m3u8Text = rM3u8.ok ? await rM3u8.text() : "";
+              if (rM3u8.ok && m3u8Text.includes("#EXTM3U") && !m3u8Text.includes("EXT-X-KEY")) {
+                hlsUrl = hFull;
+                break;
+              }
+            }
+          }
+        } catch {}
+      }
+      return res.status(r.status).json({ signedUrl: fullUrl, clearKeys, hlsUrl, data: d });
+    }
+
+    if (action === "getOtp") {
+      const key = String(req.query.key || body.key || "").trim();
+      if (!key) return res.status(400).json({ error: "Missing key." });
+      const r = await fetchJson(`${PENPENCIL_BASE}/v1/videos/get-otp?key=${encodeURIComponent(key)}&isEncoded=true`, reqHeaders);
+      return res.status(r.status).json(r.json || { error: r.text });
+    }
+
     if (action === "batches") {
       const batches = await fetchBatches(reqHeaders);
       return res.status(200).json({ batches, total: batches.length });
     }
 
     if (action === "filters") {
+      const testSource = String(req.query.testSource || body.testSource || "BATCH_TEST_SERIES").trim();
+      const testModeId = String(req.query.testModeId || body.testModeId || "").trim();
+      const qs = new URLSearchParams({ isSubjective: "false" });
+      if (testSource === "LIBRARY" && isSafeId(testModeId)) {
+        qs.set("testModeId", testModeId);
+        qs.set("isPurchased", "false");
+        qs.set("testSource", "LIBRARY");
+      } else {
+        qs.set("batchId", batchId);
+        qs.set("isPurchased", "true");
+      }
       const r = await fetchJson(
-        `${PENPENCIL_BASE}/v3/test-service/tests/filters?batchId=${encodeURIComponent(batchId)}&isSubjective=false&isPurchased=true`,
+        `${PENPENCIL_BASE}/v3/test-service/tests/filters?${qs.toString()}`,
         reqHeaders
       );
       if (r.status === 401) throw Object.assign(new Error("PW Authorization expired or invalid."), { status: 401 });
@@ -322,19 +523,28 @@ export default async function handler(req, res) {
       const categorySectionId = String(req.query.categorySectionId || body.categorySectionId || "").trim();
       const attemptStatus = String(req.query.attemptStatus || body.attemptStatus || "All").trim();
       const testType = String(req.query.testType || body.testType || "All").trim();
+      const testSource = String(req.query.testSource || body.testSource || "BATCH_TEST_SERIES").trim();
+      const testModeId = String(req.query.testModeId || body.testModeId || "").trim();
+      const isLibrary = testSource === "LIBRARY" && isSafeId(testModeId);
 
       const allTests = [];
       const seen = new Set();
-      for (let page = 1; page <= 5; page++) {
+      for (let page = 1; page <= (isLibrary ? 12 : 5); page++) {
         const qs = new URLSearchParams({
-          testType,
-          testStatus: "All",
           attemptStatus,
-          batchId,
           isSubjective: "false",
-          isPurchased: "true",
           page: String(page)
         });
+        if (isLibrary) {
+          qs.set("testModeId", testModeId);
+          qs.set("testSource", "LIBRARY");
+          qs.set("limit", "20");
+        } else {
+          qs.set("testType", testType);
+          qs.set("testStatus", "All");
+          qs.set("batchId", batchId);
+          qs.set("isPurchased", "true");
+        }
         if (isSafeId(categoryId)) qs.set("categoryId", categoryId);
         if (isSafeId(categorySectionId)) qs.set("categorySectionId", categorySectionId);
 
@@ -368,15 +578,22 @@ export default async function handler(req, res) {
       const testId = String(req.query.testId || body.testId || "").trim();
       let testMappingId = String(req.query.testMappingId || body.testMappingId || "").trim();
       const testName = String(req.query.testName || body.testName || "PW Test").trim();
+      const testSource = String(req.query.testSource || body.testSource || "BATCH_TEST_SERIES").trim();
+      const testModeId = String(req.query.testModeId || body.testModeId || "").trim();
       const unlockSolutions = body.unlockSolutions !== false;
       if (!isSafeId(testId) && !isSafeId(testMappingId)) {
         return res.status(400).json({ error: "Invalid testId or testMappingId." });
       }
 
+      const qCtx = {
+        testId,
+        batchId: testSource === "LIBRARY" ? "" : batchId,
+        parentId: testSource === "LIBRARY" ? testModeId : batchId
+      };
       const tryPreview = async (mapId) => {
         if (!isSafeId(mapId)) return [];
         const rPrev = await fetchJson(`${PENPENCIL_BASE}/v3/test-service/tests/mapping/${encodeURIComponent(mapId)}/preview-test`, reqHeaders);
-        if (rPrev.ok && rPrev.json) return normalizeTestQuestions(rPrev.json, testName);
+        if (rPrev.ok && rPrev.json) return normalizeTestQuestions(rPrev.json, testName, qCtx);
         return [];
       };
 
@@ -414,8 +631,17 @@ export default async function handler(req, res) {
       // 2. If still no questions or no solutions, start-test to get/create a mappingId
       if (!merged.length && isSafeId(testId)) {
         for (const modeType of ["Resume", "Start", "Reattempt"]) {
-          const url = `${PENPENCIL_BASE}/v3/test-service/tests/${encodeURIComponent(testId)}/start-test?batchId=${encodeURIComponent(batchId)}&testSource=BATCH_TEST_SERIES&testMode=Online&type=${modeType}`;
+          const sqs = new URLSearchParams({ testSource, testMode: "Online", type: modeType });
+          if (testSource === "LIBRARY") {
+            if (isSafeId(testModeId)) sqs.set("testModeId", testModeId);
+          } else {
+            sqs.set("batchId", batchId);
+          }
+          const url = `${PENPENCIL_BASE}/v3/test-service/tests/${encodeURIComponent(testId)}/start-test?${sqs.toString()}`;
           const rStart = await fetchJson(url, reqHeaders);
+          if (!rStart.ok) {
+            console.log("[all-tests] start-test fail source=" + testSource + " type=" + modeType + " status=" + rStart.status + " body=" + rStart.text.slice(0, 250));
+          }
           if (rStart.status === 401) throw Object.assign(new Error("PW Authorization expired or invalid."), { status: 401 });
           if (rStart.ok && rStart.json) {
             const newMapId = String(

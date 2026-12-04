@@ -16,5 +16,6 @@ if command -v termux-wake-lock >/dev/null 2>&1; then
 fi
 
 export PORT="${PORT:-3005}"
-echo "Starting Abhyas AI on http://127.0.0.1:$PORT ..."
+echo "Starting Abhyas AI..."
+echo "Open: http://localhost:$PORT"
 exec npm start

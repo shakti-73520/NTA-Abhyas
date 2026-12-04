@@ -149,7 +149,7 @@ export default async function handler(req, res) {
         subjectId: String(s?.subjectId || "").trim(),
         name: String(s?.subject || s?.name || "Subject").trim(),
         lectureCount: Number(s?.lectureCount || 0)
-      })).filter(s => s.batchSubjectId);
+      })).filter(s => s.batchSubjectId && !/^notices?$/i.test(s.name));
       return res.status(200).json({
         batchId,
         name: String(d.name || "PW Batch").trim(),

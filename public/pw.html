@@ -103,11 +103,7 @@
       </div>
       <div class="controls">
         <select id="batchSelect" title="Select Batch" style="display:none;max-width:240px"></select>
-        <select id="batchModeSelect" title="Batch Section" style="display:none">
-          <option value="UNITS">📚 Chapters</option>
-          <option value="STUDY_MATERIAL">🗂 Study Material</option>
-        </select>
-        <select id="chapterSelect" title="Select Chapter / Folder" style="display:none;max-width:260px"></select>
+        <select id="chapterSelect" title="Select Chapter / Folder" style="display:none;max-width:280px"></select>
         <select id="attemptSelect" title="Attempt Status">
           <option value="All">All Attempts</option>
           <option value="Attempted">Attempted</option>
@@ -570,7 +566,6 @@
     $('subTabs').innerHTML = '';
     $('attemptSelect').style.display = (card.kind === 'booklets' || card.kind === 'batches') ? 'none' : '';
     $('batchSelect').style.display = card.kind === 'batches' ? '' : 'none';
-    $('batchModeSelect').style.display = card.kind === 'batches' ? '' : 'none';
     $('chapterSelect').style.display = card.kind === 'batches' ? '' : 'none';
     $('searchInput').placeholder = card.kind === 'booklets' ? 'Search PDF notes…' : (card.kind === 'batches' ? 'Search lectures, notes, DPPs…' : 'Search test or chapter name…');
     $('hubView').style.display = 'none';
@@ -763,6 +758,10 @@
   }
 
   function renderBatchContentTabs() {
+    const modeTabs = [
+      { id: 'UNITS', label: '📚 Chapters' },
+      { id: 'STUDY_MATERIAL', label: '🗂 Study Material' }
+    ];
     const cTabs = [
       { id: 'LECTURES', label: '🎬 Lectures' },
       { id: 'DPPS', label: '📝 DPPs (Quiz)' },
@@ -771,7 +770,10 @@
       { id: 'DPP_VIDEOS', label: '🎥 DPP Videos' }
     ];
     $('subTabs').classList.add('show');
-    $('subTabs').innerHTML = cTabs.map(t => `<button type="button" class="subtab ${t.id === state.batchContentType ? 'active' : ''}" data-btype="${t.id}">${t.label}</button>`).join('');
+    $('subTabs').innerHTML =
+      modeTabs.map(m => `<button type="button" class="subtab ${m.id === state.batchTagType ? 'active' : ''}" style="${m.id === state.batchTagType ? 'background:var(--ink);color:var(--gold)' : ''}" data-bmode="${m.id}">${m.label}</button>`).join('') +
+      '<span style="width:1px;background:var(--border);margin:0 4px"></span>' +
+      cTabs.map(t => `<button type="button" class="subtab ${t.id === state.batchContentType ? 'active' : ''}" data-btype="${t.id}">${t.label}</button>`).join('');
   }
 
   async function loadBatchItems() {
@@ -940,11 +942,6 @@
   $('syncBtn').onclick = () => loadFiltersAndTests();
   $('attemptSelect').onchange = e => { state.attemptStatus = e.target.value; loadTests(); };
   $('batchSelect').onchange = e => { state.activeBatchId = e.target.value; loadBatchDetails(); };
-  $('batchModeSelect').onchange = e => {
-    state.batchTagType = e.target.value || 'UNITS';
-    state.batchContentType = state.batchTagType === 'STUDY_MATERIAL' ? 'NOTES' : 'LECTURES';
-    loadBatchTopics();
-  };
   $('chapterSelect').onchange = e => { state.activeChapterId = e.target.value; loadBatchItems(); };
   $('searchInput').oninput = e => { state.search = e.target.value; renderList(); };
   $('catTabs').onclick = async e => {
@@ -967,6 +964,13 @@
     }
   };
   $('subTabs').onclick = e => {
+    const bmodeBtn = e.target.closest('[data-bmode]');
+    if (bmodeBtn) {
+      state.batchTagType = bmodeBtn.dataset.bmode || 'UNITS';
+      state.batchContentType = state.batchTagType === 'STUDY_MATERIAL' ? 'NOTES' : 'LECTURES';
+      loadBatchTopics();
+      return;
+    }
     const btypeBtn = e.target.closest('[data-btype]');
     if (btypeBtn) {
       state.batchContentType = btypeBtn.dataset.btype || 'LECTURES';

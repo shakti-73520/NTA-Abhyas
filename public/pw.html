@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="/video-player.js"></script>
   <style>
     :root{
       --bg:#f5ebd7;--card:#fffaf0;--ink:#1e1a17;--muted:#6f6458;
@@ -101,6 +102,12 @@
         <button type="button" class="tab active" data-sec="">All Tests</button>
       </div>
       <div class="controls">
+        <select id="batchSelect" title="Select Batch" style="display:none;max-width:240px"></select>
+        <select id="batchModeSelect" title="Batch Section" style="display:none">
+          <option value="UNITS">📚 Chapters</option>
+          <option value="STUDY_MATERIAL">🗂 Study Material</option>
+        </select>
+        <select id="chapterSelect" title="Select Chapter / Folder" style="display:none;max-width:260px"></select>
         <select id="attemptSelect" title="Attempt Status">
           <option value="All">All Attempts</option>
           <option value="Attempted">Attempted</option>
@@ -218,6 +225,15 @@
       badge: 'NEET MODULE · PDF NOTES',
       moduleId: '69d7ac50aa94c18562a928a4',
       cohortId: COHORT_ID
+    },
+    {
+      id: 'batch-classes',
+      kind: 'batches',
+      icon: '🎓',
+      title: 'Classes & Batches (All Batches)',
+      desc: 'All enrolled batches — Lectures (with 4x speed), Notes PDFs, DPP PDFs, DPP Videos & DPP Quizzes (Open / CBT / PDF).',
+      badge: 'ALL CLASSES · LECTURES & DPPs',
+      cohortId: COHORT_ID
     }
   ];
 
@@ -234,6 +250,15 @@
     search: '',
     tests: [],
     pdfs: [],
+    batches: [],
+    activeBatchId: '',
+    batchSubjects: [],
+    activeSubjectId: '',
+    batchTopics: [],
+    activeChapterId: '',
+    batchTagType: 'UNITS',
+    batchContentType: 'LECTURES',
+    batchItems: [],
     maximized: false
   };
 
@@ -309,6 +334,19 @@
     `).join('');
   }
 
+  async function batchApiPost(action, extra = {}) {
+    const headers = getSavedHeaders();
+    if (!headers) throw new Error('PW Authorization token not found. Save your PW token in Keys (3/3).');
+    const res = await fetch(`/api/pw-batches?action=${encodeURIComponent(action)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ headers, ...extra })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+    return data;
+  }
+
   function extractCollection(obj, preferredKeys) {
     if (Array.isArray(obj)) return obj;
     if (!obj || typeof obj !== 'object') return [];
@@ -335,6 +373,13 @@
   }
 
   function renderTabs() {
+    if (state.activeCard?.kind === 'batches') {
+      $('catTabs').innerHTML = state.batchSubjects.map(s => {
+        const active = s.batchSubjectId === state.activeSubjectId;
+        return `<button type="button" class="tab ${active ? 'active' : ''}" data-subj="${esc(s.batchSubjectId)}">${esc(s.name)}</button>`;
+      }).join('');
+      return;
+    }
     if (state.activeCard?.kind === 'library') {
       const tabs = [{ categoryId: state.activeCard?.categoryId || '', categorySectionId: '', name: 'All Tests' }, ...state.categories];
       $('catTabs').innerHTML = tabs.map(c => {
@@ -394,7 +439,91 @@
     `).join('');
   }
 
+  function renderBatchContent() {
+    const q = state.search.trim().toLowerCase();
+    if (state.batchContentType === 'DPPS') {
+      const list = state.tests.filter(t => !q || (`${t.name} ${t.status}`.toLowerCase()).includes(q));
+      $('statusText').textContent = `Showing ${list.length} of ${state.tests.length} DPP quizzes`;
+      if (!list.length) {
+        $('cardsGrid').innerHTML = `<div class="card"><b>No DPP quizzes found.</b><div class="card-meta">Try another chapter or tab.</div></div>`;
+        return;
+      }
+      $('cardsGrid').innerHTML = list.map(t => `
+        <div class="card" data-id="${esc(t.testId)}">
+          <div>
+            <div class="card-top">
+              <span class="badge ${esc(t.status === 'Attempted' ? 'Attempted' : 'Available')}">${esc(t.status === 'Attempted' ? 'Attempted' : 'Available')}</span>
+              <span class="card-meta">DPP Quiz</span>
+            </div>
+            <div class="card-title">${esc(t.name)}</div>
+            <div class="card-meta">${t.totalQuestions} Qs · ${t.totalMarks} Marks · ${t.maxDuration} Mins</div>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="btn gold" data-act="open" data-id="${esc(t.testId)}">📖 Open</button>
+            <button type="button" class="btn green" data-act="cbt" data-id="${esc(t.testId)}">🧠 CBT</button>
+            <button type="button" class="btn blue" data-act="pdf" data-id="${esc(t.testId)}">🖨 PDF</button>
+            <button type="button" class="btn" data-act="info" data-id="${esc(t.testId)}">📋 Syllabus</button>
+          </div>
+        </div>
+      `).join('');
+      return;
+    }
+
+    const list = state.batchItems.filter(it => !q || it.title.toLowerCase().includes(q));
+    $('statusText').textContent = `Showing ${list.length} of ${state.batchItems.length} items`;
+    if (!list.length) {
+      $('cardsGrid').innerHTML = `<div class="card"><b>No items found.</b><div class="card-meta">Try another chapter or content tab.</div></div>`;
+      return;
+    }
+
+    const isPdfOnly = state.batchContentType === 'NOTES' || state.batchContentType === 'DPP_PDF';
+    $('cardsGrid').innerHTML = list.map((it, idx) => {
+      const att = it.attachments?.[0] || null;
+      if (isPdfOnly) {
+        const pdfUrl = att?.url || '';
+        const pdfTitle = att?.title || it.title;
+        return `
+          <div class="card">
+            <div>
+              <div class="card-top">
+                <span class="badge PDF">${state.batchContentType === 'NOTES' ? 'NOTES PDF' : 'DPP PDF'}</span>
+                <span class="card-meta">${esc(it.date)}</span>
+              </div>
+              <div class="card-title">${esc(it.title)}</div>
+              <div class="card-meta">${pdfUrl ? 'View inline in PDF Dialog or Download' : 'PDF link unavailable'}</div>
+            </div>
+            <div class="card-actions two">
+              <button type="button" class="btn gold" data-pdf-act="view" data-pdf-url="${esc(pdfUrl)}" data-pdf-title="${esc(pdfTitle)}" ${pdfUrl ? '' : 'disabled'}>👁 View PDF</button>
+              <a class="btn green" href="/api/all-tests?action=pdfProxy&url=${encodeURIComponent(pdfUrl)}&download=1&filename=${encodeURIComponent(pdfTitle)}" download="${esc(pdfTitle)}.pdf" ${pdfUrl ? '' : 'style="pointer-events:none;opacity:.5"'}>⬇ Download</a>
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div class="card" data-lec-idx="${idx}">
+          <div>
+            <div class="card-top">
+              <span class="badge Available">${state.batchContentType === 'DPP_VIDEOS' ? 'DPP VIDEO' : 'LECTURE'}</span>
+              <span class="card-meta">${esc([it.date, it.duration].filter(Boolean).join(' · '))}</span>
+            </div>
+            <div class="card-title">${esc(it.title)}</div>
+          </div>
+          <div class="card-actions ${att ? '' : 'two'}" style="grid-template-columns:${att ? 'repeat(3,minmax(0,1fr))' : '1fr'}">
+            <button type="button" class="btn accent" data-lec-watch="${esc(it.scheduleId)}">▶ Watch Video</button>
+            ${att ? `<button type="button" class="btn gold" data-pdf-act="view" data-pdf-url="${esc(att.url)}" data-pdf-title="${esc(att.title)}">👁 Notes PDF</button>
+            <a class="btn green" href="/api/all-tests?action=pdfProxy&url=${encodeURIComponent(att.url)}&download=1&filename=${encodeURIComponent(att.title)}" download="${esc(att.title)}.pdf">⬇ PDF</a>` : ''}
+          </div>
+          <div class="lec-vid-mount"></div>
+        </div>
+      `;
+    }).join('');
+  }
+
   function renderList() {
+    if (state.activeCard?.kind === 'batches') {
+      renderBatchContent();
+      return;
+    }
     if (state.activeCard?.kind === 'booklets') {
       renderPdfList();
       return;
@@ -439,8 +568,11 @@
     state.pdfs = [];
     $('subTabs').classList.remove('show');
     $('subTabs').innerHTML = '';
-    $('attemptSelect').style.display = card.kind === 'booklets' ? 'none' : '';
-    $('searchInput').placeholder = card.kind === 'booklets' ? 'Search PDF notes…' : 'Search test or chapter name…';
+    $('attemptSelect').style.display = (card.kind === 'booklets' || card.kind === 'batches') ? 'none' : '';
+    $('batchSelect').style.display = card.kind === 'batches' ? '' : 'none';
+    $('batchModeSelect').style.display = card.kind === 'batches' ? '' : 'none';
+    $('chapterSelect').style.display = card.kind === 'batches' ? '' : 'none';
+    $('searchInput').placeholder = card.kind === 'booklets' ? 'Search PDF notes…' : (card.kind === 'batches' ? 'Search lectures, notes, DPPs…' : 'Search test or chapter name…');
     $('hubView').style.display = 'none';
     $('listView').style.display = 'block';
     $('backHubBtn').style.display = 'inline-flex';
@@ -457,6 +589,15 @@
     $('statusText').textContent = 'Loading categories…';
     try {
       const card = state.activeCard;
+      if (card.kind === 'batches') {
+        const res = await batchApiPost('myBatches');
+        state.batches = Array.isArray(res.batches) ? res.batches : [];
+        const def = state.batches.find(b => b.batchId === '698ec4d979fb4aa23c1fd2c3') || state.batches[0];
+        state.activeBatchId = def?.batchId || '';
+        $('batchSelect').innerHTML = state.batches.map(b => `<option value="${esc(b.batchId)}" ${b.batchId === state.activeBatchId ? 'selected' : ''}>${esc(b.name)}</option>`).join('');
+        if (state.activeBatchId) await loadBatchDetails();
+        return;
+      }
       if (card.kind === 'library') {
         const fData = await apiPost('filters');
         state.categories = Array.isArray(fData.categories) ? fData.categories : [];
@@ -563,6 +704,15 @@
     $('statusText').textContent = 'Fetching tests…';
     try {
       let data;
+      if (card.kind === 'batches') {
+        const res = await batchApiPost('myBatches');
+        state.batches = Array.isArray(res.batches) ? res.batches : [];
+        const def = state.batches.find(b => b.batchId === '698ec4d979fb4aa23c1fd2c3') || state.batches[0];
+        state.activeBatchId = def?.batchId || '';
+        $('batchSelect').innerHTML = state.batches.map(b => `<option value="${esc(b.batchId)}" ${b.batchId === state.activeBatchId ? 'selected' : ''}>${esc(b.name)}</option>`).join('');
+        if (state.activeBatchId) await loadBatchDetails();
+        return;
+      }
       if (card.kind === 'library') {
         data = await apiPost('tests', {
           categoryId: state.activeCatId || card.categoryId || '',
@@ -586,6 +736,73 @@
     }
   }
 
+  async function loadBatchDetails() {
+    $('errBox').classList.remove('show');
+    $('statusText').textContent = 'Loading batch subjects…';
+    const res = await batchApiPost('batchDetails', { batchId: state.activeBatchId });
+    state.batchSubjects = Array.isArray(res.subjects) ? res.subjects : [];
+    state.activeSubjectId = state.batchSubjects[0]?.batchSubjectId || '';
+    renderTabs();
+    if (state.activeSubjectId) await loadBatchTopics();
+    else { state.batchItems = []; state.tests = []; renderList(); }
+  }
+
+  async function loadBatchTopics() {
+    $('errBox').classList.remove('show');
+    $('statusText').textContent = state.batchTagType === 'STUDY_MATERIAL' ? 'Loading Study Material folders…' : 'Loading chapters…';
+    const res = await batchApiPost('topics', {
+      batchId: state.activeBatchId,
+      batchSubjectId: state.activeSubjectId,
+      batchTagType: state.batchTagType
+    });
+    state.batchTopics = Array.isArray(res.topics) ? res.topics : [];
+    state.activeChapterId = state.batchTopics[0]?.chapterId || '';
+    $('chapterSelect').innerHTML = state.batchTopics.map(t => `<option value="${esc(t.chapterId)}" ${t.chapterId === state.activeChapterId ? 'selected' : ''}>${esc(t.name)}</option>`).join('');
+    renderBatchContentTabs();
+    await loadBatchItems();
+  }
+
+  function renderBatchContentTabs() {
+    const cTabs = [
+      { id: 'LECTURES', label: '🎬 Lectures' },
+      { id: 'DPPS', label: '📝 DPPs (Quiz)' },
+      { id: 'NOTES', label: '📄 Notes PDF' },
+      { id: 'DPP_PDF', label: '📑 DPP PDF' },
+      { id: 'DPP_VIDEOS', label: '🎥 DPP Videos' }
+    ];
+    $('subTabs').classList.add('show');
+    $('subTabs').innerHTML = cTabs.map(t => `<button type="button" class="subtab ${t.id === state.batchContentType ? 'active' : ''}" data-btype="${t.id}">${t.label}</button>`).join('');
+  }
+
+  async function loadBatchItems() {
+    $('errBox').classList.remove('show');
+    if (!state.activeBatchId || !state.activeSubjectId) return;
+    $('statusText').textContent = `Loading ${state.batchContentType}…`;
+    try {
+      if (state.batchContentType === 'DPPS') {
+        const res = await batchApiPost('dppList', {
+          batchId: state.activeBatchId,
+          batchSubjectId: state.activeSubjectId,
+          chapterId: state.activeChapterId
+        });
+        state.tests = Array.isArray(res.tests) ? res.tests : [];
+      } else {
+        const res = await batchApiPost('contents', {
+          batchId: state.activeBatchId,
+          batchSubjectId: state.activeSubjectId,
+          chapterId: state.activeChapterId,
+          contentType: state.batchContentType
+        });
+        state.batchItems = Array.isArray(res.items) ? res.items : [];
+      }
+      $('syncTime').textContent = `Updated: ${new Date().toLocaleTimeString()}`;
+      renderList();
+    } catch (err) {
+      $('errBox').textContent = err.message;
+      $('errBox').classList.add('show');
+    }
+  }
+
   async function launchTest(testItem, mode) {
     $('errBox').classList.remove('show');
     $('statusText').textContent = `Loading questions & unlocking solutions for ${testItem.name}…`;
@@ -593,7 +810,12 @@
       const data = await apiPost('questions', {
         testId: testItem.testId,
         testMappingId: testItem.testMappingId,
-        testName: testItem.name
+        testName: testItem.name,
+        ...(state.activeCard?.kind === 'batches' ? {
+          testSource: 'BATCH_QUIZ',
+          batchId: state.activeBatchId,
+          batchScheduleId: testItem.batchScheduleId || ''
+        } : {})
       });
       const merged = Array.isArray(data.merged) ? data.merged : [];
       if (!merged.length) throw new Error('No questions returned.');
@@ -717,8 +939,22 @@
   $('backHubBtn').onclick = () => renderHub();
   $('syncBtn').onclick = () => loadFiltersAndTests();
   $('attemptSelect').onchange = e => { state.attemptStatus = e.target.value; loadTests(); };
+  $('batchSelect').onchange = e => { state.activeBatchId = e.target.value; loadBatchDetails(); };
+  $('batchModeSelect').onchange = e => {
+    state.batchTagType = e.target.value || 'UNITS';
+    state.batchContentType = state.batchTagType === 'STUDY_MATERIAL' ? 'NOTES' : 'LECTURES';
+    loadBatchTopics();
+  };
+  $('chapterSelect').onchange = e => { state.activeChapterId = e.target.value; loadBatchItems(); };
   $('searchInput').oninput = e => { state.search = e.target.value; renderList(); };
   $('catTabs').onclick = async e => {
+    const subjBtn = e.target.closest('[data-subj]');
+    if (subjBtn) {
+      state.activeSubjectId = subjBtn.dataset.subj || '';
+      renderTabs();
+      await loadBatchTopics();
+      return;
+    }
     const btn = e.target.closest('[data-cat]');
     if (!btn) return;
     state.activeCatId = btn.dataset.cat || state.activeCard?.categoryId || '';
@@ -731,13 +967,49 @@
     }
   };
   $('subTabs').onclick = e => {
+    const btypeBtn = e.target.closest('[data-btype]');
+    if (btypeBtn) {
+      state.batchContentType = btypeBtn.dataset.btype || 'LECTURES';
+      renderBatchContentTabs();
+      loadBatchItems();
+      return;
+    }
     const btn = e.target.closest('[data-subsec]');
     if (!btn) return;
     state.activeSecId = btn.dataset.subsec || '';
     renderSubTabs();
     loadTests();
   };
-  $('cardsGrid').onclick = e => {
+  $('cardsGrid').onclick = async e => {
+    const watchBtn = e.target.closest('[data-lec-watch]');
+    if (watchBtn) {
+      const sid = watchBtn.dataset.lecWatch;
+      const cardEl = watchBtn.closest('.card');
+      const mount = cardEl?.querySelector('.lec-vid-mount');
+      const item = state.batchItems.find(x => x.scheduleId === sid);
+      if (!mount || !item) return;
+      watchBtn.disabled = true;
+      const origTxt = watchBtn.textContent;
+      watchBtn.textContent = 'Loading…';
+      try {
+        const vRes = await batchApiPost('lectureVideo', {
+          batchId: state.activeBatchId,
+          batchSubjectId: state.activeSubjectId,
+          scheduleId: sid
+        });
+        const watchUrl = vRes.watchUrl || vRes.videoUrl || '';
+        if (watchUrl && window.openInlineVideoPlayer) {
+          await window.openInlineVideoPlayer(mount, watchUrl, item.title);
+        }
+      } catch (err) {
+        $('errBox').textContent = err.message;
+        $('errBox').classList.add('show');
+      } finally {
+        watchBtn.disabled = false;
+        watchBtn.textContent = origTxt;
+      }
+      return;
+    }
     const pdfBtn = e.target.closest('[data-pdf-act="view"]');
     if (pdfBtn) {
       openPdfDialog(pdfBtn.dataset.pdfUrl, pdfBtn.dataset.pdfTitle);

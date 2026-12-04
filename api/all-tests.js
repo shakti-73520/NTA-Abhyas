@@ -234,6 +234,7 @@ function normalizeTestQuestions(payload, fallbackTitle = "PW Test", ctx = {}) {
         childId: String(ctx.testId || ""),
         vType: String(ctx.vType || (ctx.batchId ? "BATCH_TEST_SERIES_QUESTION" : "TEST_SERIES_QUESTION")),
         secondaryChildId: qId,
+        ...(ctx.secondaryParentId ? { secondaryParentId: String(ctx.secondaryParentId) } : {}),
         src: videoUrl,
         is_comments_enabled: "false",
         is_report_enabled: "false",
@@ -389,6 +390,7 @@ export default async function handler(req, res) {
       const childId = String(req.query.childId || body.childId || "").trim();
       const parentId = String(req.query.parentId || body.parentId || "").trim();
       const secondaryChildId = String(req.query.secondaryChildId || body.secondaryChildId || "").trim();
+      const secondaryParentId = String(req.query.secondaryParentId || body.secondaryParentId || "").trim();
       const vType = String(req.query.type || body.type || "TEST_SERIES_QUESTION").trim();
       const containerType = String(req.query.videoContainerType || body.videoContainerType || "DASH").trim().toUpperCase();
       if (!videoUrl.startsWith("https://")) return res.status(400).json({ error: "Invalid videoUrl." });
@@ -444,38 +446,39 @@ export default async function handler(req, res) {
         }
       } catch {}
       let hlsUrl = null;
-      if (!clearKeys) {
+      if (!clearKeys && vType !== "BATCHES") {
         try {
           const hlsCandidate = videoUrl.replace(/\/master\.mpd(\?.*)?$/i, "/master.m3u8");
-          const vTypeCands = [...new Set([vType, vType === "BATCH_TEST_SERIES_QUESTION" ? "TEST_SERIES_QUESTION" : "BATCH_TEST_SERIES_QUESTION"])];
-          const parentCands = [...new Set([parentId, "", "null"])];
+          const vTypeCands = vType === "BATCH_QUIZ_VIDEO_SOLUTION" || vType === "BATCH_QUIZ_QUESTION"
+            ? ["BATCH_QUIZ_QUESTION", "BATCH_TEST_SERIES_QUESTION", "TEST_SERIES_QUESTION"]
+            : [...new Set([vType, vType === "BATCH_TEST_SERIES_QUESTION" ? "TEST_SERIES_QUESTION" : "BATCH_TEST_SERIES_QUESTION"])];
+          const parentCands = parentId ? [parentId, ""] : [""];
           outerHls: for (const tryParent of parentCands) {
             for (const tryVType of vTypeCands) {
-              for (const [tryUrl, tryType] of [[hlsCandidate, "HLS"], [videoUrl, "HLS"]]) {
-                const hqs = new URLSearchParams({
-                  type: tryVType,
-                  videoContainerType: tryType,
-                  reqType: "query",
-                  childId,
-                  parentId: tryParent,
-                  videoUrl: tryUrl,
-                  secondaryChildId,
-                  clientVersion: "201"
-                });
-                const rHls = await fetchJson(`${PENPENCIL_BASE}/v1/videos/video-url-details?${hqs.toString()}`, reqHeaders);
-                const hd = rHls.json?.data || {};
-                const hBase = String(hd.url || tryUrl).trim();
-                const hQs = String(hd.signedUrl || hd.signedUrlParams || "").trim();
-                const hFull = hQs.startsWith("http")
-                  ? hQs
-                  : (hQs ? `${hBase.split("?")[0]}${hQs.startsWith("?") ? hQs : "?" + hQs}` : hBase);
-                if (rHls.ok && hQs) {
-                  const rM3u8 = await fetch(hFull, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(8000) });
-                  const m3u8Text = rM3u8.ok ? await rM3u8.text() : "";
-                  if (rM3u8.ok && m3u8Text.includes("#EXTM3U") && !m3u8Text.includes("EXT-X-KEY")) {
-                    hlsUrl = hFull;
-                    break outerHls;
-                  }
+              const hqs = new URLSearchParams({
+                type: tryVType,
+                videoContainerType: "HLS",
+                reqType: "query",
+                childId,
+                parentId: tryParent,
+                videoUrl: hlsCandidate,
+                secondaryChildId,
+                ...(secondaryParentId && secondaryParentId !== "undefined" ? { secondaryParentId } : {}),
+                clientVersion: "201"
+              });
+              const rHls = await fetchJson(`${PENPENCIL_BASE}/v1/videos/video-url-details?${hqs.toString()}`, reqHeaders);
+              const hd = rHls.json?.data || {};
+              const hBase = String(hd.url || hlsCandidate).trim();
+              const hQs = String(hd.signedUrl || hd.signedUrlParams || "").trim();
+              const hFull = hQs.startsWith("http")
+                ? hQs
+                : (hQs ? `${hBase.split("?")[0]}${hQs.startsWith("?") ? hQs : "?" + hQs}` : hBase);
+              if (rHls.ok && hQs) {
+                const rM3u8 = await fetch(hFull, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(8000) });
+                const m3u8Text = rM3u8.ok ? await rM3u8.text() : "";
+                if (rM3u8.ok && m3u8Text.includes("#EXTM3U") && !m3u8Text.includes("EXT-X-KEY")) {
+                  hlsUrl = hFull;
+                  break outerHls;
                 }
               }
             }
@@ -684,6 +687,7 @@ export default async function handler(req, res) {
       const testSource = String(req.query.testSource || body.testSource || "BATCH_TEST_SERIES").trim();
       const testModeId = String(req.query.testModeId || body.testModeId || "").trim();
       const cohortId = String(req.query.cohortId || body.cohortId || "634fd383b08be600181ddd62").trim();
+      const batchScheduleId = String(req.query.batchScheduleId || body.batchScheduleId || "").trim();
       const unlockSolutions = body.unlockSolutions !== false;
       if (!isSafeId(testId) && !isSafeId(testMappingId)) {
         return res.status(400).json({ error: "Invalid testId or testMappingId." });
@@ -693,7 +697,10 @@ export default async function handler(req, res) {
         testId,
         batchId: (testSource === "LIBRARY" || testSource === "TEST_SERIES") ? "" : batchId,
         parentId: testSource === "LIBRARY" ? testModeId : (testSource === "TEST_SERIES" ? "" : batchId),
-        vType: (testSource === "LIBRARY" || testSource === "TEST_SERIES") ? "TEST_SERIES_QUESTION" : "BATCH_TEST_SERIES_QUESTION"
+        secondaryParentId: testSource === "BATCH_QUIZ" ? batchScheduleId : "",
+        vType: testSource === "BATCH_QUIZ"
+          ? "BATCH_QUIZ_QUESTION"
+          : ((testSource === "LIBRARY" || testSource === "TEST_SERIES") ? "TEST_SERIES_QUESTION" : "BATCH_TEST_SERIES_QUESTION")
       };
       const tryPreview = async (mapId) => {
         if (!isSafeId(mapId)) return [];
@@ -742,6 +749,11 @@ export default async function handler(req, res) {
             if (isSafeId(testModeId)) sqs.set("testModeId", testModeId);
           } else if (testSource === "TEST_SERIES") {
             if (isSafeId(cohortId)) sqs.set("cohortId", cohortId);
+          } else if (testSource === "BATCH_QUIZ") {
+            sqs.set("batchId", batchId);
+            sqs.set("exerciseId", testId);
+            if (isSafeId(cohortId)) sqs.set("cohortId", cohortId);
+            if (isSafeId(batchScheduleId)) sqs.set("batchScheduleId", batchScheduleId);
           } else {
             sqs.set("testMode", "Online");
             sqs.set("batchId", batchId);

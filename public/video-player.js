@@ -61,27 +61,28 @@
       const ctrl = hideYtUi ? '0' : '1';
       return { kind: 'iframe', src: `https://www.youtube.com/embed/${m[1]}?autoplay=1&rel=0&modestbranding=1&iv_load_policy=3&playsinline=1&controls=${ctrl}` };
     }
-    if (/\.mpd(\?|$)/i.test(s)) return { kind: 'dash', src: s };
     if (/^https:\/\/www\.pw\.live\/watch\//i.test(s)) {
       try {
         const wu = new URL(s);
         const rawSrc = wu.searchParams.get('src') || '';
-        if (/\.mpd(\?|$)/i.test(rawSrc)) {
+        if (/\.(mpd|m3u8)(\?|$)/i.test(rawSrc)) {
           return {
-            kind: 'dash',
+            kind: /\.m3u8(\?|$)/i.test(rawSrc) ? 'hls' : 'dash',
             src: rawSrc,
             pwWatchUrl: s,
             signParams: {
               videoUrl: rawSrc,
-              type: wu.searchParams.get('vType') || 'TEST_SERIES_QUESTION',
+              type: wu.searchParams.get('vType') || wu.searchParams.get('videoType') || 'TEST_SERIES_QUESTION',
               childId: wu.searchParams.get('childId') || wu.searchParams.get('testId') || '',
               parentId: wu.searchParams.get('parentId') || wu.searchParams.get('batchId') || '',
+              secondaryParentId: wu.searchParams.get('secondaryParentId') || '',
               secondaryChildId: wu.searchParams.get('secondaryChildId') || wu.searchParams.get('questionId') || ''
             }
           };
         }
       } catch {}
     }
+    if (/\.mpd(\?|$)/i.test(s)) return { kind: 'dash', src: s };
     if (/\.m3u8(\?|$)/i.test(s)) return { kind: 'hls', src: s };
     if (/\.(mp4|webm|ogg)(\?|$)/i.test(s)) return { kind: 'video', src: s };
     return { kind: 'iframe', src: s };
@@ -92,7 +93,7 @@
     const resolvedUrl = String(url || '').trim();
     let media = toEmbedUrl(resolvedUrl);
     if (!media.src) return;
-    if (media.kind === 'dash' && !/Key-Pair-Id=/i.test(media.src)) {
+    if ((media.kind === 'dash' || media.kind === 'hls') && !/Key-Pair-Id=/i.test(media.src)) {
       const headers = getPwHeaders();
       if (headers) {
         try {
@@ -104,10 +105,14 @@
           const j = await r.json().catch(() => null);
           if (j?.hlsUrl) {
             media = { ...media, kind: 'hls', src: j.hlsUrl, useAllTestsProxy: true };
-          } else if (j?.signedUrl) {
+          } else if (j?.signedUrl && /Key-Pair-Id=/i.test(j.signedUrl)) {
             media = { ...media, src: j.signedUrl, clearKeys: j.clearKeys || null };
+          } else {
+            media = { ...media, kind: 'drm_blocked' };
           }
-        } catch {}
+        } catch {
+          media = { ...media, kind: 'drm_blocked' };
+        }
       }
     }
 
@@ -182,6 +187,111 @@
       v.controls = true;
       v.autoplay = true;
       v.playsInline = true;
+      const dlBtn = document.createElement('button');
+      dlBtn.type = 'button';
+      dlBtn.className = 'vp-btn vp-hide-on-clean';
+      dlBtn.title = 'Download Video';
+      dlBtn.textContent = '⬇';
+      dlBtn.onclick = async () => {
+        if (media.kind === 'video') {
+          const a = document.createElement('a');
+          a.href = media.src;
+          a.download = `${(title || 'video').replace(/[^A-Za-z0-9._-]+/g, '_')}.mp4`;
+          a.click();
+          return;
+        }
+        if (media.kind !== 'hls') return;
+        dlBtn.disabled = true;
+        const orig = dlBtn.textContent;
+        try {
+          dlBtn.textContent = '⬇ 0%';
+          const pwHdrs = getPwHeaders();
+          const fetchProxyText = async (u) => {
+            const r = await fetch(u);
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.text();
+          };
+          const masterUrl = media.useAllTestsProxy
+            ? `/api/all-tests?action=dashProxy&url=${encodeURIComponent(media.src)}`
+            : media.src;
+          let plText = await fetchProxyText(masterUrl);
+          if (plText.includes('#EXT-X-STREAM-INF')) {
+            const lines = plText.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+            const variants = lines.filter(l => !l.startsWith('#'));
+            const best = variants[variants.length - 1];
+            if (best) plText = await fetchProxyText(best);
+          }
+          const lines = plText.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+          const keyLine = lines.find(l => l.startsWith('#EXT-X-KEY'));
+          let cryptoKey = null;
+          let ivBase = null;
+          if (keyLine) {
+            const km = keyLine.match(/URI="([^"]+)"/);
+            if (km) {
+              const kh = pwHdrs?.Authorization ? { 'x-pw-auth': pwHdrs.Authorization } : {};
+              const kr = await fetch(km[1], { headers: kh });
+              if (!kr.ok) throw new Error(`Key HTTP ${kr.status}`);
+              const keyBytes = await kr.arrayBuffer();
+              cryptoKey = await crypto.subtle.importKey('raw', keyBytes, { name: 'AES-CBC' }, false, ['decrypt']);
+              const ivm = keyLine.match(/IV=0x([0-9a-fA-F]+)/);
+              if (ivm) {
+                const hex = ivm[1].padStart(32, '0').slice(-32);
+                ivBase = new Uint8Array(hex.match(/.{2}/g).map(h => parseInt(h, 16)));
+              }
+            }
+          }
+          const segs = lines.filter(l => !l.startsWith('#'));
+          if (!segs.length) throw new Error('No segments');
+          const chunks = [];
+          for (let i = 0; i < segs.length; i++) {
+            const sr = await fetch(segs[i]);
+            if (!sr.ok) throw new Error(`Seg ${i} HTTP ${sr.status}`);
+            let buf = await sr.arrayBuffer();
+            if (cryptoKey) {
+              const iv = ivBase || (() => {
+                const b = new Uint8Array(16);
+                new DataView(b.buffer).setUint32(12, i, false);
+                return b;
+              })();
+              buf = await crypto.subtle.decrypt({ name: 'AES-CBC', iv }, cryptoKey, buf);
+            }
+            chunks.push(buf);
+            dlBtn.textContent = `⬇ ${Math.round(((i + 1) / segs.length) * 100)}%`;
+          }
+          const blob = new Blob(chunks, { type: 'video/mp2t' });
+          const burl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = burl;
+          a.download = `${(title || 'pw_video').replace(/[^A-Za-z0-9._-]+/g, '_')}.ts`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(burl), 10000);
+        } catch (err) {
+          alert(`Download failed: ${err?.message || err}`);
+        } finally {
+          dlBtn.disabled = false;
+          dlBtn.textContent = orig;
+        }
+      };
+      const speedSel = document.createElement('select');
+      speedSel.className = 'vp-btn vp-hide-on-clean';
+      speedSel.title = 'Playback Speed (up to 4x)';
+      for (const spd of [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4]) {
+        const opt = document.createElement('option');
+        opt.value = String(spd);
+        opt.textContent = `${spd}x`;
+        if (spd === 1) opt.selected = true;
+        speedSel.appendChild(opt);
+      }
+      const applySpeed = () => {
+        const rate = Number(speedSel.value) || 1;
+        v.defaultPlaybackRate = rate;
+        v.playbackRate = rate;
+      };
+      speedSel.onchange = applySpeed;
+      v.addEventListener('loadedmetadata', applySpeed);
+      v.addEventListener('play', applySpeed);
+      bar.insertBefore(dlBtn, maxBtn);
+      bar.insertBefore(speedSel, maxBtn);
       stage.appendChild(v);
       if (media.kind === 'dash') {
         loadScriptOnce('https://cdn.dashjs.org/v4.7.4/dash.all.min.js')
@@ -248,6 +358,14 @@
       } else {
         v.src = media.src;
       }
+    } else if (media.kind === 'drm_blocked') {
+      const msg = document.createElement('div');
+      msg.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;text-align:center;color:#dfd4c3;font:13px/1.5 -apple-system,BlinkMacSystemFont,sans-serif';
+      const watchHref = /^https:\/\/www\.pw\.live\/watch\//i.test(resolvedUrl)
+        ? resolvedUrl
+        : `https://www.pw.live/watch/?type=penpencilvdo&mode=public-feeds&cameFrom=test-series&src=${encodeURIComponent(url)}`;
+      msg.innerHTML = `<div>This PW video stream requires PW's native player (<code>BATCHES</code> ClearKey/DRM).</div><a class="vp-btn" href="${watchHref.replace(/"/g, '&quot;')}" target="_blank" rel="noopener" style="text-decoration:none;background:#d99a26;color:#111;border-color:#000">↗ Open in PW Player</a>`;
+      stage.appendChild(msg);
     } else {
       const ifr = document.createElement('iframe');
       ifr.src = media.src;

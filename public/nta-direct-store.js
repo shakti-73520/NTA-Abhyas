@@ -396,6 +396,19 @@
     return { active: nextActive, record: rec };
   }
 
+  async function clearAllFavorites() {
+    localStorage.setItem(FAV_KEY, '[]');
+    const db = await openDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_FAVS, 'readwrite');
+      tx.objectStore(STORE_FAVS).clear();
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error || new Error('Could not clear saved questions'));
+    });
+    notifyFavoritesChanged('*', false);
+  }
+
   function getFavoritesProgressMap() {
     try {
       const raw = JSON.parse(localStorage.getItem(FAV_PROG_KEY) || '{}');
@@ -805,6 +818,7 @@
     isFavorited,
     toggleFavorite,
     toggleFavoriteRecord,
+    clearAllFavorites,
     getAllFavorites,
     recordFavoriteAttempt,
     getFavoritesProgressMap,

@@ -15,6 +15,7 @@ import android.os.IBinder
 import android.os.PowerManager
 import android.os.Process
 import android.os.SystemClock
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
@@ -36,16 +37,28 @@ class NodeServerService : Service() {
         const val EXTRA_RUNNING = "running"
         const val EXTRA_PORT = "port"
         const val EXTRA_APP_NAME = "app_name"
+        private const val TAG = "NodeServerService"
 
         fun start(ctx: Context) {
             PrefsStore.setShouldRun(ctx, true)
             val i = Intent(ctx, NodeServerService::class.java).apply { action = ACTION_START }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                ctx.startForegroundService(i)
-            } else {
-                ctx.startService(i)
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    ctx.startForegroundService(i)
+                } else {
+                    ctx.startService(i)
+                }
+            } catch (e: RuntimeException) {
+                // Background-start restrictions must not turn a watchdog/receiver retry into a crash loop.
+                PrefsStore.setShouldRun(ctx, false)
+                Log.e(TAG, "Android rejected the server start; automatic retries are disabled until the user starts it again", e)
+                return
             }
-            scheduleWatchdog(ctx)
+            try {
+                scheduleWatchdog(ctx)
+            } catch (e: RuntimeException) {
+                Log.w(TAG, "Could not schedule the server watchdog", e)
+            }
         }
 
         fun stop(ctx: Context) {
@@ -57,10 +70,15 @@ class NodeServerService : Service() {
         fun restart(ctx: Context) {
             PrefsStore.setShouldRun(ctx, true)
             val i = Intent(ctx, NodeServerService::class.java).apply { action = ACTION_RESTART }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                ctx.startForegroundService(i)
-            } else {
-                ctx.startService(i)
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    ctx.startForegroundService(i)
+                } else {
+                    ctx.startService(i)
+                }
+            } catch (e: RuntimeException) {
+                PrefsStore.setShouldRun(ctx, false)
+                Log.e(TAG, "Android rejected the server restart; automatic retries are disabled until the user starts it again", e)
             }
         }
 
@@ -128,10 +146,20 @@ class NodeServerService : Service() {
 
         val app = PrefsStore.getActiveApp(this)
         val notif = buildNotification(app, true)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
-        } else {
-            startForeground(NOTIF_ID, notif)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            } else {
+                startForeground(NOTIF_ID, notif)
+            }
+        } catch (e: RuntimeException) {
+            // Includes Android's FGS start/time-limit policy exceptions. Do not let onDestroy
+            // schedule another attempt that would immediately crash the process again.
+            PrefsStore.setShouldRun(this, false)
+            Log.e(TAG, "Could not promote the Node server to a foreground service", e)
+            broadcastStatus(false, app)
+            stopSelf(startId)
+            return START_NOT_STICKY
         }
 
         if (PrefsStore.isWakeLockEnabled(this)) {

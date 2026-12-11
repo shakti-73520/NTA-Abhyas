@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:orientation="vertical" android:background="@drawable/btn_transparent" android:paddingTop="@dimen/dimen_14dp" android:paddingBottom="@dimen/dimen_14dp" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.google.android.material.imageview.ShapeableImageView android:id="@id/ivSubject" android:background="@color/country_line_color" android:layout_width="@dimen/dp_60" android:layout_height="@dimen/dp_60" android:scaleType="centerCrop" android:adjustViewBounds="true" app:shapeAppearanceOverlay="@style/CornerRounded_8" />
+    <androidx.appcompat.widget.AppCompatTextView android:textColor="@color/color_FF000000" android:ellipsize="end" android:gravity="start|center" android:id="@id/tvTitle" android:layout_width="match_parent" android:maxLines="3" android:layout_alignTop="@id/ivSubject" android:layout_alignBottom="@id/ivSubject" android:fontFamily="@font/redditsans_bold" android:layout_marginStart="@dimen/dp_8" android:layout_toEndOf="@id/ivSubject" style="@style/Text.Regular_14" />
+</RelativeLayout>

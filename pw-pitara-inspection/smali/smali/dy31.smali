@@ -1,0 +1,45 @@
+.class public final Ldy31;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+
+# instance fields
+.field public final a:Lay31;
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+.field public final b:Landroidx/compose/ui/unit/IntRect;
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+
+# direct methods
+.method public constructor <init>(Lay31;Landroidx/compose/ui/unit/IntRect;)V
+    .locals 0
+    .param p1    # Lay31;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .param p2    # Landroidx/compose/ui/unit/IntRect;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+
+    .line 1
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    .line 2
+    .line 3
+    .line 4
+    iput-object p1, p0, Ldy31;->a:Lay31;
+
+    .line 5
+    .line 6
+    iput-object p2, p0, Ldy31;->b:Landroidx/compose/ui/unit/IntRect;
+
+    .line 7
+    .line 8
+    return-void
+.end method

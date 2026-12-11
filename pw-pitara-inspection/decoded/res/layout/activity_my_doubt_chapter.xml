@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.google.android.material.appbar.AppBarLayout android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="?actionBarSize">
+        <com.google.android.material.appbar.MaterialToolbar android:layout_width="match_parent" android:layout_height="match_parent">
+            <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                <androidx.appcompat.widget.AppCompatImageView android:id="@id/backButtonIv" android:padding="@dimen/dp_4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:tint="@color/gray_800" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" app:srcCompat="@drawable/ic_left_arrow" />
+                <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/dimen_16sp" android:id="@id/chapterName" android:text="@string/my_doubts" android:layout_marginStart="@dimen/dimen_8dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toEndOf="@id/backButtonIv" app:layout_constraintTop_toTopOf="parent" style="@style/Text.Bold_14.Black" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+        </com.google.android.material.appbar.MaterialToolbar>
+    </com.google.android.material.appbar.AppBarLayout>
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/dimen_16sp" android:id="@id/title" android:layout_marginTop="@dimen/dimen_24dp" android:layout_marginStart="@dimen/_20sdp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toEndOf="@id/backButtonIv" app:layout_constraintTop_toTopOf="parent" style="@style/Text.Bold_14.Black" />
+    <ProgressBar android:layout_gravity="center_horizontal" android:id="@id/pbType" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_20" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@id/doubt_rcv" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="@dimen/_15sdp" android:layout_below="@id/nsv_doubts_rcv" android:overScrollMode="never" android:layout_marginStart="@dimen/dp_10" android:layout_marginEnd="10.0dp" />
+    <LinearLayout android:orientation="vertical" android:id="@id/ll_no_doubt" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/_65sdp" android:layout_marginRight="@dimen/_65sdp" android:layout_centerInParent="true">
+        <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center_horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" app:srcCompat="@drawable/ic_ask" />
+        <TextView android:textSize="@dimen/_12sdp" android:textColor="@color/text_body_1" android:visibility="visible" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/nodoubt" android:fontFamily="@font/redditsans_bold" />
+    </LinearLayout>
+</LinearLayout>

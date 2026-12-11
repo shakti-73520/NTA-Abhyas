@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView android:id="@id/cv_doubt_layout" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_7sdp" android:layout_marginBottom="@dimen/_7sdp" android:layout_marginStart="@dimen/dimen_16dp" android:layout_marginEnd="@dimen/dimen_16dp" app:cardBackgroundColor="@color/gray_white" app:cardCornerRadius="@dimen/dimen_11dp" app:cardElevation="@dimen/dimen_3dp" app:strokeColor="@color/stroke_zero" app:strokeWidth="@dimen/dp_1"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <RelativeLayout android:id="@id/doubt_layout_rl" android:padding="15.0dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <androidx.appcompat.widget.AppCompatImageView android:id="@id/iv_Play" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerVertical="true" android:layout_alignParentStart="true" app:srcCompat="@drawable/ic_play_btn" />
+            <TextView android:textSize="@dimen/dimen_15sp" android:textColor="@color/text_heading" android:gravity="center_vertical" android:id="@id/tv_Title" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_toLeftOf="@id/arrow_iv" android:layout_toRightOf="@id/iv_Play" android:layout_centerVertical="true" android:fontFamily="@font/redditsans_bold" android:layout_marginStart="@dimen/_10sdp" android:layout_marginEnd="@dimen/_10sdp" />
+            <androidx.appcompat.widget.AppCompatImageView android:id="@id/arrow_iv" android:layout_width="@dimen/dp_13" android:layout_height="@dimen/dp_13" android:layout_centerVertical="true" android:layout_alignParentEnd="true" app:srcCompat="@drawable/ic_down_blue" />
+        </RelativeLayout>
+        <LinearLayout android:orientation="vertical" android:id="@id/sub_doubt_layout_ll" android:visibility="visible" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/_5sdp">
+            <ProgressBar android:layout_gravity="center_horizontal" android:id="@id/progress_bar" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            <androidx.recyclerview.widget.RecyclerView android:id="@id/sub_doubt_rcv" android:layout_width="match_parent" android:layout_height="wrap_content" android:overScrollMode="never" />
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

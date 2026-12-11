@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/_10sdp" android:layout_marginStart="@dimen/_5sdp" android:layout_marginEnd="@dimen/_5sdp" app:cardCornerRadius="@dimen/_10sdp" app:cardElevation="@dimen/dimen_4dp"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="horizontal" android:background="@color/static_white" android:padding="@dimen/dp_12" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <LinearLayout android:orientation="vertical" android:paddingBottom="@dimen/_2sdp" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <androidx.cardview.widget.CardView android:id="@id/video_cv" android:layout_width="@dimen/dp_112" android:layout_height="@dimen/dp_67" app:cardBackgroundColor="#1a000000" app:cardCornerRadius="@dimen/dimen_10dp" app:cardElevation="0.0dp">
+                <RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent">
+                    <androidx.appcompat.widget.AppCompatImageView android:id="@id/image_preview_iv" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" />
+                    <androidx.appcompat.widget.AppCompatImageView android:id="@id/video_play_iv" android:paddingTop="5.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true" app:srcCompat="@null" />
+                    <androidx.appcompat.widget.AppCompatImageView android:id="@id/lock_iv" android:paddingTop="5.0dp" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true" app:srcCompat="@drawable/batch_content_lock_icon" />
+                </RelativeLayout>
+            </androidx.cardview.widget.CardView>
+            <ProgressBar android:id="@id/video_progress_bar" android:layout_width="@dimen/dp_112" android:layout_height="@dimen/dp_5" android:layout_marginTop="@dimen/dp_12" android:progress="0" style="@style/CustomProgressBar2" />
+        </LinearLayout>
+        <LinearLayout android:orientation="vertical" android:id="@id/video_layout_ll" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginStart="@dimen/dp_12">
+            <TextView android:textSize="12.0sp" android:textColor="@color/color_181818" android:ellipsize="end" android:id="@id/video_name_tv" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/dp_34" android:maxLines="2" android:lineSpacingExtra="@dimen/dp_2" android:fontFamily="@font/redditsans_semi_bold" />
+            <androidx.appcompat.widget.LinearLayoutCompat android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_4">
+                <TextView android:textSize="10.0sp" android:textColor="@color/color_888888" android:ellipsize="end" android:layout_gravity="end" android:id="@id/video_date_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:singleLine="true" android:drawablePadding="@dimen/dp_7" android:fontFamily="@font/redditsans_semi_bold" android:layout_marginEnd="5.0dp" app:drawableStartCompat="@drawable/ic_grey_calender" />
+                <TextView android:textSize="10.0sp" android:textColor="@color/color_888888" android:id="@id/video_time_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:drawablePadding="@dimen/_2sdp" android:fontFamily="@font/redditsans_semi_bold" android:layout_marginStart="@dimen/dp_21" android:layout_marginEnd="5.0dp" android:layout_alignParentStart="true" app:drawableStartCompat="@drawable/ic_timer_clock" />
+            </androidx.appcompat.widget.LinearLayoutCompat>
+            <androidx.appcompat.widget.AppCompatTextView android:textColor="@color/color_594CDA" android:gravity="center" android:id="@id/tv_MarkAsComp" android:background="@drawable/grey_border_leact" android:padding="@dimen/dp_6" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="@dimen/dp_24" android:layout_marginTop="@dimen/dp_8" android:text="@string/mark_as_completed" style="@style/Text.Bold_10" />
+            <androidx.appcompat.widget.AppCompatTextView android:textColor="@color/color_1b7938" android:gravity="center" android:id="@id/tvCompleted" android:background="@drawable/green_light_bg" android:padding="@dimen/dp_6" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="@dimen/dp_24" android:layout_marginTop="@dimen/dp_8" android:text="@string/completed" android:drawablePadding="@dimen/dp_5" android:drawableStart="@drawable/ic_checkcircle" style="@style/Text.Bold_10" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.cardview.widget.CardView>

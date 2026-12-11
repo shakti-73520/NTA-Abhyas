@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rotate android:visible="true" android:drawable="@drawable/batch_price_strikethrough_bkg" android:fromDegrees="10.0" android:toDegrees="180.0"
+  xmlns:android="http://schemas.android.com/apk/res/android" />

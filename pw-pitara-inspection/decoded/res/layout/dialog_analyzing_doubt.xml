@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:background="@color/color_4D000000" android:focusable="true" android:clickable="true" android:layout_width="match_parent" android:layout_height="match_parent" android:elevation="@dimen/_8sdp"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.cardview.widget.CardView android:layout_gravity="center" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dimen_25dp" android:layout_marginRight="@dimen/dimen_25dp" android:layout_marginHorizontal="@dimen/dimen_25dp" app:cardCornerRadius="@dimen/dimen_8dp" app:cardElevation="@dimen/dimen_0dp"
+      xmlns:app="http://schemas.android.com/apk/res-auto">
+        <androidx.constraintlayout.widget.ConstraintLayout android:paddingTop="@dimen/dimen_20dp" android:paddingBottom="@dimen/dimen_20dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingVertical="@dimen/dimen_20dp">
+            <com.airbnb.lottie.LottieAnimationView android:id="@id/lottie_anim" android:layout_width="@dimen/dp_100" android:layout_height="@dimen/dp_100" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintBottom_toTopOf="@id/text" app:layout_constraintDimensionRatio="1:1" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:lottie_autoPlay="true" app:lottie_loop="true" app:lottie_rawRes="@raw/analyzing_loader" app:lottie_speed="1.0" />
+            <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/dimen_14sp" android:textColor="@color/color_3D3D3D" android:id="@id/text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/hold_on_analysing_your_doubt" android:fontFamily="@font/redditsans_semi_bold" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:lineHeight="@dimen/dimen_25dp" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.cardview.widget.CardView>
+</FrameLayout>

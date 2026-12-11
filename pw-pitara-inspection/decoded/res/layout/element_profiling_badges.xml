@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@id/profile_lvl_up_streak_ll" android:layout_width="wrap_content" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.appcompat.widget.AppCompatImageView android:id="@id/lvl_icon_iv" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:scaleType="fitXY" android:layout_marginStart="@dimen/dimen_6dp" app:srcCompat="@drawable/ic_image_placeholder" />
+    <RelativeLayout android:id="@id/streak_rv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/dimen_6dp">
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/streak_iv" android:layout_width="@dimen/dp_16" android:layout_height="@dimen/dp_16" android:scaleType="fitXY" android:layout_centerInParent="true" app:srcCompat="@drawable/ic_profiling_streak" />
+        <com.penpencil.core.ui.view.StrokeTextView android:textSize="10.0sp" android:textColor="#ffffff" android:id="@id/streak_outline_stv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1" android:layout_centerInParent="true" />
+    </RelativeLayout>
+</LinearLayout>

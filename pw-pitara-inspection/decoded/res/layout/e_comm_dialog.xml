@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <TextView android:textSize="15.0sp" android:textColor="@color/color_696969" android:gravity="center" android:layout_gravity="center" android:id="@id/title_tv" android:padding="20.0dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Hello Nitish" android:fontFamily="@font/roboto_medium" />
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10.0dp" android:layout_marginBottom="15.0dp" android:weightSum="2.0" android:layout_marginStart="15.0dp" android:layout_marginEnd="15.0dp">
+        <LinearLayout android:gravity="center" android:layout_gravity="center" android:orientation="horizontal" android:id="@id/eComm_ll" android:background="@drawable/buy_course_bg" android:paddingTop="5.0dp" android:paddingBottom="5.0dp" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_weight="1.0" android:paddingStart="10.0dp" android:paddingEnd="10.0dp" android:layout_marginEnd="8.0dp">
+            <androidx.appcompat.widget.AppCompatImageView android:id="@id/use_point_image" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            <TextView android:textSize="14.0sp" android:textColor="@color/exerciseBlue1" android:gravity="center" android:layout_gravity="center" android:id="@id/e_comm_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Purchase from\nFlipkart" android:fontFamily="@font/roboto_medium" />
+        </LinearLayout>
+        <LinearLayout android:gravity="center" android:layout_gravity="center" android:orientation="horizontal" android:id="@id/edit_add_ll" android:background="@drawable/buy_course_bg" android:paddingTop="5.0dp" android:paddingBottom="5.0dp" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_weight="1.0" android:paddingStart="10.0dp" android:paddingEnd="10.0dp" android:layout_marginStart="8.0dp">
+            <androidx.appcompat.widget.AppCompatImageView android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" app:srcCompat="@drawable/ic_cart" />
+            <TextView android:textSize="14.0sp" android:textColor="@color/color_68A1FA" android:gravity="center" android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Edit\nAddress" android:fontFamily="@font/roboto_medium" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

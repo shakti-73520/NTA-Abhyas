@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_18" android:layout_marginTop="@dimen/dp_10" android:layout_marginRight="@dimen/dp_18" android:layout_marginBottom="@dimen/dp_10" android:layout_marginHorizontal="@dimen/dp_18" android:layout_marginVertical="@dimen/dp_10" app:cardBackgroundColor="@color/gray_white" app:cardCornerRadius="15.0dp" app:cardElevation="@dimen/dp_5" app:strokeColor="@color/stroke_zero" app:strokeWidth="@dimen/dimen_1dp"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="vertical" android:id="@id/feed_layout_ll" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:weightSum="5.0">
+            <TextView android:textSize="@dimen/dp_16" android:textColor="@color/text_heading" android:id="@id/category_tv" android:background="@color/gray_white" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dimen_12dp" android:layout_marginTop="@dimen/dp_12" android:layout_marginRight="@dimen/dimen_12dp" android:layout_weight="4.0" android:fontFamily="@font/redditsans_semi_bold" android:layout_marginHorizontal="@dimen/dimen_12dp" />
+            <LinearLayout android:orientation="horizontal" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_12" android:layout_weight="1.0">
+                <androidx.appcompat.widget.AppCompatImageView android:id="@id/view_count_iv" android:background="@drawable/ic_view_count" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                <TextView android:textColor="@color/text_heading" android:id="@id/view_count_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dimen_8dp" android:fontFamily="@font/redditsans_semi_bold" />
+            </LinearLayout>
+        </LinearLayout>
+        <TextView android:textSize="@dimen/dp_12" android:textColor="@color/text_body_2" android:id="@id/time_tv" android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dimen_12dp" android:layout_marginTop="@dimen/dp_6" android:layout_marginRight="@dimen/dimen_12dp" android:fontFamily="@font/redditsans_regular" android:layout_marginHorizontal="@dimen/dimen_12dp" />
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/image" android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="140.0dp" android:layout_marginTop="@dimen/dp_10" android:scaleType="fitXY" />
+        <TextView android:textSize="@dimen/dp_14" android:textColor="@color/text_heading" android:id="@id/title" android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dimen_12dp" android:layout_marginTop="@dimen/dimen_12dp" android:layout_marginRight="@dimen/dimen_12dp" android:layout_marginBottom="@dimen/dimen_12dp" android:fontFamily="@font/redditsans_bold" android:layout_marginHorizontal="@dimen/dimen_12dp" android:layout_marginVertical="@dimen/dimen_12dp" />
+        <com.google.android.material.card.MaterialCardView android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="1.0dp" app:strokeColor="@color/stroke_light" />
+        <LinearLayout android:orientation="horizontal" android:id="@id/options_ll" android:background="@color/gray_white" android:visibility="gone" android:layout_width="match_parent" android:layout_height="40.0dp" android:weightSum="2.0">
+            <RelativeLayout android:gravity="center" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0">
+                <androidx.appcompat.widget.AppCompatImageView android:id="@id/feed_like" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true" />
+                <TextView android:textSize="@dimen/dimen_14sp" android:textColor="@color/text_body_2" android:id="@id/like_count_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerVertical="true" android:fontFamily="@font/redditsans_regular" android:layout_marginStart="@dimen/dp_6" android:layout_toEndOf="@id/feed_like" />
+            </RelativeLayout>
+            <View android:background="@color/stroke_light" android:layout_width="@dimen/dp_0.5" android:layout_height="match_parent" />
+            <RelativeLayout android:gravity="center" android:id="@id/comment_rl" android:visibility="gone" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0">
+                <androidx.appcompat.widget.AppCompatImageView android:id="@id/feed_comments_iv" android:visibility="gone" android:layout_width="@dimen/dp_28" android:layout_height="@dimen/dp_28" android:layout_centerInParent="true" app:srcCompat="@drawable/ic_feed_comments" />
+                <TextView android:textSize="@dimen/dimen_14sp" android:textColor="@color/text_body_2" android:id="@id/comment_count_tv" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerVertical="true" android:fontFamily="@font/redditsans_regular" android:layout_marginStart="@dimen/dp_6" android:layout_toEndOf="@id/feed_comments_iv" />
+            </RelativeLayout>
+            <View android:background="@color/stroke_light" android:layout_width="@dimen/dp_0.5" android:layout_height="match_parent" />
+            <RelativeLayout android:id="@id/share_rl" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0">
+                <androidx.appcompat.widget.AppCompatImageView android:id="@id/feed_share_iv" android:layout_width="@dimen/dp_28" android:layout_height="@dimen/dp_28" android:layout_centerInParent="true" android:contentDescription="@string/app_name" app:srcCompat="@drawable/ic_feed_share" />
+            </RelativeLayout>
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

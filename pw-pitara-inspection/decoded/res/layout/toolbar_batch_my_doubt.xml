@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.appbar.AppBarLayout android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="?actionBarSize"
+  xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.google.android.material.appbar.MaterialToolbar android:layout_width="match_parent" android:layout_height="match_parent">
+        <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="match_parent">
+            <androidx.appcompat.widget.AppCompatImageView android:id="@id/backButtonIv" android:padding="@dimen/dp_4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:tint="@color/gray_800" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" app:srcCompat="@drawable/ic_study_toolbar_back" />
+            <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/dimen_16sp" android:ellipsize="end" android:id="@id/toolbarTitleTv" android:text="@string/my_doubts" android:maxLines="1" android:layout_marginStart="@dimen/dp_4" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toEndOf="@id/backButtonIv" app:layout_constraintTop_toTopOf="parent" style="@style/Text.Bold_14.Black" />
+            <androidx.appcompat.widget.AppCompatImageView android:id="@id/filter_iv" android:padding="@dimen/dimen_4dp" android:visibility="gone" android:layout_width="@dimen/dimen_24dp" android:layout_height="@dimen/dimen_24dp" android:layout_marginEnd="@dimen/dp_16" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" app:srcCompat="@drawable/ic_settings_doubt" />
+            <androidx.appcompat.widget.AppCompatImageView android:id="@id/filter_no_iv" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="-9.0dp" app:layout_constraintBottom_toTopOf="@id/filter_iv" app:layout_constraintEnd_toEndOf="@id/filter_iv" app:srcCompat="@drawable/ic_filter_no" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </com.google.android.material.appbar.MaterialToolbar>
+</com.google.android.material.appbar.AppBarLayout>

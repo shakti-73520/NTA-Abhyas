@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView android:layout_gravity="start" android:id="@id/imageYou" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_8sdp" app:cardBackgroundColor="@color/gray_white" app:cardCornerRadius="@dimen/_10sdp" app:cardElevation="@dimen/_3sdp" app:strokeColor="@color/gray_white" app:strokeWidth="@dimen/dp_1"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.appcompat.widget.LinearLayoutCompat android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+        <androidx.appcompat.widget.LinearLayoutCompat android:id="@id/otherCoachDetails" android:visibility="visible" android:layout_width="@dimen/dp_270" android:layout_height="wrap_content" android:layout_weight="1.0">
+            <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/_10ssp" android:textColor="@color/warning_600" android:ellipsize="end" android:id="@id/otherCoachSenderNameTv" android:paddingTop="@dimen/_7sdp" android:paddingBottom="@dimen/_7sdp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLength="23" android:layout_weight="1.0" android:fontFamily="@font/redditsans_semi_bold" android:layout_marginStart="@dimen/dp_9" android:paddingVertical="@dimen/_7sdp" />
+            <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/_8ssp" android:textStyle="italic" android:textColor="@color/gray_500" android:ellipsize="end" android:id="@id/otherCoachLabelTv" android:padding="@dimen/_7sdp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLength="23" android:fontFamily="@font/redditsans_semi_bold" android:layout_marginEnd="@dimen/dimen_5dp" />
+        </androidx.appcompat.widget.LinearLayoutCompat>
+        <FrameLayout android:layout_gravity="center" android:layout_width="match_parent" android:layout_height="@dimen/_100sdp" android:minWidth="@dimen/_140sdp">
+            <androidx.cardview.widget.CardView android:layout_width="match_parent" android:layout_height="match_parent" app:cardCornerRadius="@dimen/_10sdp" app:cardElevation="@dimen/dp_0">
+                <androidx.appcompat.widget.AppCompatImageView android:id="@id/image_you_view" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" />
+            </androidx.cardview.widget.CardView>
+            <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center" android:id="@id/cancelUploadYou" android:visibility="gone" android:layout_width="@dimen/_28sdp" android:layout_height="@dimen/_28sdp" android:alpha="0.9" app:srcCompat="@null" app:tint="@color/static_white" />
+            <FrameLayout android:id="@id/downloadingParentYou" android:layout_width="match_parent" android:layout_height="match_parent">
+                <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center" android:id="@id/downloadingStatusYou" android:layout_width="@dimen/_28sdp" android:layout_height="@dimen/_28sdp" android:alpha="0.9" app:srcCompat="@drawable/ic_download_blue" />
+                <com.google.android.material.progressindicator.CircularProgressIndicator android:layout_gravity="center" android:id="@id/progress_bar_download_you" android:layout_width="@dimen/_30ssp" android:layout_height="@dimen/_30ssp" app:indicatorColor="@color/gray_white" app:indicatorSize="50.0dp" app:trackColor="@color/primary_500" app:trackCornerRadius="10.0dp" app:trackThickness="5.0dp" />
+            </FrameLayout>
+        </FrameLayout>
+    </androidx.appcompat.widget.LinearLayoutCompat>
+</com.google.android.material.card.MaterialCardView>

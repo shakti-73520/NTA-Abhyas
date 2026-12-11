@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView android:background="@color/colorWhite" android:paddingTop="@dimen/dp_10" android:paddingBottom="@dimen/dp_10" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_10" android:layout_marginBottom="@dimen/dp_10" android:layout_marginStart="@dimen/dp_20" android:layout_marginEnd="@dimen/dp_20" android:elevation="6.0dp" app:cardCornerRadius="@dimen/dp_15"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:orientation="horizontal" android:padding="@dimen/dp_10" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <TextView android:textSize="@dimen/dp_15" android:textColor="@color/color_ACACAC" android:id="@id/ques_number_tv" android:background="@color/color_D3D3D3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="@dimen/dp_15" android:layout_centerVertical="true" android:fontFamily="@font/redditsans_bold" android:layout_marginStart="@dimen/dp_15" android:layout_alignParentStart="true" />
+        <View android:id="@id/view" android:background="@color/color_A6ACB5" android:layout_width="@dimen/dp_2" android:layout_height="@dimen/dp_25" android:layout_centerVertical="true" android:layout_marginStart="@dimen/dp_15" android:layout_toEndOf="@id/ques_number_tv" />
+        <LinearLayout android:orientation="vertical" android:id="@id/question_ll" android:background="@color/color_D3D3D3" android:padding="@dimen/dp_5" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_centerVertical="true" android:layout_marginStart="15.0dp" android:layout_toStartOf="@id/bookmark_iv" android:layout_toEndOf="@id/view">
+            <androidx.compose.ui.platform.ComposeView android:id="@id/question_web_view" android:layout_width="match_parent" android:layout_height="wrap_content" />
+            <androidx.appcompat.widget.AppCompatImageView android:id="@id/question_iv" android:layout_width="match_parent" android:layout_height="wrap_content" android:scaleType="fitCenter" android:adjustViewBounds="true" />
+        </LinearLayout>
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/bookmark_iv" android:background="@color/color_D3D3D3" android:layout_width="@dimen/dp_13" android:layout_height="@dimen/dp_15" android:layout_centerVertical="true" android:layout_marginStart="10.0dp" android:layout_marginEnd="@dimen/dp_5" android:layout_alignParentEnd="true" />
+    </RelativeLayout>
+</androidx.cardview.widget.CardView>

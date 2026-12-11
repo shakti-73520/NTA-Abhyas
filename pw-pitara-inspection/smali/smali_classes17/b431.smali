@@ -1,0 +1,125 @@
+.class public final synthetic Lb431;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+# interfaces
+.implements Lkotlin/jvm/functions/Function2;
+
+
+# instance fields
+.field public final synthetic a:Lyyb0;
+
+.field public final synthetic b:Lzxb0;
+
+.field public final synthetic c:Ljava/lang/String;
+
+.field public final synthetic d:Lcom/penpencil/kmmclasses/ui/viewModel/o;
+
+.field public final synthetic e:Lcom/penpencil/kmmclasses/route/AllClassArgs;
+
+.field public final synthetic f:Ljava/lang/String;
+
+.field public final synthetic g:Ljava/lang/String;
+
+
+# direct methods
+.method public synthetic constructor <init>(Lyyb0;Lzxb0;Ljava/lang/String;Lcom/penpencil/kmmclasses/ui/viewModel/o;Lcom/penpencil/kmmclasses/route/AllClassArgs;Ljava/lang/String;Ljava/lang/String;I)V
+    .locals 0
+
+    .line 1
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lb431;->a:Lyyb0;
+
+    iput-object p2, p0, Lb431;->b:Lzxb0;
+
+    iput-object p3, p0, Lb431;->c:Ljava/lang/String;
+
+    iput-object p4, p0, Lb431;->d:Lcom/penpencil/kmmclasses/ui/viewModel/o;
+
+    iput-object p5, p0, Lb431;->e:Lcom/penpencil/kmmclasses/route/AllClassArgs;
+
+    iput-object p6, p0, Lb431;->f:Ljava/lang/String;
+
+    iput-object p7, p0, Lb431;->g:Ljava/lang/String;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    .locals 10
+
+    .line 1
+    move-object v8, p1
+
+    .line 2
+    check-cast v8, Landroidx/compose/runtime/Composer;
+
+    .line 3
+    .line 4
+    check-cast p2, Ljava/lang/Integer;
+
+    .line 5
+    .line 6
+    invoke-virtual {p2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+
+    .line 7
+    .line 8
+    .line 9
+    const/16 p1, 0xc09
+
+    .line 10
+    .line 11
+    invoke-static {p1}, Lvgy0;->a(I)I
+
+    .line 12
+    .line 13
+    .line 14
+    move-result v9
+
+    .line 15
+    iget-object v0, p0, Lb431;->a:Lyyb0;
+
+    .line 16
+    .line 17
+    sget-object v1, Landroidx/compose/ui/Modifier$a;->a:Landroidx/compose/ui/Modifier$a;
+
+    .line 18
+    .line 19
+    iget-object v2, p0, Lb431;->b:Lzxb0;
+
+    .line 20
+    .line 21
+    iget-object v3, p0, Lb431;->c:Ljava/lang/String;
+
+    .line 22
+    .line 23
+    iget-object v4, p0, Lb431;->d:Lcom/penpencil/kmmclasses/ui/viewModel/o;
+
+    .line 24
+    .line 25
+    iget-object v5, p0, Lb431;->e:Lcom/penpencil/kmmclasses/route/AllClassArgs;
+
+    .line 26
+    .line 27
+    iget-object v6, p0, Lb431;->f:Ljava/lang/String;
+
+    .line 28
+    .line 29
+    iget-object v7, p0, Lb431;->g:Ljava/lang/String;
+
+    .line 30
+    .line 31
+    invoke-static/range {v0 .. v9}, Lg431;->a(Lyyb0;Landroidx/compose/ui/Modifier;Lzxb0;Ljava/lang/String;Lcom/penpencil/kmmclasses/ui/viewModel/o;Lcom/penpencil/kmmclasses/route/AllClassArgs;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/runtime/Composer;I)V
+
+    .line 32
+    .line 33
+    .line 34
+    sget-object p1, Lkotlin/Unit;->a:Lkotlin/Unit;
+
+    .line 35
+    .line 36
+    return-object p1
+.end method

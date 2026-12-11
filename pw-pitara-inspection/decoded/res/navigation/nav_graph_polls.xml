@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation android:id="@id/nav_host_polls"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <fragment android:label="fragment_numeric_poll_question" android:name="com.penpencil.player_engagement.polls.ui.fragment.PollNumericQuestionSheet" android:id="@id/numericQuestionFragment">
+        <action android:id="@id/action_question_to_answer" app:destination="@id/numericAnswersFragment" app:launchSingleTop="true" />
+    </fragment>
+    <fragment android:label="fragment_single_multiple_poll_question" android:name="com.penpencil.player_engagement.polls.ui.fragment.PollSingleMultipleQuestionSheet" android:id="@id/singleMultipleQuestionFragment">
+        <action android:id="@id/action_question_to_answer" app:destination="@id/singleMultipleAnswerFragment" app:launchSingleTop="true" />
+    </fragment>
+    <fragment android:label="fragment_single_multiple_answer" android:name="com.penpencil.player_engagement.polls.ui.fragment.PollSingleMultipleAnswerSheet" android:id="@id/singleMultipleAnswerFragment">
+        <action android:id="@id/goToPollResult" app:destination="@id/sheetPollingResultFragment" app:launchSingleTop="true" />
+        <action android:id="@id/action_pollResultSheet_to_pollLeaderBoard" app:destination="@id/pollLeaderboard" />
+    </fragment>
+    <fragment android:label="fragment_numeric_answers" android:name="com.penpencil.player_engagement.polls.ui.fragment.PollNumericAnswerSheet" android:id="@id/numericAnswersFragment">
+        <action android:id="@id/goToPollResult" app:destination="@id/sheetPollingResultFragment" app:launchSingleTop="true" />
+        <action android:id="@id/action_pollResultSheet_to_pollLeaderBoard" app:destination="@id/pollLeaderboard" />
+    </fragment>
+    <fragment android:label="fragment_polling_result" android:name="com.penpencil.player_engagement.polls.ui.fragment.PollResultSheet" android:id="@id/sheetPollingResultFragment">
+        <action android:id="@id/action_pollResultSheet_to_pollLeaderBoard" app:destination="@id/pollLeaderboard" />
+    </fragment>
+    <fragment android:name="com.penpencil.player_engagement.polls.ui.fragment.PollLeaderboard" android:id="@id/pollLeaderboard">
+        <argument android:name="pollId" android:defaultValue="" app:argType="string" />
+        <argument android:name="isPostPoll" android:defaultValue="false" app:argType="boolean" />
+    </fragment>
+    <fragment android:label="recorded_polls_list" android:name="com.penpencil.player_engagement.polls.ui.fragment.RecordedPollsListFragment" android:id="@id/recordedPollsListFragment">
+        <argument android:name="initialSelectedTab" android:defaultValue="0" app:argType="integer" />
+        <argument android:name="hasUserRated" android:defaultValue="false" app:argType="boolean" />
+    </fragment>
+</navigation>

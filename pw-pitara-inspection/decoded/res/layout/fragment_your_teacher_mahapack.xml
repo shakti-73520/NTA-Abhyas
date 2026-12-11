@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.core.widget.NestedScrollView android:id="@id/teacherSV" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+        <LinearLayout android:orientation="vertical" android:background="@color/gray_6" android:layout_width="match_parent" android:layout_height="match_parent">
+            <View android:layout_width="match_parent" android:layout_height="@dimen/dp_8" />
+            <androidx.recyclerview.widget.RecyclerView android:layout_gravity="center_horizontal" android:id="@id/rvTeacherList" android:background="@color/gray_white" android:paddingTop="@dimen/dp_20" android:paddingBottom="@dimen/dp_10" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="@dimen/dp_45" android:paddingEnd="@dimen/dp_30" app:layoutManager="androidx.recyclerview.widget.GridLayoutManager" app:spanCount="2" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+    <androidx.compose.ui.platform.ComposeView android:id="@id/teacherlistRV" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" />
+</RelativeLayout>

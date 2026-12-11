@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/_10ssp" android:id="@id/mbTags" android:paddingLeft="@dimen/_8sdp" android:paddingTop="@dimen/_8sdp" android:paddingRight="@dimen/_8sdp" android:paddingBottom="@dimen/_8sdp" android:clickable="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="@dimen/dp_4" android:textAllCaps="false" android:fontFamily="@font/redditsans_semi_bold" android:textAlignment="center" android:paddingHorizontal="@dimen/_8sdp" android:paddingVertical="@dimen/_8sdp" style="?android:radioButtonStyle"
+  xmlns:android="http://schemas.android.com/apk/res/android" />

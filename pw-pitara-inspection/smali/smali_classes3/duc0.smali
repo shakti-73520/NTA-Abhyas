@@ -1,0 +1,76 @@
+.class public final synthetic Lduc0;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+# interfaces
+.implements Landroidx/lifecycle/n;
+
+
+# instance fields
+.field public final synthetic a:Lou90;
+
+
+# direct methods
+.method public synthetic constructor <init>(Lou90;)V
+    .locals 0
+
+    .line 1
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lduc0;->a:Lou90;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final onStateChanged(Landroidx/lifecycle/LifecycleOwner;Landroidx/lifecycle/i$a;)V
+    .locals 1
+
+    .line 1
+    const-string v0, "<unused var>"
+
+    .line 2
+    .line 3
+    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 4
+    .line 5
+    .line 6
+    const-string p1, "event"
+
+    .line 7
+    .line 8
+    invoke-static {p2, p1}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 9
+    .line 10
+    .line 11
+    sget-object p1, Landroidx/lifecycle/i$a;->ON_RESUME:Landroidx/lifecycle/i$a;
+
+    .line 12
+    .line 13
+    if-ne p2, p1, :cond_0
+
+    .line 14
+    .line 15
+    iget-object p1, p0, Lduc0;->a:Lou90;
+
+    .line 16
+    .line 17
+    check-cast p1, Lkotlin/jvm/functions/Function1;
+
+    .line 18
+    .line 19
+    sget-object p2, Lk1o0$a;->a:Lk1o0$a;
+
+    .line 20
+    .line 21
+    invoke-interface {p1, p2}, Lkotlin/jvm/functions/Function1;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+
+    .line 22
+    .line 23
+    .line 24
+    :cond_0
+    return-void
+.end method

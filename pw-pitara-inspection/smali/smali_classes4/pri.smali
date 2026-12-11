@@ -1,0 +1,211 @@
+.class public final Lpri;
+.super Labb1;
+.source "SourceFile"
+
+# interfaces
+.implements Lkotlin/jvm/functions/Function2;
+
+
+# annotations
+.annotation runtime Lbwr;
+    c = "com.penpencil.pw.ui.pwui.utils.ChoiceSelectionListKt$ChoiceSelectionList$2$1$1"
+    f = "ChoiceSelectionList.kt"
+    l = {}
+    m = "invokeSuspend"
+    v = 0x2
+.end annotation
+
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Labb1;",
+        "Lkotlin/jvm/functions/Function2<",
+        "Lkqp;",
+        "Lhap<",
+        "-",
+        "Lkotlin/Unit;",
+        ">;",
+        "Ljava/lang/Object;",
+        ">;"
+    }
+.end annotation
+
+
+# instance fields
+.field public final synthetic a:Lkqp;
+
+.field public final synthetic b:I
+
+.field public final synthetic c:Lzxb0;
+
+
+# direct methods
+.method public constructor <init>(Lkqp;ILzxb0;Lhap;)V
+    .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Lkqp;",
+            "I",
+            "Lzxb0;",
+            "Lhap<",
+            "-",
+            "Lpri;",
+            ">;)V"
+        }
+    .end annotation
+
+    .line 1
+    iput-object p1, p0, Lpri;->a:Lkqp;
+
+    .line 2
+    .line 3
+    iput p2, p0, Lpri;->b:I
+
+    .line 4
+    .line 5
+    iput-object p3, p0, Lpri;->c:Lzxb0;
+
+    .line 6
+    .line 7
+    const/4 p1, 0x2
+
+    .line 8
+    invoke-direct {p0, p1, p4}, Labb1;-><init>(ILhap;)V
+
+    .line 9
+    .line 10
+    .line 11
+    return-void
+.end method
+
+
+# virtual methods
+.method public final create(Ljava/lang/Object;Lhap;)Lhap;
+    .locals 3
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/lang/Object;",
+            "Lhap<",
+            "*>;)",
+            "Lhap<",
+            "Lkotlin/Unit;",
+            ">;"
+        }
+    .end annotation
+
+    .line 1
+    new-instance p1, Lpri;
+
+    .line 2
+    .line 3
+    iget v0, p0, Lpri;->b:I
+
+    .line 4
+    .line 5
+    iget-object v1, p0, Lpri;->c:Lzxb0;
+
+    .line 6
+    .line 7
+    iget-object v2, p0, Lpri;->a:Lkqp;
+
+    .line 8
+    .line 9
+    invoke-direct {p1, v2, v0, v1, p2}, Lpri;-><init>(Lkqp;ILzxb0;Lhap;)V
+
+    .line 10
+    .line 11
+    .line 12
+    return-object p1
+.end method
+
+.method public final invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    .locals 0
+
+    .line 1
+    check-cast p1, Lkqp;
+
+    .line 2
+    .line 3
+    check-cast p2, Lhap;
+
+    .line 4
+    .line 5
+    invoke-virtual {p0, p1, p2}, Lpri;->create(Ljava/lang/Object;Lhap;)Lhap;
+
+    .line 6
+    .line 7
+    .line 8
+    move-result-object p1
+
+    .line 9
+    check-cast p1, Lpri;
+
+    .line 10
+    .line 11
+    sget-object p2, Lkotlin/Unit;->a:Lkotlin/Unit;
+
+    .line 12
+    .line 13
+    invoke-virtual {p1, p2}, Lpri;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
+
+    .line 14
+    .line 15
+    .line 16
+    move-result-object p1
+
+    .line 17
+    return-object p1
+.end method
+
+.method public final invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
+    .locals 3
+
+    .line 1
+    sget-object v0, Llqp;->a:Llqp;
+
+    .line 2
+    .line 3
+    invoke-static {p1}, Lp201;->b(Ljava/lang/Object;)V
+
+    .line 4
+    .line 5
+    .line 6
+    new-instance p1, Lpri$a;
+
+    .line 7
+    .line 8
+    iget v0, p0, Lpri;->b:I
+
+    .line 9
+    .line 10
+    iget-object v1, p0, Lpri;->c:Lzxb0;
+
+    .line 11
+    .line 12
+    const/4 v2, 0x0
+
+    .line 13
+    invoke-direct {p1, v0, v2, v1}, Lpri$a;-><init>(ILhap;Lzxb0;)V
+
+    .line 14
+    .line 15
+    .line 16
+    const/4 v0, 0x3
+
+    .line 17
+    iget-object v1, p0, Lpri;->a:Lkqp;
+
+    .line 18
+    .line 19
+    invoke-static {v1, v2, v2, p1, v0}, Lrhc;->c(Lkqp;Lkotlin/coroutines/CoroutineContext;Lnqp;Lkotlin/jvm/functions/Function2;I)Lj161;
+
+    .line 20
+    .line 21
+    .line 22
+    sget-object p1, Lkotlin/Unit;->a:Lkotlin/Unit;
+
+    .line 23
+    .line 24
+    return-object p1
+.end method

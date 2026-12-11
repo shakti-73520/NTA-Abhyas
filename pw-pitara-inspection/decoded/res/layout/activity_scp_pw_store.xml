@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android">
+    <FrameLayout android:id="@id/flProgressBar" android:background="@color/color_FFFFFF" android:focusable="false" android:visibility="gone" android:clickable="false" android:layout_width="match_parent" android:layout_height="match_parent" android:translationZ="@dimen/_100sdp">
+        <ProgressBar android:layout_gravity="center" android:layout_width="@dimen/_25sdp" android:layout_height="@dimen/_40sdp" />
+    </FrameLayout>
+    <FrameLayout android:id="@id/webViewContainer" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <FrameLayout android:id="@id/fl_Lottie" android:background="@color/color_FFFFFF" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" android:translationZ="@dimen/_100sdp">
+        <com.airbnb.lottie.LottieAnimationView android:layout_gravity="center" android:id="@id/lottie_pw_store" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" app:lottie_autoPlay="true" app:lottie_loop="true" />
+        <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center" android:id="@id/iv_pw_store" android:visibility="visible" android:layout_width="@dimen/_200sdp" android:layout_height="@dimen/_80sdp" app:srcCompat="@drawable/pw_store" />
+    </FrameLayout>
+</RelativeLayout>

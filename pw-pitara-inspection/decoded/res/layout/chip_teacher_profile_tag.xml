@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat android:paddingLeft="@dimen/_1sdp" android:paddingTop="@dimen/_2sdp" android:paddingRight="@dimen/_1sdp" android:paddingBottom="@dimen/_2sdp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingHorizontal="@dimen/_1sdp" android:paddingVertical="@dimen/_2sdp"
+  xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.google.android.material.chip.Chip android:textSize="12.0sp" android:textColor="@color/color_FFFFFF" android:id="@id/chip_tag" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/redditsans_semi_bold" app:chipBackgroundColor="@color/primary_500" app:chipCornerRadius="6.0dp" app:chipEndPadding="@dimen/dp_6" app:chipMinTouchTargetSize="@dimen/dp_0" app:chipStartPadding="@dimen/dp_6" app:textEndPadding="@dimen/dp_0" app:textStartPadding="@dimen/dp_0" style="@style/MaterialComponents_Chip_Thin" />
+</androidx.appcompat.widget.LinearLayoutCompat>

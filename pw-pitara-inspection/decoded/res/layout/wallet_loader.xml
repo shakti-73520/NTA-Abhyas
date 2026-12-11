@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/main_nsv" android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.constraintlayout.widget.ConstraintLayout android:id="@id/tab_ll" android:background="@color/gray_white" android:paddingLeft="10.0dp" android:paddingRight="10.0dp" android:paddingBottom="20.0dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="10.0dp">
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/back_btn_iv" android:padding="@dimen/dimen_8dp" android:layout_width="40.0dp" android:layout_height="35.0dp" android:layout_marginStart="5.0dp" android:layout_alignParentStart="true" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" app:srcCompat="@drawable/ic_left_arrow" />
+        <TextView android:textSize="17.0sp" android:textColor="@color/text_heading" android:id="@id/tab_name_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="5.0dp" android:layout_marginRight="5.0dp" android:text="My Wallet" android:fontFamily="@font/redditsans_bold" android:layout_marginHorizontal="5.0dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toEndOf="@id/back_btn_iv" app:layout_constraintTop_toTopOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+    <androidx.cardview.widget.CardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dimen_20dp" android:layout_marginRight="@dimen/dimen_20dp" android:layout_marginHorizontal="@dimen/dimen_20dp" app:cardBackgroundColor="@color/stroke_medium" app:cardCornerRadius="15.0dp" app:cardElevation="5.0dp">
+        <LinearLayout android:padding="@dimen/dimen_15dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <LinearLayout android:orientation="vertical" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_weight="1.0" android:layout_marginStart="5.0dp">
+                <androidx.appcompat.widget.AppCompatImageView android:id="@id/coin_image" android:layout_width="25.0dp" android:layout_height="25.0dp" />
+                <TextView android:textSize="30.0sp" android:textColor="@color/text_heading" android:id="@id/wallet_points_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10.0dp" android:text=" " android:fontFamily="@font/roboto_bold" />
+                <TextView android:textSize="12.0sp" android:textColor="@color/text_body_1" android:id="@id/wallet_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=" " android:fontFamily="@font/roboto" />
+            </LinearLayout>
+            <RelativeLayout android:gravity="end" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0" android:layout_marginEnd="15.0dp">
+                <androidx.appcompat.widget.AppCompatImageView android:layout_width="110.0dp" android:layout_height="65.0dp" android:scaleType="fitXY" android:layout_centerVertical="true" />
+            </RelativeLayout>
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+    <androidx.cardview.widget.CardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dimen_20dp" android:layout_marginTop="-20.0dp" android:layout_marginRight="@dimen/dimen_20dp" android:layout_marginHorizontal="@dimen/dimen_20dp" app:cardBackgroundColor="@color/gray_6" app:cardCornerRadius="@dimen/dimen_15dp" app:cardElevation="@dimen/dimen_0dp">
+        <LinearLayout android:gravity="center_vertical" android:paddingLeft="@dimen/dimen_20dp" android:paddingTop="30.0dp" android:paddingRight="@dimen/dimen_20dp" android:paddingBottom="10.0dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="@dimen/dimen_20dp">
+            <androidx.appcompat.widget.AppCompatImageView android:layout_width="21.0dp" android:layout_height="21.0dp" />
+            <TextView android:textSize="12.0sp" android:textColor="@color/text_body_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text=" " android:fontFamily="@font/roboto" android:layout_marginStart="@dimen/dimen_10dp" />
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+    <androidx.cardview.widget.CardView android:id="@id/invite_friends_cv" android:layout_width="match_parent" android:layout_height="75.0dp" android:layout_marginLeft="20.0dp" android:layout_marginTop="18.0dp" android:layout_marginRight="20.0dp" android:layout_marginBottom="18.0dp" android:layout_marginHorizontal="20.0dp" android:layout_marginVertical="18.0dp" app:cardBackgroundColor="@color/stroke_medium" app:cardCornerRadius="15.0dp" app:cardElevation="@dimen/dimen_0dp">
+        <RelativeLayout android:padding="15.0dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <androidx.appcompat.widget.AppCompatImageView android:id="@id/invite_iv" android:layout_width="@dimen/dimen_50dp" android:layout_height="wrap_content" android:adjustViewBounds="true" android:layout_centerVertical="true" android:layout_alignParentStart="true" />
+            <LinearLayout android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="match_parent" android:layout_centerVertical="true" android:layout_marginStart="15.0dp" android:layout_marginEnd="5.0dp" android:layout_toEndOf="@id/invite_iv">
+                <TextView android:textSize="14.0sp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/roboto" />
+                <TextView android:textSize="14.0sp" android:textColor="@color/text_body_1" android:id="@id/invite_pts_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/roboto" />
+            </LinearLayout>
+        </RelativeLayout>
+    </androidx.cardview.widget.CardView>
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+        <androidx.cardview.widget.CardView android:id="@id/history_cv" android:layout_width="match_parent" android:layout_height="0.0dp" android:layout_marginLeft="@dimen/dimen_20dp" android:layout_marginTop="15.0dp" android:layout_marginRight="@dimen/dimen_20dp" android:layout_marginBottom="20.0dp" android:layout_weight="1.0" android:layout_marginHorizontal="@dimen/dimen_20dp" app:cardBackgroundColor="@color/stroke_medium" app:cardCornerRadius="@dimen/dimen_15dp" app:cardElevation="8.0dp" />
+        <androidx.cardview.widget.CardView android:layout_width="match_parent" android:layout_height="0.0dp" android:layout_marginLeft="@dimen/dimen_20dp" android:layout_marginTop="15.0dp" android:layout_marginRight="@dimen/dimen_20dp" android:layout_marginBottom="30.0dp" android:layout_weight="1.0" android:layout_marginHorizontal="@dimen/dimen_20dp" app:cardBackgroundColor="@color/stroke_medium" app:cardCornerRadius="@dimen/dimen_15dp" app:cardElevation="8.0dp" />
+    </LinearLayout>
+</LinearLayout>

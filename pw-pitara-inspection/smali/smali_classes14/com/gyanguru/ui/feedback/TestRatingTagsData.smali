@@ -1,0 +1,549 @@
+.class public final Lcom/gyanguru/ui/feedback/TestRatingTagsData;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+
+# annotations
+.annotation runtime Lkotlin/Metadata;
+    d1 = {
+        "\u0000*\n\u0002\u0018\u0002\n\u0002\u0010\u0000\n\u0000\n\u0002\u0010\u000e\n\u0000\n\u0002\u0010\u0008\n\u0000\n\u0002\u0010 \n\u0002\u0018\u0002\n\u0002\u0008\u0013\n\u0002\u0010\u000b\n\u0002\u0008\u0004\u0008\u0087\u0008\u0018\u00002\u00020\u0001B+\u0012\u0008\u0008\u0002\u0010\u0002\u001a\u00020\u0003\u0012\u0008\u0008\u0002\u0010\u0004\u001a\u00020\u0005\u0012\u000e\u0008\u0002\u0010\u0006\u001a\u0008\u0012\u0004\u0012\u00020\u00080\u0007\u00a2\u0006\u0004\u0008\t\u0010\nJ\t\u0010\u0017\u001a\u00020\u0003H\u00c6\u0003J\t\u0010\u0018\u001a\u00020\u0005H\u00c6\u0003J\u000f\u0010\u0019\u001a\u0008\u0012\u0004\u0012\u00020\u00080\u0007H\u00c6\u0003J-\u0010\u001a\u001a\u00020\u00002\u0008\u0008\u0002\u0010\u0002\u001a\u00020\u00032\u0008\u0008\u0002\u0010\u0004\u001a\u00020\u00052\u000e\u0008\u0002\u0010\u0006\u001a\u0008\u0012\u0004\u0012\u00020\u00080\u0007H\u00c6\u0001J\u0014\u0010\u001b\u001a\u00020\u001c2\u0008\u0010\u001d\u001a\u0004\u0018\u00010\u0001H\u00d6\u0083\u0004J\n\u0010\u001e\u001a\u00020\u0005H\u00d6\u0081\u0004J\n\u0010\u001f\u001a\u00020\u0003H\u00d6\u0081\u0004R\u001a\u0010\u0002\u001a\u00020\u0003X\u0086\u000e\u00a2\u0006\u000e\n\u0000\u001a\u0004\u0008\u000b\u0010\u000c\"\u0004\u0008\r\u0010\u000eR\u001a\u0010\u0004\u001a\u00020\u0005X\u0086\u000e\u00a2\u0006\u000e\n\u0000\u001a\u0004\u0008\u000f\u0010\u0010\"\u0004\u0008\u0011\u0010\u0012R \u0010\u0006\u001a\u0008\u0012\u0004\u0012\u00020\u00080\u0007X\u0086\u000e\u00a2\u0006\u000e\n\u0000\u001a\u0004\u0008\u0013\u0010\u0014\"\u0004\u0008\u0015\u0010\u0016\u00a8\u0006 "
+    }
+    d2 = {
+        "Lcom/gyanguru/ui/feedback/TestRatingTagsData;",
+        "",
+        "question",
+        "",
+        "rating",
+        "",
+        "tags",
+        "",
+        "Lcom/gyanguru/ui/feedback/TestRatingTagItem;",
+        "<init>",
+        "(Ljava/lang/String;ILjava/util/List;)V",
+        "getQuestion",
+        "()Ljava/lang/String;",
+        "setQuestion",
+        "(Ljava/lang/String;)V",
+        "getRating",
+        "()I",
+        "setRating",
+        "(I)V",
+        "getTags",
+        "()Ljava/util/List;",
+        "setTags",
+        "(Ljava/util/List;)V",
+        "component1",
+        "component2",
+        "component3",
+        "copy",
+        "equals",
+        "",
+        "other",
+        "hashCode",
+        "toString",
+        "gyan-guru_pwProdRelease"
+    }
+    k = 0x1
+    mv = {
+        0x2,
+        0x3,
+        0x0
+    }
+    xi = 0x30
+.end annotation
+
+
+# static fields
+.field public static final $stable:I = 0x8
+
+
+# instance fields
+.field private question:Ljava/lang/String;
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+.field private rating:I
+
+.field private tags:Ljava/util/List;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Ljava/util/List<",
+            "Lcom/gyanguru/ui/feedback/TestRatingTagItem;",
+            ">;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 6
+
+    .line 1
+    const/4 v4, 0x7
+
+    const/4 v5, 0x0
+
+    const/4 v1, 0x0
+
+    const/4 v2, 0x0
+
+    const/4 v3, 0x0
+
+    move-object v0, p0
+
+    invoke-direct/range {v0 .. v5}, Lcom/gyanguru/ui/feedback/TestRatingTagsData;-><init>(Ljava/lang/String;ILjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+
+    return-void
+.end method
+
+.method public constructor <init>(Ljava/lang/String;ILjava/util/List;)V
+    .locals 1
+    .param p1    # Ljava/lang/String;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .param p3    # Ljava/util/List;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/lang/String;",
+            "I",
+            "Ljava/util/List<",
+            "Lcom/gyanguru/ui/feedback/TestRatingTagItem;",
+            ">;)V"
+        }
+    .end annotation
+
+    const-string v0, "question"
+
+    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    const-string v0, "tags"
+
+    invoke-static {p3, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 2
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    .line 3
+    iput-object p1, p0, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->question:Ljava/lang/String;
+
+    .line 4
+    iput p2, p0, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->rating:I
+
+    .line 5
+    iput-object p3, p0, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->tags:Ljava/util/List;
+
+    return-void
+.end method
+
+.method public constructor <init>(Ljava/lang/String;ILjava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+    .locals 0
+
+    and-int/lit8 p5, p4, 0x1
+
+    if-eqz p5, :cond_0
+
+    .line 6
+    sget-object p1, Lzx81;->a:Lzx81;
+
+    invoke-static {p1}, Lny81;->e(Lzx81;)Ljava/lang/String;
+
+    move-result-object p1
+
+    :cond_0
+    and-int/lit8 p5, p4, 0x2
+
+    if-eqz p5, :cond_1
+
+    const/4 p2, 0x0
+
+    :cond_1
+    and-int/lit8 p4, p4, 0x4
+
+    if-eqz p4, :cond_2
+
+    .line 7
+    sget-object p3, Ld1x;->a:Ld1x;
+
+    .line 8
+    :cond_2
+    invoke-direct {p0, p1, p2, p3}, Lcom/gyanguru/ui/feedback/TestRatingTagsData;-><init>(Ljava/lang/String;ILjava/util/List;)V
+
+    return-void
+.end method
+
+.method public static synthetic copy$default(Lcom/gyanguru/ui/feedback/TestRatingTagsData;Ljava/lang/String;ILjava/util/List;ILjava/lang/Object;)Lcom/gyanguru/ui/feedback/TestRatingTagsData;
+    .locals 0
+
+    and-int/lit8 p5, p4, 0x1
+
+    if-eqz p5, :cond_0
+
+    iget-object p1, p0, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->question:Ljava/lang/String;
+
+    :cond_0
+    and-int/lit8 p5, p4, 0x2
+
+    if-eqz p5, :cond_1
+
+    iget p2, p0, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->rating:I
+
+    :cond_1
+    and-int/lit8 p4, p4, 0x4
+
+    if-eqz p4, :cond_2
+
+    iget-object p3, p0, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->tags:Ljava/util/List;
+
+    :cond_2
+    invoke-virtual {p0, p1, p2, p3}, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->copy(Ljava/lang/String;ILjava/util/List;)Lcom/gyanguru/ui/feedback/TestRatingTagsData;
+
+    move-result-object p0
+
+    return-object p0
+.end method
+
+
+# virtual methods
+.method public final component1()Ljava/lang/String;
+    .locals 1
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    iget-object v0, p0, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->question:Ljava/lang/String;
+
+    return-object v0
+.end method
+
+.method public final component2()I
+    .locals 1
+
+    iget v0, p0, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->rating:I
+
+    return v0
+.end method
+
+.method public final component3()Ljava/util/List;
+    .locals 1
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()",
+            "Ljava/util/List<",
+            "Lcom/gyanguru/ui/feedback/TestRatingTagItem;",
+            ">;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    iget-object v0, p0, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->tags:Ljava/util/List;
+
+    return-object v0
+.end method
+
+.method public final copy(Ljava/lang/String;ILjava/util/List;)Lcom/gyanguru/ui/feedback/TestRatingTagsData;
+    .locals 1
+    .param p1    # Ljava/lang/String;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .param p3    # Ljava/util/List;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/lang/String;",
+            "I",
+            "Ljava/util/List<",
+            "Lcom/gyanguru/ui/feedback/TestRatingTagItem;",
+            ">;)",
+            "Lcom/gyanguru/ui/feedback/TestRatingTagsData;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    const-string v0, "question"
+
+    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    const-string v0, "tags"
+
+    invoke-static {p3, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    new-instance v0, Lcom/gyanguru/ui/feedback/TestRatingTagsData;
+
+    invoke-direct {v0, p1, p2, p3}, Lcom/gyanguru/ui/feedback/TestRatingTagsData;-><init>(Ljava/lang/String;ILjava/util/List;)V
+
+    return-object v0
+.end method
+
+.method public equals(Ljava/lang/Object;)Z
+    .locals 4
+    .param p1    # Ljava/lang/Object;
+        .annotation build Lorg/jetbrains/annotations/Nullable;
+        .end annotation
+    .end param
+
+    const/4 v0, 0x1
+
+    if-ne p0, p1, :cond_0
+
+    return v0
+
+    :cond_0
+    instance-of v1, p1, Lcom/gyanguru/ui/feedback/TestRatingTagsData;
+
+    const/4 v2, 0x0
+
+    if-nez v1, :cond_1
+
+    return v2
+
+    :cond_1
+    check-cast p1, Lcom/gyanguru/ui/feedback/TestRatingTagsData;
+
+    iget-object v1, p0, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->question:Ljava/lang/String;
+
+    iget-object v3, p1, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->question:Ljava/lang/String;
+
+    invoke-static {v1, v3}, Lkotlin/jvm/internal/Intrinsics;->f(Ljava/lang/Object;Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_2
+
+    return v2
+
+    :cond_2
+    iget v1, p0, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->rating:I
+
+    iget v3, p1, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->rating:I
+
+    if-eq v1, v3, :cond_3
+
+    return v2
+
+    :cond_3
+    iget-object v1, p0, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->tags:Ljava/util/List;
+
+    iget-object p1, p1, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->tags:Ljava/util/List;
+
+    invoke-static {v1, p1}, Lkotlin/jvm/internal/Intrinsics;->f(Ljava/lang/Object;Ljava/lang/Object;)Z
+
+    move-result p1
+
+    if-nez p1, :cond_4
+
+    return v2
+
+    :cond_4
+    return v0
+.end method
+
+.method public final getQuestion()Ljava/lang/String;
+    .locals 1
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    .line 1
+    iget-object v0, p0, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->question:Ljava/lang/String;
+
+    .line 2
+    .line 3
+    return-object v0
+.end method
+
+.method public final getRating()I
+    .locals 1
+
+    .line 1
+    iget v0, p0, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->rating:I
+
+    .line 2
+    .line 3
+    return v0
+.end method
+
+.method public final getTags()Ljava/util/List;
+    .locals 1
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()",
+            "Ljava/util/List<",
+            "Lcom/gyanguru/ui/feedback/TestRatingTagItem;",
+            ">;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    .line 1
+    iget-object v0, p0, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->tags:Ljava/util/List;
+
+    .line 2
+    .line 3
+    return-object v0
+.end method
+
+.method public hashCode()I
+    .locals 2
+
+    iget-object v0, p0, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->question:Ljava/lang/String;
+
+    invoke-virtual {v0}, Ljava/lang/String;->hashCode()I
+
+    move-result v0
+
+    mul-int/lit8 v0, v0, 0x1f
+
+    iget v1, p0, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->rating:I
+
+    add-int/2addr v0, v1
+
+    mul-int/lit8 v0, v0, 0x1f
+
+    iget-object v1, p0, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->tags:Ljava/util/List;
+
+    invoke-virtual {v1}, Ljava/lang/Object;->hashCode()I
+
+    move-result v1
+
+    add-int/2addr v1, v0
+
+    return v1
+.end method
+
+.method public final setQuestion(Ljava/lang/String;)V
+    .locals 1
+    .param p1    # Ljava/lang/String;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+
+    .line 1
+    const-string v0, "<set-?>"
+
+    .line 2
+    .line 3
+    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 4
+    .line 5
+    .line 6
+    iput-object p1, p0, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->question:Ljava/lang/String;
+
+    .line 7
+    .line 8
+    return-void
+.end method
+
+.method public final setRating(I)V
+    .locals 0
+
+    .line 1
+    iput p1, p0, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->rating:I
+
+    .line 2
+    .line 3
+    return-void
+.end method
+
+.method public final setTags(Ljava/util/List;)V
+    .locals 1
+    .param p1    # Ljava/util/List;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/util/List<",
+            "Lcom/gyanguru/ui/feedback/TestRatingTagItem;",
+            ">;)V"
+        }
+    .end annotation
+
+    .line 1
+    const-string v0, "<set-?>"
+
+    .line 2
+    .line 3
+    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 4
+    .line 5
+    .line 6
+    iput-object p1, p0, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->tags:Ljava/util/List;
+
+    .line 7
+    .line 8
+    return-void
+.end method
+
+.method public toString()Ljava/lang/String;
+    .locals 6
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    .line 1
+    iget-object v0, p0, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->question:Ljava/lang/String;
+
+    .line 2
+    .line 3
+    iget v1, p0, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->rating:I
+
+    .line 4
+    .line 5
+    iget-object v2, p0, Lcom/gyanguru/ui/feedback/TestRatingTagsData;->tags:Ljava/util/List;
+
+    .line 6
+    .line 7
+    const-string v3, ", rating="
+
+    .line 8
+    .line 9
+    const-string v4, ", tags="
+
+    .line 10
+    .line 11
+    const-string v5, "TestRatingTagsData(question="
+
+    .line 12
+    .line 13
+    invoke-static {v1, v5, v0, v3, v4}, Lg8d;->a(ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 14
+    .line 15
+    .line 16
+    move-result-object v0
+
+    .line 17
+    const-string v1, ")"
+
+    .line 18
+    .line 19
+    invoke-static {v0, v2, v1}, Les5;->a(Ljava/lang/StringBuilder;Ljava/util/List;Ljava/lang/String;)Ljava/lang/String;
+
+    .line 20
+    .line 21
+    .line 22
+    move-result-object v0
+
+    .line 23
+    return-object v0
+.end method

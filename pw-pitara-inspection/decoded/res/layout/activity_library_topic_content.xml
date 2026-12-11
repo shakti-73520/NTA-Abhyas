@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:background="@drawable/dark_corner_bg" android:layout_width="match_parent" android:layout_height="63.0dp">
+        <TextView android:textSize="16.0sp" android:textColor="@color/text_heading" android:ellipsize="end" android:gravity="center" android:id="@id/topic_name_tv" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Real Numbers" android:maxLines="1" android:layout_centerInParent="true" android:fontFamily="@font/redditsans_bold" android:layout_marginEnd="@dimen/dp_70" android:layout_toEndOf="@id/back_btn_iv" />
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/back_btn_iv" android:padding="8.0dp" android:layout_width="@dimen/dimen_40dp" android:layout_height="@dimen/dp_35" android:layout_marginTop="@dimen/dimen_15dp" android:layout_marginBottom="@dimen/dimen_15dp" android:tint="@color/gray_800" android:layout_marginStart="@dimen/dimen_15dp" android:layout_marginEnd="@dimen/dimen_15dp" android:layout_alignParentStart="true" app:srcCompat="@drawable/ic_left_arrow" />
+    </RelativeLayout>
+    <androidx.recyclerview.widget.RecyclerView android:id="@id/content_rcv" android:paddingTop="@dimen/dp_25" android:paddingBottom="@dimen/dp_25" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:overScrollMode="never" android:paddingVertical="@dimen/dp_25" />
+    <TextView android:textSize="@dimen/dimen_20sp" android:textColor="@color/colorPrimary" android:layout_gravity="center_horizontal" android:id="@id/no_data_tv" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_40" android:text="Coming Soon" android:fontFamily="@font/redditsans_bold" />
+</LinearLayout>

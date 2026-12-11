@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="17.0sp" android:textStyle="bold" android:gravity="center" android:id="@id/no_data_tv" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="20.0dp" android:text="No Bookmarks Present. Please \n add bookmarks first." />
+    <androidx.recyclerview.widget.RecyclerView android:id="@id/videos_rcv" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="10.0dp" android:overScrollMode="never" />
+</LinearLayout>

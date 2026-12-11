@@ -157,6 +157,14 @@
   const COHORT_ID = '634fd383b08be600181ddd62';
   const PW_HUB_CARDS = [
     {
+      id: 'pitara',
+      kind: 'pitara',
+      icon: '📚',
+      title: 'PW Pitara',
+      desc: 'Live PW Pitara subjects, chapters, experiences and nugget lessons from the signed-in account.',
+      badge: 'LIVE · PITARA'
+    },
+    {
       id: 'chapterwise-neet',
       kind: 'library',
       icon: '📚',
@@ -554,6 +562,10 @@
   }
 
   async function openHubCard(card) {
+    if (card.kind === 'pitara') {
+      window.location.href = '/pitara.html';
+      return;
+    }
     state.activeCard = card;
     state.view = 'list';
     state.activeCatId = card.categoryId || '';

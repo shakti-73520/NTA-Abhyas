@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="6.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.appcompat.widget.AppCompatImageView android:id="@id/img_back" android:padding="@dimen/_14sdp" android:layout_width="@dimen/_40sdp" android:layout_height="@dimen/_40sdp" android:layout_alignParentTop="true" android:layout_alignParentStart="true" app:srcCompat="@drawable/back_arrow_black" />
+    <TextView android:textSize="@dimen/_14sdp" android:textColor="@color/text_heading" android:gravity="center_vertical" android:id="@id/tv_title" android:layout_width="wrap_content" android:layout_height="@dimen/_40sdp" android:text="@string/announcement" android:layout_alignParentTop="true" android:fontFamily="@font/redditsans_bold" android:layout_toEndOf="@id/img_back" android:layout_alignParentEnd="true" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@id/announcement_rcv" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_below="@id/tv_title" android:overScrollMode="never" />
+    <TextView android:textSize="20.0sp" android:textColor="@color/error_400" android:gravity="center" android:id="@id/no_data_tv" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="30.0dp" android:text="No Announcements\nYet" android:layout_below="@id/tv_title" android:layout_centerHorizontal="true" android:fontFamily="@font/roboto_medium" />
+</RelativeLayout>

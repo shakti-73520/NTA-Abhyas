@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation android:id="@id/sarthiNavigation" app:startDestination="@id/sarthiStartFragment"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <fragment android:name="com.penpencil.sarthi.ui.home.SarthiStartFragment" android:id="@id/sarthiStartFragment">
+        <argument android:name="fwdLocation" android:defaultValue="" app:argType="string" />
+        <argument android:name="subjectId" android:defaultValue="" app:argType="string" />
+        <argument android:name="sarthiId" android:defaultValue="" app:argType="string" />
+        <argument android:name="extraData" android:defaultValue="@null" app:argType="com.penpencil.sarthi.models.SaarthiExtraData" app:nullable="true" />
+        <argument android:name="subjectName" android:defaultValue="" app:argType="string" />
+        <argument android:name="subjectList" android:defaultValue="@null" app:argType="com.penpencil.sarthi.domain.model.SaarthiDetailSubjects[]" app:nullable="true" />
+        <argument android:name="cohortId" android:defaultValue="" app:argType="string" />
+        <argument android:name="isFromStudyPage" android:defaultValue="false" app:argType="boolean" />
+        <action android:id="@id/goToChat" app:destination="@id/sarthiChatWithCoaches" app:popUpTo="@id/sarthiStartFragment" app:popUpToInclusive="true" />
+        <action android:id="@id/goToPlan" app:destination="@id/planSubscription" app:popUpTo="@id/sarthiStartFragment" app:popUpToInclusive="true" />
+        <action android:id="@id/goToEnrollSuccess" app:destination="@id/enrollSuccess" app:popUpTo="@id/sarthiStartFragment" app:popUpToInclusive="true" />
+        <action android:id="@id/goToAskConcept" app:destination="@id/askConceptFragment" app:popUpTo="@id/sarthiStartFragment" app:popUpToInclusive="true" />
+        <action android:id="@id/goToPlanner" app:destination="@id/plannerFragment" app:popUpTo="@id/sarthiStartFragment" app:popUpToInclusive="true" />
+        <action android:id="@id/gotoAskDoubt" app:destination="@id/askDoubtFragment" app:popUpTo="@id/sarthiStartFragment" app:popUpToInclusive="true" />
+        <action android:id="@id/goTOAskDoubtDetails" app:destination="@id/askDoubtDetailsFragment" app:popUpTo="@id/sarthiStartFragment" app:popUpToInclusive="true" />
+        <action android:id="@id/goToSubjectList" app:destination="@id/saarthiChooseSubjectFragment" app:popUpTo="@id/goToSubjectList" app:popUpToInclusive="true" />
+    </fragment>
+    <fragment android:label="@string/screen_sarthi_chat" android:name="com.penpencil.sarthi.ui.chat.ChatWithCoachesFragment" android:id="@id/sarthiChatWithCoaches">
+        <argument android:name="sarthiId" app:argType="string" />
+        <argument android:name="subjectId" app:argType="string" />
+        <argument android:name="subjectName" app:argType="string" />
+        <argument android:name="chatBack" app:argType="boolean" />
+        <argument android:name="extraData" android:defaultValue="@null" app:argType="com.penpencil.sarthi.models.SaarthiExtraData" app:nullable="true" />
+        <action android:id="@id/goToTeacherProfile" app:destination="@id/teacherProfileFragment" />
+        <action android:id="@id/goToTeacherRating" app:destination="@id/rateTeacherBSheet" />
+        <action android:id="@id/goToPlan" app:destination="@id/planSubscription" />
+        <action android:id="@id/goToUpgradePlan" app:destination="@id/upgradeToSarthiDialogFragment" />
+        <action android:id="@id/goToRoom" app:destination="@id/room" />
+        <action android:id="@id/goToFileView" app:destination="@id/fileViewFragment" />
+        <action android:id="@id/goToRoomMessageDialog" app:destination="@id/saarthiMessageDialog" />
+        <action android:id="@id/goToBlockMessage" app:destination="@id/saarthiMessageDialog" />
+        <action android:id="@id/goToCoachNotAvail" app:destination="@id/zoomTeacherAvailDialog" />
+        <action android:id="@id/goToCoachesBreak" app:destination="@id/coachesBreakDialogFragment" />
+        <action android:id="@id/goToTeacherNotLive" app:destination="@id/teacherNotLiveDialogFragment" />
+        <action android:id="@id/goToCoachZoomBusy" app:destination="@id/coachZoomBusyDialogFragment" />
+        <action android:id="@id/goToCoachesNotifySuccess" app:destination="@id/coachNotifySuccessDialogFragment" />
+        <action android:id="@id/goToCoachesTryAgain" app:destination="@id/coachTryAgainDialogFragment" />
+        <action android:id="@id/goToFindingCoaches" app:destination="@id/findingCoachDialogFragment" />
+        <action android:id="@id/goToCoachDocument" app:destination="@id/coachesDocumentDialogFragment" />
+        <argument android:name="timestamp" android:defaultValue="0" app:argType="string" />
+        <action android:id="@id/goToZoomRating" app:destination="@id/zoomRatingDialogFragment" app:popUpTo="@id/zoomRatingDialogFragment" app:popUpToInclusive="true" />
+        <action android:id="@id/goToMetaImage" app:destination="@id/metaImagePreviewDialog" />
+        <action android:id="@id/action_sarthiChatWithCoaches_to_uploadedImageCropDialog" app:destination="@id/uploadedImageCropDialog" />
+    </fragment>
+    <fragment android:label="@string/screen_sarthi_plan" android:name="com.penpencil.sarthi.ui.chat.PlanSubscriptionFragment" android:id="@id/planSubscription">
+        <deepLink app:uri="pw://pw.live/sarthi_plan" />
+        <argument android:name="sarthiId" app:argType="string" />
+        <action android:id="@id/goToEnrollSuccess" app:destination="@id/enrollSuccess" />
+        <action android:id="@id/goToTeacherTimeSlots" app:destination="@id/teacherTimeSlots" />
+    </fragment>
+    <fragment android:label="fragment_rate_teacher_b_sheet" android:name="com.penpencil.sarthi.ui.chat.RateTeacherBSheetFragment" android:id="@id/rateTeacherBSheet">
+        <action android:id="@id/ratingOne" app:destination="@id/BadMentorDialogFragment" />
+        <argument android:name="isPremium" app:argType="boolean" />
+    </fragment>
+    <fragment android:label="bad_mentor_dialog" android:name="com.penpencil.sarthi.ui.chat.BadMentorFeedbackFragment" android:id="@id/BadMentorDialogFragment" />
+    <dialog android:label="upgrade_to_sarthi_dialog" android:name="com.penpencil.sarthi.ui.room.UpgradeToSarthiDialogFragment" android:id="@id/upgradeToSarthiDialogFragment">
+        <argument android:name="sarthiId" app:argType="string" />
+        <argument android:name="mentorId" app:argType="string" />
+        <argument android:name="subjectId" app:argType="string" />
+        <argument android:name="videoCallDisabled" app:argType="boolean" />
+        <argument android:name="isDishaEnabled" android:defaultValue="false" app:argType="boolean" />
+        <action android:id="@id/goToPlan" app:destination="@id/planSubscription" />
+        <action android:id="@id/goToRoom" app:destination="@id/room" />
+        <action android:id="@id/goToRoomMessageDialog" app:destination="@id/saarthiMessageDialog" />
+    </dialog>
+    <fragment android:label="Sarthi Enroll Success" android:name="com.penpencil.sarthi.ui.payment.SarthiEnrollSuccessFragment" android:id="@id/enrollSuccess" />
+    <fragment android:label="fragment_ask_concept" android:name="com.penpencil.concept.ui.ask.AskConceptFragment" android:id="@id/askConceptFragment">
+        <argument android:name="sarthiId" app:argType="string" />
+        <argument android:name="isFromStudyPage" android:defaultValue="false" app:argType="boolean" />
+        <action android:id="@id/goToSearchFragment" app:destination="@id/searchConceptFragment" />
+    </fragment>
+    <fragment android:label="fragment_search_concept" android:name="com.penpencil.concept.ui.search.SearchConceptFragment" android:id="@id/searchConceptFragment">
+        <argument android:name="sarthiId" android:defaultValue="0" app:argType="string" />
+        <argument android:name="isFromStudyPage" android:defaultValue="false" app:argType="boolean" />
+        <action android:id="@id/goToSearchResult" app:destination="@id/searchResultFragment" />
+        <action android:id="@id/goToPlanSubscriptionFromSearchConcept" app:destination="@id/planSubscription" />
+    </fragment>
+    <fragment android:label="fragment_search_result" android:name="com.penpencil.concept.ui.search_result.SearchResultFragment" android:id="@id/searchResultFragment">
+        <argument android:name="searchedText" app:argType="string" />
+        <argument android:name="sarthiId" android:defaultValue="0" app:argType="string" />
+        <action android:id="@id/goToAskConceptFromSearchResult" app:destination="@id/askConceptFragment" app:popUpTo="@id/askConceptFragment" app:popUpToInclusive="true" />
+        <action android:id="@id/goToPlanSubscriptionFromSearchConcept" app:destination="@id/planSubscription" />
+    </fragment>
+    <fragment android:label="Sarthi Room" android:name="com.penpencil.sarthi.ui.room.SarthiRoomFragment" android:id="@id/room">
+        <argument android:name="mentorId" app:argType="string" />
+        <argument android:name="sarthiId" app:argType="string" />
+        <argument android:name="subjectId" app:argType="string" />
+        <argument android:name="userType" app:argType="string" />
+        <action android:id="@id/goToExitRoomDialog" app:destination="@id/exitRoomDialog" />
+    </fragment>
+    <fragment android:label="fragment_ask_doubt" android:name="com.penpencil.doubt.ui.AskDoubtFragment" android:id="@id/askDoubtFragment">
+        <argument android:name="uri" app:argType="string" />
+        <argument android:name="isTypeDoubt" app:argType="boolean" />
+        <argument android:name="sarthiId" app:argType="string" />
+        <argument android:name="isFromStudyPage" android:defaultValue="false" app:argType="boolean" />
+        <action android:id="@id/goToPlanSubscriptionFromAskDoubt" app:destination="@id/planSubscription" />
+    </fragment>
+    <fragment android:label="fragment_my_planner" android:name="com.penpencil.sarthi.ui.planner.PlannerFragment" android:id="@id/plannerFragment">
+        <argument android:name="subjectList" app:argType="com.penpencil.sarthi.domain.model.SaarthiDetailSubjects[]" />
+        <argument android:name="cohortId" android:defaultValue="" app:argType="string" />
+        <action android:id="@id/goToAddGoalDialog" app:destination="@id/addGoalDialogFragment" />
+    </fragment>
+    <dialog android:label="AddGoalDialogFragment" android:name="com.penpencil.sarthi.ui.planner.AddGoalDialogFragment" android:id="@id/addGoalDialogFragment">
+        <argument android:name="isUpdateDialog" app:argType="boolean" />
+        <argument android:name="goal" app:argType="com.penpencil.sarthi.domain.model.DateWiseGoal" app:nullable="true" />
+        <argument android:name="selectedSubject" app:argType="com.penpencil.sarthi.domain.model.SaarthiDetailSubjects" app:nullable="true" />
+        <argument android:name="subjectList" app:argType="com.penpencil.sarthi.domain.model.SarthiDetailSubjectsList" />
+        <argument android:name="selectedDate" app:argType="string" app:nullable="true" />
+    </dialog>
+    <fragment android:label="FileViewFragment" android:name="com.penpencil.sarthi.ui.chat.FileViewFragment" android:id="@id/fileViewFragment">
+        <argument android:name="fileUrl" app:argType="string" app:nullable="true" />
+    </fragment>
+    <dialog android:label="fragment_exit_dialog" android:name="com.penpencil.sarthi.ui.room.ExitRoomDialog" android:id="@id/exitRoomDialog" />
+    <dialog android:label="saarthi_message_dialog" android:name="com.penpencil.sarthi.ui.room.SaarthiMessageDialog" android:id="@id/saarthiMessageDialog">
+        <argument android:name="message" app:argType="string" app:nullable="true" />
+        <argument android:name="isBLockUser" android:defaultValue="false" app:argType="boolean" />
+    </dialog>
+    <fragment android:label="teacher_profile" android:name="com.penpencil.sarthi.ui.chat.teacherProfile.TeacherProfileFragment" android:id="@id/teacherProfileFragment">
+        <argument android:name="teacherId" app:argType="string" />
+    </fragment>
+    <dialog android:label="TeacherSlotDialogFragment" android:name="com.penpencil.sarthi.ui.chat.TeacherSlotDialogFragment" android:id="@id/teacherTimeSlots">
+        <argument android:name="teacherTimeSlot" app:argType="com.penpencil.sarthi.domain.model.TimeSlot[]" />
+    </dialog>
+    <dialog android:label="ZoomTeacherAvailDialog" android:name="com.penpencil.sarthi.ui.room.ZoomTeacherAvailDialog" android:id="@id/zoomTeacherAvailDialog">
+        <argument android:name="message" app:argType="string" />
+        <argument android:name="videoEventParams" android:defaultValue="@null" app:argType="com.penpencil.sarthi.domain.model.VideoClickEventParams" app:nullable="true" />
+        <argument android:name="batchId" android:defaultValue="@null" app:argType="string" app:nullable="true" />
+    </dialog>
+    <dialog android:label="CoachesBreakDialogFragment" android:name="com.penpencil.sarthi.ui.cwoc.CoachesBreakDialogFragment" android:id="@id/coachesBreakDialogFragment">
+        <argument android:name="message" app:argType="string" />
+        <argument android:name="isAbsent" app:argType="boolean" />
+        <argument android:name="isFreeUser" android:defaultValue="false" app:argType="boolean" />
+        <argument android:name="isPremiumBatch" app:argType="boolean" />
+        <argument android:name="videoEventParams" android:defaultValue="@null" app:argType="com.penpencil.sarthi.domain.model.VideoClickEventParams" app:nullable="true" />
+        <argument android:name="batchId" android:defaultValue="@null" app:argType="string" app:nullable="true" />
+    </dialog>
+    <dialog android:label="TeacherNotLiveDialogFragment" android:name="com.penpencil.sarthi.ui.cwoc.TeacherNotLiveDialogFragment" android:id="@id/teacherNotLiveDialogFragment">
+        <argument android:name="isFreeUser" android:defaultValue="false" app:argType="boolean" />
+        <argument android:name="isPremium" app:argType="boolean" />
+        <argument android:name="videoEventParams" android:defaultValue="@null" app:argType="com.penpencil.sarthi.domain.model.VideoClickEventParams" app:nullable="true" />
+        <argument android:name="batchId" android:defaultValue="@null" app:argType="string" app:nullable="true" />
+    </dialog>
+    <dialog android:label="CoachZoomBusyDialogFragment" android:name="com.penpencil.sarthi.ui.cwoc.CoachConnectDialogFragment" android:id="@id/coachZoomBusyDialogFragment">
+        <argument android:name="message" app:argType="string" />
+        <argument android:name="sarthiId" app:argType="string" />
+        <argument android:name="subject" app:argType="string" />
+        <argument android:name="mentorId" app:argType="string" />
+        <argument android:name="subjectId" app:argType="string" />
+        <argument android:name="notifyVisible" android:defaultValue="true" app:argType="boolean" />
+        <argument android:name="dialogTitle" app:argType="string" />
+        <argument android:name="msg1" app:argType="string" app:nullable="true" />
+        <argument android:name="msg2" app:argType="string" app:nullable="true" />
+        <argument android:name="msg3" app:argType="string" app:nullable="true" />
+        <argument android:name="dialogType" app:argType="string" />
+        <argument android:name="isPremium" app:argType="boolean" />
+    </dialog>
+    <dialog android:label="CoachNotifySuccessDialogFragment" android:name="com.penpencil.sarthi.ui.cwoc.CoachNotifySuccessDialogFragment" android:id="@id/coachNotifySuccessDialogFragment">
+        <argument android:name="isPremium" app:argType="boolean" />
+    </dialog>
+    <dialog android:label="CoachTryAgainDialogFragment" android:name="com.penpencil.sarthi.ui.cwoc.CoachTryAgainDialogFragment" android:id="@id/coachTryAgainDialogFragment">
+        <argument android:name="hideConnectWithCoachButton" android:defaultValue="false" app:argType="boolean" />
+        <argument android:name="isPremium" app:argType="boolean" />
+    </dialog>
+    <dialog android:label="FindingCoachDialogFragment" android:name="com.penpencil.sarthi.ui.cwoc.FindingCoachDialogFragment" android:id="@id/findingCoachDialogFragment">
+        <argument android:name="sarthiId" app:argType="string" />
+        <argument android:name="subjectId" app:argType="string" />
+        <argument android:name="conversationId" app:argType="string" />
+        <argument android:name="teacherUserId" android:defaultValue="" app:argType="string" />
+        <argument android:name="isPremium" app:argType="boolean" />
+    </dialog>
+    <dialog android:label="CoachesDocumentDialogFragment" android:name="com.penpencil.sarthi.ui.cwoc.CoachesDocumentDialogFragment" android:id="@id/coachesDocumentDialogFragment" />
+    <dialog android:label="ZoomRatingDialogFragment" android:name="com.penpencil.sarthi.ui.ZoomReview.ZoomRatingDialogFragment" android:id="@id/zoomRatingDialogFragment">
+        <argument android:name="mentorId" app:argType="string" />
+        <argument android:name="otherCoachId" app:argType="string" />
+        <argument android:name="sarthiRatingTag" app:argType="com.penpencil.sarthi.domain.model.SaarthiRatingTag" />
+    </dialog>
+    <fragment android:label="AskDoubtDetailsFragment" android:name="com.penpencil.doubt.ui.AskDoubtDetailsFragment" android:id="@id/askDoubtDetailsFragment">
+        <action android:id="@id/gotoAskDoubt" app:destination="@id/askDoubtFragment" app:popUpTo="@id/askDoubtFragment" app:popUpToInclusive="true" />
+        <argument android:name="sarthiId" app:argType="string" />
+        <argument android:name="isFromStudyPage" android:defaultValue="false" app:argType="boolean" />
+    </fragment>
+    <fragment android:label="SaarthiChooseSubjectFragment" android:name="com.penpencil.sarthi.ui.chat.SaarthiChooseSubjectFragment" android:id="@id/saarthiChooseSubjectFragment" app:route="@string/ask_saarthi_subject_list">
+        <action android:id="@id/goToChat" app:destination="@id/sarthiChatWithCoaches" app:popUpTo="@id/sarthiChatWithCoaches" app:popUpToInclusive="true" />
+        <argument android:name="askSaarthiData" app:argType="com.penpencil.sarthi.models.SaarthiExtraData" app:nullable="true" />
+        <argument android:name="sarthiId" app:argType="string" />
+    </fragment>
+    <dialog android:label="MetaImagePreviewDialog" android:name="com.penpencil.sarthi.ui.chat.MetaImagePreviewDialog" android:id="@id/metaImagePreviewDialog">
+        <argument android:name="imageUrl" app:argType="string" />
+    </dialog>
+    <fragment android:label="UploadedImageCropDialog" android:name="com.penpencil.sarthi.ui.cwoc.UploadedImageCropFragment" android:id="@id/uploadedImageCropDialog" />
+</navigation>

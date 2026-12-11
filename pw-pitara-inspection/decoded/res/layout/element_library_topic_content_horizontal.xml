@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:orientation="vertical" android:id="@id/layout_ll" android:layout_width="wrap_content" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.google.android.material.card.MaterialCardView android:id="@id/data_layout_cv" android:layout_width="@dimen/dp_190" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dimen_10dp" android:layout_marginBottom="@dimen/dp_5" android:layout_marginStart="@dimen/dp_5" android:layout_marginEnd="@dimen/dimen_10dp" app:cardBackgroundColor="@color/gray_white" app:cardCornerRadius="@dimen/dimen_12dp" app:cardElevation="@dimen/dimen_5dp" app:strokeColor="@color/stroke_zero" app:strokeWidth="1.0dp">
+        <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <LinearLayout android:orientation="horizontal" android:paddingTop="@dimen/dp_12" android:paddingBottom="@dimen/dimen_5dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="@dimen/dp_12" android:paddingEnd="@dimen/dp_19">
+                <androidx.cardview.widget.CardView android:layout_width="wrap_content" android:layout_height="match_parent" app:cardCornerRadius="@dimen/dp_2">
+                    <View android:background="@color/primary_300" android:layout_width="@dimen/dp_4" android:layout_height="match_parent" />
+                </androidx.cardview.widget.CardView>
+                <TextView android:textSize="@dimen/dp_14" android:textColor="@color/text_body_2" android:ellipsize="end" android:id="@id/content_name_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:lines="2" android:fontFamily="@font/redditsans_semi_bold" android:layout_marginStart="@dimen/dp_10" />
+            </LinearLayout>
+            <RelativeLayout android:id="@id/video_layout_rl" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="@dimen/dp_10">
+                <androidx.cardview.widget.CardView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="@dimen/dp_5" android:layout_centerVertical="true" android:layout_alignParentStart="true" app:cardCornerRadius="@dimen/dp_10">
+                    <LinearLayout android:orientation="horizontal" android:background="@color/gray_white" android:paddingTop="@dimen/dp_3" android:paddingBottom="@dimen/dp_3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="@dimen/dp_5" android:paddingEnd="@dimen/dp_10">
+                        <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center_vertical" android:id="@id/play_image" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_marginBottom="-2.0dp" app:srcCompat="@drawable/ic_library_play_btn" />
+                        <TextView android:textSize="@dimen/dp_12" android:textColor="@color/colorPrimary" android:layout_gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Play" android:fontFamily="@font/redditsans_semi_bold" />
+                    </LinearLayout>
+                </androidx.cardview.widget.CardView>
+                <TextView android:textSize="@dimen/dp_12" android:textColor="@color/color_676B72" android:ellipsize="end" android:gravity="end" android:id="@id/dur_tv" android:layout_width="match_parent" android:layout_height="wrap_content" android:maxLines="1" android:layout_centerVertical="true" android:fontFamily="@font/redditsans_semi_bold" android:layout_marginStart="@dimen/dp_10" android:layout_marginEnd="@dimen/dp_5" android:layout_alignParentEnd="true" />
+                <ProgressBar android:id="@id/video_progress_bar" android:visibility="gone" android:layout_width="@dimen/dp_88" android:layout_height="@dimen/dp_7" android:progress="70" android:layout_centerVertical="true" android:layout_marginStart="@dimen/dp_10" style="@style/CustomProgressBar2" />
+            </RelativeLayout>
+            <RelativeLayout android:layout_gravity="bottom" android:id="@id/notes_layout_rl" android:visibility="visible" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="@dimen/dp_10">
+                <com.google.android.material.card.MaterialCardView android:background="@color/gray_white" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="@dimen/dp_5" android:layout_centerVertical="true" android:layout_alignParentStart="true" app:cardCornerRadius="@dimen/dp_10" app:strokeColor="@color/stroke_zero" app:strokeWidth="1.0dp">
+                    <LinearLayout android:orientation="horizontal" android:background="@color/gray_white" android:paddingTop="@dimen/dp_6" android:paddingBottom="@dimen/dp_6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="@dimen/dp_7" android:paddingEnd="@dimen/dp_10">
+                        <androidx.appcompat.widget.AppCompatImageView android:layout_width="@dimen/dp_12" android:layout_height="@dimen/dp_12" android:layout_marginTop="@dimen/dp_2" android:adjustViewBounds="true" app:srcCompat="@null" app:tint="@color/colorPrimary" />
+                        <TextView android:textSize="@dimen/dp_12" android:textColor="@color/text_heading" android:layout_gravity="center_vertical" android:id="@id/download_txt" android:background="@color/gray_white" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Download" android:fontFamily="@font/redditsans_semi_bold" android:layout_marginStart="@dimen/dp_4" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+                <androidx.appcompat.widget.AppCompatImageView android:id="@id/download_iv" android:layout_width="@dimen/dp_20" android:layout_height="@dimen/dp_20" android:layout_centerVertical="true" android:layout_marginEnd="@dimen/dp_5" android:layout_alignParentEnd="true" app:srcCompat="@drawable/download_icon_2" />
+            </RelativeLayout>
+            <RelativeLayout android:id="@id/exercise_layout_rl" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="@dimen/dp_10">
+                <com.google.android.material.card.MaterialCardView android:background="@color/gray_white" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="@dimen/dp_5" android:layout_centerVertical="true" android:layout_alignParentStart="true" app:cardCornerRadius="@dimen/dp_10" app:strokeColor="@color/stroke_zero" app:strokeWidth="1.0dp">
+                    <LinearLayout android:orientation="horizontal" android:background="@color/gray_white" android:paddingTop="@dimen/dp_6" android:paddingBottom="@dimen/dp_6" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="@dimen/dp_7" android:paddingEnd="@dimen/dp_10">
+                        <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center_vertical" android:id="@id/exercise_icon" android:layout_width="@dimen/dp_12" android:layout_height="@dimen/dp_12" android:adjustViewBounds="true" app:srcCompat="@null" app:tint="@color/colorPrimary" />
+                        <TextView android:textSize="@dimen/dp_12" android:textColor="@color/text_heading" android:layout_gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Open" android:fontFamily="@font/redditsans_semi_bold" android:layout_marginStart="@dimen/dp_2" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </RelativeLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+    <androidx.cardview.widget.CardView android:id="@id/see_more_cv" android:visibility="gone" android:layout_width="@dimen/dp_150" android:layout_height="@dimen/dp_110" android:layout_marginTop="@dimen/dimen_20dp" android:layout_marginBottom="@dimen/dp_5" android:layout_centerVertical="true" android:layout_marginStart="@dimen/dp_5" android:layout_marginEnd="@dimen/dimen_10dp" app:cardBackgroundColor="@color/color_F7F5FF" app:cardCornerRadius="@dimen/dp_12" app:cardElevation="@dimen/dp_4">
+        <TextView android:textSize="@dimen/dimen_15sp" android:textColor="@color/colorPrimary" android:gravity="center" android:id="@id/see_more_tv" android:layout_width="match_parent" android:layout_height="match_parent" android:text="See More" android:fontFamily="@font/redditsans_semi_bold" />
+    </androidx.cardview.widget.CardView>
+</RelativeLayout>

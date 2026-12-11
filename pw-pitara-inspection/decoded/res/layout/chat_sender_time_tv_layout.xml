@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="end|center" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView android:id="@id/doubt_not_resolved_iv" android:visibility="gone" android:layout_width="@dimen/dp_12" android:layout_height="@dimen/dp_12" android:src="@drawable/doubt_not_solved" android:layout_marginEnd="@dimen/dp_6" />
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/_10ssp" android:textColor="@color/text_body_1" android:layout_gravity="end" android:id="@id/studentChatTimeTv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_2" android:fontFamily="sans-serif-medium" android:layout_marginEnd="@dimen/dp_10" />
+</LinearLayout>

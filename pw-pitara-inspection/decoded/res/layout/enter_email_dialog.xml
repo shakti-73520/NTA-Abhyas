@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@drawable/thank_u_bg" android:paddingBottom="15.0dp" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="14.0sp" android:textColor="@color/error_500" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="25.0dp" android:layout_marginBottom="15.0dp" android:text="Provide us your email-Id, so that we can reach out to you" android:fontFamily="@font/roboto_medium" android:layout_marginStart="20.0dp" android:layout_marginEnd="15.0dp" />
+    <EditText android:textSize="15.0sp" android:textColor="@color/text_body_1" android:textColorHint="@color/text_body_1" android:id="@id/email_edt" android:padding="15.0dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10.0dp" android:hint="Enter email-Id" android:inputType="textEmailAddress" android:layout_marginStart="15.0dp" android:layout_marginEnd="15.0dp" android:backgroundTint="@color/stroke_medium" />
+    <LinearLayout android:gravity="end" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20.0dp">
+        <com.google.android.material.button.MaterialButton android:textSize="13.0sp" android:textColor="@color/button_dark" android:id="@id/cancel_btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cancel" android:textAllCaps="true" android:fontFamily="@font/roboto_bold" android:layout_marginEnd="15.0dp" android:backgroundTint="@color/gray_white" />
+        <com.google.android.material.button.MaterialButton android:textSize="13.0sp" android:textColor="@color/gray_white" android:id="@id/update_btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="UPDATE" android:textAllCaps="true" android:fontFamily="@font/roboto_bold" android:layout_marginEnd="20.0dp" android:backgroundTint="@color/button_primary" />
+    </LinearLayout>
+</LinearLayout>

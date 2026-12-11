@@ -1,0 +1,130 @@
+.class public final Leqg0$b;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+# interfaces
+.implements Lkotlin/jvm/functions/Function3;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Leqg0;->b(Lcom/mentorship/ui/viewstate/MentorShipChatViewState;Lcom/mentorship/domain/models/ChatMentorshipModel;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;I)V
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x19
+    name = null
+.end annotation
+
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Ljava/lang/Object;",
+        "Lkotlin/jvm/functions/Function3<",
+        "Landroidx/compose/ui/Modifier;",
+        "Landroidx/compose/runtime/Composer;",
+        "Ljava/lang/Integer;",
+        "Landroidx/compose/ui/Modifier;",
+        ">;"
+    }
+.end annotation
+
+
+# instance fields
+.field public final synthetic a:Lrry0;
+
+.field public final synthetic b:Lfti0;
+
+
+# direct methods
+.method public constructor <init>(Lrry0;Lfti0;)V
+    .locals 0
+
+    .line 1
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    .line 2
+    .line 3
+    .line 4
+    iput-object p1, p0, Leqg0$b;->a:Lrry0;
+
+    .line 5
+    .line 6
+    iput-object p2, p0, Leqg0$b;->b:Lfti0;
+
+    .line 7
+    .line 8
+    return-void
+.end method
+
+
+# virtual methods
+.method public final invoke(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    .locals 2
+
+    .line 1
+    check-cast p1, Landroidx/compose/ui/Modifier;
+
+    .line 2
+    .line 3
+    check-cast p2, Landroidx/compose/runtime/Composer;
+
+    .line 4
+    .line 5
+    check-cast p3, Ljava/lang/Number;
+
+    .line 6
+    .line 7
+    const-string v0, "$this$composed"
+
+    .line 8
+    .line 9
+    const v1, -0x5a914ffa
+
+    .line 10
+    .line 11
+    .line 12
+    invoke-static {p3, p1, v0, p2, v1}, Ltgg0;->a(Ljava/lang/Number;Landroidx/compose/ui/Modifier;Ljava/lang/String;Landroidx/compose/runtime/Composer;I)V
+
+    .line 13
+    .line 14
+    .line 15
+    sget-object p3, Landroidx/compose/runtime/a;->a:Landroidx/compose/runtime/OpaqueKey;
+
+    .line 16
+    .line 17
+    new-instance p3, Lgqg0;
+
+    .line 18
+    .line 19
+    iget-object v0, p0, Leqg0$b;->a:Lrry0;
+
+    .line 20
+    .line 21
+    iget-object v1, p0, Leqg0$b;->b:Lfti0;
+
+    .line 22
+    .line 23
+    invoke-direct {p3, v0, v1}, Lgqg0;-><init>(Lrry0;Lfti0;)V
+
+    .line 24
+    .line 25
+    .line 26
+    sget-object v0, Lh380;->a:Lh380$a;
+
+    .line 27
+    .line 28
+    invoke-static {p1, v0, p3}, Landroidx/compose/ui/f;->a(Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;)Landroidx/compose/ui/Modifier;
+
+    .line 29
+    .line 30
+    .line 31
+    move-result-object p1
+
+    .line 32
+    invoke-interface {p2}, Landroidx/compose/runtime/Composer;->s()V
+
+    .line 33
+    .line 34
+    .line 35
+    return-object p1
+.end method

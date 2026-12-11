@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" app:layout_constraintDimensionRatio="1:1" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <androidx.media3.ui.PlayerView android:id="@id/pvVideo" android:background="@android:color/black" android:layout_width="match_parent" android:layout_height="match_parent" app:bar_gravity="center" app:bar_height="@dimen/_3sdp" app:resize_mode="fit" app:scrubber_color="@color/player_thumb_color" app:scrubber_enabled_size="@dimen/_10sdp" app:surface_type="texture_view" />
+        <ProgressBar android:layout_gravity="center" android:id="@id/pbError" android:visibility="visible" android:layout_width="wrap_content" android:layout_height="wrap_content" android:animateLayoutChanges="true" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" style="?android:progressBarStyle" />
+    </FrameLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

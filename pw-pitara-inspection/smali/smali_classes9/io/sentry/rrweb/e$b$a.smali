@@ -1,0 +1,71 @@
+.class public final Lio/sentry/rrweb/e$b$a;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+# interfaces
+.implements Lqe90;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lio/sentry/rrweb/e$b;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x19
+    name = "a"
+.end annotation
+
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Ljava/lang/Object;",
+        "Lqe90<",
+        "Lio/sentry/rrweb/e$b;",
+        ">;"
+    }
+.end annotation
+
+
+# virtual methods
+.method public final a(Lebl0;Lw360;)Ljava/lang/Object;
+    .locals 0
+    .param p1    # Lebl0;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .param p2    # Lw360;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .annotation system Ldalvik/annotation/Throws;
+        value = {
+            Ljava/lang/Exception;
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    .line 1
+    invoke-static {}, Lio/sentry/rrweb/e$b;->values()[Lio/sentry/rrweb/e$b;
+
+    .line 2
+    .line 3
+    .line 4
+    move-result-object p2
+
+    .line 5
+    invoke-interface {p1}, Lebl0;->nextInt()I
+
+    .line 6
+    .line 7
+    .line 8
+    move-result p1
+
+    .line 9
+    aget-object p1, p2, p1
+
+    .line 10
+    .line 11
+    return-object p1
+.end method

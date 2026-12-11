@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.textfield.TextInputLayout android:textColorHint="@color/color_575757" android:id="@id/name_text_input" android:paddingTop="@dimen/_18sdp" android:layout_width="match_parent" android:layout_height="wrap_content" app:boxStrokeWidth="@dimen/dp_1" app:hintTextAppearance="@style/text_in_layout_hint_Style" app:hintTextColor="@color/color_575757" app:shapeAppearance="@style/CornerRounded_4" style="@style/Input.DropdownContainer"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.google.android.material.textfield.MaterialAutoCompleteTextView android:id="@id/name_edit_text" android:layout_width="match_parent" android:layout_height="wrap_content" android:cursorVisible="false" android:inputType="none" style="@style/Text.Medium_16.Black" />
+</com.google.android.material.textfield.TextInputLayout>

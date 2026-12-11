@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_8" android:layout_marginTop="@dimen/dp_7" android:layout_marginRight="@dimen/dp_8" android:layout_marginBottom="@dimen/dp_7" android:shadowColor="@color/color_05000000" android:layout_marginHorizontal="@dimen/dp_8" android:layout_marginVertical="@dimen/dp_7" app:cardBackgroundColor="@color/gray_white" app:cardCornerRadius="@dimen/dp_8" app:cardElevation="@dimen/dp_3"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.appcompat.widget.LinearLayoutCompat android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_14" android:layout_marginBottom="@dimen/dp_14" android:layout_marginStart="@dimen/dp_11" android:layout_marginVertical="@dimen/dp_14">
+        <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center_vertical" android:id="@id/iv_count_icon" android:layout_width="@dimen/dp_30" android:layout_height="@dimen/dp_30" android:scaleType="fitXY" />
+        <androidx.appcompat.widget.LinearLayoutCompat android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/dp_7">
+            <androidx.appcompat.widget.AppCompatTextView android:textColor="@color/text_body_1" android:ellipsize="end" android:id="@id/tv_count_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxLines="1" style="@style/Text.Bold_14.Black" />
+            <androidx.appcompat.widget.AppCompatTextView android:textColor="@color/text_body_2" android:ellipsize="end" android:id="@id/tv_count_description" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_1" android:maxLines="1" style="@style/Text.SemiBold_10.Black" />
+        </androidx.appcompat.widget.LinearLayoutCompat>
+    </androidx.appcompat.widget.LinearLayoutCompat>
+</com.google.android.material.card.MaterialCardView>

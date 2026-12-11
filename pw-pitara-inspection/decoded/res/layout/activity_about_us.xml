@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="match_parent" android:overScrollMode="never"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <RelativeLayout android:orientation="horizontal" android:id="@id/app_bar" android:background="@color/gray_white" android:padding="@dimen/dp_5" android:layout_width="match_parent" android:layout_height="@dimen/dp_64">
+            <androidx.appcompat.widget.AppCompatImageView android:id="@id/back_btn_iv" android:padding="@dimen/dp_8" android:layout_width="@dimen/dp_40" android:layout_height="@dimen/dp_35" android:layout_centerVertical="true" android:layout_marginStart="@dimen/dp_6" android:layout_alignParentStart="true" app:srcCompat="@drawable/ic_left_arrow" app:tint="@color/gray_800" />
+            <TextView android:textSize="@dimen/dimen_16sp" android:textColor="@color/text_heading" android:gravity="center" android:id="@id/heading_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/about_us" android:layout_centerVertical="true" android:fontFamily="@font/redditsans_bold" android:layout_marginStart="@dimen/dp_8" android:layout_toEndOf="@id/back_btn_iv" />
+        </RelativeLayout>
+        <TextView android:textSize="14.0sp" android:textColor="@color/text_heading" android:autoLink="all" android:id="@id/about_us_tv" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="15.0dp" android:layout_marginBottom="15.0dp" android:layout_below="@id/app_bar" android:fontFamily="@font/roboto" android:layout_marginStart="15.0dp" android:layout_marginEnd="15.0dp" />
+    </RelativeLayout>
+</androidx.core.widget.NestedScrollView>

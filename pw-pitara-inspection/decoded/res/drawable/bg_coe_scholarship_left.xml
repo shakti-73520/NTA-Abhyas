@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector android:height="84.0dp" android:width="172.0dp" android:viewportWidth="172.0" android:viewportHeight="84.0"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <path android:fillColor="@drawable/$bg_coe_scholarship_left__0" android:pathData="M0.64,-49.22L40.4,-88.28L171.23,7.61L94.19,83.29L0.64,-49.22Z" />
+</vector>

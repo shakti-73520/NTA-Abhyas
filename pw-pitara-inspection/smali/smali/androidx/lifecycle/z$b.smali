@@ -1,0 +1,26 @@
+.class public final Landroidx/lifecycle/z$b;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+# interfaces
+.implements Llhq$b;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Landroidx/lifecycle/z;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x19
+    name = null
+.end annotation
+
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Ljava/lang/Object;",
+        "Llhq$b<",
+        "Lb621;",
+        ">;"
+    }
+.end annotation

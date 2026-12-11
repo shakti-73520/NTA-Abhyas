@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="end" android:id="@id/btnClose_iv" android:paddingTop="@dimen/_13sdp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:tint="@color/color_000000" android:paddingEnd="@dimen/_18sdp" app:srcCompat="@drawable/close_black" />
+    <androidx.appcompat.widget.LinearLayoutCompat android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <com.airbnb.lottie.LottieAnimationView android:id="@id/iv_book" android:layout_width="@dimen/_113sdp" android:layout_height="@dimen/_113sdp" app:lottie_autoPlay="true" app:lottie_loop="true" app:lottie_rawRes="@raw/lock_key" app:lottie_repeatMode="restart" />
+        <androidx.appcompat.widget.LinearLayoutCompat android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+            <androidx.appcompat.widget.AppCompatTextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_10sdp" android:text="@string/access_denied" style="@style/Text.Bold_20.Black" />
+            <androidx.appcompat.widget.AppCompatTextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_14sdp" android:text="@string/subscribe_now_to_access" android:layout_marginEnd="@dimen/dimen_30dp" style="@style/Text.Medium_14.Black" />
+        </androidx.appcompat.widget.LinearLayoutCompat>
+    </androidx.appcompat.widget.LinearLayoutCompat>
+    <View android:id="@id/view" android:background="@color/color_DCDCDC" android:layout_width="match_parent" android:layout_height="@dimen/dp_1" />
+    <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_4sdp" app:cardElevation="@dimen/_10sdp">
+        <androidx.compose.ui.platform.ComposeView android:id="@id/compose_buy_now" android:layout_width="match_parent" android:layout_height="wrap_content" />
+    </com.google.android.material.card.MaterialCardView>
+</androidx.appcompat.widget.LinearLayoutCompat>

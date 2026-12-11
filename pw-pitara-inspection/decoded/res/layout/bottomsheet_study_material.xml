@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:background="@color/gray_white" android:padding="@dimen/dp_14" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.appcompat.widget.AppCompatImageView android:id="@id/ivClose" android:layout_width="wrap_content" android:layout_height="wrap_content" android:tint="@color/gray_800" android:layout_alignParentEnd="true" app:srcCompat="@drawable/ic_close_sarthi" />
+    <com.penpencil.core.ui.pwwidget.LollipopFixedWebView android:id="@id/wvStudyMaterial" android:scrollbars="none" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginEnd="@dimen/dp_8" android:layout_toStartOf="@id/ivClose" />
+</RelativeLayout>

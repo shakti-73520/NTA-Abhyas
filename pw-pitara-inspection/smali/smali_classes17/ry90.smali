@@ -1,0 +1,86 @@
+.class public final synthetic Lry90;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+# interfaces
+.implements Lkotlin/jvm/functions/Function2;
+
+
+# instance fields
+.field public final synthetic a:Ljava/lang/String;
+
+.field public final synthetic b:Ljava/util/List;
+
+.field public final synthetic c:Landroidx/compose/ui/Modifier;
+
+
+# direct methods
+.method public synthetic constructor <init>(ILandroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/util/List;)V
+    .locals 0
+
+    .line 1
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p3, p0, Lry90;->a:Ljava/lang/String;
+
+    iput-object p4, p0, Lry90;->b:Ljava/util/List;
+
+    iput-object p2, p0, Lry90;->c:Landroidx/compose/ui/Modifier;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    .locals 3
+
+    .line 1
+    check-cast p1, Landroidx/compose/runtime/Composer;
+
+    .line 2
+    .line 3
+    check-cast p2, Ljava/lang/Integer;
+
+    .line 4
+    .line 5
+    invoke-virtual {p2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+
+    .line 6
+    .line 7
+    .line 8
+    const/16 p2, 0x181
+
+    .line 9
+    .line 10
+    invoke-static {p2}, Lvgy0;->a(I)I
+
+    .line 11
+    .line 12
+    .line 13
+    move-result p2
+
+    .line 14
+    iget-object v0, p0, Lry90;->c:Landroidx/compose/ui/Modifier;
+
+    .line 15
+    .line 16
+    iget-object v1, p0, Lry90;->a:Ljava/lang/String;
+
+    .line 17
+    .line 18
+    iget-object v2, p0, Lry90;->b:Ljava/util/List;
+
+    .line 19
+    .line 20
+    invoke-static {p2, p1, v0, v1, v2}, Lty90;->c(ILandroidx/compose/runtime/Composer;Landroidx/compose/ui/Modifier;Ljava/lang/String;Ljava/util/List;)V
+
+    .line 21
+    .line 22
+    .line 23
+    sget-object p1, Lkotlin/Unit;->a:Lkotlin/Unit;
+
+    .line 24
+    .line 25
+    return-object p1
+.end method

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector android:height="22.0dp" android:width="20.0dp" android:viewportWidth="20.0" android:viewportHeight="22.0"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <path android:fillColor="@drawable/$icon_star__0" android:pathData="M18.937,11.063C14.041,11.063 10.063,15.041 10.063,19.937C10.063,19.975 10.038,20 10,20C9.962,20 9.937,19.975 9.937,19.937C9.937,15.041 5.959,11.063 1.063,11.063C1.025,11.063 1,11.038 1,11C1,10.962 1.025,10.937 1.063,10.937C5.959,10.937 9.937,6.959 9.937,2.063C9.937,2.025 9.962,2 10,2C10.038,2 10.063,2.025 10.063,2.063C10.063,6.959 14.041,10.937 18.937,10.937C18.975,10.937 19,10.962 19,11C19,11.038 18.975,11.063 18.937,11.063Z" />
+</vector>

@@ -1,0 +1,49 @@
+.class public final synthetic Lnn;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+# interfaces
+.implements Lkotlin/jvm/functions/Function0;
+
+
+# instance fields
+.field public final synthetic a:Lkotlin/jvm/functions/Function0;
+
+
+# direct methods
+.method public synthetic constructor <init>(Lkotlin/jvm/functions/Function0;)V
+    .locals 0
+
+    .line 1
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lnn;->a:Lkotlin/jvm/functions/Function0;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final invoke()Ljava/lang/Object;
+    .locals 1
+
+    .line 1
+    sget v0, Lphysicswallah/ai/mentor/AIMentorActivity;->e:I
+
+    .line 2
+    .line 3
+    iget-object v0, p0, Lnn;->a:Lkotlin/jvm/functions/Function0;
+
+    .line 4
+    .line 5
+    invoke-interface {v0}, Lkotlin/jvm/functions/Function0;->invoke()Ljava/lang/Object;
+
+    .line 6
+    .line 7
+    .line 8
+    sget-object v0, Lkotlin/Unit;->a:Lkotlin/Unit;
+
+    .line 9
+    .line 10
+    return-object v0
+.end method

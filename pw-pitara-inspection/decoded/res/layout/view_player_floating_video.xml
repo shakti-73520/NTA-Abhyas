@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.penpencil_kmp.video_player.util.SafeComposeView android:layout_width="match_parent" android:layout_height="match_parent" android:transitionGroup="true"
+  xmlns:android="http://schemas.android.com/apk/res/android" />

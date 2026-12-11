@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Base.Theme.SplashScreen.DayNight" parent="@style/Base.Theme.SplashScreen" />
+    <style name="Otpless.Border.Separator" parent="">
+        <item name="android:background">#323232</item>
+    </style>
+    <style name="Otpless.Checkbox" parent="">
+        <item name="buttonTint">#abc1ee</item>
+    </style>
+    <style name="Otpless.Image.Circle.Style" parent="">
+        <item name="android:background">@drawable/otpless_dark_sim_provider_bg_default</item>
+    </style>
+    <style name="Otpless.Image.Progress" parent="">
+        <item name="android:indeterminateTint">#abc1ee</item>
+    </style>
+    <style name="Otpless.Primary.Text.Style" parent="">
+        <item name="android:textSize">14.0sp</item>
+        <item name="android:textColor">#ffffff</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="Otpless.ThemeOverlay.BottomSheet" parent="">
+        <item name="android:background">@drawable/otpless_dark_dialog_bg</item>
+    </style>
+    <style name="Otpless.Verify.Phone.Style" parent="">
+        <item name="android:background">@drawable/otpless_dark_phone_bg_default</item>
+    </style>
+    <style name="Theme.AppCompat.DayNight.NoActionBar" parent="@style/Theme.AppCompat.NoActionBar" />
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.compose.ui.platform.ComposeView android:id="@id/l2e_compose_view" android:paddingTop="@dimen/dp_4" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_centerHorizontal="true" />
+    <androidx.recyclerview.widget.RecyclerView android:orientation="vertical" android:id="@id/khazana_videos_rv" android:paddingTop="@dimen/dp_10" android:paddingBottom="@dimen/dp_10" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_below="@id/l2e_compose_view" android:overScrollMode="never" android:paddingVertical="@dimen/dp_10" app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+    <ProgressBar android:theme="@style/AccentTheme_ColorPrimary" android:id="@id/progress_b" android:layout_width="@dimen/dp_30" android:layout_height="@dimen/dp_30" android:layout_margin="@dimen/dp_16" android:layout_centerHorizontal="true" />
+    <com.airbnb.lottie.LottieAnimationView android:id="@id/empty_case_ani" android:layout_width="match_parent" android:layout_height="@dimen/_250sdp" android:layout_centerInParent="true" app:lottie_autoPlay="true" app:lottie_loop="true" app:lottie_rawRes="@raw/comming_soon" />
+</RelativeLayout>

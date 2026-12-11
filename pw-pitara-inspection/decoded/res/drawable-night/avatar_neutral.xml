@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector android:height="53.0dp" android:width="72.0dp" android:viewportWidth="72.0" android:viewportHeight="53.0"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <path android:fillColor="#09090b" android:pathData="M59.441,22.029L40.971,3.559C38.226,0.814 33.774,0.814 31.029,3.559L12.559,22.029C9.814,24.774 9.814,29.226 12.559,31.971L31.029,50.441C33.774,53.186 38.226,53.186 40.971,50.441L59.441,31.971C62.186,29.226 62.186,24.774 59.441,22.029Z" android:strokeColor="#7a5af8" android:strokeWidth="1.0" />
+    <path android:fillColor="#9b8afb" android:pathData="M71.69,19.994L63.937,25.632L68.245,27.794L62.96,30.813L64.89,31.365L53,36.597L58.771,31.108L55.986,29.978L60.51,27.072L55.832,25.375L64.452,18.52L71.69,19.994Z" />
+    <path android:fillColor="#9b8afb" android:pathData="M0.001,19.994L7.754,25.632L3.447,27.794L8.731,30.813L6.801,31.365L18.691,36.597L12.92,31.108L15.706,29.978L11.181,27.072L15.86,25.375L7.239,18.52L0.001,19.994Z" />
+    <path android:fillColor="#9b8afb" android:pathData="M58,49.783m0,1.5a1.5,1.5 0,1 1,0 -3a1.5,1.5 0,1 1,0 3" />
+    <path android:fillColor="#bdb4fe" android:pathData="M62.5,43.283m0,1a1,1 0,1 1,0 -2a1,1 0,1 1,0 2" />
+    <path android:fillColor="#bdb4fe" android:pathData="M56,43.783m0,0.5a0.5,0.5 0,1 1,0 -1a0.5,0.5 0,1 1,0 1" />
+    <path android:fillColor="#9b8afb" android:pathData="M13,2.217m-0,-1.5a1.5,1.5 0,1 1,-0 3a1.5,1.5 0,1 1,-0 -3" />
+    <path android:fillColor="#bdb4fe" android:pathData="M8.5,8.717m-0,-1a1,1 0,1 1,-0 2a1,1 0,1 1,-0 -2" />
+    <path android:fillColor="#bdb4fe" android:pathData="M15,8.217m-0,-0.5a0.5,0.5 0,1 1,-0 1a0.5,0.5 0,1 1,-0 -1" />
+    <path android:fillColor="#41414d" android:pathData="M32.25,22C32.25,19.929 33.929,18.25 36,18.25C38.071,18.25 39.75,19.929 39.75,22C39.75,24.071 38.071,25.75 36,25.75C33.929,25.75 32.25,24.071 32.25,22Z" android:fillType="evenOdd" />
+    <path android:fillColor="#41414d" android:pathData="M29.126,33.754C29.19,30.013 32.243,27 36,27C39.756,27 42.809,30.013 42.874,33.755C42.878,34.003 42.735,34.23 42.509,34.333C40.527,35.243 38.322,35.75 36,35.75C33.678,35.75 31.472,35.243 29.49,34.333C29.264,34.23 29.121,34.003 29.126,33.754Z" android:fillType="evenOdd" />
+</vector>

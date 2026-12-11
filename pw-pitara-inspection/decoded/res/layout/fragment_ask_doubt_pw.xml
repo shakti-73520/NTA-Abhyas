@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="match_parent">
+        <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="match_parent">
+            <androidx.appcompat.widget.AppCompatTextView android:id="@id/txt_no_solution_found" android:paddingBottom="@dimen/_40sdp" android:visibility="gone" android:layout_marginTop="@dimen/_20sdp" android:text="@string/no_solution_found" app:layout_constraintBottom_toTopOf="@id/no_solution_view" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" style="@style/Text.Bold_14.Black" />
+            <include android:id="@id/no_solution_view" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_29sdp" android:layout_marginBottom="@dimen/_50sdp" android:layout_marginStart="@dimen/_18sdp" android:layout_marginEnd="@dimen/_18sdp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/rvAskDoubtPW" layout="@layout/no_solution_found" />
+            <androidx.recyclerview.widget.RecyclerView android:orientation="vertical" android:id="@id/rvAskDoubtPW" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="@dimen/_20sdp" android:layout_marginEnd="@dimen/_20sdp" app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" app:layout_constraintBottom_toTopOf="@id/no_solution_view" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.core.widget.NestedScrollView>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:paddingLeft="@dimen/_3sdp" android:paddingTop="@dimen/_5sdp" android:paddingRight="@dimen/_3sdp" android:paddingBottom="@dimen/_5sdp" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="@dimen/_3sdp" android:paddingVertical="@dimen/_5sdp"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/dimen_12sp" android:gravity="start" android:layout_gravity="center_vertical" android:id="@id/mbTags" android:paddingLeft="@dimen/_10sdp" android:paddingTop="@dimen/_7sdp" android:paddingRight="@dimen/_10sdp" android:paddingBottom="@dimen/_7sdp" android:layout_width="match_parent" android:layout_height="wrap_content" android:drawablePadding="@dimen/_5sdp" android:textAllCaps="false" android:fontFamily="@font/redditsans_semi_bold" android:paddingHorizontal="@dimen/_10sdp" android:paddingVertical="@dimen/_7sdp" style="?android:radioButtonStyle" />
+</LinearLayout>

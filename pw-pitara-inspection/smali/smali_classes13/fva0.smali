@@ -1,0 +1,1124 @@
+.class public final Lfva0;
+.super Labb1;
+.source "SourceFile"
+
+# interfaces
+.implements Lkotlin/jvm/functions/Function2;
+
+
+# annotations
+.annotation runtime Lbwr;
+    c = "com.example.learntoearn_lib.rewards.analytics.L2ERewardEvents$levelUpExpiryInteractionClicked$1"
+    f = "L2ERewardEvents.kt"
+    l = {
+        0x7b,
+        0x7c,
+        0x81
+    }
+    m = "invokeSuspend"
+    v = 0x2
+.end annotation
+
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Labb1;",
+        "Lkotlin/jvm/functions/Function2<",
+        "Lkqp;",
+        "Lhap<",
+        "-",
+        "Lkotlin/Unit;",
+        ">;",
+        "Ljava/lang/Object;",
+        ">;"
+    }
+.end annotation
+
+
+# instance fields
+.field public a:Ljava/lang/String;
+
+.field public b:Ljava/lang/String;
+
+.field public c:Ljava/lang/String;
+
+.field public d:Ljava/lang/String;
+
+.field public e:[Lkotlin/Pair;
+
+.field public f:Lwua0;
+
+.field public g:[Lkotlin/Pair;
+
+.field public h:Ljava/lang/String;
+
+.field public i:I
+
+.field public j:I
+
+.field public final synthetic k:Lwua0;
+
+.field public final synthetic l:Lcom/example/learntoearn_lib/rewards/analytics/L2EExpiryInteractionParams;
+
+
+# direct methods
+.method public constructor <init>(Lwua0;Lcom/example/learntoearn_lib/rewards/analytics/L2EExpiryInteractionParams;Lhap;)V
+    .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Lwua0;",
+            "Lcom/example/learntoearn_lib/rewards/analytics/L2EExpiryInteractionParams;",
+            "Lhap<",
+            "-",
+            "Lfva0;",
+            ">;)V"
+        }
+    .end annotation
+
+    .line 1
+    iput-object p1, p0, Lfva0;->k:Lwua0;
+
+    .line 2
+    .line 3
+    iput-object p2, p0, Lfva0;->l:Lcom/example/learntoearn_lib/rewards/analytics/L2EExpiryInteractionParams;
+
+    .line 4
+    .line 5
+    const/4 p1, 0x2
+
+    .line 6
+    invoke-direct {p0, p1, p3}, Labb1;-><init>(ILhap;)V
+
+    .line 7
+    .line 8
+    .line 9
+    return-void
+.end method
+
+
+# virtual methods
+.method public final create(Ljava/lang/Object;Lhap;)Lhap;
+    .locals 2
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/lang/Object;",
+            "Lhap<",
+            "*>;)",
+            "Lhap<",
+            "Lkotlin/Unit;",
+            ">;"
+        }
+    .end annotation
+
+    .line 1
+    new-instance p1, Lfva0;
+
+    .line 2
+    .line 3
+    iget-object v0, p0, Lfva0;->k:Lwua0;
+
+    .line 4
+    .line 5
+    iget-object v1, p0, Lfva0;->l:Lcom/example/learntoearn_lib/rewards/analytics/L2EExpiryInteractionParams;
+
+    .line 6
+    .line 7
+    invoke-direct {p1, v0, v1, p2}, Lfva0;-><init>(Lwua0;Lcom/example/learntoearn_lib/rewards/analytics/L2EExpiryInteractionParams;Lhap;)V
+
+    .line 8
+    .line 9
+    .line 10
+    return-object p1
+.end method
+
+.method public final invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    .locals 0
+
+    .line 1
+    check-cast p1, Lkqp;
+
+    .line 2
+    .line 3
+    check-cast p2, Lhap;
+
+    .line 4
+    .line 5
+    invoke-virtual {p0, p1, p2}, Lfva0;->create(Ljava/lang/Object;Lhap;)Lhap;
+
+    .line 6
+    .line 7
+    .line 8
+    move-result-object p1
+
+    .line 9
+    check-cast p1, Lfva0;
+
+    .line 10
+    .line 11
+    sget-object p2, Lkotlin/Unit;->a:Lkotlin/Unit;
+
+    .line 12
+    .line 13
+    invoke-virtual {p1, p2}, Lfva0;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
+
+    .line 14
+    .line 15
+    .line 16
+    move-result-object p1
+
+    .line 17
+    return-object p1
+.end method
+
+.method public final invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
+    .locals 14
+
+    .line 1
+    sget-object v0, Llqp;->a:Llqp;
+
+    .line 2
+    .line 3
+    iget v1, p0, Lfva0;->j:I
+
+    .line 4
+    .line 5
+    const/4 v2, 0x0
+
+    .line 6
+    const/4 v3, 0x3
+
+    .line 7
+    const/4 v4, 0x2
+
+    .line 8
+    const/4 v5, 0x1
+
+    .line 9
+    iget-object v6, p0, Lfva0;->k:Lwua0;
+
+    .line 10
+    .line 11
+    iget-object v7, p0, Lfva0;->l:Lcom/example/learntoearn_lib/rewards/analytics/L2EExpiryInteractionParams;
+
+    .line 12
+    .line 13
+    if-eqz v1, :cond_3
+
+    .line 14
+    .line 15
+    if-eq v1, v5, :cond_2
+
+    .line 16
+    .line 17
+    if-eq v1, v4, :cond_1
+
+    .line 18
+    .line 19
+    if-ne v1, v3, :cond_0
+
+    .line 20
+    .line 21
+    iget v5, p0, Lfva0;->i:I
+
+    .line 22
+    .line 23
+    iget-object v0, p0, Lfva0;->h:Ljava/lang/String;
+
+    .line 24
+    .line 25
+    iget-object v1, p0, Lfva0;->g:[Lkotlin/Pair;
+
+    .line 26
+    .line 27
+    iget-object v2, p0, Lfva0;->f:Lwua0;
+
+    .line 28
+    .line 29
+    iget-object v8, p0, Lfva0;->e:[Lkotlin/Pair;
+
+    .line 30
+    .line 31
+    iget-object v9, p0, Lfva0;->d:Ljava/lang/String;
+
+    .line 32
+    .line 33
+    iget-object v10, p0, Lfva0;->c:Ljava/lang/String;
+
+    .line 34
+    .line 35
+    iget-object v11, p0, Lfva0;->b:Ljava/lang/String;
+
+    .line 36
+    .line 37
+    iget-object v12, p0, Lfva0;->a:Ljava/lang/String;
+
+    .line 38
+    .line 39
+    invoke-static {p1}, Lp201;->b(Ljava/lang/Object;)V
+
+    .line 40
+    .line 41
+    .line 42
+    goto/16 :goto_3
+
+    .line 43
+    .line 44
+    :cond_0
+    new-instance p1, Ljava/lang/IllegalStateException;
+
+    .line 45
+    .line 46
+    const-string v0, "call to \'resume\' before \'invoke\' with coroutine"
+
+    .line 47
+    .line 48
+    invoke-direct {p1, v0}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V
+
+    .line 49
+    .line 50
+    .line 51
+    throw p1
+
+    .line 52
+    :cond_1
+    iget-object v1, p0, Lfva0;->b:Ljava/lang/String;
+
+    .line 53
+    .line 54
+    iget-object v8, p0, Lfva0;->a:Ljava/lang/String;
+
+    .line 55
+    .line 56
+    invoke-static {p1}, Lp201;->b(Ljava/lang/Object;)V
+
+    .line 57
+    .line 58
+    .line 59
+    goto/16 :goto_1
+
+    .line 60
+    .line 61
+    :cond_2
+    iget-object v1, p0, Lfva0;->a:Ljava/lang/String;
+
+    .line 62
+    .line 63
+    invoke-static {p1}, Lp201;->b(Ljava/lang/Object;)V
+
+    .line 64
+    .line 65
+    .line 66
+    goto :goto_0
+
+    .line 67
+    :cond_3
+    invoke-static {p1}, Lp201;->b(Ljava/lang/Object;)V
+
+    .line 68
+    .line 69
+    .line 70
+    iget-object p1, v6, Lwua0;->a:Landroid/content/Context;
+
+    .line 71
+    .line 72
+    const-string v1, "context"
+
+    .line 73
+    .line 74
+    invoke-static {p1, v1}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 75
+    .line 76
+    .line 77
+    sget-object v1, Lxu41;->b:Lxu41;
+
+    .line 78
+    .line 79
+    if-nez v1, :cond_4
+
+    .line 80
+    .line 81
+    new-instance v1, Lxu41;
+
+    .line 82
+    .line 83
+    invoke-direct {v1}, Ljava/lang/Object;-><init>()V
+
+    .line 84
+    .line 85
+    .line 86
+    new-instance v8, Lcv41;
+
+    .line 87
+    .line 88
+    sget-object v9, Lpu41;->b:Lpu41;
+
+    .line 89
+    .line 90
+    const-string v9, "VIDEO_DATA_SP"
+
+    .line 91
+    .line 92
+    invoke-direct {v8, p1, v9}, Lcv41;-><init>(Landroid/content/Context;Ljava/lang/String;)V
+
+    .line 93
+    .line 94
+    .line 95
+    iput-object v8, v1, Lxu41;->a:Lcv41;
+
+    .line 96
+    .line 97
+    sput-object v1, Lxu41;->b:Lxu41;
+
+    .line 98
+    .line 99
+    :cond_4
+    sget-object p1, Lxu41;->b:Lxu41;
+
+    .line 100
+    .line 101
+    const-string v1, "null cannot be cast to non-null type com.resource.utils.SharedPrefsFileVideoData"
+
+    .line 102
+    .line 103
+    invoke-static {p1, v1}, Lkotlin/jvm/internal/Intrinsics;->h(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 104
+    .line 105
+    .line 106
+    invoke-virtual {v7}, Lcom/example/learntoearn_lib/rewards/analytics/L2EExpiryInteractionParams;->getUserSegment()Ljava/lang/String;
+
+    .line 107
+    .line 108
+    .line 109
+    move-result-object v1
+
+    .line 110
+    invoke-virtual {v1}, Ljava/lang/String;->length()I
+
+    .line 111
+    .line 112
+    .line 113
+    move-result v8
+
+    .line 114
+    if-nez v8, :cond_5
+
+    .line 115
+    .line 116
+    invoke-virtual {p1}, Lxu41;->a()Ljava/lang/String;
+
+    .line 117
+    .line 118
+    .line 119
+    move-result-object v1
+
+    .line 120
+    :cond_5
+    invoke-static {v1}, Lsuo;->b(Ljava/lang/String;)Ljava/lang/String;
+
+    .line 121
+    .line 122
+    .line 123
+    move-result-object v1
+
+    .line 124
+    invoke-virtual {v7}, Lcom/example/learntoearn_lib/rewards/analytics/L2EExpiryInteractionParams;->getBatchId()Ljava/lang/String;
+
+    .line 125
+    .line 126
+    .line 127
+    move-result-object p1
+
+    .line 128
+    invoke-virtual {p1}, Ljava/lang/String;->length()I
+
+    .line 129
+    .line 130
+    .line 131
+    move-result v8
+
+    .line 132
+    if-nez v8, :cond_7
+
+    .line 133
+    .line 134
+    iput-object v1, p0, Lfva0;->a:Ljava/lang/String;
+
+    .line 135
+    .line 136
+    iput v2, p0, Lfva0;->i:I
+
+    .line 137
+    .line 138
+    iput v5, p0, Lfva0;->j:I
+
+    .line 139
+    .line 140
+    invoke-static {v6, p0}, Lwua0;->g(Lwua0;Llap;)Ljava/lang/Object;
+
+    .line 141
+    .line 142
+    .line 143
+    move-result-object p1
+
+    .line 144
+    if-ne p1, v0, :cond_6
+
+    .line 145
+    .line 146
+    goto/16 :goto_2
+
+    .line 147
+    .line 148
+    :cond_6
+    :goto_0
+    check-cast p1, Ljava/lang/String;
+
+    .line 149
+    .line 150
+    :cond_7
+    move-object v8, v1
+
+    .line 151
+    move-object v1, p1
+
+    .line 152
+    invoke-virtual {v7}, Lcom/example/learntoearn_lib/rewards/analytics/L2EExpiryInteractionParams;->getBatchName()Ljava/lang/String;
+
+    .line 153
+    .line 154
+    .line 155
+    move-result-object p1
+
+    .line 156
+    invoke-virtual {p1}, Ljava/lang/String;->length()I
+
+    .line 157
+    .line 158
+    .line 159
+    move-result v9
+
+    .line 160
+    if-nez v9, :cond_9
+
+    .line 161
+    .line 162
+    iput-object v8, p0, Lfva0;->a:Ljava/lang/String;
+
+    .line 163
+    .line 164
+    iput-object v1, p0, Lfva0;->b:Ljava/lang/String;
+
+    .line 165
+    .line 166
+    iput v2, p0, Lfva0;->i:I
+
+    .line 167
+    .line 168
+    iput v4, p0, Lfva0;->j:I
+
+    .line 169
+    .line 170
+    invoke-static {v6, p0}, Lwua0;->h(Lwua0;Llap;)Ljava/lang/Object;
+
+    .line 171
+    .line 172
+    .line 173
+    move-result-object p1
+
+    .line 174
+    if-ne p1, v0, :cond_8
+
+    .line 175
+    .line 176
+    goto :goto_2
+
+    .line 177
+    :cond_8
+    :goto_1
+    check-cast p1, Ljava/lang/String;
+
+    .line 178
+    .line 179
+    :cond_9
+    move-object v10, p1
+
+    .line 180
+    move-object v11, v1
+
+    .line 181
+    move-object v12, v8
+
+    .line 182
+    invoke-virtual {v7}, Lcom/example/learntoearn_lib/rewards/analytics/L2EExpiryInteractionParams;->getBatchStatus()Ljava/lang/String;
+
+    .line 183
+    .line 184
+    .line 185
+    move-result-object p1
+
+    .line 186
+    invoke-static {p1, v12}, Lsuo;->a(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    .line 187
+    .line 188
+    .line 189
+    move-result-object p1
+
+    .line 190
+    sget v1, Lwua0;->d:I
+
+    .line 191
+    .line 192
+    invoke-virtual {v6}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+
+    .line 193
+    .line 194
+    .line 195
+    const-string v1, "purchased"
+
+    .line 196
+    .line 197
+    invoke-static {p1, v1}, Lkotlin/jvm/internal/Intrinsics;->f(Ljava/lang/Object;Ljava/lang/Object;)Z
+
+    .line 198
+    .line 199
+    .line 200
+    move-result v1
+
+    .line 201
+    if-eqz v1, :cond_a
+
+    .line 202
+    .line 203
+    const-string p1, "paid"
+
+    .line 204
+    .line 205
+    :cond_a
+    move-object v9, p1
+
+    .line 206
+    const/16 p1, 0xf
+
+    .line 207
+    .line 208
+    new-array v1, p1, [Lkotlin/Pair;
+
+    .line 209
+    .line 210
+    iget-object p1, v6, Lwua0;->b:Llt4;
+
+    .line 211
+    .line 212
+    invoke-interface {p1}, Llt4;->d()Ljava/lang/String;
+
+    .line 213
+    .line 214
+    .line 215
+    move-result-object p1
+
+    .line 216
+    new-instance v8, Lkotlin/Pair;
+
+    .line 217
+    .line 218
+    const-string v13, "user_id"
+
+    .line 219
+    .line 220
+    invoke-direct {v8, v13, p1}, Lkotlin/Pair;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V
+
+    .line 221
+    .line 222
+    .line 223
+    aput-object v8, v1, v2
+
+    .line 224
+    .line 225
+    iget-object p1, v6, Lwua0;->c:Lehr;
+
+    .line 226
+    .line 227
+    iput-object v12, p0, Lfva0;->a:Ljava/lang/String;
+
+    .line 228
+    .line 229
+    iput-object v11, p0, Lfva0;->b:Ljava/lang/String;
+
+    .line 230
+    .line 231
+    iput-object v10, p0, Lfva0;->c:Ljava/lang/String;
+
+    .line 232
+    .line 233
+    iput-object v9, p0, Lfva0;->d:Ljava/lang/String;
+
+    .line 234
+    .line 235
+    iput-object v1, p0, Lfva0;->e:[Lkotlin/Pair;
+
+    .line 236
+    .line 237
+    iput-object v6, p0, Lfva0;->f:Lwua0;
+
+    .line 238
+    .line 239
+    iput-object v1, p0, Lfva0;->g:[Lkotlin/Pair;
+
+    .line 240
+    .line 241
+    const-string v2, "cohort_id"
+
+    .line 242
+    .line 243
+    iput-object v2, p0, Lfva0;->h:Ljava/lang/String;
+
+    .line 244
+    .line 245
+    iput v5, p0, Lfva0;->i:I
+
+    .line 246
+    .line 247
+    iput v3, p0, Lfva0;->j:I
+
+    .line 248
+    .line 249
+    invoke-static {p1, p0}, Lsvg1;->d(Lehr;Lhap;)Ljava/lang/Object;
+
+    .line 250
+    .line 251
+    .line 252
+    move-result-object p1
+
+    .line 253
+    if-ne p1, v0, :cond_b
+
+    .line 254
+    .line 255
+    :goto_2
+    return-object v0
+
+    .line 256
+    :cond_b
+    move-object v8, v1
+
+    .line 257
+    move-object v0, v2
+
+    .line 258
+    move-object v2, v6
+
+    .line 259
+    :goto_3
+    new-instance v13, Lkotlin/Pair;
+
+    .line 260
+    .line 261
+    invoke-direct {v13, v0, p1}, Lkotlin/Pair;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V
+
+    .line 262
+    .line 263
+    .line 264
+    aput-object v13, v1, v5
+
+    .line 265
+    .line 266
+    new-instance p1, Lkotlin/Pair;
+
+    .line 267
+    .line 268
+    const-string v0, "batch_id"
+
+    .line 269
+    .line 270
+    invoke-direct {p1, v0, v11}, Lkotlin/Pair;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V
+
+    .line 271
+    .line 272
+    .line 273
+    aput-object p1, v8, v4
+
+    .line 274
+    .line 275
+    new-instance p1, Lkotlin/Pair;
+
+    .line 276
+    .line 277
+    const-string v0, "batch_name"
+
+    .line 278
+    .line 279
+    invoke-direct {p1, v0, v10}, Lkotlin/Pair;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V
+
+    .line 280
+    .line 281
+    .line 282
+    aput-object p1, v8, v3
+
+    .line 283
+    .line 284
+    new-instance p1, Lkotlin/Pair;
+
+    .line 285
+    .line 286
+    const-string v0, "user_segment"
+
+    .line 287
+    .line 288
+    invoke-direct {p1, v0, v12}, Lkotlin/Pair;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V
+
+    .line 289
+    .line 290
+    .line 291
+    const/4 v0, 0x4
+
+    .line 292
+    aput-object p1, v8, v0
+
+    .line 293
+    .line 294
+    invoke-virtual {v7}, Lcom/example/learntoearn_lib/rewards/analytics/L2EExpiryInteractionParams;->getPlatform()Ljava/lang/String;
+
+    .line 295
+    .line 296
+    .line 297
+    move-result-object p1
+
+    .line 298
+    new-instance v0, Lkotlin/Pair;
+
+    .line 299
+    .line 300
+    const-string v1, "platform"
+
+    .line 301
+    .line 302
+    invoke-direct {v0, v1, p1}, Lkotlin/Pair;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V
+
+    .line 303
+    .line 304
+    .line 305
+    const/4 p1, 0x5
+
+    .line 306
+    aput-object v0, v8, p1
+
+    .line 307
+    .line 308
+    sget-object p1, Leop;->a:Leop;
+
+    .line 309
+    .line 310
+    iget-object v0, v6, Lwua0;->a:Landroid/content/Context;
+
+    .line 311
+    .line 312
+    invoke-virtual {p1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+
+    .line 313
+    .line 314
+    .line 315
+    invoke-static {v0}, Leop;->f(Landroid/content/Context;)Ljava/lang/String;
+
+    .line 316
+    .line 317
+    .line 318
+    move-result-object p1
+
+    .line 319
+    if-nez p1, :cond_c
+
+    .line 320
+    .line 321
+    const-string p1, ""
+
+    .line 322
+    .line 323
+    :cond_c
+    new-instance v0, Lkotlin/Pair;
+
+    .line 324
+    .line 325
+    const-string v1, "app_version"
+
+    .line 326
+    .line 327
+    invoke-direct {v0, v1, p1}, Lkotlin/Pair;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V
+
+    .line 328
+    .line 329
+    .line 330
+    const/4 p1, 0x6
+
+    .line 331
+    aput-object v0, v8, p1
+
+    .line 332
+    .line 333
+    new-instance p1, Lkotlin/Pair;
+
+    .line 334
+    .line 335
+    const-string v0, "batch_status"
+
+    .line 336
+    .line 337
+    invoke-direct {p1, v0, v9}, Lkotlin/Pair;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V
+
+    .line 338
+    .line 339
+    .line 340
+    const/4 v0, 0x7
+
+    .line 341
+    aput-object p1, v8, v0
+
+    .line 342
+    .line 343
+    invoke-virtual {v7}, Lcom/example/learntoearn_lib/rewards/analytics/L2EExpiryInteractionParams;->getButtonClicked()Ljava/lang/String;
+
+    .line 344
+    .line 345
+    .line 346
+    move-result-object p1
+
+    .line 347
+    new-instance v0, Lkotlin/Pair;
+
+    .line 348
+    .line 349
+    const-string v1, "button_clicked"
+
+    .line 350
+    .line 351
+    invoke-direct {v0, v1, p1}, Lkotlin/Pair;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V
+
+    .line 352
+    .line 353
+    .line 354
+    const/16 p1, 0x8
+
+    .line 355
+    .line 356
+    aput-object v0, v8, p1
+
+    .line 357
+    .line 358
+    invoke-virtual {v7}, Lcom/example/learntoearn_lib/rewards/analytics/L2EExpiryInteractionParams;->getProductType()Ljava/lang/String;
+
+    .line 359
+    .line 360
+    .line 361
+    move-result-object p1
+
+    .line 362
+    new-instance v0, Lkotlin/Pair;
+
+    .line 363
+    .line 364
+    const-string v1, "product_type"
+
+    .line 365
+    .line 366
+    invoke-direct {v0, v1, p1}, Lkotlin/Pair;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V
+
+    .line 367
+    .line 368
+    .line 369
+    const/16 p1, 0x9
+
+    .line 370
+    .line 371
+    aput-object v0, v8, p1
+
+    .line 372
+    .line 373
+    invoke-virtual {v7}, Lcom/example/learntoearn_lib/rewards/analytics/L2EExpiryInteractionParams;->getProductId()Ljava/lang/String;
+
+    .line 374
+    .line 375
+    .line 376
+    move-result-object p1
+
+    .line 377
+    new-instance v0, Lkotlin/Pair;
+
+    .line 378
+    .line 379
+    const-string v1, "product_id"
+
+    .line 380
+    .line 381
+    invoke-direct {v0, v1, p1}, Lkotlin/Pair;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V
+
+    .line 382
+    .line 383
+    .line 384
+    const/16 p1, 0xa
+
+    .line 385
+    .line 386
+    aput-object v0, v8, p1
+
+    .line 387
+    .line 388
+    invoke-virtual {v7}, Lcom/example/learntoearn_lib/rewards/analytics/L2EExpiryInteractionParams;->getCouponId()Ljava/lang/String;
+
+    .line 389
+    .line 390
+    .line 391
+    move-result-object p1
+
+    .line 392
+    new-instance v0, Lkotlin/Pair;
+
+    .line 393
+    .line 394
+    const-string v1, "coupon_id"
+
+    .line 395
+    .line 396
+    invoke-direct {v0, v1, p1}, Lkotlin/Pair;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V
+
+    .line 397
+    .line 398
+    .line 399
+    const/16 p1, 0xb
+
+    .line 400
+    .line 401
+    aput-object v0, v8, p1
+
+    .line 402
+    .line 403
+    invoke-virtual {v7}, Lcom/example/learntoearn_lib/rewards/analytics/L2EExpiryInteractionParams;->getCouponCode()Ljava/lang/String;
+
+    .line 404
+    .line 405
+    .line 406
+    move-result-object p1
+
+    .line 407
+    new-instance v0, Lkotlin/Pair;
+
+    .line 408
+    .line 409
+    const-string v1, "coupon_code"
+
+    .line 410
+    .line 411
+    invoke-direct {v0, v1, p1}, Lkotlin/Pair;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V
+
+    .line 412
+    .line 413
+    .line 414
+    const/16 p1, 0xc
+
+    .line 415
+    .line 416
+    aput-object v0, v8, p1
+
+    .line 417
+    .line 418
+    invoke-virtual {v7}, Lcom/example/learntoearn_lib/rewards/analytics/L2EExpiryInteractionParams;->getCouponAmount()D
+
+    .line 419
+    .line 420
+    .line 421
+    move-result-wide v0
+
+    .line 422
+    new-instance p1, Ljava/lang/Double;
+
+    .line 423
+    .line 424
+    invoke-direct {p1, v0, v1}, Ljava/lang/Double;-><init>(D)V
+
+    .line 425
+    .line 426
+    .line 427
+    new-instance v0, Lkotlin/Pair;
+
+    .line 428
+    .line 429
+    const-string v1, "coupon_amount"
+
+    .line 430
+    .line 431
+    invoke-direct {v0, v1, p1}, Lkotlin/Pair;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V
+
+    .line 432
+    .line 433
+    .line 434
+    const/16 p1, 0xd
+
+    .line 435
+    .line 436
+    aput-object v0, v8, p1
+
+    .line 437
+    .line 438
+    invoke-virtual {v7}, Lcom/example/learntoearn_lib/rewards/analytics/L2EExpiryInteractionParams;->getTimeSinceShownSeconds()J
+
+    .line 439
+    .line 440
+    .line 441
+    move-result-wide v0
+
+    .line 442
+    new-instance p1, Ljava/lang/Long;
+
+    .line 443
+    .line 444
+    invoke-direct {p1, v0, v1}, Ljava/lang/Long;-><init>(J)V
+
+    .line 445
+    .line 446
+    .line 447
+    new-instance v0, Lkotlin/Pair;
+
+    .line 448
+    .line 449
+    const-string v1, "time_since_shown_seconds"
+
+    .line 450
+    .line 451
+    invoke-direct {v0, v1, p1}, Lkotlin/Pair;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V
+
+    .line 452
+    .line 453
+    .line 454
+    const/16 p1, 0xe
+
+    .line 455
+    .line 456
+    aput-object v0, v8, p1
+
+    .line 457
+    .line 458
+    invoke-static {v8}, Lwrf0;->k([Lkotlin/Pair;)Ljava/util/LinkedHashMap;
+
+    .line 459
+    .line 460
+    .line 461
+    move-result-object p1
+
+    .line 462
+    const-string v0, "level_up_expiry_interaction_clicked"
+
+    .line 463
+    .line 464
+    invoke-virtual {v2, p1, v0}, Ljtv0;->logFirebase(Ljava/util/Map;Ljava/lang/String;)V
+
+    .line 465
+    .line 466
+    .line 467
+    sget-object p1, Lkotlin/Unit;->a:Lkotlin/Unit;
+
+    .line 468
+    .line 469
+    return-object p1
+.end method

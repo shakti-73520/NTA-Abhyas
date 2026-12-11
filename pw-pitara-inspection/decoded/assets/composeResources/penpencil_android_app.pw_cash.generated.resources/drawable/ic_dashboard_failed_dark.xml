@@ -1,0 +1,36 @@
+<!--
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="56dp"
+    android:height="56dp"
+    android:viewportWidth="56"
+    android:viewportHeight="56">
+  <path
+      android:pathData="M6.448,39.824L22.977,10.238C23.426,9.407 24.091,8.713 24.903,8.229C25.714,7.745 26.641,7.489 27.585,7.489C28.53,7.489 29.457,7.745 30.268,8.229C31.08,8.713 31.745,9.407 32.193,10.238L48.732,39.824C49.195,40.626 49.437,41.537 49.433,42.463C49.43,43.389 49.181,44.298 48.711,45.096C48.242,45.895 47.569,46.554 46.762,47.008C45.954,47.462 45.041,47.693 44.115,47.679H11.056C10.131,47.692 9.218,47.459 8.412,47.005C7.606,46.55 6.934,45.891 6.466,45.092C5.998,44.294 5.749,43.386 5.746,42.461C5.743,41.535 5.985,40.625 6.448,39.824Z"
+      android:fillColor="#ffffff"/>
+  <path
+      android:pathData="M27.585,8.239C28.394,8.239 29.189,8.458 29.884,8.873C30.492,9.236 31.005,9.736 31.381,10.333L31.533,10.595L31.539,10.604L48.077,40.189L48.082,40.199C48.479,40.886 48.687,41.667 48.684,42.46C48.681,43.254 48.466,44.032 48.064,44.716C47.662,45.4 47.086,45.966 46.395,46.354C45.703,46.743 44.92,46.941 44.127,46.929H11.045C10.252,46.94 9.471,46.741 8.78,46.352C8.09,45.962 7.514,45.397 7.113,44.713C6.712,44.029 6.499,43.251 6.496,42.458C6.493,41.665 6.701,40.886 7.098,40.199L7.103,40.189L23.632,10.604L23.638,10.595C24.022,9.883 24.592,9.288 25.287,8.873C25.982,8.459 26.776,8.239 27.585,8.239Z"
+      android:strokeAlpha="0.4"
+      android:strokeWidth="1.5"
+      android:fillColor="#00000000"
+      android:strokeColor="#000000"/>
+  <path
+      android:pathData="M27.585,32.906C27.2,32.889 26.835,32.729 26.563,32.456C26.29,32.183 26.129,31.818 26.112,31.433L25.622,21.524C25.574,21.232 25.588,20.933 25.663,20.646C25.738,20.359 25.872,20.091 26.057,19.86C26.243,19.629 26.474,19.439 26.737,19.302C27.001,19.166 27.289,19.087 27.585,19.07C28.754,19.07 29.667,20.208 29.549,21.524L29.058,31.433C29.041,31.818 28.881,32.183 28.608,32.456C28.335,32.729 27.971,32.889 27.585,32.906Z"
+      android:fillColor="#09090B"/>
+  <path
+      android:pathData="M27.589,39.789C28.673,39.789 29.552,38.91 29.552,37.826C29.552,36.741 28.673,35.862 27.589,35.862C26.504,35.862 25.625,36.741 25.625,37.826C25.625,38.91 26.504,39.789 27.589,39.789Z"
+      android:fillColor="#09090B"/>
+</vector>

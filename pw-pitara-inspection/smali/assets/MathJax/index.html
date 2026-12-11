@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<!-- MathJax template — ported from PhysicsWallah/Source/MathJax-master/index.html.
+     Loaded under the https://appassets.androidplatform.net/ virtual origin
+     (see [PWAssetLoader]) so MathJax v2's dynamic script-loading works
+     correctly. -->
+<html>
+<head>
+<title>MathJax</title>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+    html, body {
+        /* 4px inset so 1px table borders aren't clipped at x=0. */
+        padding: 4px;
+        margin: 0;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        -webkit-text-size-adjust: 100%;
+    }
+    *, *::before, *::after { box-sizing: inherit; }
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+        font-size: 15px;
+        line-height: 1.5;
+        text-align: left;
+    }
+    img { max-width: 100%; height: auto; }
+    /* HTML tables — always draw a 1px grid (see katex/index.html).
+       Opt out with border="0". */
+    table {
+        max-width: 100% !important;
+        width: 100% !important;
+        height: auto !important;
+        border-collapse: collapse;
+        box-sizing: border-box;
+        table-layout: auto !important;
+    }
+    table tr { height: auto !important; }
+    table td, table th {
+        padding: 4px 8px;
+        word-break: normal;
+        overflow-wrap: break-word;
+        height: auto !important;
+        text-align: left !important;
+        vertical-align: top;
+    }
+    table td[width], table th[width] { width: auto !important; }
+    table td[style*="text-align: center"],
+    table td[style*="text-align:center"],
+    table th[style*="text-align: center"],
+    table th[style*="text-align:center"] {
+        text-align: center !important;
+    }
+    table td p, table th p {
+        margin: 0.2em 0;
+        text-align: inherit !important;
+    }
+    table:not([border="0"]) {
+        border: 1px solid #000000;
+        margin-left: 1px;
+        margin-right: 1px;
+    }
+    table:not([border="0"]) td,
+    table:not([border="0"]) th {
+        border: 1px solid #000000;
+    }
+    table:not([border="0"]) td:first-child,
+    table:not([border="0"]) th:first-child {
+        border-left: 1px solid #000000 !important;
+    }
+    table:not([border="0"]) td:last-child,
+    table:not([border="0"]) th:last-child {
+        border-right: 1px solid #000000 !important;
+    }
+    /* NOTE: do NOT style native <math> with display/nowrap/zoom — that
+       destroys Chromium MathML layout (solution 5). MathML is processed
+       by MathJax mml2jax → SVG instead (see config below). */
+    p, div, li, blockquote {
+        overflow-wrap: break-word;
+        word-wrap: break-word;
+    }
+    .formula-wrap, #formula {
+        max-width: 100%;
+        overflow-x: hidden;
+        overflow-wrap: break-word;
+        word-wrap: break-word;
+    }
+    h1, h2, h3, h4, h5, h6 {
+        max-width: 100%;
+        overflow-wrap: break-word;
+        word-wrap: break-word;
+    }
+    /* Hide MathJax processing status messages just in case showProcessingMessages
+       is overridden by a future config tweak. */
+    #MathJax_Message { display: none !important; }
+    /* Backend-class conventions — !important + explicit `inherit` for
+       descendants. See katex/index.html for the cascade + WebView reasoning. */
+    u, .underline, [class~="underline"],
+    span[style*="underline"] {
+        text-decoration: underline !important;
+    }
+    span[style*="underline"] *,
+    .underline *,
+    [class~="underline"] * {
+        text-decoration: inherit !important;
+    }
+    .bold, [class~="bold"], strong, b { font-weight: 700 !important; }
+    .italic, [class~="italic"], em, i { font-style: italic !important; }
+    .strikethrough, [class~="strikethrough"], s, strike { text-decoration: line-through !important; }
+    {*customCSS*}
+</style>
+<script type="text/x-mathjax-config">
+    MathJax.Hub.Config({
+        // MathML payloads (solution 1/5, problem 2/3/…) are classified to
+        // the MathJax engine. Without input/MathML + mml2jax they fall
+        // through to Chromium's native MathML, which on Android WebView
+        // lays out long derivation chains very poorly. Process MathML
+        // through the same SVG output as TeX so rendering matches the
+        // web reference and our overflow fit can target .MathJax_SVG.
+        extensions: ["tex2jax.js", "mml2jax.js"],
+        jax: ["input/TeX", "input/MathML", "output/SVG"],
+        showProcessingMessages: false,
+        showMathMenu: false,
+        showMathMenuMSIE: false,
+        messageStyle: "none",
+        tex2jax: {
+            inlineMath: [["$","$"], ["\\(","\\)"]],
+            displayMath: [["$$","$$"], ["\\[","\\]"]],
+            processEscapes: true
+        },
+        mml2jax: {
+            // Keep original <math> in the DOM only as MathJax's hidden
+            // source; the visible paint is the SVG. `preview: "none"`
+            // avoids a flash of broken native MathML before Typeset.
+            preview: "none"
+        },
+        SVG: { linebreaks: { automatic: true, width: "container" }, scale: 100, font: "TeX" },
+        TeX: { noErrors: { disabled: true } }
+    });
+
+    // Surface any startup error so the native side sees it in logcat instead
+    // of waiting 15 s for the timeout to fire.
+    MathJax.Hub.Register.MessageHook("TeX Jax - parse error", function (m) {
+        console.warn("MathJax parse error:", m[1]);
+    });
+    MathJax.Hub.Register.MessageHook("Math Processing Error", function (m) {
+        console.warn("MathJax processing error:", m[1]);
+    });
+</script>
+<script type="text/javascript" src="MathJax.js"></script>
+</head>
+<body>
+    <div id="formula" class="formula-wrap">{*latexString*}</div>
+<script>
+  /* Belt-and-suspenders: actively kick off typesetting and only flip the
+     PW_RENDER_DONE flag once MathJax has finished processing the page.
+     Relying purely on `StartupHook("End", …)` is fragile because it fires
+     once initialization finishes, NOT once typesetting of the page finishes
+     — and on Android the two can be separated by hundreds of milliseconds
+     of font loading. */
+  (function () {
+    var retries = 0;
+    function ready() {
+      if (typeof MathJax === 'undefined' || !MathJax.Hub) {
+        retries++;
+        if (retries > 100) { // 5 seconds safety timeout
+          console.warn("MathJax failed to load within 5 seconds");
+          window.PW_RENDER_DONE = true;
+          return;
+        }
+        // MathJax.js still loading — try again next tick.
+        setTimeout(ready, 50);
+        return;
+      }
+      var formulaEl = document.getElementById("formula");
+      // Force-run tex2jax DIRECTLY (bypassing `MathJax.Hub`) before
+      // typesetting. `MathJax.Hub.Process(element)` and
+      // `MathJax.Hub.Typeset(element)` both fail to run the tex2jax
+      // PreProcessor on subtrees that ALREADY contain native `<math>`
+      // MathML siblings — the Hub-level pre-processor pipeline skips
+      // the subtree entirely. The visible symptom (e.g. sample 275 in
+      // SampleCases) is `\(...\)` delimited inline TeX surviving as
+      // literal text in the rendered output even though native MathML
+      // renders fine right next to it.
+      //
+      // Calling `MathJax.Extension.tex2jax.PreProcess(formulaEl)`
+      // directly walks the formula subtree, converts every `\(…\)` /
+      // `$…$` delimited TeX into a `<script type="math/tex">` tag, and
+      // returns control. We then queue a `Process` so the freshly-
+      // created math scripts are typeset alongside any pre-existing
+      // MathML. Both `tex2jax` and `Process` are no-ops on payloads
+      // that don't actually contain math, so this is safe for plain
+      // MathML-only or plain TeX-only inputs.
+      MathJax.Hub.Queue(function () {
+        try {
+          if (MathJax.Extension && MathJax.Extension.tex2jax) {
+            MathJax.Extension.tex2jax.PreProcess(formulaEl);
+          }
+        } catch (e) { /* swallow — Typeset below will still try */ }
+        try {
+          // Convert residual native <math> tags into MathJax script
+          // nodes so Typeset paints them as SVG (same as TeX path).
+          if (MathJax.Extension && MathJax.Extension.mml2jax) {
+            MathJax.Extension.mml2jax.PreProcess(formulaEl);
+          }
+        } catch (e) { /* swallow — Typeset below will still try */ }
+      });
+      // Typeset (not Process) — PreProcess above has already created
+      // `<script type="math/tex">` / MathML script tags from the
+      // inline delimiters and <math> elements, so we just need the
+      // typeset jax to render them. `Typeset` reliably walks them.
+      MathJax.Hub.Queue(["Typeset", MathJax.Hub, formulaEl]);
+      // Scale down any display-mode math / HTML block whose natural
+      // width still exceeds the container after MathJax's layout.
+      // Mirrors the same fix in katex/index.html — the Android capture
+      // path snapshots at a fixed pixel width, so overflowing display
+      // math / tables would otherwise get clipped on the right. Runs
+      // AFTER Typeset so MathJax has laid out its final geometry.
+      MathJax.Hub.Queue(function () {
+        try {
+          var viewport = (document.getElementById('formula') || document.body).clientWidth;
+          if (viewport <= 0) return;
+
+          function fitNode(node) {
+            if (!node || !node.parentNode) return;
+            node.style.zoom = '';
+            node.style.transform = '';
+            if (node.tagName === 'TABLE') {
+              node.style.tableLayout = 'auto';
+              node.style.width = '100%';
+              node.style.maxWidth = '100%';
+            }
+            var nodeWidth = Math.max(
+              node.scrollWidth || 0,
+              node.getBoundingClientRect().width || 0
+            );
+            if (nodeWidth <= viewport + 0.5) return;
+            // Uniform scale — never table-layout:fixed (problem 57).
+            var nodeScale = (viewport - 8) / nodeWidth;
+            if (nodeScale >= 0.995) return;
+            if (nodeScale > 1) nodeScale = 1;
+            if (nodeScale < 0.55) nodeScale = 0.55;
+            if (node.tagName === 'TABLE') {
+              var wrap = node.parentNode;
+              if (!wrap || wrap.className !== 'pw-table-fit') {
+                wrap = document.createElement('div');
+                wrap.className = 'pw-table-fit';
+                wrap.style.display = 'block';
+                wrap.style.width = '100%';
+                wrap.style.maxWidth = '100%';
+                wrap.style.overflow = 'hidden';
+                wrap.style.boxSizing = 'border-box';
+                node.parentNode.insertBefore(wrap, node);
+                wrap.appendChild(node);
+              }
+              node.style.transformOrigin = 'top left';
+              node.style.transform = 'scale(' + nodeScale + ')';
+              var natH = node.offsetHeight || node.getBoundingClientRect().height;
+              var natW = node.offsetWidth || node.getBoundingClientRect().width;
+              wrap.style.height = Math.ceil(natH * nodeScale) + 'px';
+              wrap.style.width = Math.min(viewport, Math.ceil(natW * nodeScale)) + 'px';
+              return;
+            }
+            node.style.zoom = String(nodeScale);
+          }
+
+          // Display-mode containers.
+          var displays = document.querySelectorAll(
+            '.MathJax_SVG_Display, .MathJax_Display, .MJXc-display, mjx-container[display="true"]'
+          );
+          for (var i = 0; i < displays.length; i++) {
+            var el = displays[i];
+            var inner = el.firstElementChild || el;
+            var contentWidth = Math.max(
+              el.scrollWidth || 0,
+              inner.scrollWidth || 0,
+              inner.getBoundingClientRect().width || 0
+            );
+            var containerWidth = el.clientWidth || viewport;
+            if (contentWidth <= 0 || containerWidth <= 0) continue;
+            if (contentWidth <= containerWidth + 0.5) continue;
+            var scale = containerWidth / contentWidth;
+            inner.style.display = 'inline-block';
+            inner.style.transformOrigin = 'top left';
+            inner.style.transform = 'scale(' + scale + ')';
+            var origHeight = inner.offsetHeight || inner.getBoundingClientRect().height;
+            el.style.height = Math.ceil(origHeight * scale) + 'px';
+            el.style.overflow = 'hidden';
+          }
+
+          // HTML tables / images — individual fit is fine (not body text).
+          var blocks = document.querySelectorAll('#formula table, #formula img, #formula pre');
+          for (var j = 0; j < blocks.length; j++) fitNode(blocks[j]);
+
+          // After automatic SVG linebreaks, if anything still paints past
+          // the viewport, apply ONE uniform zoom to all inline MathJax
+          // spans so text stays the same size across rows and fully
+          // inside the snapshot (no per-row zoom mismatch).
+          var jaxSpans = document.querySelectorAll('#formula span.MathJax_SVG');
+          var inlineSpans = [];
+          var maxInlineWidth = 0;
+          for (var s = 0; s < jaxSpans.length; s++) {
+            var span = jaxSpans[s];
+            if (span.closest && (
+              span.closest('.MathJax_SVG_Display') ||
+              span.closest('.MathJax_Display') ||
+              span.closest('.MJXc-display')
+            )) continue;
+            inlineSpans.push(span);
+            var sw = Math.max(
+              span.scrollWidth || 0,
+              span.getBoundingClientRect().width || 0
+            );
+            if (sw > maxInlineWidth) maxInlineWidth = sw;
+          }
+          if (maxInlineWidth > viewport + 0.5 && inlineSpans.length > 0) {
+            var uniformScale = viewport / maxInlineWidth;
+            if (uniformScale < 0.995) {
+              for (var u = 0; u < inlineSpans.length; u++) {
+                inlineSpans[u].style.zoom = String(uniformScale);
+              }
+            }
+          }
+        } catch (e) { /* non-fatal — leave display math untouched */ }
+      });
+      MathJax.Hub.Queue(function () {
+        window.PW_RENDER_DONE = true;
+      });
+    }
+    ready();
+  })();
+</script>
+</body>
+</html>

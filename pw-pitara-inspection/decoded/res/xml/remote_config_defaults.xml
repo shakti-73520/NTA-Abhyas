@@ -1,0 +1,1393 @@
+<?xml version="1.0" encoding="utf-8"?>
+<defaultsMap>
+    <entry>
+        <key>admit_card_dialog_enable</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>admit_card_v2_enable</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>admit_card_web_url</key>
+        <value>https://widgets.pw.live/redirection</value>
+    </entry>
+    <entry>
+        <key>clear_chapter_database_entrypoint</key>
+        <value>app_start</value>
+    </entry>
+    <entry>
+        <key>android_app_cache_enabled</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>android_app_cache_max_age</key>
+        <value>3600</value>
+    </entry>
+    <entry>
+        <key>auth_V3</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>books_tab</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>bottom_nav_centre_newtag</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>bottom_nav_pwstore_new_tag</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>bottom_nav_sarthi_newtag</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>bottom_nav_study_newtag</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>bottom_nav_view_new</key>
+        <value>Study,Centres,Batches,Test,PwStore,Saarthi,Library,Home,Books,Feeds:Batches</value>
+    </entry>
+    <entry>
+        <key>coach_mark_ids</key>
+        <value>{"ids":[{"id":"llOpenClassExam","info":"Choose your class &amp; exam from
+            here"},{"id":"rcvSubject","info":"Clear your doubts from your personal
+            coach"},{"id":"ll_btn_extend_plan","info":"Click to see all plans"}]}</value>
+    </entry>
+    <entry>
+        <key>comment_char_limit</key>
+        <value>300</value>
+    </entry>
+    <entry>
+        <key>comment_char_limit</key>
+        <value>300</value>
+    </entry>
+    <entry>
+        <key>community_url</key>
+        <value>https://stage.physicswallah.live/community/</value>
+    </entry>
+    <entry>
+        <key>contact_us_address</key>
+        <value />
+    </entry>
+    <entry>
+        <key>contact_us_mobile_number</key>
+        <value />
+    </entry>
+    <entry>
+        <key>enable_fresh_chat</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>gate_test_optional_count</key>
+        <value>2</value>
+    </entry>
+    <entry>
+        <key>lead_square</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>lottie_anim_fetch_time_limit</key>
+        <value>2000</value>
+    </entry>
+    <entry>
+        <key>library_tab</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>mock_test_fradulent_check_enable</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>mock_test_fradulent_count</key>
+        <value>3</value>
+    </entry>
+    <entry>
+        <key>neetpg_enable_fresh_chat</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>offline_video_download_cap</key>
+        <value>20</value>
+    </entry>
+    <entry>
+        <key>our_result_enable</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>our_result_url</key>
+        <value>https://www.pw.live/study/results</value>
+    </entry>
+    <entry>
+        <key>paytm_payment_config</key>
+        <value>{"paytm":true,"razor":true}</value>
+    </entry>
+    <entry>
+        <key>pw_skill_url</key>
+        <value>https://pwskills.com/</value>
+    </entry>
+    <entry>
+        <key>pw_store</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>pw_store_url</key>
+        <value>https://store.pw.live</value>
+    </entry>
+    <entry>
+        <key>qbank_dev_id</key>
+        <value>5eb3b1017b1fb86475ec30eb</value>
+    </entry>
+    <entry>
+        <key>qbank_prod_id</key>
+        <value>608045f15356210018c025ef</value>
+    </entry>
+    <entry>
+        <key>refer_n_earn</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>rem_batch_form_web_url</key>
+        <value>https://widgets.pw.live/redirection</value>
+    </entry>
+    <entry>
+        <key>sarthi_invite_now</key>
+        <value>pw://pw.live/?type=sarthi&amp;</value>
+    </entry>
+    <entry>
+        <key>scp_enable</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>scp_url</key>
+        <value>https://www.pw.live/study/school-contact-program</value>
+    </entry>
+    <entry>
+        <key>server_down_info</key>
+        <value>{ "message":"Server is Under Maintenance", "timeInMin":30 }</value>
+    </entry>
+    <entry>
+        <key>share_app_data</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>show_buddy</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>show_commmunity_tab</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>show_contact_us_in_book</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>show_find_my_batch</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>show_hamburger_bookmark_btn</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>show_home_navigation</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>show_juspay</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>show_khazana_new_tag</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>show_library_tab</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>show_notification_btn</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>show_pathshala</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>show_pwskill_tab</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>show_qbank</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>show_rating_btn</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>show_recommended_batch</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>show_saarthi_tab</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>show_video_sol</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>show_whatsapp_message</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>spd_report_url</key>
+        <value>https://spd.pw.live/authenticate</value>
+    </entry>
+    <entry>
+        <key>spd_mf_report_url</key>
+        <value>https://spd-mf.pw.live/authenticate</value>
+    </entry>
+    <entry>
+        <key>spd_new_tag</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>test_proctoring_count</key>
+        <value>5</value>
+    </entry>
+    <entry>
+        <key>download_thread_count</key>
+        <value>3</value>
+    </entry>
+    <entry>
+        <key>test_registration_form</key>
+        <value> https://docs.google.com/forms/d/e/1FAIpQLSczbNjvv1M7SXb1oLnxGmTtd23HJj4-GK4njcBub_HTxSIB4w/viewform </value>
+    </entry>
+    <entry>
+        <key>test_with_no_solution</key>
+        <value>60dee9729fa0993f23ed61de,60dee40e9fa0993f23ed61dd,60e01de2c57ffc0018c45208</value>
+    </entry>
+    <entry>
+        <key>video_sol_dev_id</key>
+        <value>6082e1233d36d47f00b91b1c</value>
+    </entry>
+    <entry>
+        <key>video_sol_prod_id</key>
+        <value>605f180acf502a006c1cd387,6062c20885a361006f738d03</value>
+    </entry>
+    <entry>
+        <key>video_with_quality_option</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>web_view_whitelist_urls</key>
+        <value>["juspay.in","pw.live","physicswallah.live"]</value>
+    </entry>
+    <entry>
+        <key>whatsapp_number</key>
+        <value>919513850450</value>
+    </entry>
+    <entry>
+        <key>youtube_web_view</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>mqtt_configs_v4</key>
+        <value />
+    </entry>
+    <entry>
+        <key>chat_mqtt_configs_v1</key>
+        <value />
+    </entry>
+    <entry>
+        <key>mentee_mqtt_configs_v1</key>
+        <value />
+    </entry>
+    <entry>
+        <key>show_in_app_rating_popup</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>otpTimerDuration</key>
+        <value>45000</value>
+    </entry>
+    <entry>
+        <key>test_series_enquiry_number</key>
+        <value />
+    </entry>
+    <entry>
+        <key>launcher_icon</key>
+        <value />
+    </entry>
+    <entry>
+        <key>is_audio_mode_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>video_stats_periodic_sync_interval</key>
+        <value>10000</value>
+    </entry>
+    <entry>
+        <key>enable_doubt_recommendation</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>run_meeting_on_zoom_app</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>vp_app_update_test_attempt</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>vp_app_update_test_attempt</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>is_voice_call_otp_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>pw_contact_support_number</key>
+        <value>9513350005</value>
+    </entry>
+    <entry>
+        <key>basic_calculator_web_url</key>
+        <value>https://widgets.pw.live/calculator/basic</value>
+    </entry>
+    <entry>
+        <key>scientific_calculator_web_url</key>
+        <value>https://calculator-dev.penpencil.co/</value>
+    </entry>
+    <entry>
+        <key>sarthi_chat_bot_avatar</key>
+        <value>https://d2bps9p1kiy4ka.cloudfront.net/5eb393ee95fab7468a79d189/73575c64-560e-401c-8de6-8e27224aa2b6.png</value>
+    </entry>
+    <entry>
+        <key>is_lecture_notes_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>premium_live_api_polling_interval</key>
+        <value>10</value>
+    </entry>
+    <entry>
+        <key>breakout_rooms_polling_interval_sec</key>
+        <value>15</value>
+    </entry>
+    <entry>
+        <key>launch_zoom_deeplink</key>
+        <value>zoomus://zoom.us/join?confno=MEETING_NUMBER&amp;tk=MEETING_TOKEN&amp;uname=MEETING_NAME&amp;pwd=MEETING_PASSWORD&amp;zc_appname=PW</value>
+    </entry>
+    <entry>
+        <key>contact_us_web_enabled</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>contact_us_web_hide_searchbar</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>contact_us_web_hide_feedback</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>notification_img_config</key>
+        <value>{"max_width": 1920, "max_height": 1080}</value>
+    </entry>
+    <entry>
+        <key>is_dark_theme_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>is_pw_cash_dashboard_theme_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>is_pw_cash_pi_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>is_study_page_toggle_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>is_new_all_classes_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>is_kmm_weekly_schedule_enabled</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>enable_mqtt_bg_live_chat</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>poll_api_max_limit_id3</key>
+        <value>30</value>
+    </entry>
+    <entry>
+        <key>poll_delay_in_sec</key>
+        <value>4</value>
+    </entry>
+    <entry>
+        <key>hundred_ms_web_url</key>
+        <value>https://live-connect.physicswallah.live/room</value>
+    </entry>
+    <entry>
+        <key>live_class_app_update_config</key>
+        <value>{"min_version":140,"max_version":140}</value>
+    </entry>
+    <entry>
+        <key>player_app_update_config</key>
+        <value>{"min_version":540,"max_version":540,"redirect_to_play_store":true}</value>
+    </entry>
+    <entry>
+        <key>liveclass_uwebscoket_reconnect_attempts</key>
+        <value>24</value>
+    </entry>
+    <entry>
+        <key>liveclass_uwebscoket_reconnect_max_interval_in_seconds</key>
+        <value>5</value>
+    </entry>
+    <entry>
+        <key>liveclass_uwebscoket_socket_request_timeout_ms</key>
+        <value>5000</value>
+    </entry>
+    <entry>
+        <key>onstage_accept_deny_timer_value_millis</key>
+        <value>5000</value>
+    </entry>
+    <entry>
+        <key>onstage_preview_timer_value_secs</key>
+        <value>5</value>
+    </entry>
+    <entry>
+        <key>onstage_limit</key>
+        <value>8</value>
+    </entry>
+    <entry>
+        <key>whiteboard_url</key>
+        <value>https://pw.live/classroom/canvas-view/</value>
+    </entry>
+    <entry>
+        <key>agora_sdk_url</key>
+        <value>https://teacher.physicswallah.live/classroom/live-class-assets/libs/agora/</value>
+    </entry>
+    <entry>
+        <key>enable_community</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>enable_battleground</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>gyan_guru_feedback_tags</key>
+        <value>{"feedbackEnable":true,"tags":[{"rating":1,"question":"What went wrong?","tags":["Poor Explanations","Incorrect Answers","Wrong Information","Slow Response","Others"]},{"rating":2,"question":"What went wrong?","tags":["Poor Explanations","Incorrect Answers","Wrong Information","Slow Response","Others"]},{"rating":3,"question":"What went wrong?","tags":["Poor Explanations","Incorrect Answers","Wrong Information","Slow Response","Others"]},{"rating":4,"question":"What went well?","tags":["Clear Explanations","Helpful Answers","Easy to use","Quick help","Others"]},{"rating":5,"question":"What went well?","tags":["Clear Explanations","Helpful Answers","Easy to use","Quick help","Others"]}]}</value>
+    </entry>
+    <entry>
+        <key>sahayak_feedback_tags</key>
+        <value>{ "feedbackEnable": true, "tags": [ { "rating": 1, "question": "Aw, snap! What went wrong?", "tags": [ "Concept videos are not helpful", "Practice Questions are not good", "Learning path experience", "Tech issue", "Others" ] }, { "rating": 2, "question": "Aw, snap! What went wrong?", "tags": [ "Concept videos are not helpful", "Practice Questions are not good", "Learning path experience", "Tech issue", "Others" ] }, { "rating": 3, "question": "Aw, snap! What went wrong?", "tags": [ "Concept videos are not helpful", "Practice Questions are not good", "Learning path experience", "Tech issue", "Others" ] }, { "rating": 4, "question": "Wohooo! What did you like the most?", "tags": [ "Concept videos", "Practice Questions", "Learning path experience", "Others" ] }, { "rating": 5, "question": "Wohooo! What did you like the most?", "tags": [ "Concept videos", "Practice Questions", "Learning path experience", "Others" ] } ] }</value>
+    </entry>
+    <entry>
+        <key>is_sahayak_ip_merge_info_msg_visible</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>is_sahayak_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>use_api_base_url_v2</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>non_zip_enabled_batches_v3</key>
+        <value />
+    </entry>
+    <entry>
+        <key>non_zip_blacklisted_batches</key>
+        <value />
+    </entry>
+    <entry>
+        <key>is_use_lib_revamp_unleash_v2</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>is_use_ai_guru_banner_unleash</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>is_pw_glance_widget_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>is_pw_glance_widget_unleash_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>library_unleash_exp_config</key>
+        <value />
+    </entry>
+    <entry>
+        <key>annotation_unleash_config</key>
+        <value />
+    </entry>
+    <entry>
+        <key>is_use_annotation_unleash</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>prepmeter_coachmarks</key>
+        <value>{
+            "landing_page": [
+            "Yeh hai aapka overall preparation level – PW par kahin bhi practice karo, yeh improve hoga!",
+            "Andar jaake dekho saare chapters me apna level"
+            ],
+            "subject_detail": [
+            "Chapter ko expand karke Preparation Level check karo",
+            "Chapter ka improvement plan ready hai. Check karo"
+            ],
+            "study_page": [
+            "Full Chapter in One Shot - Skip if already done in class",
+            "Ye hain PYQs and Most Important Qs (by top teachers) apke weak topics ka. Isko practice karke level improve hoga."
+            ]
+            }</value>
+    </entry>
+    <entry>
+        <key>study_material_unleash_exp_config</key>
+        <value />
+    </entry>
+    <entry>
+        <key>beta_version_code</key>
+        <value />
+    </entry>
+    <entry>
+        <key>chat_mqtt_auto_reconnect</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>config_shield_v2</key>
+        <value>{"enable": false, "manualRetryCount": 3, "applicationIntegrationURL": "https://a31fc1e8a98f.edge.sdk.awswaf.com/a31fc1e8a98f/81a34f0d94ca/", "domainName": "api.penpencil.co"}</value>
+    </entry>
+    <entry>
+        <key>config_security</key>
+        <value>{"enableHeaderCertsSignature": false, "frequencyHoursCerts":24}</value>
+    </entry>
+    <entry>
+        <key>log_bg_widget_api_dates</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>enable_non_zip_download_flow</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>ldm_buffering_data_v2</key>
+        <value>{"enableLDM":false,"midQuality":360,"lowQualitySingleMaxBufferingTime":5000,"lowQualityThresholdBufferingTime":3000,"highQualitySingleMaxBufferingTime":7000,"highQualityThresholdBufferingTime":5000,"timeSpan":60000}</value>
+    </entry>
+    <entry>
+        <key>enable_image_attach_in_live_chat</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>ldm_static_delay_v2</key>
+        <value>{"normal": 4000, "seek": 4000}</value>
+    </entry>
+    <entry>
+        <key>player_live_chat_preferences</key>
+        <value>{"min_refresh_send_emoji_in_seconds":3,"max_refresh_send_emoji_in_seconds":10,"receive_emoji_time_interval_in_seconds":5,"enable_emoji":true,"enable_image_attach":false,"attach_image_max_size":5,"is_uwebsocket_enabled_for_emoji":false,"is_uwebsocket_enabled_for_chat_meta":false,"is_uwebsocket_enabled_for_chat_message":false,"is_chat_pinned_enabled":false}</value>
+    </entry>
+    <entry>
+        <key>pc_live_chat_config_data</key>
+        <value>{"min_refresh_send_emoji_in_seconds":3,"max_refresh_send_emoji_in_seconds":10,"receive_emoji_time_interval_in_seconds":5,"enable_emoji":false,"enable_image_attach":true,"attach_image_max_size":5,"is_uwebsocket_enabled_for_emoji":false,"is_uwebsocket_enabled_for_chat_meta":true,"is_uwebsocket_enabled_for_chat_message":true,"is_chat_pinned_enabled":false}</value>
+    </entry>
+    <entry>
+        <key>bg_live_chat_config_data</key>
+        <value>{"min_refresh_send_emoji_in_seconds":3,"max_refresh_send_emoji_in_seconds":10,"receive_emoji_time_interval_in_seconds":5,"enable_emoji":false,"enable_image_attach":false,"attach_image_max_size":5,"is_uwebsocket_enabled_for_emoji":false,"is_uwebsocket_enabled_for_chat_meta":false,"is_uwebsocket_enabled_for_chat_message":false,"is_chat_pinned_enabled":false}</value>
+    </entry>
+    <entry>
+        <key>voice_call_otp_enabled_list</key>
+        <value>["+91"]</value>
+    </entry>
+    <entry>
+        <key>whatsapp_otp_disabled_list</key>
+        <value>["+91"]</value>
+    </entry>
+    <entry>
+        <key>player_initial_bitrate_config</key>
+        <value>{"enabled_in_live":false,"enabled_in_vod":false,"live_initial_bitrate":0,"vod_initial_bitrate":0}</value>
+    </entry>
+    <entry>
+        <key>player_min_max_buffering_config</key>
+        <value>{"enabled_in_live":true, "min_buffer_ms":5000,"max_buffer_ms":5000}</value>
+    </entry>
+    <entry>
+        <key>sntp_fallback_event_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>unleash_default_feature_value</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>account_deletion_config</key>
+        <value>{"is_enabled":true, "reasons":["I am not using this account anymore","Account Security Concerns","Privacy Concerns","I have open issues with PW","Others"]}</value>
+    </entry>
+    <entry>
+        <key>player_config</key>
+        <value>{"enable_uwebsocket":true}</value>
+    </entry>
+    <entry>
+        <key>pc_poll_chat_uwebsocket_config</key>
+        <value>{"poll_uwebsocket_enabled":true,"chat_uwebsocket_enabled":true}</value>
+    </entry>
+    <entry>
+        <key>ldm_webview_url</key>
+        <value>https://pw.live/classroom/canvas-view/{SID}?mode=ldm</value>
+    </entry>
+    <entry>
+        <key>mentee_config</key>
+        <value>{"enable_uwebsocket":true}</value>
+    </entry>
+    <entry>
+        <key>enable_webinarcard_in_offline_batch</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>is_mentorship_mqtt_enabled</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>is_use_pwsimplecache</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>is_pwsimplecache_lazy_loading_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>enable_video_secure_cdn_for_vod</key>
+        <value>{"enable":false, cdn_to_replace:"d1d34p8vz63oiq.cloudfront.net", secure_cdn:"d213rja32k2s4u.cloudfront.net"}</value>
+    </entry>
+    <entry>
+        <key>vp_info_banner</key>
+        <value>{"webinar":{"enable":false,"message":"Update your App to Experience the Latest Version of PW App.","cta":{"name":"cta_name","on_click":""}},"centre_page":{"enable":false,"message":"","cta":{"name":"cta_name","on_click":""}},"isat":{"enable":false,"message":"","cta":{"name":"cta_name","on_click":""}}}</value>
+    </entry>
+    <entry>
+        <key>is_learn2earn_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>l2e_expiring_reward_bms_nudge_start_day</key>
+        <value>8</value>
+    </entry>
+    <entry>
+        <key>l2e_expiring_reward_bms_nudge_repeat_day</key>
+        <value>1</value>
+    </entry>
+    <entry>
+        <key>l2e_xp_cap_appearance_count</key>
+        <value>2</value>
+    </entry>
+    <entry>
+        <key>l2e_xp_tracker_view_count</key>
+        <value>2</value>
+    </entry>
+    <entry>
+        <key>l2e_xp_tracker_interaction_count</key>
+        <value>1</value>
+    </entry>
+    <entry>
+        <key>is_l2e_xp_tracker_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>yogya_url</key>
+        <value>https://yogya.finz.live/authenticate</value>
+    </entry>
+    <entry>
+        <key>download_fetch_config</key>
+        <value>{"normal_concurrent_limit": 3, "low_memory_concurrent_limit": 1, "ram_threshold_percentage_for_low_memory": 25, "ram_threshold_percentage_for_no_memory": 5}</value>
+    </entry>
+    <entry>
+        <key>sat_offerings_data</key>
+        <value>{"scholarship":"250 Cr ", "reward":"2 Cr "}</value>
+    </entry>
+    <entry>
+        <key>polls_config_data</key>
+        <value>{"isPollsFeedbackEnabled":false, "isPollsTooltipEnabled":false, "delayToShowTopFiveInSeconds":4, "automaticPollCloseEventTriggerTimeInSeconds":8}</value>
+    </entry>
+    <entry>
+        <key>live_go_live_time_difference_sec</key>
+        <value>25</value>
+    </entry>
+    <entry>
+        <key>ai_guru_onboarding_config</key>
+        <value>{"is_enabled":true,"data":{"mode":"GENERAL","title":"Meet your personal AI tutor!","sub_title":"I'm here to guide you through your learning journey, 24/7 📚✨","features":[{"type":"Instant help, no waiting!","description":"Get assistance without delays","icon":"https://static.pw.live/5eb393ee95fab7468a79d189/23ac018c-62c2-4da8-a284-066621018d40.png"},{"type":"Stuck on a problem?","description":"Ask anything, from puzzles to mysteries.","icon":"https://static.pw.live/5eb393ee95fab7468a79d189/7d66e6a5-fa25-45f4-b0e6-d8483f20094f.png"},{"type":"Boost your understanding!","description":"Dive deep into concepts with personalised explanations and examples.","icon":"https://static.pw.live/5eb393ee95fab7468a79d189/0d3d17bc-992c-4beb-8818-506ca892a282.png"},{"type":"Beyond the books!","description":"Need advice? I'm here for non-academic concerns too.","icon":"https://static.pw.live/5eb393ee95fab7468a79d189/a9a32f35-96f4-478e-bf62-17938289db39.png"}]}}</value>
+    </entry>
+    <entry>
+        <key>player_control_animation</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>ai_sales_guru_onboarding_config</key>
+        <value>{"is_enabled":true,"data":{"mode":"SALES_COUNSELLING","title":"Meet your personal AI Assistant!","sub_title":"I'm here to assist you on different queries about admission, scholarship, etc. 🎧","features":[{"type":"Instant help, no waiting!","description":"Get assistance without delays","icon":"https://static.pw.live/5eb393ee95fab7468a79d189/15e3f9d3-ebdc-4dce-b2a2-6abea87c286b.png"},{"type":"Admission Related Queries","description":"Ask anything, about Schools, Vidyapeeth centers, etc. and admission procedures","icon":"https://static.pw.live/5eb393ee95fab7468a79d189/292e90eb-fc47-4ca0-8d6b-27f33318c41e.png"},{"type":"Enquire about Scholarships!","description":"You can ask your doubts about PW Scholarships and exams.","icon":"https://static.pw.live/5eb393ee95fab7468a79d189/5e9f8128-ffe4-4828-98b3-18a49a48b482.png"}]}}</value>
+    </entry>
+    <entry>
+        <key>ai_evaluation_onboarding_video</key>
+        <value>{ "videoType": "youtube", "videoUrl": "https://www.youtube.com/watch?v=AIMfSclMnts",
+            "thumbnailUrl":
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Steve_Jobs_Headshot_2010-CROP.jpg/640px-Steve_Jobs_Headshot_2010-CROP.jpg"} </value>
+    </entry>
+    <entry>
+        <key>ai_evaluation_streaks_info</key>
+        <value>[ { "range": "0-5", "remark": "" }]</value>
+    </entry>
+    <entry>
+        <key>ai_evaluation_quotes</key>
+        <value> [
+            {
+            "segments": [
+            {
+            "lightColor": "#1B2124",
+            "darkColor": "#D9D9DA",
+            "text": "Attempt a Test now to keep your Test Streak alive! 🚀"
+            }
+            ]
+            }
+            ] </value>
+    </entry>
+    <entry>
+        <key>infite_batch_dialog_delay</key>
+        <value>1000</value>
+    </entry>
+    <entry>
+        <key>is_new_login_signup_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>is_new_goal_setting_enabled</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>auth_help_visible_count</key>
+        <value>2</value>
+    </entry>
+    <entry>
+        <key>auth_help_number</key>
+        <value>+91-9876543210</value>
+    </entry>
+    <entry>
+        <key>is_opt_in_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>is_beta_program_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>ai_guru_image_rate_limit_info</key>
+        <value>[{"title":"40 Image Queries","subtitle":"every 5 min"},{"title":"600 Image Queries","subtitle":"every 24 hour"}]</value>
+    </entry>
+    <entry>
+        <key>player_transition_config</key>
+        <value>{"enableExcludeChildrenConfig":false,"enableExcludeTargetConfig":false,"enableTransition":true}</value>
+    </entry>
+    <entry>
+        <key>green_chroma_config</key>
+        <value>{"enabled":true, "color":[0,1,0], "threshold": 0.7, "feedback_enabled": true, "teacher_video_ratio": 0.667}</value>
+    </entry>
+    <entry>
+        <key>is_l2e_xp_gain_event_enabled</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>admit_card_api_call_interval</key>
+        <value>60</value>
+    </entry>
+    <entry>
+        <key>flexible_update_ui</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>pi_app_force_update_config</key>
+        <value>{"minimum_version_code_soft":0,"minimum_version_code_hard":0}</value>
+    </entry>
+    <entry>
+        <key>pi_app_update_pointers</key>
+        <value>{}</value>
+    </entry>
+    <entry>
+        <key>auth_cookies_config_v2</key>
+        <value>{"enabled": false, "cookie_expiry_time_hr": 4, "device_detail_expiry_time_hr": 168, "video_url_details_auto_refresh_enabled": false, "master_cookie_url": "v1/videos/playback/start/encrypted", "refresh_cookie_url": "v1/videos/playback/refresh/encrypted", "video_types": [], "org_ids": ["5eb393ee95fab7468a79d189"],"download_master_cookie_url": "v1/videos/download/start/encrypted", "download_refresh_cookie_url": "v1/videos/download/refresh/encrypted", "legacy_download_sheet_master_enabled_v2": false, "legacy_download_master_video_types": [], "legacy_download_master_org_ids": [], "download_master_architecture_enabled": false, "download_video_types": [], "download_org_ids": [], "playback_master_fallback_enabled": false}</value>
+    </entry>
+    <entry>
+        <key>api_cache_enabled_for_startup</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>shopify_caching_web</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>ab_experiment_status</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>is_use_lib_revamp_unleash_v2</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>drm_protection_enabled</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>is_license_cipher_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>disable_moengage_for_player</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>slider_experiment_status</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>max_slider_date</key>
+        <value>15</value>
+    </entry>
+    <entry>
+        <key>sahayak_progress_refresh_strip</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>is_sahayak_banner_enabled_on_study</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>max_slider_count_new_user</key>
+        <value>30</value>
+    </entry>
+    <entry>
+        <key>max_slider_count_existing_user</key>
+        <value>20</value>
+    </entry>
+    <entry>
+        <key>max_last_use_date</key>
+        <value>20</value>
+    </entry>
+    <entry>
+        <key>is_image_recommendation_enabled</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>is_ai_guru_image_compression_enabled</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>is_refer_earn_revamp_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>rne_timer_duration_in_hrs</key>
+        <value>72</value>
+    </entry>
+    <entry>
+        <key>bharat_share_banner</key>
+        <value>{ "title": "Share this batch &amp; earn", "subTitle": "Your friends get a discount, you get cashback." }</value>
+    </entry>
+    <entry>
+        <key>is_comment_pinning_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>ai_guru_text_streaming_enabled</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>ai_mentor_enabled</key>
+        <value>0</value>
+    </entry>
+    <entry>
+        <key>ott_remote_configs</key>
+        <value> {
+            "widget_list_max_page": 10,
+            "content_list_max_page": 100,
+            "non_paginated_content_list_max_count": 150,
+            "ott_api_call_de_bouncer": 1000,
+            "accessDaysSinceLastSubscriptionSuccess": 1,
+            "reminder_days_before_mandate": 1,
+            "verify_payment_remote_configs": {
+            "api_call_polling_delay_sec": 1,
+            "sec_to_wait_for_payment_verification": 60,
+            "total_psp_payment_polling_time_sec": 900,
+            "psp_payment_polling_interval_time_sec": 5,
+            "total_qr_payment_polling_time_sec": 900,
+            "qr_payment_polling_interval_time_sec": 5
+            },
+            "is_recorded_video_shareable": false,
+            "is_live_video_shareable": false,
+            "app_update": {
+            "min_version": 540,
+            "max_version": 540,
+            "redirect_to_play_store":true
+            },
+            "ott_onboarding_config": {
+                "max_count_for_onboarding": 3,
+                "max_count_for_onboarding_per_day" : 1
+            }
+            }</value>
+    </entry>
+    <entry>
+        <key>ott_remote_configs_phase2</key>
+        <value> {
+            "juspay_config": {
+            "action": "initiate",
+            "merchant_id": "physics",
+            "merchant_key_id": "5377",
+            "client_id": "physics",
+            "environment_sandbox": "sandbox",
+            "environment_production": "production",
+            "total_juspay_payment_polling_time_sec": 900,
+            "juspay_payment_polling_interval_time_sec": 5
+            }
+            }</value>
+    </entry>
+    <entry>
+        <key>ai_guru_animated_hint_texts</key>
+        <value> {
+            "SALES_COUNSELLING": [
+            "\"What is Thermodynamics?\"",
+            "\"I need notes\"",
+            "\"Explain Kinematics\""
+            ],
+            "GENERAL": [
+            "\"What is Thermodynamics?\"",
+            "\"I need notes\"",
+            "\"Explain Kinematics\""
+            ]
+            } </value>
+    </entry>
+    <entry>
+        <key>is_sdui_enabled_v2</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>is_sdui_enabled_v3</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>is_sdui_enabled_v4</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>sdui_entry_points</key>
+        <value> {
+            "com.penpencil.physicswallah.activity.navigation.AppNavigationContainerActivity": false
+            } </value>
+    </entry>
+    <entry>
+        <key>video_stats_sync_interval_in_seconds</key>
+        <value>60</value>
+    </entry>
+    <entry>
+        <key>video_stats_sync_stats_api_timeout_in_seconds</key>
+        <value>5</value>
+    </entry>
+    <entry>
+        <key>video_stats_sync_debug_event_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>aws_live_video_engagements_config</key>
+        <value>BOARD,TIMELINE,DPP,THREE_D_LIBRARY,NOTES,ASK_DOUBTS,MY_DOUBTS,ATTACHMENT,SAARTHI,LINKS,POLL,RATING,REPORT,PLAYLIST,LIVE_CHAT,STUDY_ALONG,REFER_AND_EARN,VIDEO_ROOM</value>
+    </entry>
+    <entry>
+        <key>secure_video_engagements_config</key>
+        <value>BOARD,TIMELINE,COMMENTS,DPP,THREE_D_LIBRARY,NOTES,ASK_DOUBTS,MY_DOUBTS,ATTACHMENT,SAARTHI,LINKS,POLL,RATING,REPORT,PLAYLIST,STUDY_ALONG,REFER_AND_EARN,VIDEO_ROOM</value>
+    </entry>
+    <entry>
+        <key>ott_video_engagements_config</key>
+        <value>BOARD,TIMELINE,COMMENTS,DPP,ATTACHMENT,RATING,REPORT</value>
+    </entry>
+    <entry>
+        <key>ott_live_video_engagements_config</key>
+        <value>BOARD,LIVE_CHAT,RATING,POLL,REPORT</value>
+    </entry>
+    <entry>
+        <key>hidden_youtube_html_elements</key>
+        <value>["icon-button player-settings-icon"]</value>
+    </entry>
+    <entry>
+        <key>is_youtube_controller_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>is_utm_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>sdui_enable_state</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>ai_hybrid_share_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>cohort_exam_name</key>
+        <value>UPSC</value>
+    </entry>
+    <entry>
+        <key>is_old_batch_search_enabled</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>poll_rank_limit_PC</key>
+        <value>{"rankLimitTo":50,"rankLimitEnabled":false,"rankLimitBatches":"ALL"}</value>
+    </entry>
+    <entry>
+        <key>zipline_config</key>
+        <value>{"contentId":"", "enabledScreen" : "", url = "https://d28o590lrwy7vh.cloudfront.net/" }</value>
+    </entry>
+    <entry>
+        <key>is_disha_ota_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>attachment_tooltip_count</key>
+        <value>5</value>
+    </entry>
+    <entry>
+        <key>is_zipline_content_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>video_Player_new_ui_batches_v3</key>
+        <value> {"enabledForLive": false, "enabledForVOD": false, "enabledForTablet": false, "enabledForYoutube": false, "batches": ""} </value>
+    </entry>
+    <entry>
+        <key>is_l2e_temp_event_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>video_ads</key>
+        <value />
+    </entry>
+    <entry>
+        <key>is_otpless_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>is_new_khazana_kmm_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>enable_notes_download</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>score_booster_experiment</key>
+        <value />
+    </entry>
+    <entry>
+        <key>vc_greeting_message</key>
+        <value>Hi, &lt;NAME>&lt;START_CHUNK>Main hoon aapka AI Guru Class ke dauraan koi bhi doubt ho, bina jhijhak mic dabao aur poochho, ya phir screen par draw karo.&lt;START_CHUNK> Yeh dekho screen pe! Ye hai tumhara annotation tool Isse tum rectangle bana sakte ho jahan tumhein doubt ho.</value>
+    </entry>
+    <entry>
+        <key>vc_secondtime_greeting_message</key>
+        <value>Welcome back, &lt;NAME>&lt;START_CHUNK>Main hoon aapka AI Guru Class ke dauraan koi bhi doubt ho, bina jhijhak mic dabao aur poochho, ya phir screen par draw karo.&lt;START_CHUNK> Yeh dekho screen pe! Ye hai tumhara annotation tool Isse tum rectangle bana sakte ho jahan tumhein doubt ho.</value>
+    </entry>
+    <entry>
+        <key>vc_first_time_annotation_draw_message</key>
+        <value>Bahut Badiya! &lt;START_CHUNK> Ab video par jaha bhi tumhe doubt ho, vahan ek rectangle banao</value>
+    </entry>
+    <entry>
+        <key>vc_first_time_audio_message</key>
+        <value>Shabash!&lt;START_CHUNK>Apna doubt mic me bolo ya fir keyboard par type karo</value>
+    </entry>
+    <entry>
+        <key>vc_second_time_annotation_info_message</key>
+        <value>Welcome Back, &lt;NAME>! &lt;START_CHUNK>Kya tumhe annotation tool ke baare me pata hai? Is tool se tum screen par rectangle bana kar bhi mujhse doubt puch sakte ho?&lt;START_CHUNK> Chalo, try karte hain! Annotation tool select karo!</value>
+    </entry>
+    <entry>
+        <key>vc_second_time_annotation_draw_message</key>
+        <value>Shabash!&lt;START_CHUNK>Ab jaha tumhe doubt ho, vahan ek rectangle banao</value>
+    </entry>
+    <entry>
+        <key>glance_widget_unleash_exp_config</key>
+        <value />
+    </entry>
+    <entry>
+        <key>glance_widget_activity_name</key>
+        <value />
+    </entry>
+    <entry>
+        <key>vc_second_time_audio_message</key>
+        <value>Bahut Badiya! &lt;START_CHUNK> Apna doubt mic me bolo ya fir keyboard par type karo</value>
+    </entry>
+    <entry>
+        <key>vc_conversation_feedback_count</key>
+        <value>3</value>
+    </entry>
+    <entry>
+        <key>vc_input_mode</key>
+        <value>textbox</value>
+    </entry>
+    <entry>
+        <key>vc_input_mode_prority</key>
+        <value>user</value>
+    </entry>
+    <entry>
+        <key>vc_mark_annotation_animation_count</key>
+        <value>3</value>
+    </entry>
+    <entry>
+        <key>vcp_ask_ai_edit_stt_tooltip_config</key>
+        <value>{"text":"Edit text from here","count":3,"time":3000}</value>
+    </entry>
+    <entry>
+        <key>azure_speech_credentials</key>
+        <value>{"encryptedKey":"VGsNrj3eCC7Ypf///H3EqzNv1NACe/T8hYAdaAaHqgNIACaP5K9S0PAColrYZF2BVy72IrTtmefHuuC5mNpBmg==","decryptSecret":"ppSMp48s4e3Bq4uYmlkphXUkZhIwAgJc"}</value>
+    </entry>
+    <entry>
+        <key>enable_kmm_k8_pitara</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>dpp_feedback_count</key>
+        <value>4</value>
+    </entry>
+    <entry>
+        <key>download_thread_count</key>
+        <value>3</value>
+    </entry>
+    <entry>
+        <key>is_dynamic_bottom_nav_enable</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>web_view_latex_enabled_ai_guru</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>xp_lost_info_ui</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>proactive_message_time_difference</key>
+        <value>30</value>
+    </entry>
+    <entry>
+        <key>proactive_message_intents</key>
+        <value />
+    </entry>
+    <entry>
+        <key>is_proactive_message_enabled</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>web_view_latex_enabled_ai_guru</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>is_study_material_search_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>player_screenshot_config</key>
+        <value>{"completelyDisable":true,"enableOnlyInLive":true,"onlyForOttVideos":true,"batches":""}</value>
+    </entry>
+    <entry>
+        <key>is_disha_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>ai_grader_name_pi</key>
+        <value>AI Grader</value>
+    </entry>
+    <entry>
+        <key>focus_apps</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>focus_apps_configs</key>
+        <value>{"isFocusAppsGAEnabled":false,"frequencyInDays":7}</value>
+    </entry>
+    <entry>
+        <key>network_callback_min_count_for_log</key>
+        <value>50</value>
+    </entry>
+    <entry>
+        <key>base_url_learn_to_earn</key>
+        <value>https://pw-learn-to-earn-mfe.pw.live</value>
+    </entry>
+    <entry>
+        <key>is_batch_book_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>moengage_inapp_blocked_users</key>
+        <value>[]</value>
+    </entry>
+    <entry>
+        <key>data_saver_mode_config</key>
+        <value>{"data_saver_mode_nudge_count":2,"data_saver_mode_video_quality_nudge_count":2}</value>
+    </entry>
+    <entry>
+        <key>is_vd_landing_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>is_ambassador_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>is_player_subtitles_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>is_player_engagement_header_scroll_animation_enabled</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>is_player_engagement_evaluate_and_navigate_to_default_enabled</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>is_player_compose_new_controls_enabled</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>vcp_latex_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>ask_ai_edit_stt_tooltip_config</key>
+        <value>{"text":"Edit text from here","count":3,"time":3000}</value>
+    </entry>
+    <entry>
+        <key>events_send_through_ga_sdk</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>is_pw_books_redirect_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>pw_books_redirect_base_url</key>
+        <value />
+    </entry>
+    <entry>
+        <key>new_pw_common_pdfium_enabled_batches</key>
+        <value />
+    </entry>
+    <entry>
+        <key>is_my_doubts_ai_tab_enabled</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>pre_signup_category_listing_urls</key>
+        <value />
+    </entry>
+    <entry>
+        <key>reporting_revamp_remote_configs</key>
+        <value> {
+            "diagnostic_timeout_ms": 4000,
+            "player_diagnostic_config": {
+            "startup_stall_ms_limit": 8000,
+            "rebuffer_count_window_limit": 3,
+            "load_error_count_window_limit": 3,
+            "rebuffer_ratio_limit": 0.2
+            },
+            "user_diagnostic_config": {
+            "min_supported_app_version_code": null,
+            "min_storage_bytes": 209715200,
+            "min_bitrate_bps": 1000000
+            },
+            "help_centre_node_source_config": {
+            "live": "REPORTING_LIVE_CLASS",
+            "recorded": "REPORTING_RECORDED_CLASS"
+            }
+            }</value>
+    </entry>
+    <entry>
+        <key>is_study_carousel_enabled</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>pi_teacher_profile_follow_count_visible_config</key>
+        <value>1000</value>
+    </entry>
+    <entry>
+        <key>video_player_long_press_config</key>
+        <value> {"enabledForLive": false, "enabledForVOD": false, "enabledForPiLive": false, "enabledForPiVOD": false, "hintText": "Press &amp; hold to fast forward at 2x", "hintShowCount": 3} </value>
+    </entry>
+    <entry>
+        <key>voice_call_otp_enable</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>is_mentorship_participant_count_visible</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>post_video_nudge_config</key>
+        <value>{"enabledForVOD":false,"enabledForLive":false,"enabledForYoutube":false,"isPlaylistShown":false,"triggerAtPercentWatched":95,"olderLectureFetchLimit":20,"newerLectureFetchLimit":20,"maxChapterLecturePages":10,"allowedEntryPoints":[]}</value>
+    </entry>
+    <entry>
+        <key>player_upsell_config</key>
+        <value>{"player_upsell_max_pause_opens":2,"default_chip_text":"Modules"}</value>
+    </entry>
+    <entry>
+        <key>download_master_architecture_enabled_batches</key>
+        <value>[]</value>
+    </entry>
+    <entry>
+        <key>pi_lens_concept_lab_pdf_max_size_mb</key>
+        <value>50</value>
+    </entry>
+    <entry>
+        <key>pi_lens_concept_lab_project_status_poll_interval_sec</key>
+        <value>5</value>
+    </entry>
+    <entry>
+        <key>concept_lab_feedback_duration</key>
+        <value>24</value>
+    </entry>
+    <entry>
+        <key>concept_lab_feedback_dismiss_duration</key>
+        <value>24</value>
+    </entry>
+    <entry>
+        <key>pw_concept_lab_byoc_config</key>
+        <value>{"concurrentProjectCap":3,"notificationAutoDismissMs":3000,"maxVisibleNotifications":3}</value>
+    </entry>
+    <entry>
+        <key>pi_lens_1v1_battle_config</key>
+        <value>{}</value>
+    </entry>
+    <entry>
+        <key>pw_arena_config</key>
+        <value>{"tabEnabled":true,"webviewUrl":"https://arena.vibe.penpencil.guru/","checkForClasses":false,"classes":[{"value":"9","enabledInExams":["ALL"],"allExamMandatory":false},{"value":"10","enabledInExams":["ALL"],"allExamMandatory":false},{"value":"11","enabledInExams":["NEET","IIT-JEE"],"allExamMandatory":false},{"value":"12","enabledInExams":["NEET","IIT-JEE"],"allExamMandatory":false},{"value":"12+","enabledInExams":["NEET","IIT-JEE"],"allExamMandatory":false}],"examOverride":[]}</value>
+    </entry>
+    <entry>
+        <key>test_pass_experiment_config</key>
+        <value>{}</value>
+    </entry>
+    <entry>
+        <key>pb_quiz_entry_strip_config</key>
+        <value>{}</value>
+    </entry>
+</defaultsMap>

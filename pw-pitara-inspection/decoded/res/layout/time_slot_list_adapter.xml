@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_8ssp"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.google.android.material.card.MaterialCardView android:id="@id/selectedTimeCardVIew" android:layout_width="match_parent" android:layout_height="wrap_content" app:cardCornerRadius="@dimen/_8sdp" app:cardElevation="5.0dp" app:cardUseCompatPadding="true" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <LinearLayout android:gravity="center" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <TextView android:textSize="@dimen/_9ssp" android:gravity="center" android:id="@id/timeSlotLabel" android:paddingLeft="@dimen/_12ssp" android:paddingTop="@dimen/_12sdp" android:paddingRight="@dimen/_12ssp" android:paddingBottom="@dimen/_12sdp" android:layout_width="match_parent" android:layout_height="wrap_content" android:alpha="0.8" android:fontFamily="@font/redditsans_semi_bold" android:paddingHorizontal="@dimen/_12ssp" android:paddingVertical="@dimen/_12sdp" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+</androidx.constraintlayout.widget.ConstraintLayout>

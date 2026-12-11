@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:background="@color/gray_white" android:focusable="true" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.appcompat.widget.LinearLayoutCompat android:gravity="center_horizontal" android:orientation="vertical" android:id="@id/ll_no_concept_found" android:background="@color/primary_50" android:paddingTop="@dimen/_10sdp" android:paddingBottom="@dimen/_10sdp" android:layout_width="match_parent" android:layout_height="wrap_content" android:translationZ="@dimen/_100sdp" android:paddingVertical="@dimen/_10sdp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <androidx.appcompat.widget.AppCompatImageView android:layout_width="wrap_content" android:layout_height="wrap_content" app:srcCompat="@drawable/ic_no_concept_found" />
+        <androidx.appcompat.widget.AppCompatTextView android:textColor="@color/text_body_1" android:layout_marginTop="@dimen/_8sdp" android:text="@string/no_concept_found" style="@style/Text.Bold_16" />
+    </androidx.appcompat.widget.LinearLayoutCompat>
+    <com.google.android.material.appbar.AppBarLayout android:id="@id/search_result_concept_appbar" android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="?actionBarSize" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <androidx.appcompat.widget.Toolbar android:id="@id/search_result_concept_toolbar" android:layout_width="match_parent" android:layout_height="match_parent" app:contentInsetStart="@dimen/dp_0" app:elevation="@dimen/_8sdp">
+            <include android:id="@id/toolbar_ask_doubt" layout="@layout/toolbar_search_result" />
+        </androidx.appcompat.widget.Toolbar>
+    </com.google.android.material.appbar.AppBarLayout>
+    <androidx.core.widget.NestedScrollView android:paddingLeft="@dimen/_12sdp" android:paddingRight="@dimen/_12sdp" android:layout_width="0.0dp" android:layout_height="0.0dp" android:paddingHorizontal="@dimen/_12sdp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/search_result_concept_appbar">
+        <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="match_parent">
+            <androidx.appcompat.widget.AppCompatTextView android:textColor="@color/text_heading" android:id="@id/txt_searched_result" android:layout_marginTop="@dimen/_12sdp" android:maxLines="1" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" style="@style/Text.Bold_14" />
+            <androidx.recyclerview.widget.RecyclerView android:id="@id/rv_search_suggestions_result" android:visibility="gone" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_10sdp" app:layoutManager="androidx.recyclerview.widget.StaggeredGridLayoutManager" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/txt_searched_result" app:spanCount="2" />
+            <androidx.recyclerview.widget.RecyclerView android:id="@id/rv_search_result" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_12sdp" app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/rv_search_suggestions_result" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.core.widget.NestedScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>

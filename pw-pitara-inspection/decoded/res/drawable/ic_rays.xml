@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector android:height="100.0dp" android:width="100.0dp" android:viewportWidth="100.0" android:viewportHeight="100.0"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <path android:fillColor="@drawable/$ic_rays__0" android:pathData="M42.5,0H56.66L52.37,42.49H46.79L42.5,0Z" android:strokeAlpha="0.1" android:fillAlpha="0.1" />
+    <path android:fillColor="@drawable/$ic_rays__1" android:pathData="M56.66,99.15L42.5,99.15L46.79,56.66L52.37,56.66L56.66,99.15Z" android:strokeAlpha="0.1" android:fillAlpha="0.1" />
+    <path android:fillColor="@drawable/$ic_rays__2" android:pathData="M99.16,42.49L99.16,56.66L56.66,52.37L56.66,46.79L99.16,42.49Z" android:strokeAlpha="0.1" android:fillAlpha="0.1" />
+    <path android:fillColor="@drawable/$ic_rays__3" android:pathData="M0,56.66L0,42.49L42.5,46.79L42.5,52.37L0,56.66Z" android:strokeAlpha="0.1" android:fillAlpha="0.1" />
+    <path android:fillColor="@drawable/$ic_rays__4" android:pathData="M79.63,9.51L89.64,19.53L56.56,46.54L52.61,42.6L79.63,9.51Z" android:strokeAlpha="0.1" android:fillAlpha="0.1" />
+    <path android:fillColor="@drawable/$ic_rays__5" android:pathData="M19.53,89.64L9.51,79.62L42.6,52.61L46.54,56.56L19.53,89.64Z" android:strokeAlpha="0.1" android:fillAlpha="0.1" />
+    <path android:fillColor="@drawable/$ic_rays__6" android:pathData="M89.64,79.62L79.62,89.64L52.61,56.56L56.56,52.61L89.64,79.62Z" android:strokeAlpha="0.1" android:fillAlpha="0.1" />
+    <path android:fillColor="@drawable/$ic_rays__7" android:pathData="M9.52,19.53L19.53,9.51L46.54,42.6L42.6,46.54L9.52,19.53Z" android:strokeAlpha="0.1" android:fillAlpha="0.1" />
+</vector>

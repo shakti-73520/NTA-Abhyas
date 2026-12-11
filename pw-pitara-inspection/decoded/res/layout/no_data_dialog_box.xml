@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@drawable/dialog_bg" android:padding="10.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textColor="@color/color_000000" android:id="@id/header_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/no_data" android:fontFamily="@font/roboto_medium" />
+    <TextView android:textSize="15.0sp" android:textColor="@color/color_696969" android:id="@id/message_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="20.0dp" android:text="@string/no_data_statement" />
+    <LinearLayout android:layout_gravity="end" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="25.0dp">
+        <TextView android:textColor="@color/colorPrimary" android:id="@id/cancel_btn" android:padding="15.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/ok" android:fontFamily="@font/roboto_bold" android:layout_marginEnd="10.0dp" />
+    </LinearLayout>
+</LinearLayout>

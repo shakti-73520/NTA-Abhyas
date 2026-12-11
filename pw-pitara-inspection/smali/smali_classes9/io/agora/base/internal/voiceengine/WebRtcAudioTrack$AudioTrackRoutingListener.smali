@@ -1,0 +1,176 @@
+.class Lio/agora/base/internal/voiceengine/WebRtcAudioTrack$AudioTrackRoutingListener;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+# interfaces
+.implements Landroid/media/AudioRouting$OnRoutingChangedListener;
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lio/agora/base/internal/voiceengine/WebRtcAudioTrack;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x1
+    name = "AudioTrackRoutingListener"
+.end annotation
+
+
+# instance fields
+.field final synthetic this$0:Lio/agora/base/internal/voiceengine/WebRtcAudioTrack;
+
+
+# direct methods
+.method private constructor <init>(Lio/agora/base/internal/voiceengine/WebRtcAudioTrack;)V
+    .locals 0
+
+    .line 1
+    iput-object p1, p0, Lio/agora/base/internal/voiceengine/WebRtcAudioTrack$AudioTrackRoutingListener;->this$0:Lio/agora/base/internal/voiceengine/WebRtcAudioTrack;
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+.method public synthetic constructor <init>(Lio/agora/base/internal/voiceengine/WebRtcAudioTrack;Lio/agora/base/internal/voiceengine/WebRtcAudioTrack$1;)V
+    .locals 0
+
+    .line 2
+    invoke-direct {p0, p1}, Lio/agora/base/internal/voiceengine/WebRtcAudioTrack$AudioTrackRoutingListener;-><init>(Lio/agora/base/internal/voiceengine/WebRtcAudioTrack;)V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public onRoutingChanged(Landroid/media/AudioRouting;)V
+    .locals 3
+
+    .line 1
+    invoke-interface {p1}, Landroid/media/AudioRouting;->getPreferredDevice()Landroid/media/AudioDeviceInfo;
+
+    .line 2
+    .line 3
+    .line 4
+    move-result-object v0
+
+    .line 5
+    const/4 v1, -0x1
+
+    .line 6
+    if-eqz v0, :cond_0
+
+    .line 7
+    .line 8
+    invoke-virtual {v0}, Landroid/media/AudioDeviceInfo;->getType()I
+
+    .line 9
+    .line 10
+    .line 11
+    move-result v0
+
+    .line 12
+    goto :goto_0
+
+    .line 13
+    :cond_0
+    move v0, v1
+
+    .line 14
+    :goto_0
+    invoke-interface {p1}, Landroid/media/AudioRouting;->getRoutedDevice()Landroid/media/AudioDeviceInfo;
+
+    .line 15
+    .line 16
+    .line 17
+    move-result-object p1
+
+    .line 18
+    if-eqz p1, :cond_1
+
+    .line 19
+    .line 20
+    if-ne v0, v1, :cond_1
+
+    .line 21
+    .line 22
+    invoke-virtual {p1}, Landroid/media/AudioDeviceInfo;->getType()I
+
+    .line 23
+    .line 24
+    .line 25
+    move-result v0
+
+    .line 26
+    :cond_1
+    if-eqz p1, :cond_2
+
+    .line 27
+    .line 28
+    invoke-static {}, Lio/agora/base/internal/voiceengine/WebRtcAudioTrack;->access$1500()Lio/agora/base/internal/voiceengine/WebRtcAudioTrack$AudioTrackRouteCallback;
+
+    .line 29
+    .line 30
+    .line 31
+    move-result-object v1
+
+    .line 32
+    if-eqz v1, :cond_2
+
+    .line 33
+    .line 34
+    invoke-static {}, Lio/agora/base/internal/voiceengine/WebRtcAudioTrack;->access$1500()Lio/agora/base/internal/voiceengine/WebRtcAudioTrack$AudioTrackRouteCallback;
+
+    .line 35
+    .line 36
+    .line 37
+    move-result-object v1
+
+    .line 38
+    const/4 v2, 0x1
+
+    .line 39
+    invoke-interface {v1, v2, p1}, Lio/agora/base/internal/voiceengine/WebRtcAudioTrack$AudioTrackRouteCallback;->onAudioTrackRouteNotify(ILandroid/media/AudioDeviceInfo;)V
+
+    .line 40
+    .line 41
+    .line 42
+    :cond_2
+    new-instance p1, Ljava/lang/StringBuilder;
+
+    .line 43
+    .line 44
+    const-string v1, "[USB] [AudioTrack-audioRouting] onRoutingChanged: "
+
+    .line 45
+    .line 46
+    invoke-direct {p1, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    .line 47
+    .line 48
+    .line 49
+    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    .line 50
+    .line 51
+    .line 52
+    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    .line 53
+    .line 54
+    .line 55
+    move-result-object p1
+
+    .line 56
+    const-string v0, "WebRtcAudioTrack [JavaAdm]"
+
+    .line 57
+    .line 58
+    invoke-static {v0, p1}, Lio/agora/base/internal/Logging;->d(Ljava/lang/String;Ljava/lang/String;)V
+
+    .line 59
+    .line 60
+    .line 61
+    return-void
+.end method

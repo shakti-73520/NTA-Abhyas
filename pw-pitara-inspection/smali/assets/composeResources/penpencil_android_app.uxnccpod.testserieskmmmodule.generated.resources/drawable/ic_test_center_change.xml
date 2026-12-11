@@ -1,0 +1,48 @@
+<!--
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+  <path
+      android:pathData="M50,0L50,0A50,50 0,0 1,100 50L100,50A50,50 0,0 1,50 100L50,100A50,50 0,0 1,0 50L0,50A50,50 0,0 1,50 0z"
+      android:fillColor="#E0EAFF"/>
+  <path
+      android:pathData="M69.16,26.67H30.84C29.92,26.67 29.17,27.35 29.17,28.2V77.5H70.83V28.2C70.83,27.35 70.08,26.67 69.16,26.67Z"
+      android:fillColor="#444CE7"/>
+  <path
+      android:pathData="M46.35,31.01H38.02C37.08,31.01 36.32,31.77 36.32,32.71V41.04C36.32,41.97 37.08,42.74 38.02,42.74H46.35C47.29,42.74 48.05,41.97 48.05,41.04V32.71C48.05,31.77 47.29,31.01 46.35,31.01Z"
+      android:fillColor="#E0EAFF"/>
+  <path
+      android:pathData="M61.99,31.01H53.66C52.72,31.01 51.96,31.77 51.96,32.71V41.04C51.96,41.97 52.72,42.74 53.66,42.74H61.99C62.93,42.74 63.69,41.97 63.69,41.04V32.71C63.69,31.77 62.93,31.01 61.99,31.01Z"
+      android:fillColor="#E0EAFF"/>
+  <path
+      android:pathData="M46.35,46.83H38.02C37.08,46.83 36.32,47.59 36.32,48.53V56.86C36.32,57.8 37.08,58.56 38.02,58.56H46.35C47.29,58.56 48.05,57.8 48.05,56.86V48.53C48.05,47.59 47.29,46.83 46.35,46.83Z"
+      android:fillColor="#E0EAFF"/>
+  <path
+      android:pathData="M61.99,46.83H53.66C52.72,46.83 51.96,47.59 51.96,48.53V56.86C51.96,57.8 52.72,58.56 53.66,58.56H61.99C62.93,58.56 63.69,57.8 63.69,56.86V48.53C63.69,47.59 62.93,46.83 61.99,46.83Z"
+      android:fillColor="#E0EAFF"/>
+  <path
+      android:pathData="M57.49,65C58.43,65 59.19,65.56 59.19,66.25V77.31H40.81V66.25C40.81,65.56 41.57,65 42.51,65H57.49Z"
+      android:fillColor="#8098F9"/>
+  <path
+      android:pathData="M49.87,75.61L49.87,75.61H79.22C80.15,75.61 80.92,76.37 80.92,77.31C80.92,78.25 80.15,79.01 79.22,79.01H49.86V79.01H20.79C19.85,79.01 19.09,78.25 19.09,77.31C19.09,76.37 19.85,75.61 20.79,75.61H49.87Z"
+      android:fillColor="#3538CD"/>
+  <path
+      android:pathData="M77.68,48.15C72.22,48.15 67.81,52.57 67.81,58.02C67.81,62.24 73.7,70.97 76.38,74.72C77.02,75.62 78.33,75.62 78.97,74.72C81.65,70.97 87.54,62.23 87.54,58.02C87.54,52.57 83.13,48.15 77.68,48.15ZM77.68,64.55C74.07,64.55 71.14,61.63 71.14,58.02C71.14,54.41 74.07,51.49 77.68,51.49C81.29,51.49 84.21,54.41 84.21,58.02C84.21,61.63 81.29,64.55 77.68,64.55Z"
+      android:fillColor="#E82327"/>
+</vector>

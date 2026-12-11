@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation android:id="@id/nav_host_poll"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <fragment android:label="fragment_three_d_model_listing" android:name="com.penpencil.physicswallah.feature.threeDModels.ui.ThreeDModelListingFragment" android:id="@id/threeDModelListingFragment">
+        <action android:id="@id/action_threeDModelListing_to_threeDModel" app:destination="@id/threeDModelFragment" app:launchSingleTop="true" />
+        <action android:id="@id/action_threeDModelListing_to_dialogThreeDModel" app:destination="@id/threeDModelDetailDialog" />
+        <argument android:name="three_d_model_response" app:argType="com.penpencil.physicswallah.feature.threeDModels.domain.models.ThreeDModelResponse" app:nullable="true" />
+    </fragment>
+    <fragment android:label="fragment_three_d_model" android:name="com.penpencil.physicswallah.feature.threeDModels.ui.ThreeDModelFragment" android:id="@id/threeDModelFragment">
+        <argument android:name="model_detail" app:argType="com.penpencil.physicswallah.feature.threeDModels.domain.models.ThreeDModel" />
+        <action android:id="@id/action_threeDModel_to_dialogThreeDModel" app:destination="@id/threeDModelDetailDialog" />
+    </fragment>
+    <dialog android:label="dialog_fragmen_three_d_model" android:name="com.penpencil.physicswallah.feature.threeDModels.ui.ThreeDModelDialogFragment" android:id="@id/threeDModelDetailDialog">
+        <argument android:name="model_detail" app:argType="com.penpencil.physicswallah.feature.threeDModels.domain.models.ThreeDModel" />
+    </dialog>
+</navigation>

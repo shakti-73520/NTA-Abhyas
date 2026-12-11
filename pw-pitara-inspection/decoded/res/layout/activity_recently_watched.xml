@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:background="@drawable/dark_corner_bg" android:layout_width="match_parent" android:layout_height="63.0dp">
+        <TextView android:textSize="18.0sp" android:textColor="@color/text_heading" android:ellipsize="end" android:gravity="center" android:id="@id/chapter_name_tv" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Boards Zone - Maths" android:maxLines="1" android:layout_centerInParent="true" android:fontFamily="@font/redditsans_bold" android:layout_marginEnd="@dimen/dp_70" android:layout_toEndOf="@id/back_btn_iv" />
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/back_btn_iv" android:padding="@dimen/dp_8" android:layout_width="@dimen/dimen_40dp" android:layout_height="@dimen/dp_35" android:layout_marginTop="@dimen/dimen_15dp" android:layout_marginBottom="@dimen/dimen_15dp" android:tint="@color/gray_800" android:layout_marginStart="@dimen/dimen_15dp" android:layout_marginEnd="@dimen/dimen_15dp" android:layout_alignParentStart="true" app:srcCompat="@drawable/ic_left_arrow" />
+    </RelativeLayout>
+    <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="match_parent">
+        <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_35">
+            <TextView android:textSize="@dimen/sp_17" android:textColor="@color/text_heading" android:id="@id/recently_watched_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/recently_watched" android:fontFamily="@font/redditsans_bold" android:layout_marginStart="@dimen/dp_17" />
+            <androidx.recyclerview.widget.RecyclerView android:id="@id/recently_watched_rcv" android:paddingBottom="@dimen/dp_20" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dimen_14dp" android:overScrollMode="never" app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+            <TextView android:textSize="@dimen/sp_17" android:textColor="@color/text_heading" android:id="@id/complete_playlist_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_20" android:text="Complete Playlist" android:fontFamily="@font/redditsans_bold" android:layout_marginStart="@dimen/dp_17" />
+            <androidx.recyclerview.widget.RecyclerView android:id="@id/complete_playlist_rcv" android:paddingBottom="@dimen/dp_20" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dimen_14dp" android:overScrollMode="never" app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

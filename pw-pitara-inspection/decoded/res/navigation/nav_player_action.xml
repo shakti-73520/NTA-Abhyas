@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation android:id="@id/nav_player_action" app:startDestination="@id/playerActionFragment"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <fragment android:label="" android:name="com.penpencil.uxcc.player.ui.fragments.PlayerActionFragment" android:id="@id/playerActionFragment">
+        <action android:id="@id/goToSlides" app:destination="@id/doubtBaseFragment" />
+        <action android:id="@id/goToTimeline" app:destination="@id/timelineFragment" />
+        <action android:id="@id/goToThreadComment" app:destination="@id/doubtBaseFragment" />
+        <action android:id="@id/goToMyDoubt" app:destination="@id/doubtBaseFragment" />
+        <action android:id="@id/goToMyDoubtDetail" app:destination="@id/doubtBaseFragment" />
+        <action android:id="@id/openPdfFragment" app:destination="@id/videoPdfFragment" />
+        <action android:id="@id/loadLiveChat" app:destination="@id/liveChatFragment" />
+        <action android:id="@id/pop_back_stack" app:launchSingleTop="true" app:popUpTo="@id/playerActionFragment" />
+        <action android:id="@id/goToConceptReview" app:destination="@id/conceptReviewDialogFragment" />
+        <action android:id="@id/goToFeedSuccess" app:destination="@id/conceptFeedSubmitDialogFragment" />
+        <action android:id="@id/goToThreeDListingFragment" app:destination="@id/threeDBaseFragment" />
+        <action android:id="@id/goToAskSaarthi" app:destination="@id/saarthiChatBaseFragment" app:popUpTo="@id/playerActionFragment" app:popUpToInclusive="false" />
+        <action android:id="@id/loadNotesFragment" app:destination="@id/notesFragment" />
+        <action android:id="@id/loadLinksFragment" app:destination="@id/linksFragment" />
+        <action android:id="@id/loadPlayerReportFragment" app:destination="@id/playerReportFragment" />
+        <action android:id="@id/loadReportingRevampFragment" app:destination="@id/reportingRevampFragment" />
+        <action android:id="@id/loadPlayerRatingFragment" app:destination="@id/playerRatingFragment" />
+        <action android:id="@id/loadPollFragment" app:destination="@id/pollFragment" />
+        <action android:id="@id/loadAttachmentsFragment" app:destination="@id/playerAttachmentsFragment" />
+        <action android:id="@id/loadBoardFragment" app:destination="@id/playerChessBoardFragment" />
+    </fragment>
+    <fragment android:label="Board" android:name="com.penpencil.player_engagement.chess_poll.ui.fragment.PlayerChessBoardFragment" android:id="@id/playerChessBoardFragment" />
+    <fragment android:label="Leaderboard" android:name="com.penpencil.player_engagement.polls.ui.fragment.PollLeaderboard" android:id="@id/sessionPollLeaderboardFragment" />
+    <fragment android:label="" android:name="com.penpencil.physicswallah.feature.player.ui.actions.VideoPdfsFragment" android:id="@id/videoPdfFragment">
+        <argument android:name="pdfName" app:argType="string" />
+        <argument android:name="dirPath" app:argType="string" />
+        <argument android:name="pdfId" app:argType="string" />
+        <argument android:name="pdfUrl" app:argType="string" />
+        <argument android:name="pdfAction" app:argType="string" />
+        <argument android:name="title" app:argType="string" />
+        <argument android:name="localFileEntity" app:argType="com.penpencil.network.localfile.database.entity.LocalFileEntity" app:nullable="true" />
+    </fragment>
+    <action android:id="@id/loadLiveChat" app:destination="@id/liveChatFragment" />
+    <fragment android:label="" android:name="com.penpencil.player_engagement.live_chat.ui.fragment.LiveChatFragment" android:id="@id/liveChatFragment">
+        <argument android:name="conversationId" app:argType="string" />
+        <argument android:name="batchId" app:argType="string" />
+        <argument android:name="batch_sub_id" app:argType="string" />
+        <argument android:name="scheduleId" app:argType="string" />
+        <argument android:name="liveChatEntryPoint" android:defaultValue="@null" app:argType="com.penpencil.player_engagement.live_chat.domain.module.LiveChatEntryPoint" app:nullable="true" />
+        <argument android:name="liveChatConfigData" android:defaultValue="@null" app:argType="com.penpencil.player_engagement.live_chat.domain.module.LiveChatConfigData" app:nullable="true" />
+        <argument android:name="type_id" app:argType="string" />
+    </fragment>
+    <fragment android:label="" android:name="com.penpencil.uxcc.doubts.ui.DoubtBaseFragment" android:id="@id/doubtBaseFragment">
+        <argument android:name="baseDoubtModel" app:argType="com.penpencil.uxcc.doubts.domain.model.BaseDoubtModel" />
+        <argument android:name="playerEntryPoint" app:argType="string" />
+        <argument android:name="parentComment" android:defaultValue="@null" app:argType="com.penpencil.uxcc.network.response.doubt.SMECommentResponse" app:nullable="true" />
+        <argument android:name="isSmeAPI" android:defaultValue="true" app:argType="boolean" />
+        <argument android:name="doubtDetailEntryPoint" android:defaultValue="@null" app:argType="string" app:nullable="true" />
+    </fragment>
+    <fragment android:label="" android:name="com.penpencil.timeline.TimelineFragment" android:id="@id/timelineFragment">
+        <argument android:name="analyticsContext" app:argType="string" />
+        <argument android:name="isLandscape" app:argType="boolean" />
+    </fragment>
+    <dialog android:label="ConceptReviewDialogFragment" android:name="com.penpencil.sarthi.ui.askConceptReview.ConceptReviewDialogFragment" android:id="@id/conceptReviewDialogFragment" />
+    <dialog android:label="ConceptFeedSubmitDialogFragment" android:name="com.penpencil.sarthi.ui.askConceptReview.ConceptFeedSubmitDialogFragment" android:id="@id/conceptFeedSubmitDialogFragment" />
+    <fragment android:label="" android:name="com.penpencil.physicswallah.feature.threeDModels.ThreeDLibBaseFragment" android:id="@id/threeDBaseFragment" />
+    <fragment android:label="" android:name="com.penpencil.uxcc.links.ui.LinksFragment" android:id="@id/linksFragment">
+        <argument android:name="modelResponse" app:argType="com.penpencil.physicswallah.feature.threeDModels.domain.models.ThreeDModelResponse" />
+    </fragment>
+    <fragment android:label="SaarthiChatBaseFragment" android:name="com.penpencil.physicswallah.feature.player.ui.actions.SaarthiChatBaseFragment" android:id="@id/saarthiChatBaseFragment">
+        <argument android:name="askSaarthiData" app:argType="com.penpencil.sarthi.models.SaarthiExtraData" app:nullable="true" />
+    </fragment>
+    <fragment android:label="NotesFragment" android:name="com.penpencil.lecture_notes.presentation.ui.NotesFragment" android:id="@id/notesFragment">
+        <argument android:name="typeId" app:argType="string" />
+        <argument android:name="batchId" app:argType="string" />
+        <argument android:name="isLiveSchedule" app:argType="boolean" />
+        <argument android:name="videoId" app:argType="string" />
+        <argument android:name="playerPlatformEntryPoint" app:argType="string" />
+    </fragment>
+    <fragment android:label="PlayerReportFragment" android:name="com.penpencil.uxcc.player.ui.report.PlayerReportFragment" android:id="@id/playerReportFragment">
+        <argument android:name="scheduleId" app:argType="string" />
+        <argument android:name="batchId" app:argType="string" />
+        <argument android:name="scheduleName" app:argType="string" />
+        <argument android:name="videoEntryPoint" app:argType="string" />
+        <argument android:name="lowDataModeEnabled" app:argType="boolean" />
+        <argument android:name="questionId" app:argType="string" />
+        <argument android:name="erpReportData" app:argType="com.penpencil.player_engagement.misc_engagement.report.presentation.ui.ErpReportData" />
+        <argument android:name="isLive" app:argType="boolean" />
+        <argument android:name="extraParams" app:argType="string" />
+        <argument android:name="videoType" app:argType="string" />
+        <argument android:name="reportEntryPoint" app:argType="string" />
+        <argument android:name="exam" android:defaultValue="" app:argType="string" />
+        <argument android:name="userSegment" android:defaultValue="" app:argType="string" />
+        <argument android:name="videoSessionId" android:defaultValue="" app:argType="string" />
+        <argument android:name="batchStatus" android:defaultValue="" app:argType="string" />
+        <argument android:name="currentPositionSeconds" android:defaultValue="0L" app:argType="long" />
+        <argument android:name="videoId" android:defaultValue="" app:argType="string" />
+        <argument android:name="isDrmEnabled" android:defaultValue="false" app:argType="boolean" />
+        <argument android:name="isVideoDownloaded" android:defaultValue="false" app:argType="boolean" />
+    </fragment>
+    <fragment android:label="ReportingRevampFragment" android:name="com.penpencil.reporting.ui.ReportingRevampFragment" android:id="@id/reportingRevampFragment">
+        <argument android:name="reporting_revamp_args" app:argType="string" />
+    </fragment>
+    <fragment android:label="PlayerReportFragment" android:name="com.penpencil.uxcc.player.ui.report.PlayerRatingFragment" android:id="@id/playerRatingFragment">
+        <argument android:name="ratingMediaId" app:argType="string" />
+        <argument android:name="batchId" app:argType="string" />
+        <argument android:name="rating" app:argType="integer" />
+        <argument android:name="ratingType" app:argType="string" />
+        <argument android:name="isLowDataMode" app:argType="boolean" />
+        <argument android:name="isPortrait" app:argType="boolean" />
+        <argument android:name="typeId" app:argType="string" />
+        <argument android:name="idForRatingContent" app:argType="string" />
+        <argument android:name="isOttVideo" app:argType="boolean" />
+        <argument android:name="isDataSaverMode" app:argType="boolean" />
+    </fragment>
+    <fragment android:label="PollFragment" android:name="com.penpencil.player_engagement.polls.ui.fragment.PollFragment" android:id="@id/pollFragment">
+        <argument android:name="batchId" app:argType="string" />
+        <argument android:name="scheduleId" app:argType="string" />
+        <argument android:name="openLeaderboard" app:argType="boolean" />
+        <argument android:name="scheduleType" app:argType="string" />
+        <argument android:name="isPollsFeedbackEnabled" app:argType="boolean" />
+        <argument android:name="isRecordedPollsEnable" app:argType="boolean" />
+        <argument android:name="isRecordedPollAutoTriggered" app:argType="boolean" />
+        <argument android:name="playerType" app:argType="string" />
+        <argument android:name="shouldOpenActivePoll" app:argType="boolean" />
+    </fragment>
+    <fragment android:label="Attachments" android:name="com.penpencil.uxcc.player.ui.attachments.PlayerAttachmentsFragment" android:id="@id/playerAttachmentsFragment">
+        <argument android:name="batchData" app:argType="com.penpencil.uxcc.SingleScheduling.SingleSchedulingBatchData" />
+        <argument android:name="batchScheduleId" app:argType="string" />
+        <argument android:name="scheduleId" app:argType="string" />
+        <argument android:name="newUiForPlayerEnabled" android:defaultValue="false" app:argType="boolean" />
+        <argument android:name="schedulingData" app:argType="com.penpencil.uxcc.SingleScheduling.SingleSchedulingData" />
+        <action android:id="@id/openPdfFragment" app:destination="@id/videoPdfFragment" />
+    </fragment>
+</navigation>

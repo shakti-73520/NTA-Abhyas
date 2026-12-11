@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation android:id="@id/all_teachers_list_nav_graph" app:startDestination="@id/allTeachersListingFragment"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <fragment android:label="fragment_all_teachers_listing" android:name="com.penpencil.khazana.ui.AllTeachersListingFragment" android:id="@id/allTeachersListingFragment">
+        <action android:id="@id/action_allTeachersListingFragment_to_topicListingFragment" app:destination="@id/topicListingFragment" app:enterAnim="@anim/nav_default_enter_anim" app:exitAnim="@anim/nav_default_exit_anim" app:popEnterAnim="@anim/nav_default_pop_enter_anim" app:popExitAnim="@anim/nav_default_pop_exit_anim" />
+    </fragment>
+    <fragment android:label="fragment_topic_listing" android:name="com.penpencil.khazana.ui.TopicListingFragment" android:id="@id/topicListingFragment">
+        <argument android:name="chapter_data" app:argType="com.penpencil.khazana.domain.model.KhazanaTeachers" app:nullable="false" />
+    </fragment>
+</navigation>

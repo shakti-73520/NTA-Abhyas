@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector android:height="18.0dp" android:width="82.0dp" android:viewportWidth="82.0" android:viewportHeight="18.0"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <path android:fillColor="#125226" android:pathData="M4.886,0H28.813V7H0.813L4.886,0Z" />
+    <path android:fillColor="#125226" android:pathData="M77.114,0H53.187V7H81.187L77.114,0Z" />
+    <path android:fillColor="@drawable/$ic_card_tag__0" android:pathData="M5.008,0H77.365L75.78,8.261C74.696,13.913 69.751,18 63.995,18H19.012C13.568,18 8.807,14.335 7.412,9.073L5.008,0Z" />
+</vector>

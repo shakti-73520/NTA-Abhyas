@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:gravity="center_vertical" android:id="@id/v1" android:background="@drawable/gradient_purple_15" android:paddingLeft="@dimen/dp_17" android:paddingTop="@dimen/dimen_16dp" android:paddingRight="@dimen/dp_17" android:paddingBottom="@dimen/dimen_16dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:elevation="5.0dp" android:paddingHorizontal="@dimen/dp_17" android:paddingVertical="@dimen/dimen_16dp">
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/back_btn_iv" android:padding="8.0dp" android:layout_width="40.0dp" android:layout_height="35.0dp" android:tint="@color/gray_800" android:layout_centerVertical="true" android:layout_alignParentStart="true" android:elevation="2.0dp" app:srcCompat="@drawable/ic_left_arrow" />
+        <TextView android:textSize="@dimen/dimen_16sp" android:textColor="@color/text_heading" android:gravity="center" android:id="@id/type_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true" android:fontFamily="@font/redditsans_bold" />
+    </RelativeLayout>
+    <FrameLayout android:id="@id/feed_chat_container" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="@dimen/dimen_25dp" android:layout_below="@id/v1" android:overScrollMode="never" />
+</RelativeLayout>

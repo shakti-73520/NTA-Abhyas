@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector android:height="64.0dp" android:width="297.0dp" android:viewportWidth="297.0" android:viewportHeight="64.0"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <group>
+        <clip-path android:pathData="M0,0h297v64h-297z" />
+        <path android:fillColor="@drawable/$bg_vault_fab__0" android:pathData="M0,0h297v64h-297z" />
+        <path android:fillColor="#a82e77" android:pathData="M47.15,-11L57.55,-0.52L60.29,-7.13L66.06,0.13L66.61,-2.77L77.07,13.8L67.25,6.2L65.91,10.43L60.46,4.26L58.53,11.34L46.02,-0.22L47.15,-11Z" android:fillAlpha="0.6" />
+        <path android:fillColor="#d44924" android:pathData="M253.69,-2.99L242.37,6.63L249.49,9.18L241.65,14.51L244.77,15.03L226.87,24.68L235.09,15.6L230.53,14.35L237.2,9.31L229.56,7.5L242.06,-4.06L253.69,-2.99Z" android:fillAlpha="0.3" />
+        <path android:fillColor="#e03c48" android:pathData="M178.17,65.69L166.84,56.07L173.97,53.51L166.12,48.19L169.24,47.67L151.34,38.01L159.57,47.1L155,48.35L161.67,53.39L154.04,55.19L166.53,66.76L178.17,65.69Z" android:fillAlpha="0.6" />
+    </group>
+</vector>

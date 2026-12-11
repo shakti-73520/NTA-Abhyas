@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.media3.ui.PlayerView android:id="@id/ott_custom_player_view" android:background="@color/color_000000" android:clipChildren="false" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="match_parent" android:keepScreenOn="true" app:controller_layout_id="@layout/ott_layout_player_controls" app:pause_icon="@drawable/pause_ic" app:play_icon="@drawable/play_ic" app:show_buffering="when_playing"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" />

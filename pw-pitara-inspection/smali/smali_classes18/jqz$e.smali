@@ -1,0 +1,214 @@
+.class public final Ljqz$e;
+.super Labb1;
+.source "SourceFile"
+
+# interfaces
+.implements Lkotlin/jvm/functions/Function1;
+
+
+# annotations
+.annotation runtime Lbwr;
+    c = "com.penpencil.network.managers.FileDownloadManager$fetchWithNotificationListener$1$onDeleted$1"
+    f = "FileDownloadManager.kt"
+    l = {}
+    m = "invokeSuspend"
+    v = 0x2
+.end annotation
+
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Ljqz;->w(Lcom/tonyodev/fetch2/Download;)V
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x19
+    name = null
+.end annotation
+
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Labb1;",
+        "Lkotlin/jvm/functions/Function1<",
+        "Lhap<",
+        "-",
+        "Lkotlin/Unit;",
+        ">;",
+        "Ljava/lang/Object;",
+        ">;"
+    }
+.end annotation
+
+
+# instance fields
+.field public final synthetic a:Lypz;
+
+.field public final synthetic b:Lcom/tonyodev/fetch2/Download;
+
+
+# direct methods
+.method public constructor <init>(Lhap;Lypz;Lcom/tonyodev/fetch2/Download;)V
+    .locals 0
+
+    .line 1
+    iput-object p2, p0, Ljqz$e;->a:Lypz;
+
+    .line 2
+    .line 3
+    iput-object p3, p0, Ljqz$e;->b:Lcom/tonyodev/fetch2/Download;
+
+    .line 4
+    .line 5
+    const/4 p2, 0x1
+
+    .line 6
+    invoke-direct {p0, p2, p1}, Labb1;-><init>(ILhap;)V
+
+    .line 7
+    .line 8
+    .line 9
+    return-void
+.end method
+
+
+# virtual methods
+.method public final create(Lhap;)Lhap;
+    .locals 3
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Lhap<",
+            "*>;)",
+            "Lhap<",
+            "Lkotlin/Unit;",
+            ">;"
+        }
+    .end annotation
+
+    .line 1
+    new-instance v0, Ljqz$e;
+
+    .line 2
+    .line 3
+    iget-object v1, p0, Ljqz$e;->a:Lypz;
+
+    .line 4
+    .line 5
+    iget-object v2, p0, Ljqz$e;->b:Lcom/tonyodev/fetch2/Download;
+
+    .line 6
+    .line 7
+    invoke-direct {v0, p1, v1, v2}, Ljqz$e;-><init>(Lhap;Lypz;Lcom/tonyodev/fetch2/Download;)V
+
+    .line 8
+    .line 9
+    .line 10
+    return-object v0
+.end method
+
+.method public final invoke(Ljava/lang/Object;)Ljava/lang/Object;
+    .locals 1
+
+    .line 1
+    check-cast p1, Lhap;
+
+    .line 2
+    .line 3
+    invoke-virtual {p0, p1}, Ljqz$e;->create(Lhap;)Lhap;
+
+    .line 4
+    .line 5
+    .line 6
+    move-result-object p1
+
+    .line 7
+    check-cast p1, Ljqz$e;
+
+    .line 8
+    .line 9
+    sget-object v0, Lkotlin/Unit;->a:Lkotlin/Unit;
+
+    .line 10
+    .line 11
+    invoke-virtual {p1, v0}, Ljqz$e;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
+
+    .line 12
+    .line 13
+    .line 14
+    move-result-object p1
+
+    .line 15
+    return-object p1
+.end method
+
+.method public final invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
+    .locals 4
+
+    .line 1
+    sget-object v0, Llqp;->a:Llqp;
+
+    .line 2
+    .line 3
+    invoke-static {p1}, Lp201;->b(Ljava/lang/Object;)V
+
+    .line 4
+    .line 5
+    .line 6
+    iget-object p1, p0, Ljqz$e;->a:Lypz;
+
+    .line 7
+    .line 8
+    iget-object v0, p1, Lypz;->v:Lcom/penpencil/network/services/FileDownloadService;
+
+    .line 9
+    .line 10
+    if-eqz v0, :cond_0
+
+    .line 11
+    .line 12
+    iget-object v1, p0, Ljqz$e;->b:Lcom/tonyodev/fetch2/Download;
+
+    .line 13
+    .line 14
+    invoke-interface {v1}, Lcom/tonyodev/fetch2/Download;->getId()I
+
+    .line 15
+    .line 16
+    .line 17
+    move-result v2
+
+    .line 18
+    invoke-interface {v1}, Lcom/tonyodev/fetch2/Download;->getExtras()Lcom/tonyodev/fetch2core/Extras;
+
+    .line 19
+    .line 20
+    .line 21
+    move-result-object v3
+
+    .line 22
+    invoke-virtual {v3}, Lcom/tonyodev/fetch2core/Extras;->a()I
+
+    .line 23
+    .line 24
+    .line 25
+    move-result v3
+
+    .line 26
+    invoke-virtual {p1, v2, v3}, Lypz;->t(II)Landroid/app/PendingIntent;
+
+    .line 27
+    .line 28
+    .line 29
+    move-result-object p1
+
+    .line 30
+    invoke-virtual {v0, v1, p1}, Lcom/penpencil/network/services/FileDownloadService;->b(Lcom/tonyodev/fetch2/Download;Landroid/app/PendingIntent;)V
+
+    .line 31
+    .line 32
+    .line 33
+    :cond_0
+    sget-object p1, Lkotlin/Unit;->a:Lkotlin/Unit;
+
+    .line 34
+    .line 35
+    return-object p1
+.end method

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:id="@id/exo_control_view" android:background="@color/color_4D000000" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.appcompat.widget.LinearLayoutCompat android:gravity="center_vertical" android:id="@id/exo_bottom_bar" android:paddingTop="@dimen/_10sdp" android:paddingBottom="@dimen/_10sdp" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="@dimen/_12sdp" android:paddingEnd="@dimen/_8sdp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent">
+        <TextView android:textColor="@color/color_FFFFFF" android:id="@id/exo_position" android:fontFamily="@font/redditsans_regular" style="@style/ExoStyledControls.TimeText.Position" />
+        <com.dashboard.utils.CustomDefaultTimeBar android:id="@id/exo_progress_placeholder" android:layout_width="0.0dp" android:layout_height="@dimen/_12sdp" android:layout_weight="1.0" style="@style/Base.Widget.AppCompat.SeekBar" />
+        <TextView android:textColor="@color/color_FFFFFF" android:id="@id/exo_duration" android:fontFamily="@font/redditsans_regular" style="@style/ExoStyledControls.TimeText.Duration" />
+        <include layout="@layout/item_volume" />
+        <ImageButton android:id="@id/exo_fullscreen" android:padding="@dimen/_2sdp" android:layout_width="@dimen/_26sdp" android:layout_height="@dimen/_26sdp" android:src="@drawable/ic_fullscreen_exit_white" android:layout_marginStart="@dimen/dimen_0dp" style="@style/ExoStyledControls.Button.Bottom.FullScreen" />
+    </androidx.appcompat.widget.LinearLayoutCompat>
+    <FrameLayout android:id="@id/exo_center_controls" android:layout_width="match_parent" android:layout_height="match_parent" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <include app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" layout="@layout/item_exo_top_view" />
+        <androidx.appcompat.widget.LinearLayoutCompat android:gravity="center" android:layout_gravity="center" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <RelativeLayout android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="@dimen/_30sdp">
+                <ImageButton android:id="@id/exo_rew" android:layout_width="@dimen/_30sdp" android:layout_height="@dimen/_30sdp" android:src="@drawable/ic_player_rewind_icon" android:layout_centerInParent="true" style="@style/ExoMediaButton.Rewind" />
+                <TextView android:textSize="@dimen/_9ssp" android:textColor="@color/color_FFFFFF" android:paddingTop="@dimen/_2sdp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/add_5" android:layout_centerInParent="true" android:fontFamily="@font/redditsans_semi_bold" />
+            </RelativeLayout>
+            <androidx.appcompat.widget.AppCompatImageView android:id="@id/exo_play" android:padding="@dimen/_2sdp" style="@style/ExoMediaButton.Play" />
+            <androidx.appcompat.widget.AppCompatImageView android:id="@id/exo_pause" android:padding="@dimen/_2sdp" style="@style/ExoMediaButton.Pause" />
+            <RelativeLayout android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/_30sdp">
+                <ImageButton android:id="@id/exo_ffwd" android:layout_width="@dimen/_30sdp" android:layout_height="@dimen/_30sdp" android:src="@drawable/ic_forward_player_icon" android:layout_centerInParent="true" style="@style/ExoMediaButton.FastForward" />
+                <TextView android:textSize="@dimen/_9ssp" android:textColor="@color/color_FFFFFF" android:paddingTop="@dimen/_2sdp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/add_15" android:layout_centerInParent="true" android:fontFamily="@font/redditsans_semi_bold" />
+            </RelativeLayout>
+        </androidx.appcompat.widget.LinearLayoutCompat>
+    </FrameLayout>
+    <androidx.appcompat.widget.AppCompatImageView android:id="@id/thumbnail" android:visibility="gone" android:layout_width="@dimen/dp_0" android:layout_height="@dimen/dp_0" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" />
+</androidx.constraintlayout.widget.ConstraintLayout>

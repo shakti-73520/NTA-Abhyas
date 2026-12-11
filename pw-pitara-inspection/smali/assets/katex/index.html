@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<!-- KaTeX template — ported from PhysicsWallah/Source/katex/index.html.
+     Custom CSS and latex body placeholders are filled by
+     PWMathDependencyHelper before the WebView loads this file. Color is
+     injected via a trailing head style block (see buildHeaderString).
+     IMPORTANT: do NOT put the brace-star placeholder tokens in this
+     comment — String.replace is global, and content containing "-->
+<html>
+    <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+        <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+            <style>
+                html, body {
+                    /* 4px inset so 1px table borders at the viewport edge
+                       are not clipped by the offscreen WebView snapshot
+                       (software layer often drops the leftmost pixels). */
+                    padding: 4px;
+                    margin: 0;
+                }
+                html, body {
+                    width: 100%;
+                    max-width: 100%;
+                    box-sizing: border-box;
+                    word-wrap: break-word;
+                    overflow-wrap: break-word;
+                    -webkit-text-size-adjust: 100%;
+                }
+                *, *::before, *::after {
+                    box-sizing: inherit;
+                }
+                body {
+                    font-family: -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+                    font-size: 15px;
+                    line-height: 1.5;
+                    text-align: left;
+                    /* flow-root establishes a block formatting context so the top/bottom
+                       margins of #formula's first/last child can't collapse through body
+                       and cause document.body.scrollHeight to under-report.            */
+                    display: flow-root;
+                }
+                img {
+                    max-width: 100%;
+                    height: auto;
+                }
+                /* HTML tables — always draw a 1px grid so borderless
+                   backend tables (bare `<table>` with no border attr /
+                   style) still look like grids. Opt out with border="0".
+                   `max-width: 100% !important` beats backend inline
+                   `style="width: 125%"` so the snapshot never paints past
+                   the WebView width. */
+                table {
+                    max-width: 100% !important;
+                    /* Let the table use the viewport; backend often ships
+                       `width: 52%` that leaves unused space on phone. */
+                    width: 100% !important;
+                    height: auto !important;
+                    border-collapse: collapse;
+                    box-sizing: border-box;
+                    table-layout: auto !important;
+                }
+                table tr {
+                    height: auto !important;
+                }
+                table td, table th {
+                    padding: 4px 8px;
+                    /* Prefer wrapping at word boundaries — `anywhere`
+                       shattered "Jubilant" into one letter per line when
+                       columns were tight. */
+                    word-break: normal;
+                    overflow-wrap: break-word;
+                    /* Backend Word HTML pins height / justify which
+                       collapses label columns (problem 51). Do NOT force
+                       `width: auto` on every cell — that destroys % column
+                       grids (problem 57's 4×25% capital table) and makes
+                       the table overflow → zoom → left border cropped. */
+                    height: auto !important;
+                    text-align: left !important;
+                    vertical-align: top;
+                }
+                /* Only neutralize absolute HTML width="317" attrs (problem
+                   51). Leave inline style="width: 25%" grids intact. */
+                table td[width], table th[width] {
+                    width: auto !important;
+                }
+                /* Restore intentional centering from backend inline styles
+                   (problem 57 company headers). */
+                table td[style*="text-align: center"],
+                table td[style*="text-align:center"],
+                table th[style*="text-align: center"],
+                table th[style*="text-align:center"] {
+                    text-align: center !important;
+                }
+                table td p, table th p {
+                    margin: 0.2em 0;
+                    text-align: inherit !important;
+                }
+                /* Default grid for every table except explicit border="0". */
+                table:not([border="0"]) {
+                    border: 1px solid #000000;
+                    margin-left: 1px;
+                    margin-right: 1px;
+                }
+                table:not([border="0"]) td,
+                table:not([border="0"]) th {
+                    border: 1px solid #000000;
+                }
+                /* Reinforce outer left/right edges — collapsed borders
+                   flush to x=0 were vanishing on the left in snapshots. */
+                table:not([border="0"]) td:first-child,
+                table:not([border="0"]) th:first-child {
+                    border-left: 1px solid #000000 !important;
+                }
+                table:not([border="0"]) td:last-child,
+                table:not([border="0"]) th:last-child {
+                    border-right: 1px solid #000000 !important;
+                }
+                /* Do not style native <math> here — MathML is rendered by
+                   the MathJax template (mml2jax → SVG). Styling <math>
+                   with nowrap/inline-block breaks Chromium MathML. */
+                p, div, li, blockquote {
+                    overflow-wrap: break-word;
+                    word-wrap: break-word;
+                }
+                .katex-display {
+                    max-width: 100%;
+                    overflow-x: auto;
+                    overflow-y: hidden;
+                }
+                /* Match problem-sample body text size. KaTeX ships with
+                   `font-size: 1.21em`, which made solution display math
+                   look larger than problem HTML; combined with overflow
+                   scaling it then looked inconsistently small. */
+                .katex { font-size: 1em; }
+                .formula-wrap, #formula {
+                    max-width: 100%;
+                    overflow-x: hidden;
+                    overflow-wrap: break-word;
+                    word-wrap: break-word;
+                }
+                /* Headings from Google Docs paste inherit huge computed
+                   margins / non-wrapping runs — keep them inside the cell. */
+                h1, h2, h3, h4, h5, h6 {
+                    max-width: 100%;
+                    overflow-wrap: break-word;
+                    word-wrap: break-word;
+                }
+                /* KaTeX error suppression — hard requirement of the visual spec.
+                   Anything the parser cannot render (stray `\`, unknown macro)
+                   is wrapped in <span class="katex-error"> and painted red by
+                   default. We hide it completely; if cleanup ever misses a
+                   token, the user sees nothing instead of a red glyph.       */
+                .katex-error,
+                .katex-html .katex-error,
+                span.katex-error {
+                    display: none !important;
+                    visibility: hidden !important;
+                    color: transparent !important;
+                    background: transparent !important;
+                }
+                /* Fraction / overline / underline rule visibility.
+                 *
+                 * Background: KaTeX writes `style="border-bottom-width:
+                 * 0.04em"` INLINE on every `.frac-line` / `.overline-line`
+                 * / `.underline-line` span (verified in katex.min.js:
+                 * `a.style.borderBottomWidth = a.height + "em"`). At our
+                 * 15 px base font size that's 0.6 CSS px. Our offscreen
+                 * WebView is forced onto the software layer (see
+                 * `setLayerType(View.LAYER_TYPE_SOFTWARE, …)` in
+                 * PWMathRenderer — required for reliable `view.draw(
+                 * Canvas)` snapshots of short content), and at low device-
+                 * pixel ratios that 0.6 CSS-px border rasterizes to zero
+                 * actual pixels — the bar disappears (sample 17's
+                 * `\frac{\pi}{3}`, sample 19's `\frac{4cd}{c+d}` etc.).
+                 *
+                 * Fix: force an absolute 1.5 CSS-px bar via `!important`.
+                 * That always rasterizes to ≥ 1 actual pixel regardless
+                 * of DPR; at 15 px base font it's the visual equivalent
+                 * of 0.1 em which matches LaTeX's default `\fboxrule` and
+                 * looks crisp without overpowering smaller (script-size)
+                 * fractions. `!important` is mandatory because KaTeX's
+                 * inline style beats normal cascade rules — only an
+                 * `!important` author rule outranks an inline declaration
+                 * without `!important`. We also pin `border-bottom-style`
+                 * and `border-bottom-color` defensively against future
+                 * KaTeX builds that might tweak them.
+                 *
+                 * Scope: tight to the three *-line spans. We deliberately
+                 * skip `.rule` (manual `\rule{w}{h}` has dimensions set
+                 * inline) and `.sqrt` (radical mark is SVG-based, not
+                 * border-based) to avoid collateral damage. */
+                .katex .mfrac .frac-line,
+                .katex .overline > .overline-line,
+                .katex .underline > .underline-line {
+                    border-bottom-width: 1.5px !important;
+                    border-bottom-style: solid !important;
+                    border-bottom-color: currentColor !important;
+                    min-height: 2px !important;
+                }
+                {*customCSS*}
+            </style>
+        <link rel="stylesheet" href="katex.min.css" >
+        <!-- Backend-class conventions — MUST come AFTER katex.min.css so we
+             win the cascade for plain HTML wrapped in the KaTeX template.
+             `!important` is a deliberate hammer here: backend markup uses
+             `class="underline"` and inline `style="text-decoration:underline"`
+             interchangeably, and Android WebView's UA stylesheet does NOT
+             propagate `text-decoration` reliably from a parent <span> through
+             <strong>/<b> children. The explicit child selectors below force
+             the underline to span the full inner text on every WebView
+             build we've tested (Chrome 100+, WebView 110+, Samsung
+             Internet 20+). -->
+        <style>
+            u, .underline, [class~="underline"],
+            span[style*="underline"] {
+                text-decoration: underline !important;
+            }
+            /* Force the underline to extend through bold/italic descendants —
+               works around the cascade bug on Android WebView where
+               text-decoration does not propagate through <strong>/<b>. */
+            span[style*="underline"] *,
+            .underline *,
+            [class~="underline"] * {
+                text-decoration: inherit !important;
+            }
+            .bold, [class~="bold"], strong, b {
+                font-weight: 700 !important;
+            }
+            .italic, [class~="italic"], em, i {
+                font-style: italic !important;
+            }
+            .strikethrough, [class~="strikethrough"], s, strike {
+                text-decoration: line-through !important;
+            }
+            /* `<em>` text often abuts neighbouring words after backend
+               markup; reinforce the NBSP wrap that PWHtmlUtils.
+               addSpacingToEmTags adds. */
+            em { padding: 0 1px; }
+        </style>
+            </head>
+<body>
+<div id="formula" class="formula-wrap">{*latexString*}</div>
+<script src="katex.min.js"></script>
+<script src="contrib/auto-render.min.js"></script>
+<script src="contrib/mhchem.min.js"></script>
+<script>
+  /* pwIsValidLatexContinuation — allowlist of chars that may legitimately
+     follow a backslash in valid LaTeX/KaTeX. Mirrors the Kotlin helper
+     PWMathSanitizer.isValidLatexContinuation exactly. */
+  function pwIsValidLatexContinuation(n) {
+    if ((n >= 0x41 && n <= 0x5A) || (n >= 0x61 && n <= 0x7A)) return true;
+    return (
+      n === 0x21 || n === 0x22 || n === 0x23 || n === 0x24 || n === 0x25 ||
+      n === 0x26 || n === 0x27 || n === 0x28 || n === 0x29 || n === 0x2A ||
+      n === 0x2B || n === 0x2C || n === 0x2D || n === 0x2E || n === 0x2F ||
+      n === 0x3A || n === 0x3B || n === 0x3C || n === 0x3D || n === 0x3E ||
+      n === 0x3F || n === 0x40 || n === 0x5B || n === 0x5D || n === 0x5E ||
+      n === 0x5F || n === 0x60 || n === 0x7B || n === 0x7C || n === 0x7D ||
+      n === 0x7E
+    );
+  }
+  function pwCollapseBackslashWs(src) {
+    var out = '';
+    var i = 0;
+    while (i < src.length) {
+      var c = src.charCodeAt(i);
+      if (c === 0x5C && i + 1 < src.length) {
+        var n = src.charCodeAt(i + 1);
+        if (n === 0x5C) { out += '\\\\'; i += 2; continue; }
+        if (pwIsValidLatexContinuation(n)) {
+          out += src.charAt(i);
+          out += src.charAt(i + 1);
+          i += 2;
+          continue;
+        }
+        out += ' ';
+        out += src.charAt(i + 1);
+        i += 2;
+        continue;
+      }
+      out += src.charAt(i);
+      i += 1;
+    }
+    return out;
+  }
+  (function pwStripBackslashWhitespaceEverywhere() {
+    var walker = document.createTreeWalker(
+      document.body, NodeFilter.SHOW_TEXT, null, false
+    );
+    var nodes = [];
+    var n;
+    while ((n = walker.nextNode())) { nodes.push(n); }
+    nodes.forEach(function(node) {
+      var before = node.nodeValue;
+      var after = pwCollapseBackslashWs(before);
+      if (after !== before) { node.nodeValue = after; }
+    });
+  })();
+
+  /* renderMathInElement — auto-render picks up $$..$$, \[..\], \(..\)
+     by default. `errorColor: 'transparent'` is a belt-and-suspenders guard
+     in case CSS hiding ever loses the cascade fight. */
+  renderMathInElement(document.body, {
+    throwOnError: false,
+    errorColor: 'transparent',
+    ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+  });
+
+  (function pwHideKatexErrors() {
+    var errs = document.querySelectorAll('.katex-error, .katex-html .katex-error');
+    for (var i = 0; i < errs.length; i++) {
+      var el = errs[i];
+      el.style.display = 'none';
+      el.style.visibility = 'hidden';
+      el.style.color = 'transparent';
+      el.textContent = '';
+    }
+  })();
+
+  /* pwFitKatexDisplay — make sure every display-mode equation fits
+     inside the container width the Android capture path snapshots at.
+     Two-stage strategy:
+
+       1. Try to WRAP the equation to multiple lines by relaxing KaTeX's
+          `white-space: nowrap` inside `.katex-display` and inserting
+          `<wbr>` break opportunities before natural break points
+          (relation operators `=`, `<`, `>`; binary operators `+`, `-`,
+          `\times`; punctuation `,`, `;`). Also switches `.base` to
+          `display: inline` so the atoms can reflow into multiple
+          visual rows. Preserves ORIGINAL FONT SIZE when break points
+          exist (e.g. mixed text+math with commas).
+
+       2. If wrapping alone can't fit (single monolithic fraction /
+          `\begin{array}` table wider than the container, no viable
+          break points), fall back to scaling with `transform: scale(k)`.
+          That last-resort branch guarantees nothing paints past the
+          right edge of the snapshot.
+
+     Width measurement: KaTeX 0.10.2 sets `.katex-display > .katex` to
+     `display: block`, so `getBoundingClientRect()` on `.katex` reports
+     the CONSTRAINED width, not the natural math width. `scrollWidth` on
+     `.katex-display` is the unclipped content width and is what triggers
+     the wrap / scale decision. */
+  (function pwFitKatexDisplay() {
+    var displays = document.querySelectorAll('.katex-display');
+    for (var i = 0; i < displays.length; i++) {
+      pwFitOneDisplay(displays[i]);
+    }
+  })();
+  function pwFitOneDisplay(el) {
+    if (!el) return;
+    var inner = el.querySelector('.katex');
+    if (!inner) return;
+    var containerWidth = el.clientWidth;
+    if (containerWidth <= 0) return;
+    if (el.scrollWidth <= containerWidth + 0.5) return;
+
+    // Bordered arrays/matrices (`.vertical-separator` / `.hline`) must
+    // scale — soft-wrap shreds the grid. Plain `aligned`/`align` also
+    // use `.mtable` but must NOT be scaled: that made Solution 7 tiny
+    // vs problem text. Long aligned rows are broken into real TeX rows
+    // in Kotlin ([PWHtmlUtils.softBreakLongAlignedRows]) so they fit at
+    // full body font size. Soft-wrap only non-table display math.
+    var mtable = inner.querySelector('.mtable');
+    var isGridTable = !!(mtable && (
+      mtable.querySelector('.vertical-separator') ||
+      mtable.querySelector('.hline') ||
+      mtable.querySelector('.hdashline')
+    ));
+    if (mtable && !isGridTable) {
+      // Aligned stays at full size when Kotlin soft-breaks are enough.
+      // If a row still overflows (rare), scale just enough so nothing
+      // clips — better than cutting "equal." off the viewport.
+      var contentWidth = el.scrollWidth;
+      if (contentWidth <= containerWidth + 0.5) return;
+      var scale = containerWidth / contentWidth;
+      inner.style.display = 'inline-block';
+      inner.style.transformOrigin = 'top left';
+      inner.style.transform = 'scale(' + scale + ')';
+      var natHeight = inner.offsetHeight;
+      el.style.height = Math.ceil(natHeight * scale) + 'px';
+      el.style.overflow = 'hidden';
+      return;
+    }
+    if (!isGridTable) {
+      pwSoftWrapKatex(el, inner);
+      if (el.scrollWidth <= containerWidth + 0.5) return;
+    }
+
+    var contentWidth = el.scrollWidth;
+    if (contentWidth <= 0) return;
+    if (contentWidth <= containerWidth + 0.5) return;
+    var scale = containerWidth / contentWidth;
+    inner.style.display = 'inline-block';
+    inner.style.transformOrigin = 'top left';
+    inner.style.transform = 'scale(' + scale + ')';
+    var natHeight = inner.offsetHeight;
+    el.style.height = Math.ceil(natHeight * scale) + 'px';
+    el.style.overflow = 'hidden';
+  }
+  function pwSoftWrapKatex(el, inner) {
+    el.style.whiteSpace = 'normal';
+    el.style.textAlign = 'left';
+    inner.style.whiteSpace = 'normal';
+    var katexHtml = inner.querySelector('.katex-html');
+    if (katexHtml) {
+      katexHtml.style.whiteSpace = 'normal';
+      katexHtml.style.display = 'inline';
+    }
+    // Every `.base` becomes an inline flow so its atoms can wrap to
+    // the next line at any inserted `<wbr>` opportunity.
+    var bases = inner.querySelectorAll('.base');
+    for (var b = 0; b < bases.length; b++) {
+      var base = bases[b];
+      base.style.display = 'inline';
+      base.style.whiteSpace = 'normal';
+      // Insert soft-break opportunities at natural break points:
+      //  * BEFORE `.mrel` / `.mbin` — TeX convention: put the operator
+      //    at the START of the next line ("2x = ... \n = 5").
+      //  * AFTER `.mpunct` — text convention: punctuation stays glued
+      //    to the preceding token ("f(x), \n then what is …").
+      // Skip breaks that would land at the very first / very last atom
+      // (nothing to move onto its own line).
+      var kids = base.children;
+      for (var j = 0; j < kids.length; j++) {
+        var cls = kids[j].classList;
+        var breakBefore = j > 0 && (cls.contains('mrel') || cls.contains('mbin'));
+        var breakAfter  = j < kids.length - 1 && cls.contains('mpunct');
+        if (breakBefore) {
+          base.insertBefore(document.createElement('wbr'), kids[j]);
+          j++; // skip the inserted <wbr>
+        }
+        if (breakAfter) {
+          // insertBefore(newNode, kids[j].nextSibling) — kids is live so
+          // grab a stable reference to the next sibling first.
+          var next = kids[j].nextElementSibling;
+          base.insertBefore(document.createElement('wbr'), next);
+          j++; // skip the inserted <wbr>
+        }
+      }
+    }
+    // `\text{...}` fragments render as `.mord.text` — allow whitespace
+    // inside them to wrap naturally.
+    var textRuns = inner.querySelectorAll('.mord.text');
+    for (var t = 0; t < textRuns.length; t++) {
+      textRuns[t].style.whiteSpace = 'normal';
+    }
+  }
+  function pwResetKatexWrap(el, inner) {
+    el.style.whiteSpace = '';
+    el.style.textAlign = '';
+    inner.style.whiteSpace = '';
+    var katexHtml = inner.querySelector('.katex-html');
+    if (katexHtml) {
+      katexHtml.style.whiteSpace = '';
+      katexHtml.style.display = '';
+    }
+    var bases = inner.querySelectorAll('.base');
+    for (var b = 0; b < bases.length; b++) {
+      bases[b].style.display = '';
+      bases[b].style.whiteSpace = '';
+    }
+    var textRuns = inner.querySelectorAll('.mord.text');
+    for (var t = 0; t < textRuns.length; t++) {
+      textRuns[t].style.whiteSpace = '';
+    }
+    // Remove any wbr we added.
+    var wbrs = inner.querySelectorAll('wbr');
+    for (var w = wbrs.length - 1; w >= 0; w--) {
+      wbrs[w].parentNode.removeChild(wbrs[w]);
+    }
+  }
+
+  /* Fit HTML <table>/<img>/<pre> that escape the viewport width.
+     Wide KaTeX display math is handled by pwFitKatexDisplay above.
+     MathML is handled by the MathJax template — do not zoom <math>. */
+  (function pwFitOverflowBlocks() {
+    var root = document.getElementById('formula') || document.body;
+    var viewport = root.clientWidth;
+    if (viewport <= 0) return;
+
+    function fitElement(el) {
+      if (!el || !el.parentNode) return;
+      if (el.closest && el.closest('.katex-display')) return;
+      // Clear any prior fit so remeasures are honest.
+      el.style.zoom = '';
+      el.style.transform = '';
+      if (el.tagName === 'TABLE') {
+        el.style.tableLayout = 'auto';
+        el.style.width = '100%';
+        el.style.maxWidth = '100%';
+      }
+      var contentWidth = Math.max(
+        el.scrollWidth || 0,
+        el.getBoundingClientRect().width || 0
+      );
+      if (contentWidth <= viewport + 0.5) return;
+
+      // Uniform scale from top-left so EVERY column stays visible
+      // (problem 57). Do NOT use table-layout:fixed — that crushed the
+      // first/last columns and hid "Gama Ltd" / left labels.
+      var gutter = 8;
+      var scale = (viewport - gutter) / contentWidth;
+      if (scale >= 0.995) return;
+      if (scale > 1) scale = 1;
+      if (scale < 0.55) scale = 0.55;
+
+      var wrap = el.parentNode;
+      if (!wrap || wrap.className !== 'pw-table-fit') {
+        wrap = document.createElement('div');
+        wrap.className = 'pw-table-fit';
+        wrap.style.display = 'block';
+        wrap.style.width = '100%';
+        wrap.style.maxWidth = '100%';
+        wrap.style.overflow = 'hidden';
+        wrap.style.boxSizing = 'border-box';
+        el.parentNode.insertBefore(wrap, el);
+        wrap.appendChild(el);
+      }
+      el.style.transformOrigin = 'top left';
+      el.style.transform = 'scale(' + scale + ')';
+      // Layout size stays pre-transform; shrink the wrapper to the
+      // scaled visual bounds so following content isn't overlapped and
+      // the snapshot height is correct.
+      var natH = el.offsetHeight || el.getBoundingClientRect().height;
+      var natW = el.offsetWidth || el.getBoundingClientRect().width;
+      wrap.style.height = Math.ceil(natH * scale) + 'px';
+      wrap.style.width = Math.min(viewport, Math.ceil(natW * scale)) + 'px';
+    }
+
+    var blocks = root.querySelectorAll('table, img, pre');
+    for (var i = 0; i < blocks.length; i++) fitElement(blocks[i]);
+  })();
+
+  /* Render-complete sentinel — Kotlin polls window.PW_RENDER_DONE to know
+     when it's safe to measure scrollHeight and snapshot. Avoids the
+     racy reliance on document.readyState alone. */
+  window.PW_RENDER_DONE = true;
+</script>
+</body>
+</html>

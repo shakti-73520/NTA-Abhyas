@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:id="@id/rl_installment_details" android:background="@color/gray_6" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <View android:background="@color/stroke_light" android:layout_width="match_parent" android:layout_height="@dimen/dp_1" android:layout_alignParentTop="true" android:layout_alignParentBottom="true" />
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="@dimen/dp_22" android:paddingEnd="@dimen/dp_31">
+        <androidx.appcompat.widget.AppCompatTextView android:textColor="@color/text_body_1" android:id="@id/installment_emi_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_17" android:layout_marginBottom="@dimen/dp_17" android:layout_alignParentStart="true" android:layout_marginVertical="@dimen/dp_17" style="@style/Text.Medium_12" />
+        <androidx.appcompat.widget.AppCompatTextView android:textColor="@color/text_body_1" android:gravity="center" android:id="@id/installment_amount_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_17" android:layout_marginBottom="@dimen/dp_17" android:layout_marginStart="@dimen/dp_32" android:layout_toStartOf="@id/installment_due_date_tv" android:layout_alignStart="@id/installment_emi_tv" android:layout_marginVertical="@dimen/dp_17" style="@style/Text.Medium_12" />
+        <androidx.appcompat.widget.AppCompatTextView android:textColor="@color/text_body_1" android:id="@id/installment_due_date_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_17" android:layout_marginBottom="@dimen/dp_17" android:layout_alignParentEnd="true" android:layout_marginVertical="@dimen/dp_17" style="@style/Text.Medium_12" />
+    </RelativeLayout>
+</RelativeLayout>

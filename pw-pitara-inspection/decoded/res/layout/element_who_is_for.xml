@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat android:gravity="center" android:orientation="horizontal" android:background="@drawable/refer_earn_grey_bg" android:padding="@dimen/dp_12" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginStart="@dimen/dimen_16dp" android:layout_marginEnd="@dimen/dp_35"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.google.android.material.card.MaterialCardView android:id="@id/flVideo" android:layout_width="@dimen/dp_126" android:layout_height="match_parent" app:cardCornerRadius="@dimen/dp_8" app:cardElevation="@dimen/dp_0">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent">
+            <androidx.appcompat.widget.AppCompatImageView android:id="@id/ivVideoThumbnail" android:layout_width="match_parent" android:layout_height="match_parent" />
+            <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" app:srcCompat="@drawable/ic_play_button_mahapack" />
+        </FrameLayout>
+    </com.google.android.material.card.MaterialCardView>
+    <androidx.appcompat.widget.LinearLayoutCompat android:gravity="center" android:orientation="vertical" android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="match_parent">
+        <androidx.appcompat.widget.AppCompatTextView android:gravity="center_vertical" android:layout_gravity="center_vertical" android:id="@id/tvWhoNeed" android:maxLines="1" android:includeFontPadding="false" android:layout_marginStart="@dimen/dimen_10dp" style="@style/Text.Bold_14.Black" />
+        <WebView android:gravity="center_vertical" android:layout_gravity="center_vertical" android:id="@id/wvDescription" android:scrollbars="none" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_2" android:layout_below="@id/tvWhoNeed" android:layout_marginStart="@dimen/dimen_10dp" android:layout_marginEnd="@dimen/dp_4" />
+    </androidx.appcompat.widget.LinearLayoutCompat>
+</androidx.appcompat.widget.LinearLayoutCompat>

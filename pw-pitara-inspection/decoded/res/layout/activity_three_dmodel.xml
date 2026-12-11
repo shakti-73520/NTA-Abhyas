@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:background="@color/gray_10" android:paddingTop="@dimen/dp_14" android:paddingBottom="@dimen/dp_14" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="@dimen/dp_16" android:paddingEnd="@dimen/dp_16">
+        <ImageView android:layout_width="@dimen/dp_32" android:layout_height="@dimen/dp_32" android:src="@drawable/physics_wallah_logo" android:layout_centerVertical="true" android:contentDescription="@string/phyiscs_wallah_logo" android:layout_alignParentStart="true" />
+        <ImageView android:id="@id/btnClose" android:layout_width="@dimen/dp_28" android:layout_height="@dimen/dp_28" android:src="@drawable/ic_round_close_24" android:layout_centerVertical="true" android:contentDescription="@string/close_button" android:layout_alignParentEnd="true" />
+    </RelativeLayout>
+    <androidx.compose.ui.platform.ComposeView android:id="@id/composeView" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" android:transitionGroup="true" />
+    <FrameLayout android:id="@id/fragmentContainer" android:background="@color/gray_10" android:layout_width="match_parent" android:layout_height="match_parent" android:transitionGroup="true" />
+</LinearLayout>

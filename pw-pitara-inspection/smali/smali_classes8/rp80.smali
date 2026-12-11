@@ -1,0 +1,139 @@
+.class public final Lrp80;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+# interfaces
+.implements Landroidx/compose/ui/input/pointer/PointerInputEventHandler;
+
+
+# instance fields
+.field public final synthetic a:Lfti0;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Lfti0<",
+            "Lsye1;",
+            ">;"
+        }
+    .end annotation
+.end field
+
+.field public final synthetic b:Landroidx/compose/ui/text/AnnotatedString;
+
+.field public final synthetic c:Lkotlin/jvm/functions/Function0;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Lkotlin/jvm/functions/Function0<",
+            "Lkotlin/Unit;",
+            ">;"
+        }
+    .end annotation
+.end field
+
+
+# direct methods
+.method public constructor <init>(Lfti0;Landroidx/compose/ui/text/AnnotatedString;Lkotlin/jvm/functions/Function0;)V
+    .locals 0
+
+    .line 1
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    .line 2
+    .line 3
+    .line 4
+    iput-object p1, p0, Lrp80;->a:Lfti0;
+
+    .line 5
+    .line 6
+    iput-object p2, p0, Lrp80;->b:Landroidx/compose/ui/text/AnnotatedString;
+
+    .line 7
+    .line 8
+    iput-object p3, p0, Lrp80;->c:Lkotlin/jvm/functions/Function0;
+
+    .line 9
+    .line 10
+    return-void
+.end method
+
+
+# virtual methods
+.method public final invoke(Ll8s0;Lhap;)Ljava/lang/Object;
+    .locals 7
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ll8s0;",
+            "Lhap<",
+            "-",
+            "Lkotlin/Unit;",
+            ">;)",
+            "Ljava/lang/Object;"
+        }
+    .end annotation
+
+    .line 1
+    new-instance v4, Lqp80;
+
+    .line 2
+    .line 3
+    iget-object v0, p0, Lrp80;->a:Lfti0;
+
+    .line 4
+    .line 5
+    iget-object v1, p0, Lrp80;->b:Landroidx/compose/ui/text/AnnotatedString;
+
+    .line 6
+    .line 7
+    iget-object v2, p0, Lrp80;->c:Lkotlin/jvm/functions/Function0;
+
+    .line 8
+    .line 9
+    invoke-direct {v4, v0, v1, v2}, Lqp80;-><init>(Lfti0;Landroidx/compose/ui/text/AnnotatedString;Lkotlin/jvm/functions/Function0;)V
+
+    .line 10
+    .line 11
+    .line 12
+    const/4 v6, 0x7
+
+    .line 13
+    const/4 v1, 0x0
+
+    .line 14
+    const/4 v2, 0x0
+
+    .line 15
+    const/4 v3, 0x0
+
+    .line 16
+    move-object v0, p1
+
+    .line 17
+    move-object v5, p2
+
+    .line 18
+    invoke-static/range {v0 .. v6}, Ldob1;->e(Ll8s0;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function3;Lkotlin/jvm/functions/Function1;Lhap;I)Ljava/lang/Object;
+
+    .line 19
+    .line 20
+    .line 21
+    move-result-object p1
+
+    .line 22
+    sget-object p2, Llqp;->a:Llqp;
+
+    .line 23
+    .line 24
+    if-ne p1, p2, :cond_0
+
+    .line 25
+    .line 26
+    return-object p1
+
+    .line 27
+    :cond_0
+    sget-object p1, Lkotlin/Unit;->a:Lkotlin/Unit;
+
+    .line 28
+    .line 29
+    return-object p1
+.end method

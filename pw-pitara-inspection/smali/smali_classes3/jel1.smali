@@ -1,0 +1,70 @@
+.class public final synthetic Ljel1;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+# interfaces
+.implements Lkotlin/jvm/functions/Function1;
+
+
+# instance fields
+.field public final synthetic a:Lkotlin/jvm/functions/Function3;
+
+.field public final synthetic b:Ltcl1;
+
+
+# direct methods
+.method public synthetic constructor <init>(Lkotlin/jvm/functions/Function3;Ltcl1;)V
+    .locals 0
+
+    .line 1
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Ljel1;->a:Lkotlin/jvm/functions/Function3;
+
+    iput-object p2, p0, Ljel1;->b:Ltcl1;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final invoke(Ljava/lang/Object;)Ljava/lang/Object;
+    .locals 3
+
+    .line 1
+    check-cast p1, Luqn0;
+
+    .line 2
+    .line 3
+    const-string v0, "contentItem"
+
+    .line 4
+    .line 5
+    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 6
+    .line 7
+    .line 8
+    sget-object v0, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
+
+    .line 9
+    .line 10
+    iget-object v1, p0, Ljel1;->a:Lkotlin/jvm/functions/Function3;
+
+    .line 11
+    .line 12
+    iget-object v2, p0, Ljel1;->b:Ltcl1;
+
+    .line 13
+    .line 14
+    invoke-interface {v1, p1, v0, v2}, Lkotlin/jvm/functions/Function3;->invoke(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    .line 15
+    .line 16
+    .line 17
+    sget-object p1, Lkotlin/Unit;->a:Lkotlin/Unit;
+
+    .line 18
+    .line 19
+    return-object p1
+.end method

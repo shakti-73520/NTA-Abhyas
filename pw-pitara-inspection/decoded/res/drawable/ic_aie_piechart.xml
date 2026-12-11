@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector android:height="77.0dp" android:width="78.0dp" android:viewportWidth="78.0" android:viewportHeight="77.0"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <path android:fillColor="@drawable/$ic_aie_piechart__0" android:pathData="M50.935,62.37C51.705,63.14 51.32,64.68 50.55,65.065C42.08,70.84 30.915,70.84 22.445,64.68C13.59,58.52 9.74,46.97 13.205,36.575C16.285,26.95 24.755,20.02 35.15,19.25C36.305,19.25 37.075,20.02 37.075,21.175V43.505C37.075,43.89 37.075,44.275 37.46,44.66L50.935,62.37Z" />
+    <path android:fillColor="@drawable/$ic_aie_piechart__1" android:pathData="M57.48,28.49C58.25,27.72 59.79,27.72 60.175,28.49C64.025,33.495 65.95,39.655 65.95,45.815C65.565,51.975 62.485,58.135 57.865,62.37C57.095,63.14 55.94,63.14 55.17,61.985L42.465,45.815C41.695,45.045 42.08,43.89 42.465,43.12L57.48,28.49Z" />
+    <path android:fillColor="@drawable/$ic_aie_piechart__2" android:pathData="M42.85,15.4C47.855,15.785 52.86,18.095 56.71,21.175C57.48,21.945 57.48,23.1 56.71,23.87L44.005,36.19C42.85,37.345 40.54,36.575 40.54,34.65V17.325C40.925,16.17 42.08,15.4 42.85,15.4Z" />
+</vector>

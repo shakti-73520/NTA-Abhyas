@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:overScrollMode="never"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+        <TextView android:textSize="18.0sp" android:textStyle="bold" android:textColor="@color/color_484D70" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="20.0dp" android:text="My Points" android:fontFamily="@font/montserrat" android:layout_marginStart="20.0dp" />
+        <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="15.0dp" android:weightSum="2.0" android:layout_marginStart="15.0dp" android:layout_marginEnd="15.0dp">
+            <LinearLayout android:orientation="horizontal" android:background="@drawable/tab_not_selected_bg" android:padding="10.0dp" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_weight="1.0" android:layout_marginEnd="5.0dp">
+                <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center_vertical" android:layout_width="20.0dp" android:layout_height="20.0dp" android:layout_margin="10.0dp" app:srcCompat="@drawable/gift" />
+                <LinearLayout android:layout_gravity="center" android:orientation="vertical" android:padding="5.0dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+                    <TextView android:textSize="11.0sp" android:textColor="@color/color_66484D70" android:gravity="center" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="TOTAL POINTS" android:textAllCaps="true" android:fontFamily="@font/poppins_bold" />
+                    <TextView android:textSize="15.0sp" android:textStyle="bold" android:textColor="@color/color_484D70" android:gravity="center" android:id="@id/total_points_tv" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAllCaps="true" android:fontFamily="@font/montserrat" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:orientation="horizontal" android:background="@drawable/tab_not_selected_bg" android:padding="10.0dp" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_weight="1.0" android:layout_marginStart="5.0dp">
+                <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center_vertical" android:layout_width="20.0dp" android:layout_height="20.0dp" android:layout_margin="10.0dp" app:srcCompat="@drawable/gift" />
+                <LinearLayout android:layout_gravity="center" android:orientation="vertical" android:padding="5.0dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+                    <TextView android:textSize="11.0sp" android:textColor="@color/color_66484D70" android:gravity="center" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="REDEEMED POINTS" android:textAllCaps="true" android:fontFamily="@font/poppins_bold" />
+                    <TextView android:textSize="15.0sp" android:textStyle="bold" android:textColor="@color/color_484D70" android:gravity="center" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="₹ 00" android:textAllCaps="true" android:fontFamily="@font/montserrat" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+        <TextView android:textSize="18.5sp" android:textStyle="bold" android:textColor="@color/color_484D70" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="30.0dp" android:text="Earn Points &amp; Unlock Content" android:fontFamily="@font/montserrat" android:layout_marginStart="20.0dp" />
+        <RelativeLayout android:id="@id/invite_friend_rl" android:background="@drawable/tab_not_selected_bg" android:padding="10.0dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="20.0dp">
+            <androidx.appcompat.widget.AppCompatImageView android:id="@id/v1" android:layout_width="40.0dp" android:layout_height="40.0dp" android:layout_centerVertical="true" />
+            <LinearLayout android:orientation="vertical" android:id="@id/l1" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="20.0dp" android:layout_toStartOf="@id/invite_friend_point_tv" android:layout_toEndOf="@id/v1">
+                <TextView android:textSize="14.0sp" android:textStyle="bold" android:textColor="@color/color_CC484D70" android:id="@id/invite_tv" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/poppins_bold" />
+                <TextView android:textSize="11.0sp" android:textStyle="bold" android:textColor="@color/color_CC484D70" android:id="@id/invite_friend_tv" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/montserrat" />
+            </LinearLayout>
+            <TextView android:textSize="19.0sp" android:textStyle="bold" android:textColor="@color/color_CC484D70" android:id="@id/invite_friend_point_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerVertical="true" android:fontFamily="@font/montserrat" android:layout_marginEnd="20.0dp" android:layout_alignParentEnd="true" />
+        </RelativeLayout>
+        <RelativeLayout android:id="@id/edit_profile_rl" android:background="@drawable/tab_not_selected_bg" android:padding="10.0dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="20.0dp" android:layout_marginEnd="20.0dp">
+            <androidx.appcompat.widget.AppCompatImageView android:id="@id/v2" android:layout_width="40.0dp" android:layout_height="40.0dp" android:layout_centerVertical="true" />
+            <LinearLayout android:orientation="vertical" android:id="@id/l2" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="20.0dp" android:layout_toStartOf="@id/edit_profile_point" android:layout_toEndOf="@id/v2">
+                <TextView android:textSize="14.0sp" android:textStyle="bold" android:textColor="@color/color_CC484D70" android:id="@id/editProfile" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/poppins_bold" />
+                <TextView android:textSize="11.0sp" android:textStyle="bold" android:textColor="@color/color_CC484D70" android:id="@id/edit_profile_tv" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/montserrat" />
+            </LinearLayout>
+            <TextView android:textSize="19.0sp" android:textStyle="bold" android:textColor="@color/color_CC484D70" android:id="@id/edit_profile_point" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerVertical="true" android:fontFamily="@font/montserrat" android:layout_marginEnd="20.0dp" android:layout_alignParentEnd="true" />
+        </RelativeLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.appcompat.widget.AppCompatImageView android:id="@id/ivClose" android:paddingTop="@dimen/dp_14" android:layout_width="wrap_content" android:layout_height="wrap_content" android:tint="@color/color_FF000000" android:paddingEnd="@dimen/dp_16" android:layout_alignParentEnd="true" app:srcCompat="@drawable/ic_close_sarthi" />
+    <include android:layout_gravity="center_vertical" android:id="@id/connectPremiumCoaches" android:layout_width="match_parent" android:layout_height="@dimen/_110sdp" android:layout_marginBottom="@dimen/_20sdp" layout="@layout/loading_saarthi" />
+    <androidx.recyclerview.widget.RecyclerView android:orientation="vertical" android:id="@id/rcvStudyList" android:paddingLeft="@dimen/dp_14" android:paddingRight="@dimen/dp_14" android:clipToPadding="false" android:layout_below="@id/ivClose" android:paddingHorizontal="@dimen/dp_14" style="@style/RecyclerViewThemeVertical" />
+</RelativeLayout>

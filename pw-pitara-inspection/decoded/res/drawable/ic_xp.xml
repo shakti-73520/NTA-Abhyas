@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector android:height="24.0dp" android:width="24.0dp" android:viewportWidth="24.0" android:viewportHeight="24.0"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <path android:fillColor="#434b5b" android:pathData="M2.45,8.762C2.45,7.85 2.891,6.994 3.633,6.464L10.691,1.422C11.673,0.721 12.992,0.721 13.974,1.422L21.032,6.464C21.774,6.994 22.215,7.85 22.215,8.762V15.738C22.215,16.65 21.774,17.506 21.032,18.036L13.974,23.078C12.992,23.779 11.673,23.779 10.691,23.078L3.633,18.036C2.891,17.506 2.45,16.65 2.45,15.738V8.762Z" />
+    <path android:fillColor="@drawable/$ic_xp__0" android:pathData="M1.9,8.162C1.9,7.299 2.317,6.489 3.02,5.987L10.078,0.945C11.008,0.281 12.257,0.281 13.186,0.945L20.245,5.987C20.948,6.489 21.365,7.299 21.365,8.162V15.139C21.365,16.002 20.948,16.812 20.245,17.314L13.186,22.356C12.257,23.02 11.008,23.02 10.078,22.356L3.02,17.314C2.317,16.812 1.9,16.002 1.9,15.139V8.162Z" android:strokeColor="@drawable/$ic_xp__1" android:strokeWidth="0.3" />
+    <path android:fillColor="@drawable/$ic_xp__2" android:pathData="M10.674,2.479L3.759,7.461C3.29,7.799 3.011,8.343 3.011,8.921V12.283C3.011,12.781 3.582,13.062 3.977,12.759L14.561,4.636C14.886,4.386 14.871,3.892 14.532,3.663L12.734,2.448C12.109,2.026 11.287,2.038 10.674,2.479Z" android:strokeAlpha="0.8" android:fillAlpha="0.8" />
+    <group>
+        <clip-path android:pathData="M4.573,7.5h14.118v8.471h-14.118z" />
+        <path android:fillColor="#434b5b" android:pathData="M12.799,8.207L10.974,10.729C10.075,11.97 8.617,11.97 7.718,10.729L5.893,8.207H7.428L8.02,9.188C8.71,10.333 9.982,10.333 10.672,9.188L11.264,8.207H12.799ZM12.799,15.262L10.974,12.74C10.075,11.498 8.617,11.498 7.718,12.74L5.893,15.262H7.428L8.02,14.28C8.71,13.136 9.982,13.136 10.672,14.28L11.264,15.262H12.799Z" android:fillType="evenOdd" />
+        <path android:fillColor="#00000000" android:pathData="M11.264,15.262L10.672,14.28C9.982,13.136 8.71,13.136 8.02,14.28L7.428,15.262" android:strokeColor="@drawable/$ic_xp__3" android:strokeWidth="0.05" />
+        <path android:fillColor="#00000000" android:pathData="M11.264,15.26H12.799L10.973,12.738C10.074,11.496 8.617,11.496 7.718,12.738L5.893,15.26H7.427" android:strokeColor="@drawable/$ic_xp__4" android:strokeWidth="0.05" />
+        <path android:fillColor="#434b5b" android:pathData="M8.02,9.188L7.428,8.207H5.893L7.123,9.907L8.02,9.188Z" android:fillAlpha="0.4" />
+        <path android:fillColor="#00000000" android:pathData="M5.894,8.207H7.428L8.02,9.188C8.71,10.333 9.982,10.333 10.672,9.188L11.264,8.207H12.796" android:strokeColor="@drawable/$ic_xp__5" android:strokeWidth="0.05" />
+        <path android:fillColor="#00000000" android:pathData="M12.799,8.207L10.974,10.729C10.075,11.97 8.617,11.97 7.718,10.729L5.893,8.207" android:strokeColor="@drawable/$ic_xp__6" android:strokeWidth="0.05" />
+        <path android:fillColor="#434b5b" android:pathData="M14.898,8.207L16.79,9.288C17.939,9.945 17.939,11.602 16.79,12.259L14.898,13.34V12.057L15.89,11.798C16.946,11.523 16.946,10.025 15.89,9.749L14.898,9.49V8.207ZM14.898,8.207L13.614,8.207V15.266H14.898L14.898,8.207Z" android:fillType="evenOdd" />
+        <path android:fillColor="#bdd3f1" android:pathData="M15.899,11.774L14.938,12.025V9.523L15.899,9.773C16.929,10.042 16.929,11.505 15.899,11.774Z" />
+        <path android:fillColor="#00000000" android:pathData="M15.899,11.774L14.938,12.025V9.523L15.899,9.773C16.929,10.042 16.929,11.505 15.899,11.774Z" android:strokeColor="#000000" android:strokeWidth="0.05" />
+        <path android:fillColor="#00000000" android:pathData="M15.899,11.774L14.938,12.025V9.523L15.899,9.773C16.929,10.042 16.929,11.505 15.899,11.774Z" android:strokeColor="@drawable/$ic_xp__7" android:strokeWidth="0.05" />
+        <path android:fillColor="#00000000" android:pathData="M14.898,8.207L13.614,8.207V15.266H14.898" android:strokeColor="@drawable/$ic_xp__8" android:strokeWidth="0.05" />
+        <path android:fillColor="#00000000" android:pathData="M14.898,15.266L14.898,13.34L16.789,12.259C17.939,11.603 17.939,9.945 16.789,9.288L14.898,8.207" android:strokeColor="#000000" android:strokeWidth="0.05" />
+        <path android:fillColor="#00000000" android:pathData="M14.898,15.266L14.898,13.34L16.789,12.259C17.939,11.603 17.939,9.945 16.789,9.288L14.898,8.207" android:strokeColor="@drawable/$ic_xp__9" android:strokeWidth="0.05" />
+    </group>
+</vector>

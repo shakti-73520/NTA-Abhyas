@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MotionScene
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:motion="http://schemas.android.com/apk/res-auto">
+    <Transition motion:constraintSetEnd="@id/pay_now_btn_anim_end" motion:constraintSetStart="@id/pay_btn_anim_start" motion:duration="500">
+        <KeyFrameSet>
+            <KeyAttribute android:alpha="0.0" motion:framePosition="0" motion:motionTarget="@id/progressBar" />
+            <KeyAttribute android:alpha="1.0" motion:framePosition="100" motion:motionTarget="@id/progressBar" />
+        </KeyFrameSet>
+    </Transition>
+    <ConstraintSet android:id="@id/pay_btn_anim_start" />
+    <ConstraintSet android:id="@id/pay_now_btn_anim_end">
+        <Constraint android:id="@id/payNowBtn" android:background="@drawable/button_bg" android:layout_width="@dimen/_42sdp" android:layout_height="@dimen/_42sdp" android:layout_marginTop="@dimen/_20sdp" motion:layout_constraintEnd_toEndOf="parent" motion:layout_constraintStart_toStartOf="parent" motion:layout_constraintTop_toBottomOf="@id/terms_condition_tv" />
+        <Constraint android:id="@id/progressBar" android:layout_width="@dimen/_21sdp" android:layout_height="@dimen/_21sdp" android:translationZ="@dimen/_100sdp" motion:layout_constraintBottom_toBottomOf="parent" motion:layout_constraintEnd_toEndOf="parent" motion:layout_constraintStart_toStartOf="parent" motion:layout_constraintTop_toTopOf="parent" />
+    </ConstraintSet>
+</MotionScene>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView android:id="@id/layout_cv" android:layout_width="match_parent" android:layout_height="66.0dp" android:layout_marginLeft="@dimen/dp_18" android:layout_marginTop="@dimen/dp_6" android:layout_marginRight="@dimen/dp_18" android:layout_marginBottom="@dimen/dp_6" android:layout_marginHorizontal="@dimen/dp_18" android:layout_marginVertical="@dimen/dp_6" app:cardBackgroundColor="@color/colorWhite" app:cardCornerRadius="@dimen/dimen_12dp" app:cardElevation="@dimen/dp_5"
+  xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="@dimen/dp_10" android:paddingEnd="@dimen/dimen_14dp">
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/icon" android:layout_width="50.0dp" android:layout_height="wrap_content" android:adjustViewBounds="true" android:layout_centerVertical="true" android:layout_alignParentStart="true" app:srcCompat="@drawable/batch_content_exercise_icon" />
+        <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_10" android:layout_marginRight="@dimen/dp_10" android:layout_centerVertical="true" android:layout_toStartOf="@id/start_iv" android:layout_toEndOf="@id/icon" android:layout_marginHorizontal="@dimen/dp_10">
+            <TextView android:textSize="15.0sp" android:textColor="@color/color_333333" android:ellipsize="end" android:id="@id/title_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:singleLine="true" android:fontFamily="@font/redditsans_semi_bold" />
+            <LinearLayout android:orientation="horizontal" android:id="@id/totalMarksLl" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6.0dp">
+                <TextView android:textSize="13.0sp" android:textColor="@color/color_848484" android:id="@id/marks_count_tv" android:layout_width="wrap_content" android:layout_height="match_parent" android:fontFamily="@font/redditsans_regular" />
+                <LinearLayout android:id="@id/min_and_questions" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                    <View android:background="@color/color_A6ACB5" android:layout_width="1.0dp" android:layout_height="12.0dp" android:layout_marginLeft="@dimen/dp_5" android:layout_marginRight="@dimen/dp_5" android:layout_marginHorizontal="@dimen/dp_5" />
+                    <TextView android:textSize="13.0sp" android:textColor="@color/color_848484" android:id="@id/duration_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/redditsans_regular" />
+                    <View android:background="@color/color_A6ACB5" android:layout_width="1.0dp" android:layout_height="12.0dp" android:layout_marginLeft="@dimen/dp_5" android:layout_marginRight="@dimen/dp_5" android:layout_marginHorizontal="@dimen/dp_5" />
+                    <TextView android:textSize="13.0sp" android:textColor="@color/color_848484" android:ellipsize="end" android:id="@id/no_of_ques_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:singleLine="true" android:fontFamily="@font/redditsans_regular" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/start_iv" android:layout_width="30.0dp" android:layout_height="30.0dp" android:layout_centerVertical="true" android:layout_alignParentEnd="true" app:srcCompat="@drawable/content_right_arrow" />
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/lock_iv" android:padding="@dimen/dp_5" android:layout_width="@dimen/dp_30" android:layout_height="@dimen/dp_30" android:layout_centerVertical="true" android:layout_alignParentEnd="true" app:srcCompat="@null" app:tint="@color/color_594CDA" />
+    </RelativeLayout>
+</androidx.cardview.widget.CardView>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:id="@id/layout_parent" android:background="@color/gray_white" android:focusable="true" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.cardview.widget.CardView android:id="@id/top_cv" android:layout_width="match_parent" android:layout_height="?actionBarSize" android:shadowColor="@color/shadow_light" app:cardBackgroundColor="@color/gray_white" app:cardCornerRadius="0.0dp" app:cardElevation="@dimen/dp_6" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <RelativeLayout android:layout_gravity="bottom" android:background="@color/gray_white" android:paddingLeft="@dimen/dimen_10dp" android:paddingRight="@dimen/dimen_10dp" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingHorizontal="@dimen/dimen_10dp">
+            <androidx.appcompat.widget.AppCompatImageView android:id="@id/back_btn_iv" android:padding="@dimen/dp_15" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerVertical="true" android:layout_alignParentStart="true" app:srcCompat="@drawable/ic_back_test_series" app:tint="@color/gray_800" />
+            <TextView android:textSize="@dimen/dimen_16sp" android:textColor="@color/text_heading" android:ellipsize="end" android:id="@id/batch_name_tv" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/upsc_2_0" android:maxLines="1" android:layout_centerInParent="true" android:fontFamily="@font/redditsans_bold" android:layout_marginStart="@dimen/dp_5" android:layout_marginEnd="@dimen/_60sdp" android:layout_toEndOf="@id/back_btn_iv" />
+        </RelativeLayout>
+    </androidx.cardview.widget.CardView>
+    <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="0.0dp" android:fillViewport="true" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/top_cv">
+        <androidx.appcompat.widget.LinearLayoutCompat android:orientation="vertical" android:layout_width="match_parent" android:layout_height="0.0dp">
+            <androidx.appcompat.widget.AppCompatTextView android:textColor="@color/text_heading" android:layout_gravity="center_vertical" android:id="@id/marksDemo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dimen_16dp" android:layout_marginTop="@dimen/dimen_24dp" android:layout_marginRight="@dimen/dimen_16dp" android:fontFamily="@font/redditsans_semi_bold" android:layout_marginHorizontal="@dimen/dimen_16dp" style="@style/Text.SemiBold_14" />
+            <include android:id="@id/question_sheet" layout="@layout/question_paper_view_layout" />
+            <include android:id="@id/answers_sheet" layout="@layout/answer_sheet_view_layout" />
+            <include android:id="@id/result_analysis_container" layout="@layout/result_and_analysis_layout" />
+        </androidx.appcompat.widget.LinearLayoutCompat>
+    </androidx.core.widget.NestedScrollView>
+    <FrameLayout android:id="@id/overlay_loading_status" android:background="@color/gray_800" android:focusable="true" android:visibility="gone" android:clickable="true" android:layout_width="match_parent" android:layout_height="0.0dp" android:elevation="8.0dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/top_cv">
+        <ProgressBar android:layout_gravity="center" android:layout_width="@dimen/_32sdp" android:layout_height="@dimen/_32sdp" android:backgroundTint="@color/colorPrimary" />
+    </FrameLayout>
+    <FrameLayout android:id="@id/overlay_loading_api_mock" android:background="@color/gray_800" android:focusable="true" android:visibility="gone" android:clickable="true" android:layout_width="match_parent" android:layout_height="0.0dp" android:elevation="8.0dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/top_cv">
+        <ProgressBar android:layout_gravity="center" android:layout_width="@dimen/_32sdp" android:layout_height="@dimen/_32sdp" android:backgroundTint="@color/colorPrimary" />
+    </FrameLayout>
+    <include android:id="@id/pdf_custom_toast" layout="@layout/custom_download_pdf_toast" />
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView app:cardBackgroundColor="@color/gray_white" app:cardCornerRadius="@dimen/dimen_12dp" app:cardElevation="@dimen/dimen_4dp" app:strokeColor="@color/stroke_zero" app:strokeWidth="@dimen/dimen_1dp" style="@style/Header.WrapContent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:id="@id/parent_rl" android:padding="@dimen/dimen_8dp" style="@style/Header.WrapContent">
+        <androidx.appcompat.widget.AppCompatTextView android:gravity="center" android:id="@id/vote_tv" android:layout_marginTop="@dimen/dimen_8dp" android:text="@string/vote" android:layout_alignParentTop="true" android:layout_centerHorizontal="true" style="@style/Text.Bold_16.Black" />
+        <LinearLayout android:gravity="center_horizontal" android:orientation="horizontal" android:id="@id/vote_ll" android:layout_marginTop="@dimen/dp_24" android:layout_below="@id/vote_tv" android:layout_centerHorizontal="true" style="@style/Header.WrapContent">
+            <RelativeLayout android:id="@id/up_vote_rl" style="@style/Header.WrapContent">
+                <androidx.appcompat.widget.AppCompatImageView android:id="@id/upVote_iv" app:srcCompat="@drawable/ic_upvote_blue" style="@style/Header.WrapContent" />
+                <androidx.appcompat.widget.AppCompatImageView android:id="@id/upVote_iv_inactive" android:visibility="gone" app:srcCompat="@drawable/ic_upvote_green" style="@style/Icon.Large" />
+            </RelativeLayout>
+            <RelativeLayout android:id="@id/down_vote_rl" android:layout_marginStart="@dimen/dimen_40dp" style="@style/Header.WrapContent">
+                <androidx.appcompat.widget.AppCompatImageView android:id="@id/downVote_iv" app:srcCompat="@drawable/ic_downvote_blue" style="@style/Header.WrapContent" />
+                <androidx.appcompat.widget.AppCompatImageView android:id="@id/downVote_iv_inactive" android:visibility="gone" app:srcCompat="@drawable/ic_downvote_green" style="@style/Icon.Large" />
+            </RelativeLayout>
+        </LinearLayout>
+        <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@id/progress_bar" android:layout_width="@dimen/dp_328" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_24" android:layout_below="@id/vote_ll" app:indicatorColor="@color/colorPrimary" app:trackColor="@color/primary_50" app:trackCornerRadius="@dimen/dimen_11dp" app:trackThickness="@dimen/dimen_5dp" />
+    </RelativeLayout>
+</com.google.android.material.card.MaterialCardView>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation android:id="@id/nav_host"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <fragment android:label="fragment_camera" android:name="com.pwcamerax.fragments.CameraFragment" android:id="@id/cameraFragment">
+        <action android:id="@id/action_camera_to_crop" app:destination="@id/cropFragment" app:popUpTo="@id/cameraFragment" />
+    </fragment>
+    <fragment android:label="fragment_crop" android:name="com.pwcamerax.fragments.CropViewFragment" android:id="@id/cropFragment">
+        <action android:id="@id/action_camera_to_click" app:destination="@id/cameraFragment" />
+    </fragment>
+</navigation>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:id="@id/server_error_layout_ll" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <RelativeLayout android:background="@drawable/batch_home_design_bg" android:layout_width="match_parent" android:layout_height="@dimen/dp_70" />
+        <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center" android:layout_width="50.0dp" android:layout_height="50.0dp" app:srcCompat="@drawable/ic_pw_official" />
+    </FrameLayout>
+    <LinearLayout android:gravity="center" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_centerInParent="true">
+        <androidx.appcompat.widget.AppCompatImageView android:layout_width="@dimen/_200sdp" android:layout_height="wrap_content" android:layout_marginTop="8.0dp" app:srcCompat="@drawable/ic_server_down" />
+        <TextView android:textSize="@dimen/dp_20" android:textColor="@color/color_000000" android:gravity="center" android:id="@id/message_tv" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Server is Under Maintenance" android:fontFamily="@font/redditsans_bold" />
+        <TextView android:textSize="16.0sp" android:textColor="@color/color_000000" android:gravity="center" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_10" android:text="Sorry for the inconvenience!\nPlease try again after some time." android:fontFamily="@font/redditsans_regular" android:layout_marginStart="@dimen/dp_35" android:layout_marginEnd="@dimen/dp_35" />
+        <TextView android:textSize="@dimen/_40ssp" android:textColor="@color/color_000000" android:gravity="center" android:id="@id/timer_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_15" android:text="30:00" android:fontFamily="@font/redditsans_bold" />
+        <com.google.android.material.button.MaterialButton android:id="@id/retry_btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_15" android:text="Retry" android:fontFamily="@font/roboto_bold" app:backgroundTint="@color/colorPrimary" />
+    </LinearLayout>
+</RelativeLayout>

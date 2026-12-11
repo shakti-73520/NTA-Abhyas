@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="@dimen/dp_1"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="@dimen/dp_34" android:layout_weight="1.0" android:layout_marginStart="@dimen/dp_12" app:cardBackgroundColor="@color/gray_200" app:cardCornerRadius="@dimen/dp_4" app:cardElevation="0.0dp" />
+    <View android:background="@color/gray_200" android:layout_width="@dimen/dp_50" android:layout_height="@dimen/dp_18" android:layout_margin="@dimen/dp_12" />
+</androidx.appcompat.widget.LinearLayoutCompat>

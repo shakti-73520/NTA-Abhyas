@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector android:height="194.0dp" android:width="98.0dp" android:viewportWidth="98.0" android:viewportHeight="194.0"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <path android:fillColor="#ffffff" android:pathData="M55.82,145.02L55.79,145.07L41.87,169.19H13.96L13.93,169.14L0,145.02L0.03,144.97L13.96,120.85H41.87L41.9,120.9L55.82,145.02ZM41.74,168.99L55.58,145.02L41.74,121.06H14.08L0.24,145.02L14.08,168.99H41.74Z" android:strokeAlpha="0.5" android:fillAlpha="0.5" />
+    <path android:fillColor="#ffffff" android:pathData="M55.82,48.34L55.79,48.39L41.87,72.51H13.96L13.93,72.46L0,48.34L0.03,48.29L13.96,24.17H41.87L41.9,24.22L55.82,48.34ZM41.74,72.3L55.58,48.34L41.74,24.38H14.08L0.24,48.34L14.08,72.3H41.74Z" android:strokeAlpha="0.5" android:fillAlpha="0.5" />
+    <path android:fillColor="#ffffff" android:pathData="M97.68,72.51L97.65,72.56L83.72,96.68H55.82L55.79,96.63L41.86,72.51L41.89,72.46L55.82,48.34H83.72L83.75,48.39L97.68,72.51ZM83.6,96.47L97.44,72.51L83.6,48.55H55.93L42.1,72.51L55.93,96.47H83.6Z" android:strokeAlpha="0.5" android:fillAlpha="0.5" />
+    <path android:fillColor="#ffffff" android:pathData="M97.68,24.17L97.65,24.22L83.72,48.34H55.82L55.79,48.29L41.86,24.17L41.89,24.11L55.82,-0H83.72L83.75,0.05L97.68,24.17ZM83.6,48.13L97.44,24.17L83.6,0.2H55.93L42.1,24.17L55.93,48.13H83.6Z" android:strokeAlpha="0.5" android:fillAlpha="0.5" />
+    <path android:fillColor="#ffffff" android:pathData="M97.68,120.85L97.65,120.9L83.72,145.02H55.82L55.79,144.97L41.86,120.85L41.89,120.8L55.82,96.68H83.72L83.75,96.73L97.68,120.85ZM83.6,144.82L97.44,120.85L83.6,96.89H55.93L42.1,120.85L55.93,144.82H83.6Z" android:strokeAlpha="0.5" android:fillAlpha="0.5" />
+    <path android:fillColor="#ffffff" android:pathData="M97.68,169.19L97.65,169.24L83.72,193.37H55.82L55.79,193.31L41.86,169.19L41.89,169.14L55.82,145.02H83.72L83.75,145.08L97.68,169.19ZM83.6,193.16L97.44,169.19L83.6,145.23H55.93L42.1,169.19L55.93,193.16H83.6Z" android:strokeAlpha="0.5" android:fillAlpha="0.5" />
+</vector>

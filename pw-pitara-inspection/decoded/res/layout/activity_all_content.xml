@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+        <include android:id="@id/header" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" layout="@layout/khazana_back_header" />
+        <androidx.recyclerview.widget.RecyclerView android:orientation="horizontal" android:id="@id/topic_type_rcv" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_18sdp" android:overScrollMode="never" android:paddingStart="0.0dp" android:paddingEnd="@dimen/dp_10" android:layout_marginStart="@dimen/dp_18" app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+        <ProgressBar android:theme="@style/AccentTheme_ColorPrimary" android:layout_gravity="center" android:id="@id/progress_b" android:layout_width="@dimen/dp_30" android:layout_height="@dimen/dp_30" android:layout_marginTop="@dimen/dimen_20dp" />
+        <com.airbnb.lottie.LottieAnimationView android:id="@id/empty_case_ani" android:visibility="gone" android:layout_width="match_parent" android:layout_height="@dimen/_250sdp" app:lottie_autoPlay="true" app:lottie_loop="true" app:lottie_rawRes="@raw/comming_soon" />
+        <FrameLayout android:id="@id/class_container" android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="7.0dp" />
+    </LinearLayout>
+    <androidx.compose.ui.platform.ComposeView android:id="@id/xp_gain_anim" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" android:elevation="@dimen/dp_225" />
+</androidx.constraintlayout.widget.ConstraintLayout>

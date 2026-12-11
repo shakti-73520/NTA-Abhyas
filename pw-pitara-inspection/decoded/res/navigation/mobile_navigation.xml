@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation app:startDestination="@id/navigation_study"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <fragment android:label="Study" android:name="com.penpencil.uxncc.StudyPageFragment" android:id="@id/navigation_study">
+        <argument android:name="isFromDockClick" android:defaultValue="false" app:argType="boolean" />
+        <argument android:name="shareSource" android:defaultValue="@null" app:argType="string" app:nullable="true" />
+    </fragment>
+    <fragment android:label="Center Home Page" android:name="com.penpencil.vidhyapeeth.CentreListingFragment" android:id="@id/navigation_center_Page">
+        <argument android:name="entryPoint" android:defaultValue="bottom_navigation" app:argType="string" />
+        <action android:id="@id/action_navigation_center_Page_to_vidhyapeethMainFragment" app:destination="@id/vidhyapeethMainFragment" />
+    </fragment>
+    <fragment android:label="" android:name="com.dashboard.revenue.batchlanding.host.BatchHostFragment" android:id="@id/batch_host">
+        <argument android:name="batchTagSelected" app:argType="string" app:nullable="true" />
+        <argument android:name="isFromDeeplink" android:defaultValue="false" app:argType="boolean" />
+        <argument android:name="shouldOpenQuestionare" android:defaultValue="false" app:argType="boolean" />
+    </fragment>
+    <fragment android:label="" android:name="com.dashboard.fragments.k8.LandingPage" android:id="@id/navigation_batches_k8" />
+    <fragment android:label="" android:name="com.penpencil.ts.ui.feature.testseries.TestSeriesFragment" android:id="@id/navigation_test" />
+    <fragment android:label="" android:name="com.penpencil.sarthi.ui.SaarthiHomeIntroFragment" android:id="@id/navigation_saarthi" />
+    <fragment android:label="" android:name="com.example.library.oldLibrary.fragment.LibraryFragment" android:id="@id/navigation_library" />
+    <fragment android:label="" android:name="com.example.library.LibraryRevampFragment" android:id="@id/navigation_new_library">
+        <argument android:name="source" android:defaultValue="study_page" app:argType="string" />
+    </fragment>
+    <fragment android:label="" android:name="com.penpencil.uxncc.feature.feed.FeedsFragmentNew" android:id="@id/navigation_feeds" />
+    <fragment android:label="" android:name="com.dashboard.offers.OffersFragment" android:id="@id/navigation_offers" />
+    <fragment android:label="VidhyapeethMainFragment" android:name="com.penpencil.vidhyapeeth.sat.ui.VidhyapeethMainFragment" android:id="@id/vidhyapeethMainFragment" />
+</navigation>

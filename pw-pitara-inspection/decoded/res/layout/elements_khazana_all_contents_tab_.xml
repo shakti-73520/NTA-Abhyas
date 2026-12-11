@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:id="@id/linearLayout" android:background="@drawable/content_type_middle_bg" android:padding="@dimen/_5sdp" android:layout_width="wrap_content" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.google.android.material.card.MaterialCardView android:id="@id/cardView" android:layout_width="94.0dp" android:layout_height="38.0dp" android:layout_margin="@dimen/dp_8" app:cardBackgroundColor="@color/link_10" app:cardCornerRadius="@dimen/dimen_12dp" app:cardElevation="5.0dp">
+        <TextView android:textSize="14.0sp" android:textColor="@color/text_body_2" android:layout_gravity="center" android:id="@id/textView" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/redditsans_bold" />
+    </com.google.android.material.card.MaterialCardView>
+</LinearLayout>

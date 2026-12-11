@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector android:height="143.0dp" android:width="142.0dp" android:viewportWidth="142.0" android:viewportHeight="143.0"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <path android:fillColor="#bedbf8" android:pathData="M19.05,64.29C19.05,59.91 22.61,56.35 26.99,56.35H117.62C122,56.35 125.56,59.91 125.56,64.29V103.58C125.56,123.31 109.56,139.3 89.83,139.3H54.78C35.05,139.3 19.05,123.31 19.05,103.58V64.29Z" />
+    <path android:fillColor="@drawable/$ic_lock_2__0" android:pathData="M22.12,67.37C22.12,62.98 25.68,59.43 30.06,59.43H117.61C122,59.43 125.55,62.98 125.55,67.37V103.58C125.55,123.31 109.56,139.3 89.83,139.3H57.85C38.12,139.3 22.12,123.31 22.12,103.58V67.37Z" />
+    <path android:fillColor="#d8e6ed" android:pathData="M55.91,59.43H73.32L33.38,130.6L27.75,124.97L55.91,59.43Z" android:fillAlpha="0.4" />
+    <path android:fillColor="#d8e6ed" android:pathData="M86.63,59.43H104.04L44.14,137.77L37.99,133.67L86.63,59.43Z" android:fillAlpha="0.4" />
+    <path android:fillColor="#bedbf8" android:pathData="M86.25,136.23H72.31L78.23,135.31C100.17,131.91 117.18,114.36 119.89,92.32L121.97,75.3V100.5C121.97,120.23 105.98,136.23 86.25,136.23Z" android:strokeAlpha="0.4" android:fillAlpha="0.4" />
+    <path android:fillColor="#0368a0" android:pathData="M79.29,98.61C79.21,98.19 79.42,97.76 79.78,97.54C83.29,95.37 85.62,91.5 85.62,87.08C85.62,80.29 80.12,74.79 73.33,74.79C66.55,74.79 61.05,80.29 61.05,87.08C61.05,91.51 63.39,95.39 66.91,97.56C67.28,97.78 67.49,98.21 67.41,98.63L65.38,109.46C65.26,110.07 65.73,110.63 66.35,110.63H80.35C80.97,110.63 81.44,110.07 81.32,109.46L79.29,98.61Z" android:fillType="evenOdd" />
+    <path android:fillColor="@drawable/$ic_lock_2__1" android:pathData="M63.43,5.15C51.37,5.15 41.6,14.93 41.6,26.98V56.35H57.98V29.48C57.98,25.09 61.54,21.54 65.92,21.54H82.81C87.2,21.54 90.75,25.09 90.75,29.48V56.35H107.14V26.98C107.14,14.93 97.36,5.15 85.3,5.15H63.43Z" android:fillType="evenOdd" />
+</vector>

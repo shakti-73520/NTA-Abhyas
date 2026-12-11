@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:id="@id/root_layout" android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="match_parent" android:transitionGroup="true"
+  xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:orientation="vertical" android:id="@id/header_strip" android:background="@color/gray_white" android:layout_width="0.0dp" android:layout_height="wrap_content" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <FrameLayout android:id="@id/player_header_clip_container" android:clipChildren="true" android:clipToPadding="true" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <com.penpencil_kmp.video_player.util.SafeComposeView android:id="@id/player_header_compose_view" android:layout_width="match_parent" android:layout_height="wrap_content" android:transitionGroup="true" />
+        </FrameLayout>
+        <com.penpencil_kmp.video_player.util.SafeComposeView android:id="@id/player_engagements_compose_view" android:layout_width="match_parent" android:layout_height="wrap_content" android:transitionGroup="true" />
+        <View android:background="@color/stroke_extra_light" android:layout_width="match_parent" android:layout_height="1.0dp" />
+    </LinearLayout>
+    <androidx.fragment.app.FragmentContainerView android:id="@id/engagements_container_view" android:layout_width="0.0dp" android:layout_height="0.0dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/header_strip" />
+    <com.penpencil_kmp.video_player.util.SafeComposeView android:id="@id/comments_profiling_pop_up" android:background="#d07b7f86" android:visibility="gone" android:layout_width="0.0dp" android:layout_height="0.0dp" android:transitionGroup="true" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/header_strip" />
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,62 @@
+.class public final synthetic Lbw90;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+# interfaces
+.implements Lkotlin/jvm/functions/Function2;
+
+
+# instance fields
+.field public final synthetic a:Landroid/app/Application;
+
+
+# direct methods
+.method public synthetic constructor <init>(Landroid/app/Application;)V
+    .locals 0
+
+    .line 1
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lbw90;->a:Landroid/app/Application;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    .locals 1
+
+    .line 1
+    check-cast p1, Lbl21;
+
+    .line 2
+    .line 3
+    check-cast p2, Lorg/koin/core/parameter/ParametersHolder;
+
+    .line 4
+    .line 5
+    const-string v0, "$this$single"
+
+    .line 6
+    .line 7
+    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 8
+    .line 9
+    .line 10
+    const-string p1, "it"
+
+    .line 11
+    .line 12
+    invoke-static {p2, p1}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 13
+    .line 14
+    .line 15
+    iget-object p1, p0, Lbw90;->a:Landroid/app/Application;
+
+    .line 16
+    .line 17
+    return-object p1
+.end method

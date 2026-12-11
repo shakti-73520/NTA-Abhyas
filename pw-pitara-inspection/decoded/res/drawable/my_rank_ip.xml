@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector android:height="60.0dp" android:width="328.0dp" android:viewportWidth="328.0" android:viewportHeight="60.0"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <group>
+        <clip-path android:pathData="M320,0L8,0A8,8 0,0 0,0 8L0,52A8,8 0,0 0,8 60L320,60A8,8 0,0 0,328 52L328,8A8,8 0,0 0,320 0z" />
+        <path android:fillColor="@drawable/$my_rank_ip__0" android:pathData="M320,0L8,0A8,8 0,0 0,0 8L0,52A8,8 0,0 0,8 60L320,60A8,8 0,0 0,328 52L328,8A8,8 0,0 0,320 0z" />
+        <path android:fillColor="@color/primary_200" android:pathData="M247.67,63.5a82.47,82.95 0,1 0,164.94 0a82.47,82.95 0,1 0,-164.94 0z" android:strokeAlpha="0.5" android:fillAlpha="0.5" />
+        <path android:fillColor="@color/primary_200" android:pathData="M219.29,63.5a110.85,111.5 0,1 0,221.71 0a110.85,111.5 0,1 0,-221.71 0z" android:strokeAlpha="0.3" android:fillAlpha="0.3" />
+        <path android:fillColor="@color/primary_200" android:pathData="M267.2,65.92a60.53,60.89 0,1 0,121.07 0a60.53,60.89 0,1 0,-121.07 0z" android:strokeAlpha="0.5" android:fillAlpha="0.5" />
+        <path android:fillColor="#a49bf2" android:pathData="M292.59,65.92a35.15,35.35 0,1 0,70.3 0a35.15,35.35 0,1 0,-70.3 0z" android:strokeAlpha="0.6" android:fillAlpha="0.6" />
+    </group>
+    <path android:fillColor="#00000000" android:pathData="M320,0.5L8,0.5A7.5,7.5 0,0 0,0.5 8L0.5,52A7.5,7.5 0,0 0,8 59.5L320,59.5A7.5,7.5 0,0 0,327.5 52L327.5,8A7.5,7.5 0,0 0,320 0.5z" android:strokeColor="@color/primary_100" android:strokeWidth="1.0" />
+</vector>

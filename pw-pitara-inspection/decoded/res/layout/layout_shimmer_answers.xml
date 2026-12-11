@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.facebook.shimmer.ShimmerFrameLayout android:id="@id/shimmer_layout" android:layout_width="match_parent" android:layout_height="wrap_content" app:shimmer_auto_start="true" app:shimmer_duration="700"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+        <androidx.appcompat.widget.LinearLayoutCompat android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <View android:background="@color/gray_200" android:layout_width="@dimen/dp_160" android:layout_height="@dimen/dp_20" android:layout_marginLeft="@dimen/dp_12" android:layout_marginTop="@dimen/dp_10" android:layout_marginRight="@dimen/dp_12" android:layout_marginBottom="@dimen/dp_10" android:layout_marginHorizontal="@dimen/dp_12" android:layout_marginVertical="@dimen/dp_10" />
+            <include layout="@layout/item_percentages" />
+            <include layout="@layout/item_percentages" />
+            <include layout="@layout/item_percentages" />
+            <include layout="@layout/item_percentages" />
+            <View android:layout_gravity="center_horizontal" android:background="@color/gray_200" android:layout_width="@dimen/dp_200" android:layout_height="@dimen/dp_20" android:layout_marginTop="@dimen/dp_16" />
+            <com.google.android.material.card.MaterialCardView android:layout_gravity="center_horizontal" android:layout_width="@dimen/dp_200" android:layout_height="@dimen/dp_110" android:layout_marginTop="@dimen/dp_16" app:cardBackgroundColor="@color/gray_200" app:cardCornerRadius="@dimen/dp_10" app:cardUseCompatPadding="true" />
+        </androidx.appcompat.widget.LinearLayoutCompat>
+    </androidx.core.widget.NestedScrollView>
+</com.facebook.shimmer.ShimmerFrameLayout>

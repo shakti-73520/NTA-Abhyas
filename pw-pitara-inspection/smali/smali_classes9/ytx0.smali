@@ -1,0 +1,583 @@
+.class public final Lytx0;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+# interfaces
+.implements Lh7d;
+
+
+# instance fields
+.field public final b:Ld280;
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+.field public final c:Lkotlin/coroutines/CoroutineContext;
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+.field public d:Lshj;
+    .annotation build Lorg/jetbrains/annotations/Nullable;
+    .end annotation
+.end field
+
+.field public final e:Ldfc;
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+.field public final f:Lw990;
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+.field public final g:Lkotlin/coroutines/CoroutineContext;
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+
+# direct methods
+.method public constructor <init>(Ld280;Lkotlin/coroutines/CoroutineContext;)V
+    .locals 1
+    .param p1    # Ld280;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .param p2    # Lkotlin/coroutines/CoroutineContext;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+
+    .line 1
+    const-string v0, "source"
+
+    .line 2
+    .line 3
+    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 4
+    .line 5
+    .line 6
+    const-string v0, "parent"
+
+    .line 7
+    .line 8
+    invoke-static {p2, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 9
+    .line 10
+    .line 11
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    .line 12
+    .line 13
+    .line 14
+    iput-object p1, p0, Lytx0;->b:Ld280;
+
+    .line 15
+    .line 16
+    iput-object p2, p0, Lytx0;->c:Lkotlin/coroutines/CoroutineContext;
+
+    .line 17
+    .line 18
+    new-instance p1, Ldfc;
+
+    .line 19
+    .line 20
+    invoke-direct {p1}, Ldfc;-><init>()V
+
+    .line 21
+    .line 22
+    .line 23
+    iput-object p1, p0, Lytx0;->e:Ldfc;
+
+    .line 24
+    .line 25
+    sget-object p1, Lkotlinx/coroutines/i$a;->a:Lkotlinx/coroutines/i$a;
+
+    .line 26
+    .line 27
+    invoke-interface {p2, p1}, Lkotlin/coroutines/CoroutineContext;->get(Lkotlin/coroutines/CoroutineContext$a;)Lkotlin/coroutines/CoroutineContext$Element;
+
+    .line 28
+    .line 29
+    .line 30
+    move-result-object p1
+
+    .line 31
+    check-cast p1, Lkotlinx/coroutines/i;
+
+    .line 32
+    .line 33
+    new-instance v0, Lw990;
+
+    .line 34
+    .line 35
+    invoke-direct {v0, p1}, Lw990;-><init>(Lkotlinx/coroutines/i;)V
+
+    .line 36
+    .line 37
+    .line 38
+    iput-object v0, p0, Lytx0;->f:Lw990;
+
+    .line 39
+    .line 40
+    invoke-interface {p2, v0}, Lkotlin/coroutines/CoroutineContext;->plus(Lkotlin/coroutines/CoroutineContext;)Lkotlin/coroutines/CoroutineContext;
+
+    .line 41
+    .line 42
+    .line 43
+    move-result-object p1
+
+    .line 44
+    new-instance p2, Lkotlinx/coroutines/CoroutineName;
+
+    .line 45
+    .line 46
+    const-string v0, "RawSourceChannel"
+
+    .line 47
+    .line 48
+    invoke-direct {p2, v0}, Lkotlinx/coroutines/CoroutineName;-><init>(Ljava/lang/String;)V
+
+    .line 49
+    .line 50
+    .line 51
+    invoke-interface {p1, p2}, Lkotlin/coroutines/CoroutineContext;->plus(Lkotlin/coroutines/CoroutineContext;)Lkotlin/coroutines/CoroutineContext;
+
+    .line 52
+    .line 53
+    .line 54
+    move-result-object p1
+
+    .line 55
+    iput-object p1, p0, Lytx0;->g:Lkotlin/coroutines/CoroutineContext;
+
+    .line 56
+    .line 57
+    return-void
+.end method
+
+
+# virtual methods
+.method public final b(Ljava/lang/Throwable;)V
+    .locals 4
+    .param p1    # Ljava/lang/Throwable;
+        .annotation build Lorg/jetbrains/annotations/Nullable;
+        .end annotation
+    .end param
+
+    .line 1
+    iget-object v0, p0, Lytx0;->d:Lshj;
+
+    .line 2
+    .line 3
+    if-eqz v0, :cond_0
+
+    .line 4
+    .line 5
+    return-void
+
+    .line 6
+    :cond_0
+    invoke-virtual {p1}, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;
+
+    .line 7
+    .line 8
+    .line 9
+    move-result-object v0
+
+    .line 10
+    const-string v1, "Channel was cancelled"
+
+    .line 11
+    .line 12
+    if-nez v0, :cond_1
+
+    .line 13
+    .line 14
+    move-object v0, v1
+
+    .line 15
+    :cond_1
+    invoke-static {v0, p1}, Lr5y;->a(Ljava/lang/String;Ljava/lang/Throwable;)Ljava/util/concurrent/CancellationException;
+
+    .line 16
+    .line 17
+    .line 18
+    move-result-object v0
+
+    .line 19
+    iget-object v2, p0, Lytx0;->f:Lw990;
+
+    .line 20
+    .line 21
+    invoke-virtual {v2, v0}, Lkotlinx/coroutines/j;->t(Ljava/util/concurrent/CancellationException;)V
+
+    .line 22
+    .line 23
+    .line 24
+    iget-object v0, p0, Lytx0;->b:Ld280;
+
+    .line 25
+    .line 26
+    invoke-virtual {v0}, Ld280;->close()V
+
+    .line 27
+    .line 28
+    .line 29
+    new-instance v0, Lshj;
+
+    .line 30
+    .line 31
+    new-instance v2, Ljava/io/IOException;
+
+    .line 32
+    .line 33
+    invoke-virtual {p1}, Ljava/lang/Throwable;->getMessage()Ljava/lang/String;
+
+    .line 34
+    .line 35
+    .line 36
+    move-result-object v3
+
+    .line 37
+    if-nez v3, :cond_2
+
+    .line 38
+    .line 39
+    goto :goto_0
+
+    .line 40
+    :cond_2
+    move-object v1, v3
+
+    .line 41
+    :goto_0
+    invoke-direct {v2, v1, p1}, Ljava/io/IOException;-><init>(Ljava/lang/String;Ljava/lang/Throwable;)V
+
+    .line 42
+    .line 43
+    .line 44
+    invoke-direct {v0, v2}, Lshj;-><init>(Ljava/lang/Throwable;)V
+
+    .line 45
+    .line 46
+    .line 47
+    iput-object v0, p0, Lytx0;->d:Lshj;
+
+    .line 48
+    .line 49
+    return-void
+.end method
+
+.method public final c()Ljava/lang/Throwable;
+    .locals 2
+    .annotation build Lorg/jetbrains/annotations/Nullable;
+    .end annotation
+
+    .line 1
+    iget-object v0, p0, Lytx0;->d:Lshj;
+
+    .line 2
+    .line 3
+    if-eqz v0, :cond_0
+
+    .line 4
+    .line 5
+    sget-object v1, Lrhj;->a:Lrhj;
+
+    .line 6
+    .line 7
+    invoke-virtual {v0, v1}, Lshj;->a(Lkotlin/jvm/functions/Function1;)Ljava/lang/Throwable;
+
+    .line 8
+    .line 9
+    .line 10
+    move-result-object v0
+
+    .line 11
+    return-object v0
+
+    .line 12
+    :cond_0
+    const/4 v0, 0x0
+
+    .line 13
+    return-object v0
+.end method
+
+.method public final h()Ldfc;
+    .locals 1
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    .line 1
+    iget-object v0, p0, Lytx0;->e:Ldfc;
+
+    .line 2
+    .line 3
+    return-object v0
+.end method
+
+.method public final i(ILlap;)Ljava/lang/Object;
+    .locals 4
+    .param p2    # Llap;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .annotation build Lorg/jetbrains/annotations/Nullable;
+    .end annotation
+
+    .line 1
+    instance-of v0, p2, Lwtx0;
+
+    .line 2
+    .line 3
+    if-eqz v0, :cond_0
+
+    .line 4
+    .line 5
+    move-object v0, p2
+
+    .line 6
+    check-cast v0, Lwtx0;
+
+    .line 7
+    .line 8
+    iget v1, v0, Lwtx0;->d:I
+
+    .line 9
+    .line 10
+    const/high16 v2, -0x80000000
+
+    .line 11
+    .line 12
+    and-int v3, v1, v2
+
+    .line 13
+    .line 14
+    if-eqz v3, :cond_0
+
+    .line 15
+    .line 16
+    sub-int/2addr v1, v2
+
+    .line 17
+    iput v1, v0, Lwtx0;->d:I
+
+    .line 18
+    .line 19
+    goto :goto_0
+
+    .line 20
+    :cond_0
+    new-instance v0, Lwtx0;
+
+    .line 21
+    .line 22
+    invoke-direct {v0, p0, p2}, Lwtx0;-><init>(Lytx0;Llap;)V
+
+    .line 23
+    .line 24
+    .line 25
+    :goto_0
+    iget-object p2, v0, Lwtx0;->b:Ljava/lang/Object;
+
+    .line 26
+    .line 27
+    sget-object v1, Llqp;->a:Llqp;
+
+    .line 28
+    .line 29
+    iget v2, v0, Lwtx0;->d:I
+
+    .line 30
+    .line 31
+    const/4 v3, 0x1
+
+    .line 32
+    if-eqz v2, :cond_2
+
+    .line 33
+    .line 34
+    if-ne v2, v3, :cond_1
+
+    .line 35
+    .line 36
+    iget p1, v0, Lwtx0;->a:I
+
+    .line 37
+    .line 38
+    invoke-static {p2}, Lp201;->b(Ljava/lang/Object;)V
+
+    .line 39
+    .line 40
+    .line 41
+    goto :goto_1
+
+    .line 42
+    :cond_1
+    new-instance p1, Ljava/lang/IllegalStateException;
+
+    .line 43
+    .line 44
+    const-string p2, "call to \'resume\' before \'invoke\' with coroutine"
+
+    .line 45
+    .line 46
+    invoke-direct {p1, p2}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V
+
+    .line 47
+    .line 48
+    .line 49
+    throw p1
+
+    .line 50
+    :cond_2
+    invoke-static {p2}, Lp201;->b(Ljava/lang/Object;)V
+
+    .line 51
+    .line 52
+    .line 53
+    iget-object p2, p0, Lytx0;->d:Lshj;
+
+    .line 54
+    .line 55
+    if-eqz p2, :cond_3
+
+    .line 56
+    .line 57
+    sget-object p1, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
+
+    .line 58
+    .line 59
+    return-object p1
+
+    .line 60
+    :cond_3
+    new-instance p2, Lxtx0;
+
+    .line 61
+    .line 62
+    const/4 v2, 0x0
+
+    .line 63
+    invoke-direct {p2, p0, p1, v2}, Lxtx0;-><init>(Lytx0;ILhap;)V
+
+    .line 64
+    .line 65
+    .line 66
+    iput p1, v0, Lwtx0;->a:I
+
+    .line 67
+    .line 68
+    iput v3, v0, Lwtx0;->d:I
+
+    .line 69
+    .line 70
+    iget-object v2, p0, Lytx0;->g:Lkotlin/coroutines/CoroutineContext;
+
+    .line 71
+    .line 72
+    invoke-static {v2, p2, v0}, Lrhc;->f(Lkotlin/coroutines/CoroutineContext;Lkotlin/jvm/functions/Function2;Lhap;)Ljava/lang/Object;
+
+    .line 73
+    .line 74
+    .line 75
+    move-result-object p2
+
+    .line 76
+    if-ne p2, v1, :cond_4
+
+    .line 77
+    .line 78
+    return-object v1
+
+    .line 79
+    :cond_4
+    :goto_1
+    iget-object p2, p0, Lytx0;->e:Ldfc;
+
+    .line 80
+    .line 81
+    invoke-static {p2}, Lb8d;->b(Lnu51;)J
+
+    .line 82
+    .line 83
+    .line 84
+    move-result-wide v0
+
+    .line 85
+    int-to-long p1, p1
+
+    .line 86
+    cmp-long p1, v0, p1
+
+    .line 87
+    .line 88
+    if-ltz p1, :cond_5
+
+    .line 89
+    .line 90
+    goto :goto_2
+
+    .line 91
+    :cond_5
+    const/4 v3, 0x0
+
+    .line 92
+    :goto_2
+    invoke-static {v3}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+
+    .line 93
+    .line 94
+    .line 95
+    move-result-object p1
+
+    .line 96
+    return-object p1
+.end method
+
+.method public final j()Z
+    .locals 1
+
+    .line 1
+    iget-object v0, p0, Lytx0;->d:Lshj;
+
+    .line 2
+    .line 3
+    if-eqz v0, :cond_0
+
+    .line 4
+    .line 5
+    iget-object v0, p0, Lytx0;->e:Ldfc;
+
+    .line 6
+    .line 7
+    invoke-virtual {v0}, Ldfc;->a0()Z
+
+    .line 8
+    .line 9
+    .line 10
+    move-result v0
+
+    .line 11
+    if-eqz v0, :cond_0
+
+    .line 12
+    .line 13
+    const/4 v0, 0x1
+
+    .line 14
+    return v0
+
+    .line 15
+    :cond_0
+    const/4 v0, 0x0
+
+    .line 16
+    return v0
+.end method

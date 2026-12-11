@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation android:id="@id/nav_host" app:startDestination="@id/khazanaFragment"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <fragment android:name="com.penpencil.khazana.ui.KhazanaFragment" android:id="@id/khazanaFragment" />
+    <fragment android:name="com.penpencil.k8_timeless.ui.K8MainFragment" android:id="@id/pitaraK8MainFragment" />
+    <fragment android:name="com.dashboard.revenue.AnnouncementFragment" android:id="@id/announcementFragment" />
+</navigation>

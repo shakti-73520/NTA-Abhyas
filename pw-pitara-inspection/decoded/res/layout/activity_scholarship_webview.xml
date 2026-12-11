@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.view.insets.ProtectionLayout android:id="@id/root" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <FrameLayout android:id="@id/contentRoot" android:layout_width="match_parent" android:layout_height="match_parent">
+        <androidx.coordinatorlayout.widget.CoordinatorLayout android:layout_width="match_parent" android:layout_height="match_parent">
+            <com.google.android.material.appbar.AppBarLayout android:background="@android:color/transparent" android:layout_width="match_parent" android:layout_height="wrap_content">
+                <androidx.appcompat.widget.Toolbar android:id="@id/toolbar" android:visibility="gone" android:layout_width="match_parent" android:layout_height="?actionBarSize" />
+                <ProgressBar android:id="@id/progressBar" android:visibility="gone" android:layout_width="match_parent" android:layout_height="4.0dp" android:indeterminate="true" style="?android:progressBarStyleHorizontal" />
+            </com.google.android.material.appbar.AppBarLayout>
+            <FrameLayout android:id="@id/webViewContainer" android:layout_width="match_parent" android:layout_height="match_parent" app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+            <FrameLayout android:id="@id/noInternetLayout" android:background="@color/gray_white" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" app:layout_behavior="@string/appbar_scrolling_view_behavior">
+                <LinearLayout android:gravity="center" android:layout_gravity="center" android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                    <androidx.appcompat.widget.AppCompatImageView android:id="@id/imgNoInternet" android:layout_width="@dimen/_56sdp" android:layout_height="@dimen/_56sdp" app:srcCompat="@drawable/ic_offline_bottom_sheet_logo" />
+                    <androidx.appcompat.widget.AppCompatTextView android:textColor="@color/text_heading" android:id="@id/txtYouAreOffline" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_16sdp" android:text="@string/seems_that_you_re_offline" style="@style/Text.Bold_18.Black" />
+                    <androidx.appcompat.widget.AppCompatTextView android:textColor="@color/text_body_1" android:id="@id/txtNoInternet" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_8sdp" android:text="@string/kindly_check_your_internet_connection_n_and_retry" android:textAlignment="center" style="@style/Text.Regular_12" />
+                </LinearLayout>
+                <LinearLayout android:layout_gravity="bottom" android:orientation="horizontal" android:id="@id/offlineButtonContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/_18sdp" android:layout_marginRight="@dimen/_18sdp" android:layout_marginBottom="@dimen/_50sdp" android:layout_marginHorizontal="@dimen/_18sdp">
+                    <Button android:textSize="@dimen/_12ssp" android:textColor="@color/button_secondary" android:id="@id/btnMyDownloads" android:visibility="gone" android:layout_width="0.0dp" android:layout_height="wrap_content" android:text="@string/my_downloads" android:layout_weight="1.0" android:textAllCaps="false" android:fontFamily="@font/redditsans_semi_bold" android:layout_marginEnd="8.0dp" />
+                    <Button android:textSize="@dimen/_13ssp" android:textColor="@color/gray_white" android:id="@id/btnRetry" android:paddingTop="10.0dp" android:paddingBottom="10.0dp" android:layout_width="0.0dp" android:layout_height="wrap_content" android:text="@string/retry" android:layout_weight="1.0" android:textAllCaps="false" android:fontFamily="@font/redditsans_semi_bold" android:backgroundTint="@color/button_primary" android:paddingVertical="10.0dp" />
+                </LinearLayout>
+            </FrameLayout>
+        </androidx.coordinatorlayout.widget.CoordinatorLayout>
+        <androidx.compose.ui.platform.ComposeView android:id="@id/videoOverlay" android:layout_width="match_parent" android:layout_height="match_parent" />
+    </FrameLayout>
+</androidx.core.view.insets.ProtectionLayout>

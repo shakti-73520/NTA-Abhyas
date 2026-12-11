@@ -1,0 +1,278 @@
+.class public abstract Li650;
+.super Laz6;
+.source "SourceFile"
+
+
+# instance fields
+.field public a:Lq6k1;
+
+.field public b:Z
+
+.field public c:Z
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 1
+
+    .line 1
+    invoke-direct {p0}, Laz6;-><init>()V
+
+    .line 2
+    .line 3
+    .line 4
+    const/4 v0, 0x0
+
+    .line 5
+    iput-boolean v0, p0, Li650;->b:Z
+
+    .line 6
+    .line 7
+    iput-boolean v0, p0, Li650;->c:Z
+
+    .line 8
+    .line 9
+    return-void
+.end method
+
+
+# virtual methods
+.method public final getContext()Landroid/content/Context;
+    .locals 1
+
+    .line 1
+    invoke-super {p0}, Lv050;->getContext()Landroid/content/Context;
+
+    .line 2
+    .line 3
+    .line 4
+    move-result-object v0
+
+    .line 5
+    if-nez v0, :cond_0
+
+    .line 6
+    .line 7
+    iget-boolean v0, p0, Li650;->b:Z
+
+    .line 8
+    .line 9
+    if-nez v0, :cond_0
+
+    .line 10
+    .line 11
+    const/4 v0, 0x0
+
+    .line 12
+    return-object v0
+
+    .line 13
+    :cond_0
+    invoke-virtual {p0}, Li650;->w0()V
+
+    .line 14
+    .line 15
+    .line 16
+    iget-object v0, p0, Li650;->a:Lq6k1;
+
+    .line 17
+    .line 18
+    return-object v0
+.end method
+
+.method public final inject()V
+    .locals 2
+
+    .line 1
+    iget-boolean v0, p0, Li650;->c:Z
+
+    .line 2
+    .line 3
+    if-nez v0, :cond_0
+
+    .line 4
+    .line 5
+    const/4 v0, 0x1
+
+    .line 6
+    iput-boolean v0, p0, Li650;->c:Z
+
+    .line 7
+    .line 8
+    invoke-interface {p0}, Lvx10;->generatedComponent()Ljava/lang/Object;
+
+    .line 9
+    .line 10
+    .line 11
+    move-result-object v0
+
+    .line 12
+    check-cast v0, Ldzr0;
+
+    .line 13
+    .line 14
+    move-object v1, p0
+
+    .line 15
+    check-cast v1, Lcom/penpencil/uxcc/player/ui/report/PlayerRatingFragment;
+
+    .line 16
+    .line 17
+    invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+
+    .line 18
+    .line 19
+    .line 20
+    :cond_0
+    return-void
+.end method
+
+.method public final onAttach(Landroid/app/Activity;)V
+    .locals 2
+
+    .line 4
+    invoke-super {p0, p1}, Lv050;->onAttach(Landroid/app/Activity;)V
+
+    .line 5
+    iget-object v0, p0, Li650;->a:Lq6k1;
+
+    const/4 v1, 0x0
+
+    if-eqz v0, :cond_1
+
+    invoke-static {v0}, Ln910;->b(Landroid/content/Context;)Landroid/content/Context;
+
+    move-result-object v0
+
+    if-ne v0, p1, :cond_0
+
+    goto :goto_0
+
+    :cond_0
+    move p1, v1
+
+    goto :goto_1
+
+    :cond_1
+    :goto_0
+    const/4 p1, 0x1
+
+    :goto_1
+    new-array v0, v1, [Ljava/lang/Object;
+
+    const-string v1, "onAttach called multiple times with different Context! Hilt Fragments should not be retained."
+
+    invoke-static {p1, v1, v0}, Lvkt0;->a(ZLjava/lang/String;[Ljava/lang/Object;)V
+
+    .line 6
+    invoke-virtual {p0}, Li650;->w0()V
+
+    .line 7
+    invoke-virtual {p0}, Li650;->inject()V
+
+    return-void
+.end method
+
+.method public final onAttach(Landroid/content/Context;)V
+    .locals 0
+
+    .line 1
+    invoke-super {p0, p1}, Lv050;->onAttach(Landroid/content/Context;)V
+
+    .line 2
+    invoke-virtual {p0}, Li650;->w0()V
+
+    .line 3
+    invoke-virtual {p0}, Li650;->inject()V
+
+    return-void
+.end method
+
+.method public final onGetLayoutInflater(Landroid/os/Bundle;)Landroid/view/LayoutInflater;
+    .locals 1
+
+    .line 1
+    invoke-super {p0, p1}, Lv050;->onGetLayoutInflater(Landroid/os/Bundle;)Landroid/view/LayoutInflater;
+
+    .line 2
+    .line 3
+    .line 4
+    move-result-object p1
+
+    .line 5
+    new-instance v0, Lq6k1;
+
+    .line 6
+    .line 7
+    invoke-direct {v0, p1, p0}, Lq6k1;-><init>(Landroid/view/LayoutInflater;Landroidx/fragment/app/Fragment;)V
+
+    .line 8
+    .line 9
+    .line 10
+    invoke-virtual {p1, v0}, Landroid/view/LayoutInflater;->cloneInContext(Landroid/content/Context;)Landroid/view/LayoutInflater;
+
+    .line 11
+    .line 12
+    .line 13
+    move-result-object p1
+
+    .line 14
+    return-object p1
+.end method
+
+.method public final w0()V
+    .locals 2
+
+    .line 1
+    iget-object v0, p0, Li650;->a:Lq6k1;
+
+    .line 2
+    .line 3
+    if-nez v0, :cond_0
+
+    .line 4
+    .line 5
+    invoke-super {p0}, Lv050;->getContext()Landroid/content/Context;
+
+    .line 6
+    .line 7
+    .line 8
+    move-result-object v0
+
+    .line 9
+    new-instance v1, Lq6k1;
+
+    .line 10
+    .line 11
+    invoke-direct {v1, v0, p0}, Lq6k1;-><init>(Landroid/content/Context;Landroidx/fragment/app/Fragment;)V
+
+    .line 12
+    .line 13
+    .line 14
+    iput-object v1, p0, Li650;->a:Lq6k1;
+
+    .line 15
+    .line 16
+    invoke-super {p0}, Lv050;->getContext()Landroid/content/Context;
+
+    .line 17
+    .line 18
+    .line 19
+    move-result-object v0
+
+    .line 20
+    invoke-static {v0}, Lfb10;->a(Landroid/content/Context;)Z
+
+    .line 21
+    .line 22
+    .line 23
+    move-result v0
+
+    .line 24
+    iput-boolean v0, p0, Li650;->b:Z
+
+    .line 25
+    .line 26
+    :cond_0
+    return-void
+.end method

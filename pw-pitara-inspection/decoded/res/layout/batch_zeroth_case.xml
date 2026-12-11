@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat android:gravity="center" android:orientation="vertical" android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_10" android:layout_marginStart="@dimen/dp_15" android:layout_marginEnd="@dimen/dp_15"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.airbnb.lottie.LottieAnimationView android:id="@id/anim_no_batch_found" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_12sdp" app:lottie_autoPlay="true" app:lottie_loop="true" app:lottie_rawRes="@raw/no_batch_found" />
+    <androidx.appcompat.widget.AppCompatTextView android:id="@id/sorry_tv" android:layout_marginTop="@dimen/_12sdp" android:text="@string/sorry_" android:textAlignment="center" style="@style/Text.Bold_18.Black" />
+    <androidx.appcompat.widget.AppCompatTextView android:id="@id/tvNotFound" android:textAlignment="center" style="@style/Text.Bold_18.Black" />
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/_12ssp" android:textColor="@color/primary_50" android:id="@id/search_msg_tv" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_8sdp" android:layout_marginBottom="@dimen/_20sdp" android:text="@string/please_try" android:textAlignment="center" />
+</androidx.appcompat.widget.LinearLayoutCompat>

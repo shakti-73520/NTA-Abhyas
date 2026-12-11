@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="@dimen/sp_16" android:textColor="@color/primary_300" android:ellipsize="end" android:id="@id/topic_name_tv" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_16" android:layout_marginTop="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:layout_marginBottom="@dimen/dp_12" android:maxLines="2" android:fontFamily="@font/redditsans_semi_bold" android:layout_marginHorizontal="@dimen/dp_16" />
+    <TextView android:textSize="@dimen/_8sdp" android:textColor="@color/text_body_2" android:id="@id/video_count_tv" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_16" android:layout_marginTop="@dimen/dp_16" android:layout_marginRight="@dimen/dp_16" android:layout_alignParentRight="true" android:fontFamily="@font/redditsans_semi_bold" android:layout_marginEnd="@dimen/dp_20" android:layout_marginHorizontal="@dimen/dp_16" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@id/playlist_rcv" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_below="@id/topic_name_tv" android:overScrollMode="never" />
+</RelativeLayout>

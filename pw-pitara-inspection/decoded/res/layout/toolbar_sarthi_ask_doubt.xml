@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.appbar.AppBarLayout android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="?actionBarSize"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.google.android.material.appbar.MaterialToolbar android:layout_width="match_parent" android:layout_height="match_parent">
+        <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="match_parent">
+            <androidx.appcompat.widget.AppCompatImageView android:id="@id/backButtonIv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:tint="@color/text_heading" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" app:srcCompat="@drawable/ic_left_arrow" app:tint="@color/gray_800" />
+            <androidx.appcompat.widget.AppCompatImageView android:id="@id/ask_doubt_iv" android:layout_width="@dimen/_30sdp" android:layout_height="@dimen/_30sdp" android:layout_marginStart="@dimen/_5sdp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toEndOf="@id/backButtonIv" app:layout_constraintTop_toTopOf="parent" app:srcCompat="@drawable/ic_ask_doubt" />
+            <androidx.appcompat.widget.AppCompatTextView android:text="Ask Doubt" android:layout_marginStart="@dimen/_10sdp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toEndOf="@id/ask_doubt_iv" app:layout_constraintTop_toTopOf="parent" style="@style/Text.Bold_14.Black" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </com.google.android.material.appbar.MaterialToolbar>
+</com.google.android.material.appbar.AppBarLayout>

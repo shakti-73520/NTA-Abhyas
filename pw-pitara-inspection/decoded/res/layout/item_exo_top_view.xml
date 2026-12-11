@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat android:gravity="center_vertical" android:paddingLeft="@dimen/_4sdp" android:paddingTop="@dimen/_4sdp" android:paddingRight="@dimen/_4sdp" android:paddingBottom="@dimen/_6sdp" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="@dimen/_4sdp"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageButton android:id="@id/btn_back" android:padding="@dimen/_6sdp" android:layout_width="@dimen/_28sdp" android:layout_height="@dimen/_28sdp" android:src="@drawable/arrow_white_back" style="@style/ExoStyledControls.Button.Bottom" />
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/_16ssp" android:textColor="@color/color_FFFFFF" android:ellipsize="end" android:gravity="center" android:id="@id/txt_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/app_name" android:maxLines="1" android:includeFontPadding="false" android:layout_weight="1.0" android:fontFamily="@font/redditsans_bold" />
+    <androidx.appcompat.widget.LinearLayoutCompat android:orientation="horizontal" android:id="@id/llMarkAsComplete" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/dp_8">
+        <androidx.appcompat.widget.AppCompatCheckBox android:id="@id/cbMarkAsComplete" android:layout_width="@dimen/dp_24" android:layout_height="@dimen/dp_24" android:checked="false" android:button="@drawable/video_completed_checkbox_selector" />
+        <androidx.appcompat.widget.AppCompatTextView android:textColor="@color/color_FFFFFF" android:id="@id/tvMarkAsComplete" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/dp_8" style="@style/Text.SemiBold_14" />
+    </androidx.appcompat.widget.LinearLayoutCompat>
+    <ImageButton android:id="@id/exo_settings" android:padding="@dimen/_6sdp" android:visibility="gone" android:layout_width="@dimen/_32sdp" android:layout_height="@dimen/_32sdp" style="@style/ExoStyledControls.Button.Bottom.Settings" />
+</androidx.appcompat.widget.LinearLayoutCompat>

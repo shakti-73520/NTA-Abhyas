@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector android:height="@dimen/dp_22" android:width="@dimen/dp_62" android:viewportWidth="62.0" android:viewportHeight="22.0"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <path android:fillColor="@drawable/$ic_discount_price__0" android:pathData="M0,6C0,2.686 2.686,0 6,0H60.133C60.931,0 61.408,0.889 60.966,1.554L56.436,8.36L61.094,16.095C61.492,16.757 61.016,17.6 60.243,17.6H5.134C2.572,17.6 0.392,19.468 0,22V17.6V6Z" />
+</vector>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:gravity="center_vertical" android:id="@id/option_rl" android:paddingTop="10.0dp" android:paddingBottom="10.0dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="50.0dp" android:paddingStart="15.0dp" android:paddingEnd="10.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <TextView android:textColor="@color/color_ffffff" android:gravity="center" android:id="@id/option_no_tv" android:background="@drawable/option_not_sel_bg" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="A" android:layout_centerVertical="true" android:layout_alignParentStart="true" />
+    <LinearLayout android:orientation="vertical" android:padding="5.0dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_centerVertical="true" android:layout_marginStart="15.0dp" android:layout_marginEnd="5.0dp" android:layout_toStartOf="@id/correctness_tv" android:layout_toEndOf="@id/option_no_tv">
+        <androidx.compose.ui.platform.ComposeView android:id="@id/option_web_view" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <TextView android:id="@id/option_tv" android:layout_width="match_parent" android:layout_height="wrap_content" />
+        <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center" android:id="@id/option_iv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleType="fitCenter" android:adjustViewBounds="true" />
+    </LinearLayout>
+    <TextView android:id="@id/correctness_tv" android:visibility="invisible" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="You Marked" android:layout_centerVertical="true" android:layout_marginEnd="10.0dp" android:layout_alignParentEnd="true" />
+</RelativeLayout>

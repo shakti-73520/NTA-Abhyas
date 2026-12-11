@@ -1,0 +1,277 @@
+.class public final Lxyw;
+.super Lvyw;
+.source "SourceFile"
+
+
+# instance fields
+.field public e:Landroidx/glance/e;
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+
+# direct methods
+.method public constructor <init>()V
+    .locals 2
+
+    .line 1
+    invoke-direct {p0}, Lvyw;-><init>()V
+
+    .line 2
+    .line 3
+    .line 4
+    new-instance v0, Lau40;
+
+    .line 5
+    .line 6
+    sget-object v1, Luht$e;->a:Luht$e;
+
+    .line 7
+    .line 8
+    invoke-direct {v0, v1}, Lau40;-><init>(Luht;)V
+
+    .line 9
+    .line 10
+    .line 11
+    invoke-static {v0}, Lac51;->c(Landroidx/glance/e;)Landroidx/glance/e;
+
+    .line 12
+    .line 13
+    .line 14
+    move-result-object v0
+
+    .line 15
+    iput-object v0, p0, Lxyw;->e:Landroidx/glance/e;
+
+    .line 16
+    .line 17
+    return-void
+.end method
+
+
+# virtual methods
+.method public final a(Landroidx/glance/e;)V
+    .locals 0
+    .param p1    # Landroidx/glance/e;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+
+    .line 1
+    iput-object p1, p0, Lxyw;->e:Landroidx/glance/e;
+
+    .line 2
+    .line 3
+    return-void
+.end method
+
+.method public final copy()Lnyw;
+    .locals 4
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    .line 1
+    new-instance v0, Lxyw;
+
+    .line 2
+    .line 3
+    invoke-direct {v0}, Lxyw;-><init>()V
+
+    .line 4
+    .line 5
+    .line 6
+    iget-object v1, p0, Lvyw;->d:Lug2;
+
+    .line 7
+    .line 8
+    iput-object v1, v0, Lvyw;->d:Lug2;
+
+    .line 9
+    .line 10
+    new-instance v1, Ljava/util/ArrayList;
+
+    .line 11
+    .line 12
+    const/16 v2, 0xa
+
+    .line 13
+    .line 14
+    iget-object v3, p0, Lizw;->c:Ljava/util/ArrayList;
+
+    .line 15
+    .line 16
+    invoke-static {v3, v2}, Lwsj;->s(Ljava/lang/Iterable;I)I
+
+    .line 17
+    .line 18
+    .line 19
+    move-result v2
+
+    .line 20
+    invoke-direct {v1, v2}, Ljava/util/ArrayList;-><init>(I)V
+
+    .line 21
+    .line 22
+    .line 23
+    invoke-virtual {v3}, Ljava/util/ArrayList;->iterator()Ljava/util/Iterator;
+
+    .line 24
+    .line 25
+    .line 26
+    move-result-object v2
+
+    .line 27
+    :goto_0
+    invoke-interface {v2}, Ljava/util/Iterator;->hasNext()Z
+
+    .line 28
+    .line 29
+    .line 30
+    move-result v3
+
+    .line 31
+    if-eqz v3, :cond_0
+
+    .line 32
+    .line 33
+    invoke-interface {v2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    .line 34
+    .line 35
+    .line 36
+    move-result-object v3
+
+    .line 37
+    check-cast v3, Lnyw;
+
+    .line 38
+    .line 39
+    invoke-interface {v3}, Lnyw;->copy()Lnyw;
+
+    .line 40
+    .line 41
+    .line 42
+    move-result-object v3
+
+    .line 43
+    invoke-virtual {v1, v3}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+
+    .line 44
+    .line 45
+    .line 46
+    goto :goto_0
+
+    .line 47
+    :cond_0
+    iget-object v2, v0, Lizw;->c:Ljava/util/ArrayList;
+
+    .line 48
+    .line 49
+    invoke-virtual {v2, v1}, Ljava/util/ArrayList;->addAll(Ljava/util/Collection;)Z
+
+    .line 50
+    .line 51
+    .line 52
+    return-object v0
+.end method
+
+.method public final getModifier()Landroidx/glance/e;
+    .locals 1
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    .line 1
+    iget-object v0, p0, Lxyw;->e:Landroidx/glance/e;
+
+    .line 2
+    .line 3
+    return-object v0
+.end method
+
+.method public final toString()Ljava/lang/String;
+    .locals 2
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    .line 1
+    new-instance v0, Ljava/lang/StringBuilder;
+
+    .line 2
+    .line 3
+    const-string v1, "EmittableLazyListItem(modifier="
+
+    .line 4
+    .line 5
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    .line 6
+    .line 7
+    .line 8
+    iget-object v1, p0, Lxyw;->e:Landroidx/glance/e;
+
+    .line 9
+    .line 10
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+
+    .line 11
+    .line 12
+    .line 13
+    const-string v1, ", alignment="
+
+    .line 14
+    .line 15
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 16
+    .line 17
+    .line 18
+    iget-object v1, p0, Lvyw;->d:Lug2;
+
+    .line 19
+    .line 20
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+
+    .line 21
+    .line 22
+    .line 23
+    const-string v1, ", children=[\n"
+
+    .line 24
+    .line 25
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 26
+    .line 27
+    .line 28
+    invoke-virtual {p0}, Lizw;->b()Ljava/lang/String;
+
+    .line 29
+    .line 30
+    .line 31
+    move-result-object v1
+
+    .line 32
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 33
+    .line 34
+    .line 35
+    const-string v1, "\n])"
+
+    .line 36
+    .line 37
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    .line 38
+    .line 39
+    .line 40
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    .line 41
+    .line 42
+    .line 43
+    move-result-object v0
+
+    .line 44
+    return-object v0
+.end method

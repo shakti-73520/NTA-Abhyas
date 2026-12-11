@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation android:id="@id/nav_graph_mark_series" app:startDestination="@id/mockSubmitTestFragment"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <fragment android:label="fragment_mock_submit_test" android:name="com.penpencil.uxncc.feature.testseries.subjectiveTestSeries.MockSubmitTestFragment" android:id="@id/mockSubmitTestFragment">
+        <argument android:name="test_series_id" android:defaultValue="@null" app:argType="string" app:nullable="true" />
+        <argument android:name="test_series_name" android:defaultValue="@null" app:argType="string" app:nullable="true" />
+        <argument android:name="test_series_marks" android:defaultValue="@null" app:argType="string" app:nullable="true" />
+        <argument android:name="batch_id" android:defaultValue="@null" app:argType="string" app:nullable="true" />
+        <argument android:name="source" android:defaultValue="@null" app:argType="string" app:nullable="true" />
+        <argument android:name="batchScheduleId" android:defaultValue="null" app:argType="string" app:nullable="true" />
+        <action android:id="@id/goToAnswerDialog" app:destination="@id/answerSheetSubmitDialogFragment" app:popUpTo="@id/answerSheetSubmitDialogFragment" app:popUpToInclusive="true" />
+        <action android:id="@id/goToResult" app:destination="@id/subjectiveTestResultFragment2" app:popUpTo="@id/mockSubmitTestFragment" app:popUpToInclusive="false" />
+    </fragment>
+    <dialog android:label="AnswerSheetSubmitDialogFragment" android:name="com.penpencil.uxncc.feature.testseries.testSeriesUtils.AnswerSheetSubmitDialogFragment" android:id="@id/answerSheetSubmitDialogFragment" />
+    <fragment android:label="SubjectiveTestResultFragment" android:name="com.penpencil.uxncc.feature.testseries.objective.SubjectiveTestResultFragment" android:id="@id/subjectiveTestResultFragment2">
+        <argument android:name="sub_test_name" app:argType="string" app:nullable="true" />
+        <argument android:name="sub_test_id" app:argType="string" app:nullable="true" />
+        <argument android:name="question_paper_id" app:argType="string" />
+    </fragment>
+</navigation>

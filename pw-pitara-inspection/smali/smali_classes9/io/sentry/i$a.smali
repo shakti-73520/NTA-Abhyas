@@ -1,0 +1,135 @@
+.class public final Lio/sentry/i$a;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lio/sentry/i;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x19
+    name = "a"
+.end annotation
+
+
+# instance fields
+.field public final a:Lio/sentry/protocol/v;
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+.field public final b:Lio/sentry/protocol/v;
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+.field public final c:Lj$/util/concurrent/ConcurrentHashMap;
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+.field public final d:Ljava/io/File;
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+.field public final e:D
+
+.field public final f:Ljava/lang/String;
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+
+# direct methods
+.method public constructor <init>(Lio/sentry/protocol/v;Lio/sentry/protocol/v;Ljava/util/Map;Ljava/io/File;Lm341;)V
+    .locals 0
+    .param p1    # Lio/sentry/protocol/v;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .param p2    # Lio/sentry/protocol/v;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .param p3    # Ljava/util/Map;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .param p4    # Ljava/io/File;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+    .param p5    # Lm341;
+        .annotation build Lorg/jetbrains/annotations/NotNull;
+        .end annotation
+    .end param
+
+    .line 1
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    .line 2
+    .line 3
+    .line 4
+    iput-object p1, p0, Lio/sentry/i$a;->a:Lio/sentry/protocol/v;
+
+    .line 5
+    .line 6
+    iput-object p2, p0, Lio/sentry/i$a;->b:Lio/sentry/protocol/v;
+
+    .line 7
+    .line 8
+    new-instance p1, Lj$/util/concurrent/ConcurrentHashMap;
+
+    .line 9
+    .line 10
+    invoke-direct {p1, p3}, Lj$/util/concurrent/ConcurrentHashMap;-><init>(Ljava/util/Map;)V
+
+    .line 11
+    .line 12
+    .line 13
+    iput-object p1, p0, Lio/sentry/i$a;->c:Lj$/util/concurrent/ConcurrentHashMap;
+
+    .line 14
+    .line 15
+    iput-object p4, p0, Lio/sentry/i$a;->d:Ljava/io/File;
+
+    .line 16
+    .line 17
+    invoke-virtual {p5}, Lm341;->g()J
+
+    .line 18
+    .line 19
+    .line 20
+    move-result-wide p1
+
+    .line 21
+    long-to-double p1, p1
+
+    .line 22
+    const-wide p3, 0x41cdcd6500000000L    # 1.0E9
+
+    .line 23
+    .line 24
+    .line 25
+    .line 26
+    .line 27
+    div-double/2addr p1, p3
+
+    .line 28
+    iput-wide p1, p0, Lio/sentry/i$a;->e:D
+
+    .line 29
+    .line 30
+    const-string p1, "android"
+
+    .line 31
+    .line 32
+    iput-object p1, p0, Lio/sentry/i$a;->f:Ljava/lang/String;
+
+    .line 33
+    .line 34
+    return-void
+.end method

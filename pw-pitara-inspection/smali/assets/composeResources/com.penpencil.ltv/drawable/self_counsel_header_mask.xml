@@ -1,0 +1,92 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="360dp"
+    android:height="165dp"
+    android:viewportWidth="360"
+    android:viewportHeight="165">
+  <group>
+    <!--
+      Rounded "blob" clip taken from the design's alpha mask shape. VectorDrawable clip-path is a
+      hard boolean clip (no soft alpha falloff), so the mask's own 0.8 opacity and the group's
+      0.12 opacity from the source design are instead baked directly into each ray path's
+      fillAlpha below (0.65 * 0.8 * 0.12) to reproduce the same overall subtle intensity.
+    -->
+    <clip-path
+        android:pathData="M433.2,13.58C433.2,28.2 433.2,102.17 433.2,141.05C433.2,154.3 422.45,165 409.2,165H-42C-55.25,165 -66,154.3 -66,141.04C-66,106.67 -66,44.16 -66,13.58C-66,-29.87 88.14,-44.2 190.83,-42.92C288.01,-41.71 433.2,-29.87 433.2,13.58Z"/>
+    <path
+        android:pathData="M165.57,164.32L165.57,150.13L-68.77,124.83L-68.77,189.62L165.57,164.32Z"
+        android:fillAlpha="0.0624">
+      <aapt:attr name="android:fillColor">
+        <gradient
+            android:startX="165.573"
+            android:startY="157.224"
+            android:endX="-68.7739"
+            android:endY="157.224"
+            android:type="linear">
+          <item android:offset="0" android:color="#FFFFFFFF"/>
+          <item android:offset="1" android:color="#FF9F741F"/>
+        </gradient>
+      </aapt:attr>
+    </path>
+    <path
+        android:pathData="M164.56,152.76L174.26,141.83L24.48,-7.19L-19.79,42.68L164.56,152.76Z"
+        android:fillAlpha="0.0624">
+      <aapt:attr name="android:fillColor">
+        <gradient
+            android:startX="169.406"
+            android:startY="147.294"
+            android:endX="11.6616"
+            android:endY="7.25032"
+            android:type="linear">
+          <item android:offset="0" android:color="#FFFFFFFF"/>
+          <item android:offset="1" android:color="#FF9F741F"/>
+        </gradient>
+      </aapt:attr>
+    </path>
+    <path
+        android:pathData="M191.44,142.46L200.19,154.06L388.39,60.96L348.42,8.01L191.44,142.46Z"
+        android:fillAlpha="0.0624">
+      <aapt:attr name="android:fillColor">
+        <gradient
+            android:startX="195.812"
+            android:startY="148.26"
+            android:endX="360.478"
+            android:endY="23.9829"
+            android:type="linear">
+          <item android:offset="0" android:color="#FFFFFFFF"/>
+          <item android:offset="1" android:color="#FF9F741F"/>
+        </gradient>
+      </aapt:attr>
+    </path>
+    <path
+        android:pathData="M174.53,141.71L189.71,141.63L215.87,-13.78L146.54,-13.43L174.53,141.71Z"
+        android:fillAlpha="0.0624">
+      <aapt:attr name="android:fillColor">
+        <gradient
+            android:startX="182.121"
+            android:startY="141.673"
+            android:endX="181.323"
+            android:endY="-13.6043"
+            android:type="linear">
+          <item android:offset="0" android:color="#FFFFFFFF"/>
+          <item android:offset="1" android:color="#FF9F741F"/>
+        </gradient>
+      </aapt:attr>
+    </path>
+    <path
+        android:pathData="M198.85,164.32L198.85,150.13L433.2,124.83L433.2,189.62L198.85,164.32Z"
+        android:fillAlpha="0.0624">
+      <aapt:attr name="android:fillColor">
+        <gradient
+            android:startX="198.853"
+            android:startY="157.224"
+            android:endX="433.2"
+            android:endY="157.224"
+            android:type="linear">
+          <item android:offset="0" android:color="#FFFFFFFF"/>
+          <item android:offset="1" android:color="#FF9F741F"/>
+        </gradient>
+      </aapt:attr>
+    </path>
+  </group>
+</vector>

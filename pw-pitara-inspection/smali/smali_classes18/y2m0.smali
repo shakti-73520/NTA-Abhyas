@@ -1,0 +1,317 @@
+.class public final Ly2m0;
+.super Labb1;
+.source "SourceFile"
+
+# interfaces
+.implements Lkotlin/jvm/functions/Function2;
+
+
+# annotations
+.annotation runtime Lbwr;
+    c = "com.penpencil.onboardingkmp.presentation.OnboardingKmpNavGraphKt$OnboardingKmpNavGraph$4$1$2$1$1"
+    f = "OnboardingKmpNavGraph.kt"
+    l = {
+        0x2f7
+    }
+    m = "invokeSuspend"
+    v = 0x2
+.end annotation
+
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Labb1;",
+        "Lkotlin/jvm/functions/Function2<",
+        "Lkqp;",
+        "Lhap<",
+        "-",
+        "Lkotlin/Unit;",
+        ">;",
+        "Ljava/lang/Object;",
+        ">;"
+    }
+.end annotation
+
+
+# instance fields
+.field public a:I
+
+.field public final synthetic b:Lcom/penpencil/onboardingkmp/presentation/OnboardingKmpViewModel;
+
+.field public final synthetic c:Z
+
+.field public final synthetic d:Ljava/lang/String;
+
+
+# direct methods
+.method public constructor <init>(Lcom/penpencil/onboardingkmp/presentation/OnboardingKmpViewModel;ZLjava/lang/String;Lhap;)V
+    .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Lcom/penpencil/onboardingkmp/presentation/OnboardingKmpViewModel;",
+            "Z",
+            "Ljava/lang/String;",
+            "Lhap<",
+            "-",
+            "Ly2m0;",
+            ">;)V"
+        }
+    .end annotation
+
+    .line 1
+    iput-object p1, p0, Ly2m0;->b:Lcom/penpencil/onboardingkmp/presentation/OnboardingKmpViewModel;
+
+    .line 2
+    .line 3
+    iput-boolean p2, p0, Ly2m0;->c:Z
+
+    .line 4
+    .line 5
+    iput-object p3, p0, Ly2m0;->d:Ljava/lang/String;
+
+    .line 6
+    .line 7
+    const/4 p1, 0x2
+
+    .line 8
+    invoke-direct {p0, p1, p4}, Labb1;-><init>(ILhap;)V
+
+    .line 9
+    .line 10
+    .line 11
+    return-void
+.end method
+
+
+# virtual methods
+.method public final create(Ljava/lang/Object;Lhap;)Lhap;
+    .locals 3
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/lang/Object;",
+            "Lhap<",
+            "*>;)",
+            "Lhap<",
+            "Lkotlin/Unit;",
+            ">;"
+        }
+    .end annotation
+
+    .line 1
+    new-instance p1, Ly2m0;
+
+    .line 2
+    .line 3
+    iget-boolean v0, p0, Ly2m0;->c:Z
+
+    .line 4
+    .line 5
+    iget-object v1, p0, Ly2m0;->d:Ljava/lang/String;
+
+    .line 6
+    .line 7
+    iget-object v2, p0, Ly2m0;->b:Lcom/penpencil/onboardingkmp/presentation/OnboardingKmpViewModel;
+
+    .line 8
+    .line 9
+    invoke-direct {p1, v2, v0, v1, p2}, Ly2m0;-><init>(Lcom/penpencil/onboardingkmp/presentation/OnboardingKmpViewModel;ZLjava/lang/String;Lhap;)V
+
+    .line 10
+    .line 11
+    .line 12
+    return-object p1
+.end method
+
+.method public final invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    .locals 0
+
+    .line 1
+    check-cast p1, Lkqp;
+
+    .line 2
+    .line 3
+    check-cast p2, Lhap;
+
+    .line 4
+    .line 5
+    invoke-virtual {p0, p1, p2}, Ly2m0;->create(Ljava/lang/Object;Lhap;)Lhap;
+
+    .line 6
+    .line 7
+    .line 8
+    move-result-object p1
+
+    .line 9
+    check-cast p1, Ly2m0;
+
+    .line 10
+    .line 11
+    sget-object p2, Lkotlin/Unit;->a:Lkotlin/Unit;
+
+    .line 12
+    .line 13
+    invoke-virtual {p1, p2}, Ly2m0;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
+
+    .line 14
+    .line 15
+    .line 16
+    move-result-object p1
+
+    .line 17
+    return-object p1
+.end method
+
+.method public final invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
+    .locals 5
+
+    .line 1
+    iget-object v0, p0, Ly2m0;->b:Lcom/penpencil/onboardingkmp/presentation/OnboardingKmpViewModel;
+
+    .line 2
+    .line 3
+    iget-object v1, v0, Lcom/penpencil/onboardingkmp/presentation/OnboardingKmpViewModel;->l:Lzxl0;
+
+    .line 4
+    .line 5
+    sget-object v2, Llqp;->a:Llqp;
+
+    .line 6
+    .line 7
+    iget v3, p0, Ly2m0;->a:I
+
+    .line 8
+    .line 9
+    const/4 v4, 0x1
+
+    .line 10
+    if-eqz v3, :cond_1
+
+    .line 11
+    .line 12
+    if-ne v3, v4, :cond_0
+
+    .line 13
+    .line 14
+    invoke-static {p1}, Lp201;->b(Ljava/lang/Object;)V
+
+    .line 15
+    .line 16
+    .line 17
+    goto :goto_0
+
+    .line 18
+    :cond_0
+    new-instance p1, Ljava/lang/IllegalStateException;
+
+    .line 19
+    .line 20
+    const-string v0, "call to \'resume\' before \'invoke\' with coroutine"
+
+    .line 21
+    .line 22
+    invoke-direct {p1, v0}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V
+
+    .line 23
+    .line 24
+    .line 25
+    throw p1
+
+    .line 26
+    :cond_1
+    invoke-static {p1}, Lp201;->b(Ljava/lang/Object;)V
+
+    .line 27
+    .line 28
+    .line 29
+    iget-boolean p1, p0, Ly2m0;->c:Z
+
+    .line 30
+    .line 31
+    xor-int/2addr p1, v4
+
+    .line 32
+    invoke-static {p1}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+
+    .line 33
+    .line 34
+    .line 35
+    move-result-object p1
+
+    .line 36
+    invoke-interface {v1, p1}, Lzxl0;->j(Ljava/lang/Boolean;)V
+
+    .line 37
+    .line 38
+    .line 39
+    iput v4, p0, Ly2m0;->a:I
+
+    .line 40
+    .line 41
+    iget-object p1, v0, Lcom/penpencil/onboardingkmp/presentation/OnboardingKmpViewModel;->m:Le3m0;
+
+    .line 42
+    .line 43
+    invoke-interface {p1, p0}, Le3m0;->i(Labb1;)Ljava/lang/Object;
+
+    .line 44
+    .line 45
+    .line 46
+    move-result-object p1
+
+    .line 47
+    if-ne p1, v2, :cond_2
+
+    .line 48
+    .line 49
+    return-object v2
+
+    .line 50
+    :cond_2
+    :goto_0
+    check-cast p1, Ljava/lang/String;
+
+    .line 51
+    .line 52
+    const-string v2, "uniqueId"
+
+    .line 53
+    .line 54
+    invoke-static {p1, v2}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 55
+    .line 56
+    .line 57
+    invoke-interface {v1, p1}, Lzxl0;->t(Ljava/lang/String;)V
+
+    .line 58
+    .line 59
+    .line 60
+    const-string p1, "source"
+
+    .line 61
+    .line 62
+    iget-object v2, p0, Ly2m0;->d:Ljava/lang/String;
+
+    .line 63
+    .line 64
+    invoke-static {v2, p1}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 65
+    .line 66
+    .line 67
+    iget-object p1, v0, Lcom/penpencil/onboardingkmp/presentation/OnboardingKmpViewModel;->u:Ljava/lang/String;
+
+    .line 68
+    .line 69
+    invoke-interface {v1, p1, v2}, Lzxl0;->d(Ljava/lang/String;Ljava/lang/String;)V
+
+    .line 70
+    .line 71
+    .line 72
+    sget-object p1, Lkotlin/Unit;->a:Lkotlin/Unit;
+
+    .line 73
+    .line 74
+    return-object p1
+.end method

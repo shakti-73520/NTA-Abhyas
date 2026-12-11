@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center" android:orientation="vertical" android:background="@drawable/grey_light_bg" android:paddingTop="@dimen/dp_8" android:paddingBottom="@dimen/dp_8" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="@dimen/dp_20" android:paddingEnd="@dimen/dp_20" android:layout_marginEnd="@dimen/dp_14"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.appcompat.widget.AppCompatTextView android:textColor="@color/colorPrimary" android:gravity="center_horizontal" android:id="@id/tv_value" style="@style/Text.SemiBold_18.Black" />
+    <androidx.appcompat.widget.AppCompatTextView android:textColor="@color/text_body_2" android:gravity="center_horizontal" android:id="@id/tv_key" android:padding="@dimen/dp_8" style="@style/Text.SemiBold_12.Black" />
+</LinearLayout>

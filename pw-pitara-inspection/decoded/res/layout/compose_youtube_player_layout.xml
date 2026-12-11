@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView android:id="@id/youtubePlayer" android:layout_width="match_parent" android:layout_height="wrap_content" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent"
+  xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="match_parent">
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/back_btn_iv" android:padding="15.0dp" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" app:layout_constraintStart_toStartOf="parent" app:srcCompat="@drawable/ic_white_arrow_back" />
+        <FrameLayout android:id="@id/pollBtn_rl" android:visibility="visible" android:layout_width="44.0dp" android:layout_height="44.0dp" android:layout_marginTop="6.0dp" android:layout_marginEnd="10.0dp" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent">
+            <com.airbnb.lottie.LottieAnimationView android:layout_gravity="center" android:id="@id/indicatorAnimationViewPAF" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleX="1.1" android:scaleY="1.1" app:lottie_autoPlay="false" app:lottie_loop="true" app:lottie_rawRes="@raw/wave_animation_poll_indicator_white" />
+            <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center" android:id="@id/pollIndicatorBtn_iv" android:layout_width="23.0dp" android:layout_height="23.0dp" app:srcCompat="@drawable/ic_leaderboard" />
+        </FrameLayout>
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/mute_btn_iv" android:padding="15.0dp" android:visibility="visible" android:layout_width="wrap_content" android:layout_height="wrap_content" app:layout_constraintEnd_toStartOf="@id/pollBtn_rl" app:layout_constraintTop_toTopOf="@id/pollBtn_rl" app:layout_goneMarginEnd="10.0dp" app:srcCompat="@drawable/ic_volume" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView>

@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.chip.Chip android:theme="@style/ChipTheme" android:textSize="@dimen/sp_10" android:textColor="@color/color_6E4FEE" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/you" android:fontFamily="@font/redditsans_semi_bold" android:textAlignment="center" android:elevation="@dimen/dimen_2dp" android:backgroundTint="@color/custom_pk" app:chipStrokeColor="@color/color_AD5A4BDA"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" />

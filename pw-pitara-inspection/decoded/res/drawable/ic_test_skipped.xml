@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector android:height="21.0dp" android:width="21.0dp" android:viewportWidth="21.0" android:viewportHeight="21.0"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <path android:fillColor="#f5f5f5" android:pathData="M0,0h21v21h-21z" />
+    <path android:fillColor="#e5e5e5" android:pathData="M-2369,-2665C-2369,-2666.1 -2368.1,-2667 -2367,-2667H9548C9549.1,-2667 9550,-2666.1 9550,-2665V2455C9550,2456.1 9549.1,2457 9548,2457H-2367C-2368.1,2457 -2369,2456.1 -2369,2455V-2665Z" />
+    <group>
+        <clip-path android:pathData="M-26,-2443h360v2587h-360z" />
+        <path android:fillColor="#ffffff" android:pathData="M-26,-2443h360v2587h-360z" />
+        <path android:fillColor="#f6f6f6" android:pathData="M2.5,0.703L18.5,0.703A2,2 0,0 1,20.5 2.703L20.5,18.703A2,2 0,0 1,18.5 20.703L2.5,20.703A2,2 0,0 1,0.5 18.703L0.5,2.703A2,2 0,0 1,2.5 0.703z" />
+        <path android:fillColor="#00000000" android:pathData="M5,6V15.5M7.143,14.424V7.077C7.143,6.295 7.987,5.805 8.666,6.193L15.097,9.867C15.252,9.956 15.382,10.085 15.472,10.24C15.562,10.395 15.61,10.571 15.61,10.751C15.61,10.93 15.562,11.107 15.472,11.262C15.382,11.417 15.252,11.546 15.097,11.635L8.666,15.309C8.511,15.398 8.335,15.444 8.157,15.443C7.979,15.443 7.804,15.395 7.649,15.305C7.495,15.216 7.367,15.087 7.278,14.932C7.189,14.778 7.143,14.603 7.143,14.424Z" android:strokeColor="#989da5" android:strokeWidth="1.0" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
+    <path android:fillColor="#000000" android:pathData="M-2367,-2666H9548V-2668H-2367V-2666ZM9549,-2665V2455H9551V-2665H9549ZM9548,2456H-2367V2458H9548V2456ZM-2368,2455V-2665H-2370V2455H-2368ZM-2367,2456C-2367.55,2456 -2368,2455.55 -2368,2455H-2370C-2370,2456.66 -2368.66,2458 -2367,2458V2456ZM9549,2455C9549,2455.55 9548.55,2456 9548,2456V2458C9549.66,2458 9551,2456.66 9551,2455H9549ZM9548,-2666C9548.55,-2666 9549,-2665.55 9549,-2665H9551C9551,-2666.66 9549.66,-2668 9548,-2668V-2666ZM-2367,-2668C-2368.66,-2668 -2370,-2666.66 -2370,-2665H-2368C-2368,-2665.55 -2367.55,-2666 -2367,-2666V-2668Z" android:fillAlpha="0.1" />
+</vector>

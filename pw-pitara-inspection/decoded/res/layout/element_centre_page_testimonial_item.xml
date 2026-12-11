@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginLeft="@dimen/dp_25" android:layout_marginRight="@dimen/dp_25" android:layout_marginHorizontal="@dimen/dp_25"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.google.android.material.card.MaterialCardView android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginLeft="@dimen/dp_5" android:layout_marginTop="@dimen/dp_40" android:layout_marginRight="@dimen/dp_5" android:layout_marginBottom="@dimen/dp_10" android:layout_marginHorizontal="@dimen/dp_5" app:cardCornerRadius="@dimen/dp_12" app:cardElevation="@dimen/dp_3" app:strokeColor="@color/stroke_zero" app:strokeWidth="@dimen/dp_3">
+        <RelativeLayout android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="match_parent">
+            <LinearLayout android:orientation="vertical" android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="match_parent" android:translationY="50.0dp">
+                <TextView android:textSize="@dimen/sp_16" android:textColor="@color/text_heading" android:gravity="center" android:id="@id/name_tv" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="16.0dp" android:layout_marginTop="@dimen/dp_10" android:layout_marginRight="16.0dp" android:fontFamily="@font/redditsans_bold" android:layout_marginHorizontal="16.0dp" />
+                <TextView android:textSize="@dimen/sp_14" android:textColor="@color/colorPrimary" android:gravity="center" android:id="@id/rank_tv" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="16.0dp" android:layout_marginTop="@dimen/dp_10" android:layout_marginRight="16.0dp" android:fontFamily="@font/redditsans_bold" android:layout_marginHorizontal="16.0dp" />
+                <androidx.appcompat.widget.AppCompatImageView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="16.0dp" android:layout_marginTop="@dimen/dp_22" android:layout_marginRight="16.0dp" android:layout_marginHorizontal="16.0dp" app:srcCompat="@drawable/ic_double_colons" />
+                <TextView android:textSize="@dimen/sp_14" android:textColor="@color/text_body_1" android:ellipsize="end" android:id="@id/testimonial_desc_tv" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="16.0dp" android:layout_marginTop="@dimen/dp_22" android:layout_marginRight="16.0dp" android:maxLines="5" android:fontFamily="@font/redditsans_semi_bold" android:layout_marginHorizontal="16.0dp" />
+            </LinearLayout>
+        </RelativeLayout>
+    </com.google.android.material.card.MaterialCardView>
+    <androidx.cardview.widget.CardView android:id="@id/view2" android:layout_width="80.0dp" android:layout_height="80.0dp" android:layout_centerHorizontal="true" app:cardBackgroundColor="@color/gray_white" app:cardCornerRadius="40.0dp" app:cardElevation="@dimen/dp_5">
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/imageView1" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" />
+    </androidx.cardview.widget.CardView>
+</RelativeLayout>

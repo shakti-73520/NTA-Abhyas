@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <!-- 16×16 rounded square inset 4dp, matching the provided selector asset. -->
+  <path
+      android:pathData="M6,4 L18,4 A2,2 0,0,1 20,6 L20,18 A2,2 0,0,1 18,20 L6,20 A2,2 0,0,1 4,18 L4,6 A2,2 0,0,1 6,4 Z"
+      android:fillColor="#D9D9DA"/>
+  <!-- tick_mark (12×12) translated +6,+6 to sit in the inner square. -->
+  <path
+      android:pathData="M15.263,8.928C15.451,8.792 15.716,8.802 15.894,8.966C16.097,9.152 16.111,9.468 15.924,9.672L11.035,15.005C10.943,15.105 10.814,15.164 10.678,15.167C10.542,15.17 10.41,15.117 10.314,15.02L8.091,12.799L8.027,12.719C7.899,12.526 7.921,12.262 8.091,12.092C8.262,11.921 8.526,11.899 8.72,12.027L8.798,12.092L10.651,13.943L15.187,8.996L15.263,8.928Z"
+      android:fillColor="#09090B"/>
+</vector>

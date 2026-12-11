@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout android:background="@color/color_ECF0F1" android:layout_width="match_parent" android:layout_height="match_parent" android:overScrollMode="never"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.google.android.material.appbar.AppBarLayout android:background="@android:color/transparent" android:fitsSystemWindows="true" android:layout_width="match_parent" android:layout_height="wrap_content" app:elevation="0.0dp">
+        <com.google.android.material.appbar.CollapsingToolbarLayout android:fitsSystemWindows="true" android:layout_width="match_parent" android:layout_height="wrap_content" app:elevation="0.0dp" app:layout_scrollFlags="scroll|exitUntilCollapsed">
+            <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                <androidx.appcompat.widget.AppCompatImageView android:id="@id/offer_iv" android:layout_width="65.0dp" android:layout_height="68.0dp" android:layout_centerHorizontal="true" app:srcCompat="@drawable/offers_image" />
+                <LinearLayout android:orientation="horizontal" android:id="@id/tabs_ll" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10.0dp" android:weightSum="2.0" android:layout_below="@id/offer_iv">
+                    <TextView android:textSize="13.5sp" android:textStyle="bold" android:textColor="@color/color_5C5C5C" android:gravity="center" android:id="@id/store_tab" android:background="@drawable/store_bg" android:padding="12.0dp" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_marginTop="10.0dp" android:layout_marginBottom="10.0dp" android:text="Store" android:layout_weight="1.0" android:fontFamily="@font/montserrat" android:layout_marginStart="20.0dp" android:layout_marginEnd="1.0dp" />
+                    <TextView android:textSize="13.5sp" android:textStyle="bold" android:textColor="@color/color_B35C5C5C" android:gravity="center" android:id="@id/wallet_tab" android:background="@drawable/wallet_tab_bg" android:padding="12.0dp" android:layout_width="0.0dp" android:layout_height="wrap_content" android:layout_marginTop="10.0dp" android:layout_marginBottom="10.0dp" android:text="Wallet" android:layout_weight="1.0" android:fontFamily="@font/montserrat" android:layout_marginStart="1.0dp" android:layout_marginEnd="20.0dp" />
+                </LinearLayout>
+            </RelativeLayout>
+        </com.google.android.material.appbar.CollapsingToolbarLayout>
+    </com.google.android.material.appbar.AppBarLayout>
+    <FrameLayout android:id="@id/offers_container" android:layout_width="match_parent" android:layout_height="match_parent" android:overScrollMode="never" app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

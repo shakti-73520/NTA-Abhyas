@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector android:height="6.0dp" android:width="10.0dp" android:viewportWidth="10.0" android:viewportHeight="6.0"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <path android:fillColor="@drawable/$ic_bar_chart_also_included_icon__0" android:pathData="M4.5,2.5l-4,0l-0,1l4,0z" />
+    <path android:fillColor="#d9d9da" android:pathData="M9.5,3l-2.828,-2.828l-2.828,2.828l2.828,2.828z" />
+</vector>

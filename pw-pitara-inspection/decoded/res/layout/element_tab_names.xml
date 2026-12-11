@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.facebook.shimmer.ShimmerFrameLayout android:id="@id/shimmer_layout" android:layout_width="match_parent" android:layout_height="match_parent" app:shimmer_auto_start="true" app:shimmer_duration="700"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.google.android.material.card.MaterialCardView android:id="@id/tag_cv" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dimen_5dp" android:layout_marginTop="@dimen/dp_8" android:layout_marginRight="@dimen/dimen_5dp" android:layout_marginBottom="@dimen/dp_8" android:minWidth="@dimen/dp_55" android:layout_marginHorizontal="@dimen/dimen_5dp" android:layout_marginVertical="@dimen/dp_8" app:cardBackgroundColor="@color/color_F8F8F8" app:strokeWidth="@dimen/dimen_1dp">
+        <TextView android:textSize="@dimen/_12ssp" android:textColor="@color/color_333333" android:id="@id/name_tv" android:background="@color/color_D3D3D3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dimen_16dp" android:layout_marginTop="@dimen/dimen_8dp" android:layout_marginRight="@dimen/dimen_16dp" android:layout_marginBottom="@dimen/dimen_8dp" android:fontFamily="@font/redditsans_bold" android:layout_marginHorizontal="@dimen/dimen_16dp" android:layout_marginVertical="@dimen/dimen_8dp" />
+    </com.google.android.material.card.MaterialCardView>
+</com.facebook.shimmer.ShimmerFrameLayout>

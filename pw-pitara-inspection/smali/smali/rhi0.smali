@@ -1,0 +1,26 @@
+.class public final synthetic Lrhi0;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+
+# direct methods
+.method public static a(Ljava/lang/Object;)Lrry0;
+    .locals 0
+
+    .line 1
+    invoke-static {p0}, Lp201;->b(Ljava/lang/Object;)V
+
+    .line 2
+    .line 3
+    .line 4
+    new-instance p0, Lrry0;
+
+    .line 5
+    .line 6
+    invoke-direct {p0}, Lrry0;-><init>()V
+
+    .line 7
+    .line 8
+    .line 9
+    return-object p0
+.end method

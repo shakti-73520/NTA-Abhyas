@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation android:id="@id/nav_host"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <fragment android:name="com.mentorship.ui.MentorshipChatFragment" android:id="@id/mentorshipFragment" />
+    <fragment android:name="com.mentorship.ui.ChatForMentorFragment" android:id="@id/chatForMentorFragment" />
+</navigation>

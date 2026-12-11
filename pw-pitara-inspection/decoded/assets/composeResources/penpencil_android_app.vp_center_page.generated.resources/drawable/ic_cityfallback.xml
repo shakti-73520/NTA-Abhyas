@@ -1,0 +1,56 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="52dp"
+    android:height="52dp"
+    android:viewportWidth="52"
+    android:viewportHeight="52">
+  <path
+      android:pathData="M8,0.5L44,0.5A7.5,7.5 0,0 1,51.5 8L51.5,44A7.5,7.5 0,0 1,44 51.5L8,51.5A7.5,7.5 0,0 1,0.5 44L0.5,8A7.5,7.5 0,0 1,8 0.5z"
+      android:fillColor="#EFF8FF"/>
+  <path
+      android:strokeWidth="1"
+      android:pathData="M8,0.5L44,0.5A7.5,7.5 0,0 1,51.5 8L51.5,44A7.5,7.5 0,0 1,44 51.5L8,51.5A7.5,7.5 0,0 1,0.5 44L0.5,8A7.5,7.5 0,0 1,8 0.5z"
+      android:fillColor="#00000000"
+      android:strokeColor="#F1EFFF"/>
+  <path
+      android:pathData="M13.043,11H28.022V41.409H13.043V11Z"
+      android:fillColor="#2E90FA"/>
+  <path
+      android:pathData="M28.023,14.177V41.409H38.54V16.037L28.023,14.177Z"
+      android:fillColor="#2E90FA"/>
+  <path
+      android:pathData="M17.459,32.572H23.606V40.409H17.459V32.572Z"
+      android:fillColor="#ffffff"/>
+  <path
+      android:pathData="M16.002,15.107H18.839V17.889H16.002V15.107Z"
+      android:fillColor="#ffffff"/>
+  <path
+      android:pathData="M22.227,15.107H25.064V17.889H22.227V15.107Z"
+      android:fillColor="#ffffff"/>
+  <path
+      android:pathData="M31.656,24.28H34.528V27.062H31.656V24.28Z"
+      android:fillColor="#ffffff"/>
+  <path
+      android:pathData="M31.656,18.474H34.528V21.256H31.656V18.474Z"
+      android:fillColor="#ffffff"/>
+  <path
+      android:pathData="M31.656,30.087H34.528V32.869H31.656V30.087Z"
+      android:fillColor="#ffffff"/>
+  <path
+      android:pathData="M31.656,35.894H34.528V38.676H31.656V35.894Z"
+      android:fillColor="#ffffff"/>
+  <path
+      android:pathData="M16.002,20.888H18.839V23.67H16.002V20.888Z"
+      android:fillColor="#ffffff"/>
+  <path
+      android:pathData="M22.227,20.888H25.064V23.67H22.227V20.888Z"
+      android:fillColor="#ffffff"/>
+  <path
+      android:pathData="M16.002,26.67H18.839V29.452H16.002V26.67Z"
+      android:fillColor="#ffffff"/>
+  <path
+      android:pathData="M22.227,26.67H25.064V29.452H22.227V26.67Z"
+      android:fillColor="#ffffff"/>
+  <path
+      android:pathData="M44.353,41.03C44.353,41.566 43.919,42 43.383,42H9.666C9.114,42 8.667,41.553 8.667,41.001V41.001C8.667,40.448 9.115,40.001 9.667,40.002L43.385,40.061C43.92,40.062 44.353,40.496 44.353,41.03V41.03Z"
+      android:fillColor="#EAAA08"/>
+</vector>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation android:id="@id/doubt_nav_graph"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <fragment android:label="Slides Fragment" android:name="com.penpencil.uxcc.doubts.ui.fragments.DoubtSlidesFragment" android:id="@id/slidesFragment">
+        <argument android:name="baseDoubtModel" app:argType="com.penpencil.uxcc.doubts.domain.model.BaseDoubtModel" />
+        <argument android:name="playerEntryPoint" app:argType="string" />
+        <action android:id="@id/gotoAskDoubt" app:destination="@id/pwAskDoubtFragment" />
+    </fragment>
+    <fragment android:label="" android:name="com.penpencil.uxcc.doubts.ui.fragments.MyDoubtFragment" android:id="@id/myDoubtFragment">
+        <argument android:name="baseDoubtModel" app:argType="com.penpencil.uxcc.doubts.domain.model.BaseDoubtModel" />
+        <argument android:name="playerEntryPoint" app:argType="string" />
+        <action android:id="@id/goToDoubtDetail" app:destination="@id/PWDoubtDetailFragment" />
+    </fragment>
+    <fragment android:label="PWDoubtDetailFragment" android:name="com.penpencil.uxcc.doubts.ui.fragments.PWDoubtDetailFragment" android:id="@id/PWDoubtDetailFragment">
+        <argument android:name="baseDoubtModel" app:argType="com.penpencil.uxcc.doubts.domain.model.BaseDoubtModel" />
+        <argument android:name="playerEntryPoint" app:argType="string" />
+        <argument android:name="isRecommended" app:argType="boolean" />
+        <argument android:name="doubtDetailEntryPoint" app:argType="string" />
+        <action android:id="@id/goToThreadComment" app:destination="@id/PWDoubtThreadCommentFragment" />
+        <action android:id="@id/goToSlides" app:destination="@id/slidesFragment" />
+        <action android:id="@id/goToMyDoubt" app:destination="@id/myDoubtFragment" />
+    </fragment>
+    <fragment android:label="PWDoubtThreadCommentFragment" android:name="com.penpencil.uxcc.doubts.ui.fragments.PWDoubtThreadCommentFragment" android:id="@id/PWDoubtThreadCommentFragment">
+        <argument android:name="baseDoubtModel" app:argType="com.penpencil.uxcc.doubts.domain.model.BaseDoubtModel" />
+        <argument android:name="playerEntryPoint" app:argType="string" />
+        <argument android:name="parentComment" app:argType="com.penpencil.uxcc.doubts.domain.model.SolutionCommentsData" />
+        <argument android:name="isSmeAPI" android:defaultValue="true" app:argType="boolean" />
+    </fragment>
+    <fragment android:label="PwMyDoubtFragment" android:name="com.penpencil.uxcc.doubts.ui.fragments.PwAskDoubtFragment" android:id="@id/pwAskDoubtFragment">
+        <argument android:name="playerEntryPoint" app:argType="string" />
+        <argument android:name="baseDoubtModel" app:argType="com.penpencil.uxcc.doubts.domain.model.BaseDoubtModel" />
+        <action android:id="@id/goToDoubtDetail" app:destination="@id/PWDoubtDetailFragment" />
+        <action android:id="@id/goToSlides" app:destination="@id/slidesFragment" />
+        <action android:id="@id/goToViewMore" app:destination="@id/pwViewMoreDoubtFragment" />
+        <action android:id="@id/goToAskDoubtRecommendation" app:destination="@id/pwAskDoubtRecommendationFragment" />
+        <argument android:name="allowMultipleDoubts" android:defaultValue="false" app:argType="boolean" />
+    </fragment>
+    <fragment android:label="SMEViewMoreFragment" android:name="com.penpencil.uxcc.doubts.ui.fragments.SMEViewMoreFragment" android:id="@id/pwViewMoreDoubtFragment">
+        <argument android:name="baseDoubtModel" app:argType="com.penpencil.uxcc.doubts.domain.model.BaseDoubtModel" />
+        <argument android:name="playerEntryPoint" app:argType="string" />
+        <argument android:name="isLoadMyDoubt" app:argType="boolean" />
+        <action android:id="@id/goToDoubtDetail" app:destination="@id/PWDoubtDetailFragment" />
+    </fragment>
+    <fragment android:label="PwAskDoubtRecommendationFragment" android:name="com.penpencil.uxcc.doubts.ui.fragments.PwAskDoubtRecommendationFragment" android:id="@id/pwAskDoubtRecommendationFragment">
+        <argument android:name="doubtDescription" app:argType="string" />
+        <argument android:name="doubtRecommendation" app:argType="com.penpencil.uxcc.doubts.domain.module.DoubtRecommendationResponse" />
+        <argument android:name="baseDoubtModel" app:argType="com.penpencil.uxcc.doubts.domain.model.BaseDoubtModel" />
+    </fragment>
+</navigation>

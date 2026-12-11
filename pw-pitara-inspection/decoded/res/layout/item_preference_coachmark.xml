@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@color/gray_white" android:padding="@dimen/dimen_17dp" android:layout_width="@dimen/dp_320" android:layout_height="wrap_content" android:elevation="8.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <ImageView android:id="@id/avatarIcon" android:layout_width="@dimen/dimen_32dp" android:layout_height="@dimen/dimen_32dp" android:src="@drawable/ic_ai_guru" android:layout_alignParentStart="true" />
+        <ImageButton android:id="@id/closeButton" android:background="@android:color/transparent" android:layout_width="@dimen/dimen_17dp" android:layout_height="@dimen/dimen_17dp" android:src="@drawable/ic_cross" android:scaleType="fitCenter" android:layout_alignParentEnd="true" />
+    </RelativeLayout>
+    <TextView android:textSize="14.0sp" android:textStyle="bold" android:textColor="@color/text_heading" android:id="@id/titleText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8.0dp" android:text="@string/chat_personalisation" />
+    <TextView android:textSize="12.0sp" android:textColor="@color/text_body_2" android:id="@id/subtitleText" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4.0dp" android:text="@string/msg_preference_coachmark" />
+</LinearLayout>

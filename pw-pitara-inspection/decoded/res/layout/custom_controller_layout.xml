@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:orientation="vertical" android:padding="24.0dp" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <ImageView android:id="@id/iv_cross_button" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/ic_cross_round" android:contentDescription="@null" app:layout_constraintRight_toRightOf="parent" app:layout_constraintTop_toTopOf="parent" />
+    <RelativeLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:weightSum="1.0" app:layout_constraintBottom_toTopOf="@id/exo_progress" app:layout_constraintLeft_toLeftOf="@id/exo_progress" app:layout_constraintRight_toRightOf="@id/exo_progress">
+        <TextView android:id="@id/exo_position" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentStart="true" style="@style/ExoStyledControls.TimeText.Position" />
+        <TextView android:id="@id/exo_duration" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_alignParentRight="true" style="@style/ExoStyledControls.TimeText.Duration" />
+    </RelativeLayout>
+    <androidx.media3.ui.DefaultTimeBar android:id="@id/exo_progress" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="32.0dp" app:buffered_color="@color/white" app:layout_constraintBottom_toTopOf="@id/controlls_ll" app:played_color="@color/red" app:scrubber_color="@color/red" app:unplayed_color="@color/grey_500" />
+    <LinearLayout android:gravity="center" android:orientation="horizontal" android:id="@id/controlls_ll" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="24.0dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintLeft_toLeftOf="parent" app:layout_constraintRight_toRightOf="parent">
+        <TextView android:id="@id/exo_rew_with_amount" android:layout_marginRight="16.0dp" style="@style/ExoStyledControls.Button.Center.RewWithAmount" />
+        <RelativeLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="16.0dp">
+            <androidx.appcompat.widget.AppCompatImageView android:id="@id/exo_play_pause" android:layout_width="wrap_content" android:layout_height="wrap_content" android:contentDescription="@null" />
+        </RelativeLayout>
+        <TextView android:id="@id/exo_ffwd_with_amount" style="@style/ExoStyledControls.Button.Center.FfwdWithAmount" />
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

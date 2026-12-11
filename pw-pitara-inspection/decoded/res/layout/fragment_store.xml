@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.recyclerview.widget.RecyclerView android:id="@id/stores_rcv" android:paddingTop="10.0dp" android:layout_width="match_parent" android:layout_height="match_parent" android:overScrollMode="never" />
+    <LinearLayout android:id="@id/empty_layout_ll" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true">
+        <TextView android:textSize="19.0sp" android:textColor="@color/color_676B72" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Coming Soon" android:fontFamily="@font/roboto_bold" />
+    </LinearLayout>
+</RelativeLayout>

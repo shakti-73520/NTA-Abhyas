@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout android:padding="@dimen/_3sdp" android:layout_width="@dimen/_140sdp" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <com.google.android.material.card.MaterialCardView android:id="@id/activePlanCard" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_5sdp" app:cardBackgroundColor="@color/gray_white" app:cardCornerRadius="@dimen/dp_7" app:cardUseCompatPadding="true" app:strokeWidth="@dimen/dimen_2dp">
+            <RelativeLayout android:layout_gravity="center_vertical" android:paddingTop="@dimen/_10sdp" android:paddingBottom="@dimen/_10sdp" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="@dimen/_7sdp" android:paddingEnd="@dimen/_7sdp">
+                <androidx.appcompat.widget.LinearLayoutCompat android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerVertical="true">
+                    <androidx.appcompat.widget.AppCompatTextView android:textColor="@color/text_heading" android:gravity="center_vertical" android:id="@id/tvExamClass" android:maxLines="2" style="@style/Text.Bold_12.Black" />
+                    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/_9ssp" android:textColor="@color/text_body_1" android:ellipsize="end" android:gravity="center_vertical" android:id="@id/tvEndDate" android:layout_marginTop="@dimen/_3sdp" android:maxLines="1" style="@style/Text.Bold_10.Grey" />
+                </androidx.appcompat.widget.LinearLayoutCompat>
+            </RelativeLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </RelativeLayout>
+    <com.google.android.material.textview.MaterialTextView android:textColor="@color/gray_white" android:layout_gravity="end" android:background="@drawable/bac_green_circle_side" android:paddingLeft="@dimen/dp_10" android:paddingTop="@dimen/dp_2" android:paddingRight="@dimen/dp_10" android:paddingBottom="@dimen/dp_2" android:layout_marginTop="@dimen/_2sdp" android:text="@string/active" android:layout_marginEnd="@dimen/_8sdp" android:paddingHorizontal="@dimen/dp_10" android:paddingVertical="@dimen/dp_2" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" style="@style/Text.Medium_12.PureBlack" />
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

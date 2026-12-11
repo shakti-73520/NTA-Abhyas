@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.recyclerview.widget.RecyclerView android:id="@id/exercise_rcv" android:paddingTop="@dimen/dp_20" android:paddingBottom="@dimen/dp_20" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="wrap_content" android:overScrollMode="never" android:paddingVertical="@dimen/dp_20" />
+    <TextView android:textSize="40.0sp" android:textStyle="bold|italic" android:textColor="@color/color_7851A9" android:gravity="center" android:id="@id/no_data_tv" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="40.0dp" android:text="Coming\nSoon...." android:fontFamily="@font/montserrat" android:elevation="6.0dp" />
+    <FrameLayout android:id="@id/progressBarLoading" android:background="@color/color_50000000" android:focusable="true" android:visibility="gone" android:clickable="true" android:layout_width="match_parent" android:layout_height="match_parent" android:elevation="8.0dp" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <ProgressBar android:layout_gravity="center" android:layout_width="@dimen/_32sdp" android:layout_height="@dimen/_32sdp" android:backgroundTint="@color/colorPrimary" />
+    </FrameLayout>
+</RelativeLayout>

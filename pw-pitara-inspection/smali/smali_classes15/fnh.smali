@@ -1,0 +1,166 @@
+.class public final synthetic Lfnh;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+# interfaces
+.implements Lkotlin/jvm/functions/Function0;
+
+
+# instance fields
+.field public final synthetic a:Lcom/mentorship/ui/viewstate/MentorShipChatViewState;
+
+.field public final synthetic b:Lfti0;
+
+.field public final synthetic c:Lmr51;
+
+.field public final synthetic d:Landroid/content/Context;
+
+.field public final synthetic e:Lkotlin/jvm/functions/Function2;
+
+
+# direct methods
+.method public synthetic constructor <init>(Lcom/mentorship/ui/viewstate/MentorShipChatViewState;Lfti0;Lmr51;Landroid/content/Context;Lkotlin/jvm/functions/Function2;)V
+    .locals 0
+
+    .line 1
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lfnh;->a:Lcom/mentorship/ui/viewstate/MentorShipChatViewState;
+
+    iput-object p2, p0, Lfnh;->b:Lfti0;
+
+    iput-object p3, p0, Lfnh;->c:Lmr51;
+
+    iput-object p4, p0, Lfnh;->d:Landroid/content/Context;
+
+    iput-object p5, p0, Lfnh;->e:Lkotlin/jvm/functions/Function2;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final invoke()Ljava/lang/Object;
+    .locals 4
+
+    .line 1
+    iget-object v0, p0, Lfnh;->a:Lcom/mentorship/ui/viewstate/MentorShipChatViewState;
+
+    .line 2
+    .line 3
+    invoke-virtual {v0}, Lcom/mentorship/ui/viewstate/MentorShipChatViewState;->getMutedTime()Lfti0;
+
+    .line 4
+    .line 5
+    .line 6
+    move-result-object v1
+
+    .line 7
+    invoke-interface {v1}, Ld461;->getValue()Ljava/lang/Object;
+
+    .line 8
+    .line 9
+    .line 10
+    move-result-object v1
+
+    .line 11
+    check-cast v1, Ljava/lang/CharSequence;
+
+    .line 12
+    .line 13
+    invoke-interface {v1}, Ljava/lang/CharSequence;->length()I
+
+    .line 14
+    .line 15
+    .line 16
+    move-result v1
+
+    .line 17
+    if-nez v1, :cond_1
+
+    .line 18
+    .line 19
+    iget-object v1, p0, Lfnh;->c:Lmr51;
+
+    .line 20
+    .line 21
+    if-eqz v1, :cond_0
+
+    .line 22
+    .line 23
+    invoke-interface {v1}, Lmr51;->b()V
+
+    .line 24
+    .line 25
+    .line 26
+    :cond_0
+    new-instance v1, Lomh;
+
+    .line 27
+    .line 28
+    iget-object v2, p0, Lfnh;->e:Lkotlin/jvm/functions/Function2;
+
+    .line 29
+    .line 30
+    invoke-direct {v1, v2, v0}, Lomh;-><init>(Lkotlin/jvm/functions/Function2;Lcom/mentorship/ui/viewstate/MentorShipChatViewState;)V
+
+    .line 31
+    .line 32
+    .line 33
+    new-instance v0, Lthl;
+
+    .line 34
+    .line 35
+    const v2, 0x2fb69bcf
+
+    .line 36
+    .line 37
+    .line 38
+    const/4 v3, 0x1
+
+    .line 39
+    invoke-direct {v0, v2, v1, v3}, Lthl;-><init>(ILjava/lang/Object;Z)V
+
+    .line 40
+    .line 41
+    .line 42
+    const/16 v1, 0x1e
+
+    .line 43
+    .line 44
+    iget-object v2, p0, Lfnh;->d:Landroid/content/Context;
+
+    .line 45
+    .line 46
+    const/4 v3, 0x0
+
+    .line 47
+    invoke-static {v2, v3, v0, v1}, Lyqq;->h(Landroid/content/Context;FLthl;I)V
+
+    .line 48
+    .line 49
+    .line 50
+    goto :goto_0
+
+    .line 51
+    :cond_1
+    sget-object v0, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
+
+    .line 52
+    .line 53
+    iget-object v1, p0, Lfnh;->b:Lfti0;
+
+    .line 54
+    .line 55
+    invoke-interface {v1, v0}, Lfti0;->setValue(Ljava/lang/Object;)V
+
+    .line 56
+    .line 57
+    .line 58
+    :goto_0
+    sget-object v0, Lkotlin/Unit;->a:Lkotlin/Unit;
+
+    .line 59
+    .line 60
+    return-object v0
+.end method

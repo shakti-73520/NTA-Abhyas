@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat android:gravity="center_horizontal" android:orientation="vertical" android:id="@id/ll_date_root" android:padding="@dimen/_2sdp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/_6sdp" android:layout_marginRight="@dimen/_6sdp" android:layout_marginHorizontal="@dimen/_6sdp"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.appcompat.widget.AppCompatTextView android:gravity="center_horizontal" android:id="@id/tv_week_day" android:paddingLeft="@dimen/_2sdp" android:paddingTop="@dimen/_3sdp" android:paddingRight="@dimen/_2sdp" android:layout_marginTop="@dimen/_3sdp" android:paddingHorizontal="@dimen/_2sdp" style="@style/Text.Bold_12" />
+    <androidx.appcompat.widget.AppCompatTextView android:textColor="@color/text_heading" android:gravity="center" android:id="@id/tv_week_date" android:layout_marginTop="@dimen/_5sdp" style="@style/Text.Bold_14" />
+</androidx.appcompat.widget.LinearLayoutCompat>

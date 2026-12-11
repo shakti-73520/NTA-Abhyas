@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:paddingBottom="@dimen/_28ssp" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="@dimen/dimen_14dp" android:paddingEnd="@dimen/dp_0"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/_13ssp" android:textColor="@color/color_DA4B4B" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/note" android:fontFamily="@font/redditsans_semi_bold" />
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_6sdp">
+        <androidx.cardview.widget.CardView android:layout_width="@dimen/_4sdp" android:layout_height="@dimen/_4sdp" android:layout_marginTop="@dimen/_5sdp" app:cardBackgroundColor="@color/color_EB7474" app:cardCornerRadius="@dimen/_12sdp" />
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/_11ssp" android:textColor="@color/color_DA4B4B" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/changing_time_slot_will_also_change_the_teacher_alloted_to_you" android:lineSpacingExtra="@dimen/_4ssp" android:fontFamily="@font/redditsans_regular" android:layout_marginStart="@dimen/_6ssp" android:layout_marginEnd="@dimen/_6ssp" />
+    </LinearLayout>
+    <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_6sdp">
+        <androidx.cardview.widget.CardView android:layout_width="@dimen/_4sdp" android:layout_height="@dimen/_4sdp" android:layout_marginTop="@dimen/_5sdp" app:cardBackgroundColor="@color/color_EB7474" app:cardCornerRadius="@dimen/_12sdp" />
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/_11ssp" android:textColor="@color/color_DA4B4B" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/once_purchase_the_time_slot_won_t_change" android:lineSpacingExtra="@dimen/_4ssp" android:fontFamily="@font/redditsans_regular" android:layout_marginStart="@dimen/_6ssp" android:layout_marginEnd="@dimen/_6ssp" />
+    </LinearLayout>
+</LinearLayout>

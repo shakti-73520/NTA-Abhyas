@@ -1,0 +1,527 @@
+.class public final synthetic Lcom/moengage/inapp/internal/model/frequencycapping/FrequencyData$a;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+# interfaces
+.implements Lgy10;
+
+
+# annotations
+.annotation runtime Laos;
+.end annotation
+
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lcom/moengage/inapp/internal/model/frequencycapping/FrequencyData;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x1019
+    name = "a"
+.end annotation
+
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Ljava/lang/Object;",
+        "Lgy10<",
+        "Lcom/moengage/inapp/internal/model/frequencycapping/FrequencyData;",
+        ">;"
+    }
+.end annotation
+
+
+# static fields
+.field public static final a:Lcom/moengage/inapp/internal/model/frequencycapping/FrequencyData$a;
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+.field private static final descriptor:Lkotlinx/serialization/descriptors/SerialDescriptor;
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+
+# direct methods
+.method static constructor <clinit>()V
+    .locals 4
+
+    .line 1
+    new-instance v0, Lcom/moengage/inapp/internal/model/frequencycapping/FrequencyData$a;
+
+    .line 2
+    .line 3
+    invoke-direct {v0}, Ljava/lang/Object;-><init>()V
+
+    .line 4
+    .line 5
+    .line 6
+    sput-object v0, Lcom/moengage/inapp/internal/model/frequencycapping/FrequencyData$a;->a:Lcom/moengage/inapp/internal/model/frequencycapping/FrequencyData$a;
+
+    .line 7
+    .line 8
+    new-instance v1, Ls6s0;
+
+    .line 9
+    .line 10
+    const-string v2, "com.moengage.inapp.internal.model.frequencycapping.FrequencyData"
+
+    .line 11
+    .line 12
+    const/4 v3, 0x6
+
+    .line 13
+    invoke-direct {v1, v2, v0, v3}, Ls6s0;-><init>(Ljava/lang/String;Lgy10;I)V
+
+    .line 14
+    .line 15
+    .line 16
+    const-string v0, "a_c"
+
+    .line 17
+    .line 18
+    const/4 v2, 0x1
+
+    .line 19
+    invoke-virtual {v1, v0, v2}, Ls6s0;->k(Ljava/lang/String;Z)V
+
+    .line 20
+    .line 21
+    .line 22
+    const-string v0, "s_s"
+
+    .line 23
+    .line 24
+    invoke-virtual {v1, v0, v2}, Ls6s0;->k(Ljava/lang/String;Z)V
+
+    .line 25
+    .line 26
+    .line 27
+    const-string v0, "s_l"
+
+    .line 28
+    .line 29
+    invoke-virtual {v1, v0, v2}, Ls6s0;->k(Ljava/lang/String;Z)V
+
+    .line 30
+    .line 31
+    .line 32
+    const-string v0, "c_e"
+
+    .line 33
+    .line 34
+    invoke-virtual {v1, v0, v2}, Ls6s0;->k(Ljava/lang/String;Z)V
+
+    .line 35
+    .line 36
+    .line 37
+    const-string v0, "all_t"
+
+    .line 38
+    .line 39
+    invoke-virtual {v1, v0, v2}, Ls6s0;->k(Ljava/lang/String;Z)V
+
+    .line 40
+    .line 41
+    .line 42
+    const-string v0, "any_t"
+
+    .line 43
+    .line 44
+    invoke-virtual {v1, v0, v2}, Ls6s0;->k(Ljava/lang/String;Z)V
+
+    .line 45
+    .line 46
+    .line 47
+    sput-object v1, Lcom/moengage/inapp/internal/model/frequencycapping/FrequencyData$a;->descriptor:Lkotlinx/serialization/descriptors/SerialDescriptor;
+
+    .line 48
+    .line 49
+    return-void
+.end method
+
+
+# virtual methods
+.method public final childSerializers()[Lkotlinx/serialization/KSerializer;
+    .locals 3
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()[",
+            "Lkotlinx/serialization/KSerializer<",
+            "*>;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    .line 1
+    const/4 v0, 0x6
+
+    .line 2
+    new-array v0, v0, [Lkotlinx/serialization/KSerializer;
+
+    .line 3
+    .line 4
+    sget-object v1, Ll980;->a:Ll980;
+
+    .line 5
+    .line 6
+    const/4 v2, 0x0
+
+    .line 7
+    aput-object v1, v0, v2
+
+    .line 8
+    .line 9
+    const/4 v2, 0x1
+
+    .line 10
+    aput-object v1, v0, v2
+
+    .line 11
+    .line 12
+    const/4 v2, 0x2
+
+    .line 13
+    aput-object v1, v0, v2
+
+    .line 14
+    .line 15
+    const/4 v2, 0x3
+
+    .line 16
+    aput-object v1, v0, v2
+
+    .line 17
+    .line 18
+    const/4 v2, 0x4
+
+    .line 19
+    aput-object v1, v0, v2
+
+    .line 20
+    .line 21
+    const/4 v2, 0x5
+
+    .line 22
+    aput-object v1, v0, v2
+
+    .line 23
+    .line 24
+    return-object v0
+.end method
+
+.method public final deserialize(Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+    .locals 13
+
+    .line 1
+    const-string v0, "decoder"
+
+    .line 2
+    .line 3
+    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 4
+    .line 5
+    .line 6
+    sget-object v0, Lcom/moengage/inapp/internal/model/frequencycapping/FrequencyData$a;->descriptor:Lkotlinx/serialization/descriptors/SerialDescriptor;
+
+    .line 7
+    .line 8
+    invoke-interface {p1, v0}, Lkotlinx/serialization/encoding/Decoder;->c(Lkotlinx/serialization/descriptors/SerialDescriptor;)Lf6o;
+
+    .line 9
+    .line 10
+    .line 11
+    move-result-object p1
+
+    .line 12
+    const/4 v1, 0x1
+
+    .line 13
+    const/4 v2, 0x0
+
+    .line 14
+    move v3, v1
+
+    .line 15
+    move v5, v2
+
+    .line 16
+    move v6, v5
+
+    .line 17
+    move v7, v6
+
+    .line 18
+    move v8, v7
+
+    .line 19
+    move v9, v8
+
+    .line 20
+    move v10, v9
+
+    .line 21
+    move v11, v10
+
+    .line 22
+    :goto_0
+    if-eqz v3, :cond_0
+
+    .line 23
+    .line 24
+    invoke-interface {p1, v0}, Lf6o;->w(Lkotlinx/serialization/descriptors/SerialDescriptor;)I
+
+    .line 25
+    .line 26
+    .line 27
+    move-result v4
+
+    .line 28
+    packed-switch v4, :pswitch_data_0
+
+    .line 29
+    .line 30
+    .line 31
+    new-instance p1, Lt5h1;
+
+    .line 32
+    .line 33
+    invoke-direct {p1, v4}, Lt5h1;-><init>(I)V
+
+    .line 34
+    .line 35
+    .line 36
+    throw p1
+
+    .line 37
+    :pswitch_0
+    const/4 v4, 0x5
+
+    .line 38
+    invoke-interface {p1, v0, v4}, Lf6o;->i(Lkotlinx/serialization/descriptors/SerialDescriptor;I)I
+
+    .line 39
+    .line 40
+    .line 41
+    move-result v11
+
+    .line 42
+    or-int/lit8 v5, v5, 0x20
+
+    .line 43
+    .line 44
+    goto :goto_0
+
+    .line 45
+    :pswitch_1
+    const/4 v4, 0x4
+
+    .line 46
+    invoke-interface {p1, v0, v4}, Lf6o;->i(Lkotlinx/serialization/descriptors/SerialDescriptor;I)I
+
+    .line 47
+    .line 48
+    .line 49
+    move-result v10
+
+    .line 50
+    or-int/lit8 v5, v5, 0x10
+
+    .line 51
+    .line 52
+    goto :goto_0
+
+    .line 53
+    :pswitch_2
+    const/4 v4, 0x3
+
+    .line 54
+    invoke-interface {p1, v0, v4}, Lf6o;->i(Lkotlinx/serialization/descriptors/SerialDescriptor;I)I
+
+    .line 55
+    .line 56
+    .line 57
+    move-result v9
+
+    .line 58
+    or-int/lit8 v5, v5, 0x8
+
+    .line 59
+    .line 60
+    goto :goto_0
+
+    .line 61
+    :pswitch_3
+    const/4 v4, 0x2
+
+    .line 62
+    invoke-interface {p1, v0, v4}, Lf6o;->i(Lkotlinx/serialization/descriptors/SerialDescriptor;I)I
+
+    .line 63
+    .line 64
+    .line 65
+    move-result v8
+
+    .line 66
+    or-int/lit8 v5, v5, 0x4
+
+    .line 67
+    .line 68
+    goto :goto_0
+
+    .line 69
+    :pswitch_4
+    invoke-interface {p1, v0, v1}, Lf6o;->i(Lkotlinx/serialization/descriptors/SerialDescriptor;I)I
+
+    .line 70
+    .line 71
+    .line 72
+    move-result v7
+
+    .line 73
+    or-int/lit8 v5, v5, 0x2
+
+    .line 74
+    .line 75
+    goto :goto_0
+
+    .line 76
+    :pswitch_5
+    invoke-interface {p1, v0, v2}, Lf6o;->i(Lkotlinx/serialization/descriptors/SerialDescriptor;I)I
+
+    .line 77
+    .line 78
+    .line 79
+    move-result v6
+
+    .line 80
+    or-int/lit8 v5, v5, 0x1
+
+    .line 81
+    .line 82
+    goto :goto_0
+
+    .line 83
+    :pswitch_6
+    move v3, v2
+
+    .line 84
+    goto :goto_0
+
+    .line 85
+    :cond_0
+    invoke-interface {p1, v0}, Lf6o;->d(Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+
+    .line 86
+    .line 87
+    .line 88
+    new-instance v4, Lcom/moengage/inapp/internal/model/frequencycapping/FrequencyData;
+
+    .line 89
+    .line 90
+    const/4 v12, 0x0
+
+    .line 91
+    invoke-direct/range {v4 .. v12}, Lcom/moengage/inapp/internal/model/frequencycapping/FrequencyData;-><init>(IIIIIIILq741;)V
+
+    .line 92
+    .line 93
+    .line 94
+    return-object v4
+
+    .line 95
+    :pswitch_data_0
+    .packed-switch -0x1
+        :pswitch_6
+        :pswitch_5
+        :pswitch_4
+        :pswitch_3
+        :pswitch_2
+        :pswitch_1
+        :pswitch_0
+    .end packed-switch
+.end method
+
+.method public final getDescriptor()Lkotlinx/serialization/descriptors/SerialDescriptor;
+    .locals 1
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    sget-object v0, Lcom/moengage/inapp/internal/model/frequencycapping/FrequencyData$a;->descriptor:Lkotlinx/serialization/descriptors/SerialDescriptor;
+
+    return-object v0
+.end method
+
+.method public final serialize(Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+    .locals 1
+
+    .line 1
+    check-cast p2, Lcom/moengage/inapp/internal/model/frequencycapping/FrequencyData;
+
+    .line 2
+    .line 3
+    const-string v0, "encoder"
+
+    .line 4
+    .line 5
+    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 6
+    .line 7
+    .line 8
+    const-string v0, "value"
+
+    .line 9
+    .line 10
+    invoke-static {p2, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 11
+    .line 12
+    .line 13
+    sget-object v0, Lcom/moengage/inapp/internal/model/frequencycapping/FrequencyData$a;->descriptor:Lkotlinx/serialization/descriptors/SerialDescriptor;
+
+    .line 14
+    .line 15
+    invoke-interface {p1, v0}, Lkotlinx/serialization/encoding/Encoder;->c(Lkotlinx/serialization/descriptors/SerialDescriptor;)Lh6o;
+
+    .line 16
+    .line 17
+    .line 18
+    move-result-object p1
+
+    .line 19
+    invoke-static {p2, p1, v0}, Lcom/moengage/inapp/internal/model/frequencycapping/FrequencyData;->write$Self$inapp(Lcom/moengage/inapp/internal/model/frequencycapping/FrequencyData;Lh6o;Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+
+    .line 20
+    .line 21
+    .line 22
+    invoke-interface {p1, v0}, Lh6o;->d(Lkotlinx/serialization/descriptors/SerialDescriptor;)V
+
+    .line 23
+    .line 24
+    .line 25
+    return-void
+.end method
+
+.method public final bridge typeParametersSerializers()[Lkotlinx/serialization/KSerializer;
+    .locals 1
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "()[",
+            "Lkotlinx/serialization/KSerializer<",
+            "*>;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+
+    .line 1
+    sget-object v0, Lt6s0;->a:[Lkotlinx/serialization/KSerializer;
+
+    .line 2
+    .line 3
+    return-object v0
+.end method

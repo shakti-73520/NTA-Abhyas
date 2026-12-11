@@ -1,0 +1,62 @@
+.class public final synthetic Ltk;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+# interfaces
+.implements Landroid/view/View$OnClickListener;
+
+
+# instance fields
+.field public final synthetic a:Lnl;
+
+
+# direct methods
+.method public synthetic constructor <init>(Lnl;)V
+    .locals 0
+
+    .line 1
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Ltk;->a:Lnl;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final onClick(Landroid/view/View;)V
+    .locals 2
+
+    .line 1
+    iget-object p1, p0, Ltk;->a:Lnl;
+
+    .line 2
+    .line 3
+    iget-object v0, p1, Lnl;->b:Lfg;
+
+    .line 4
+    .line 5
+    invoke-virtual {v0}, Lfg;->o()Z
+
+    .line 6
+    .line 7
+    .line 8
+    move-result v1
+
+    .line 9
+    if-eqz v1, :cond_0
+
+    .line 10
+    .line 11
+    iget-object p1, p1, Lnl;->d:Ljava/lang/String;
+
+    .line 12
+    .line 13
+    invoke-virtual {v0, p1}, Lfg;->q(Ljava/lang/String;)V
+
+    .line 14
+    .line 15
+    .line 16
+    :cond_0
+    return-void
+.end method

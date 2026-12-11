@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.google.android.material.card.MaterialCardView android:id="@id/plans_card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_8sdp" android:layout_marginBottom="@dimen/_3sdp" android:layout_marginStart="@dimen/_13sdp" android:layout_marginEnd="@dimen/_13sdp" app:cardCornerRadius="@dimen/_10sdp" app:cardElevation="@dimen/_3sdp">
+        <RelativeLayout android:orientation="horizontal" android:id="@id/layout_rl" android:layout_width="match_parent" android:layout_height="wrap_content" app:elevation="@dimen/_10sdp">
+            <androidx.appcompat.widget.AppCompatImageView android:id="@id/plan_icon" android:layout_width="@dimen/_33sdp" android:layout_height="@dimen/_45sdp" android:layout_margin="@dimen/_10sdp" android:scaleType="fitXY" android:layout_centerVertical="true" app:srcCompat="@drawable/book_logo" />
+            <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_centerVertical="true" android:layout_marginStart="@dimen/_3sdp" android:layout_toStartOf="@id/plans_checkbox" android:layout_toEndOf="@id/plan_icon">
+                <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_10sdp">
+                    <TextView android:textSize="@dimen/_11ssp" android:textColor="@color/color_333333" android:layout_gravity="center_vertical" android:id="@id/plan_name_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxEms="8" android:fontFamily="@font/redditsans_bold" />
+                    <TextView android:textSize="@dimen/_9ssp" android:textColor="@color/color_FFFFFF" android:id="@id/discount_tv" android:background="@drawable/khazana_discount_bg_green" android:paddingTop="@dimen/_3sdp" android:paddingBottom="@dimen/_3sdp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/redditsans_bold" android:paddingStart="@dimen/_7sdp" android:paddingEnd="@dimen/_7sdp" android:layout_marginStart="@dimen/_7sdp" android:layout_alignParentEnd="true" />
+                </LinearLayout>
+                <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_4sdp" android:layout_marginBottom="@dimen/_10sdp">
+                    <TextView android:textSize="@dimen/_18ssp" android:textColor="@color/color_333333" android:id="@id/discounted_price_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/redditsans_bold" />
+                    <TextView android:textSize="@dimen/_10ssp" android:textColor="@color/color_888888" android:layout_gravity="center_vertical" android:id="@id/crossed_price_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/redditsans_bold" android:layout_marginStart="@dimen/_7sdp" android:layout_alignParentEnd="true" />
+                </LinearLayout>
+            </LinearLayout>
+            <CheckBox android:id="@id/plans_checkbox" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="@dimen/_10sdp" android:layout_centerVertical="true" android:layout_alignParentEnd="true" android:buttonTint="@color/colorPrimary" />
+        </RelativeLayout>
+    </com.google.android.material.card.MaterialCardView>
+</RelativeLayout>

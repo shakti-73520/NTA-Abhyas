@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView android:layout_width="@dimen/dp_110" android:layout_height="@dimen/dp_110" android:layout_marginTop="@dimen/dp_2" android:layout_marginBottom="@dimen/dp_3" android:stateListAnimator="@null" app:cardBackgroundColor="@color/gray_white" app:cardCornerRadius="@dimen/dp_8" app:cardElevation="0.0dp" app:cardPreventCornerOverlap="true" app:cardUseCompatPadding="true" app:elevation="@dimen/dp_0" app:strokeColor="@color/primary_100" app:strokeWidth="2.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.appcompat.widget.LinearLayoutCompat android:gravity="center" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+        <de.hdodenhof.circleimageview.CircleImageView android:id="@id/ivSubject" android:layout_width="@dimen/dp_36" android:layout_height="@dimen/dp_36" />
+        <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/dimen_12sp" android:textColor="@color/gray_900" android:ellipsize="end" android:gravity="center" android:id="@id/tvAsk" android:paddingLeft="@dimen/dp_3" android:paddingRight="@dimen/dp_3" android:layout_width="match_parent" android:layout_marginTop="@dimen/dp_10" android:maxLines="2" android:paddingHorizontal="@dimen/dp_3" style="@style/Text.SemiBold_12.Black" />
+    </androidx.appcompat.widget.LinearLayoutCompat>
+</com.google.android.material.card.MaterialCardView>

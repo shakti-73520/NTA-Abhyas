@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView android:layout_gravity="start" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/_8sdp" app:cardBackgroundColor="@color/gray_white" app:cardCornerRadius="@dimen/_12sdp" app:cardElevation="@dimen/_3sdp"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="vertical" android:id="@id/video_container_parent" android:layout_width="match_parent" android:layout_height="wrap_content" android:elevation="@dimen/_3sdp">
+        <FrameLayout android:id="@id/video_preview_frame" android:paddingLeft="@dimen/_10sdp" android:paddingTop="@dimen/_10sdp" android:paddingRight="@dimen/_10sdp" android:layout_width="match_parent" android:layout_height="@dimen/_170sdp">
+            <com.google.android.material.imageview.ShapeableImageView android:id="@id/video_image" android:background="@drawable/chat_border" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" app:shapeAppearanceOverlay="@style/ShapeAppearance.MaterialComponents.SmallComponent" />
+            <ImageView android:layout_gravity="center" android:id="@id/video_play_overlay" android:layout_width="@dimen/_100sdp" android:layout_height="@dimen/_100sdp" android:src="@drawable/video_play" />
+        </FrameLayout>
+        <include android:id="@id/chat_bot_video_solution" android:layout_width="match_parent" android:layout_height="wrap_content" layout="@layout/chat_bot_solutions_layout" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

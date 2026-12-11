@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:orientation="vertical" android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:orientation="horizontal" android:id="@id/app_bar" android:background="@color/gray_white" android:padding="5.0dp" android:layout_width="match_parent" android:layout_height="?android:actionBarSize">
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/back_btn_iv" android:padding="5.0dp" android:layout_width="40.0dp" android:layout_height="35.0dp" android:layout_centerVertical="true" android:layout_marginStart="6.0dp" android:layout_alignParentStart="true" app:srcCompat="@drawable/ic_white_arrow_back" />
+        <TextView android:textSize="17.0sp" android:textColor="@color/text_heading" android:gravity="center" android:id="@id/pdf_name_tv" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_centerInParent="true" android:fontFamily="@font/montserrat" android:layout_marginStart="3.0dp" android:layout_toStartOf="@id/menu_button" android:layout_toEndOf="@id/back_btn_iv" />
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/menu_button" android:padding="4.0dp" android:layout_width="40.0dp" android:layout_height="30.0dp" android:tint="@color/gray_800" android:layout_centerVertical="true" android:layout_marginEnd="6.0dp" android:layout_alignParentEnd="true" app:srcCompat="@null" />
+    </RelativeLayout>
+    <androidx.cardview.widget.CardView android:id="@id/downloading_pdf_cv" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10.0dp" android:layout_below="@id/app_bar" android:layout_centerHorizontal="true" app:cardBackgroundColor="@color/gray_white" app:cardCornerRadius="15.0dp" app:cardElevation="5.0dp">
+        <LinearLayout android:gravity="center_vertical" android:layout_gravity="center_vertical" android:orientation="horizontal" android:paddingTop="5.0dp" android:paddingBottom="5.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="20.0dp" android:paddingEnd="20.0dp">
+            <ProgressBar android:layout_width="wrap_content" android:layout_height="wrap_content" style="@android:style/Widget.ProgressBar.Small" />
+            <TextView android:textSize="14.0sp" android:textColor="@color/primary_500" android:id="@id/download_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/loading_pdf" android:fontFamily="@font/roboto_medium" android:layout_marginStart="10.0dp" />
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
+    <LinearLayout android:id="@id/dialog_menu" android:background="@color/gray_white" android:padding="10.0dp" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_below="@id/app_bar" android:layout_alignParentEnd="true" android:elevation="6.0dp">
+        <TextView android:textSize="15.0dp" android:textStyle="bold" android:textColor="@color/text_heading" android:id="@id/tv_menu_options" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/download" />
+    </LinearLayout>
+    <androidx.compose.ui.platform.ComposeView android:id="@id/pdfComposeView" android:background="@color/gray_white" android:padding="10.0dp" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_below="@id/app_bar" />
+    <FrameLayout android:id="@id/legacyPdfContainer" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_below="@id/app_bar" />
+</RelativeLayout>

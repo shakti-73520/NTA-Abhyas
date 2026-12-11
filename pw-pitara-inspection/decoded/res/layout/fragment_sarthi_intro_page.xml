@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:orientation="vertical" android:background="@color/color_000000" android:padding="@dimen/_1sdp" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.constraintlayout.widget.ConstraintLayout android:background="@color/color_000000" android:layout_width="match_parent" android:layout_height="match_parent">
+        <androidx.media3.ui.PlayerView android:id="@id/exoPlayerView" android:background="@color/color_000000" android:layout_width="0.0dp" android:layout_height="0.0dp" android:animateLayoutChanges="true" app:controller_layout_id="@layout/element_exo_player" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent">
+            <RelativeLayout android:layout_gravity="center_vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+                <androidx.appcompat.widget.AppCompatImageView android:id="@id/ivThumbnail" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" />
+                <ProgressBar android:id="@id/exoPlayerProgress" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true" />
+            </RelativeLayout>
+        </androidx.media3.ui.PlayerView>
+        <com.google.android.material.card.MaterialCardView android:id="@id/mcvGetStarted" android:layout_width="match_parent" android:layout_height="@dimen/_40sdp" android:layout_marginLeft="@dimen/_15sdp" android:layout_marginRight="@dimen/_15sdp" android:layout_marginBottom="@dimen/_16sdp" app:cardBackgroundColor="@color/color_594BD9" app:cardCornerRadius="@dimen/_10sdp" app:layout_constraintBottom_toBottomOf="parent">
+            <androidx.appcompat.widget.LinearLayoutCompat android:layout_gravity="center" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="match_parent">
+                <androidx.appcompat.widget.AppCompatTextView android:textColor="@color/color_FFFFFF" android:gravity="end" android:layout_gravity="end|center" android:layout_width="wrap_content" android:text="@string/get_started" style="@style/Text.Bold_14" />
+                <com.airbnb.lottie.LottieAnimationView android:gravity="start" android:layout_gravity="center_vertical" android:layout_width="@dimen/_30sdp" android:layout_height="@dimen/_30sdp" android:layout_marginStart="@dimen/_5sdp" app:lottie_autoPlay="true" app:lottie_loop="true" app:lottie_rawRes="@raw/arrow" />
+            </androidx.appcompat.widget.LinearLayoutCompat>
+        </com.google.android.material.card.MaterialCardView>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+    <RelativeLayout android:background="@drawable/gradient_bg_intro" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <ProgressBar android:id="@id/pbVideo" android:layout_width="match_parent" android:layout_height="2.0dp" android:layout_marginTop="@dimen/_15sdp" android:progress="0" android:progressDrawable="@drawable/bg_custom_progressbar" android:layout_marginStart="@dimen/_10sdp" android:layout_marginEnd="@dimen/_10sdp" android:layout_toStartOf="@id/ivVolume" style="?android:progressBarStyleHorizontal" />
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/ivVolume" android:padding="@dimen/_7sdp" android:layout_width="@dimen/_30sdp" android:layout_height="@dimen/_30sdp" android:layout_marginTop="@dimen/_2sdp" android:layout_marginEnd="@dimen/_5sdp" android:layout_alignParentEnd="true" app:srcCompat="@drawable/ic_volume" />
+    </RelativeLayout>
+</RelativeLayout>

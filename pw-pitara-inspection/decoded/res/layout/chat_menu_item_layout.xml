@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.appcompat.widget.AppCompatTextView android:textSize="@dimen/_13ssp" android:textColor="@color/text_heading" android:id="@id/text" android:padding="@dimen/_8sdp" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/support" android:fontFamily="@font/redditsans_semi_bold" />
+    <View android:id="@id/divider" android:background="@color/color_707070" android:layout_width="match_parent" android:layout_height="1.0dp" />
+</LinearLayout>

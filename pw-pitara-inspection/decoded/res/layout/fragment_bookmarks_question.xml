@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="@dimen/dp_17" android:textStyle="bold" android:gravity="center" android:id="@id/no_data_tv" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="@dimen/dp_20" android:text="No Bookmarks Present. Please \n add bookmarks first." android:fontFamily="@font/redditsans_bold" />
+    <RelativeLayout android:id="@id/top_rl" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_10">
+        <TextView android:textSize="@dimen/dp_16" android:textStyle="bold" android:textColor="@color/color_444444" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Showing Results" android:layout_centerVertical="true" android:fontFamily="@font/redditsans_bold" android:layout_marginStart="@dimen/dp_25" />
+        <TextView android:textSize="@dimen/dp_16" android:textColor="@color/color_444444" android:id="@id/mode_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="QA Mode" android:layout_centerVertical="true" android:fontFamily="@font/redditsans_bold" android:layout_marginEnd="@dimen/dp_10" android:layout_toStartOf="@id/switch_view" />
+        <com.google.android.material.switchmaterial.SwitchMaterial android:theme="@style/SCBSwitch" android:id="@id/switch_view" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerVertical="true" android:layout_marginEnd="25.0dp" android:layout_alignParentEnd="true" />
+    </RelativeLayout>
+    <androidx.recyclerview.widget.RecyclerView android:id="@id/questions_rcv" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="5.0dp" android:overScrollMode="never" />
+</LinearLayout>

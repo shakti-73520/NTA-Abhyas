@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.appcompat.widget.LinearLayoutCompat android:orientation="vertical" android:id="@id/llRoot" android:layout_width="@dimen/dp_200" android:layout_height="wrap_content" android:layout_marginEnd="@dimen/dp_16"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.google.android.material.card.MaterialCardView android:layout_width="@dimen/dp_200" android:layout_height="@dimen/dp_100" android:layout_margin="@dimen/dp_2" app:cardCornerRadius="@dimen/dp_8">
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/iv_thumbnail" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" />
+    </com.google.android.material.card.MaterialCardView>
+    <androidx.appcompat.widget.AppCompatTextView android:ellipsize="end" android:id="@id/tv_name" android:layout_width="@dimen/dp_200" android:layout_marginTop="@dimen/dp_8" android:singleLine="true" android:lineSpacingExtra="@dimen/dp_1" style="@style/Text.Bold_14.Black" />
+    <androidx.appcompat.widget.AppCompatTextView android:textColor="@color/text_body_2" android:ellipsize="end" android:id="@id/tv_description" android:layout_width="@dimen/dp_200" android:layout_marginTop="@dimen/dp_4" style="@style/Text.Regular_12" />
+</androidx.appcompat.widget.LinearLayoutCompat>

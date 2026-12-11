@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:layout_gravity="bottom" android:orientation="vertical" android:id="@id/styled_player_control_view" android:background="@color/color_4D000000" android:layout_width="match_parent" android:layout_height="match_parent" android:layoutDirection="ltr"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:gravity="center" android:orientation="horizontal" android:paddingTop="@dimen/dp_4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerInParent="true">
+        <TextView android:id="@id/exo_rew_with_amount" style="@style/ExoStyledControls.Button.Center.RewWithAmount" />
+        <RelativeLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
+            <ProgressBar android:theme="@style/AccentTheme_ColorPrimary" android:id="@id/loading_progress_bar" android:layout_width="@dimen/dp_55" android:layout_height="@dimen/dp_55" android:layout_centerInParent="true" />
+            <ImageButton android:id="@id/exo_play_pause" android:layout_width="@dimen/dp_35" android:layout_height="@dimen/dp_35" android:layout_centerInParent="true" style="@style/ExoStyledControls.Button.Center.PlayPause" />
+        </RelativeLayout>
+        <TextView android:id="@id/exo_ffwd_with_amount" style="@style/ExoStyledControls.Button.Center.FfwdWithAmount" />
+    </LinearLayout>
+    <androidx.appcompat.widget.LinearLayoutCompat android:padding="@dimen/dimen_10dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_alignParentBottom="true">
+        <TextView android:textColor="@color/color_FFFFFF" android:id="@id/exo_position" android:fontFamily="@font/redditsans_semi_bold" style="@style/ExoStyledControls.TimeText.Position" />
+        <androidx.media3.ui.DefaultTimeBar android:id="@id/exo_progress" android:layout_width="@dimen/dp_0" android:layout_height="@dimen/dp_26" android:layout_marginTop="@dimen/dp_4" android:layout_weight="1.0" app:played_color="@color/colorPrimary" app:scrubber_color="@color/colorPrimary" />
+        <TextView android:textColor="@color/color_FFFFFF" android:id="@id/exo_duration" android:fontFamily="@font/redditsans_semi_bold" style="@style/ExoStyledControls.TimeText.Duration" />
+        <include layout="@layout/item_volume" />
+        <ImageButton android:id="@id/exo_fullscreen" android:padding="@dimen/dimen_3dp" android:layout_width="@dimen/dp_35" android:layout_height="@dimen/dp_35" android:src="@drawable/ic_fullscreen" style="@style/ExoStyledControls.Button.Bottom.FullScreen" />
+    </androidx.appcompat.widget.LinearLayoutCompat>
+</RelativeLayout>

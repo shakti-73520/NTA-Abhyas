@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent">
+        <LinearLayout android:orientation="horizontal" android:id="@id/LinearProfileLayout" android:background="@color/gray_white" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <com.google.android.material.card.MaterialCardView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_40" android:layout_marginStart="@dimen/_18sdp" app:cardCornerRadius="@dimen/_10sdp" app:strokeColor="@color/stroke_zero" app:strokeWidth="1.0dp">
+                <androidx.appcompat.widget.AppCompatImageView android:id="@id/profileCard" android:layout_width="@dimen/dp_105" android:layout_height="@dimen/dp_105" android:scaleType="centerCrop" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" />
+            </com.google.android.material.card.MaterialCardView>
+            <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_40" android:layout_marginStart="@dimen/_10sdp">
+                <TextView android:textSize="@dimen/dp_20" android:textColor="@color/text_body_1" android:id="@id/teacher_name_tv" android:layout_width="@dimen/_121sdp" android:layout_height="wrap_content" android:height="@dimen/_23sdp" android:fontFamily="@font/redditsans_bold" android:layout_marginStart="@dimen/_3sdp" />
+                <androidx.recyclerview.widget.RecyclerView android:id="@id/rv_skills" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginEnd="@dimen/_10sdp" app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+            </LinearLayout>
+        </LinearLayout>
+        <androidx.recyclerview.widget.RecyclerView android:orientation="vertical" android:id="@id/content_rcv" android:padding="@dimen/_8sdp" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginTop="@dimen/dp_12" android:layout_below="@id/LinearProfileLayout" android:overScrollMode="never" app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+        <ProgressBar android:theme="@style/AccentTheme_ColorPrimary" android:id="@id/progress_b" android:layout_width="@dimen/dp_30" android:layout_height="@dimen/dp_30" android:layout_marginTop="@dimen/dp_60" android:layout_below="@id/LinearProfileLayout" android:layout_centerHorizontal="true" />
+        <com.airbnb.lottie.LottieAnimationView android:id="@id/empty_case_ani" android:layout_width="match_parent" android:layout_height="@dimen/_250sdp" android:layout_marginTop="@dimen/dp_60" android:layout_below="@id/LinearProfileLayout" android:layout_centerHorizontal="true" app:lottie_autoPlay="true" app:lottie_loop="true" app:lottie_rawRes="@raw/comming_soon" />
+    </RelativeLayout>
+</androidx.core.widget.NestedScrollView>

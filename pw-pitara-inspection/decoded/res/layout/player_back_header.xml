@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:background="@color/gray_white" android:elevation="@dimen/_5sdp" style="@style/Header.Khazana"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <androidx.appcompat.widget.AppCompatImageView android:id="@id/ivHeaderBack" android:tint="@color/text_heading" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" style="@style/Header.BackIcon.khazana" />
+    <androidx.appcompat.widget.AppCompatTextView android:ellipsize="marquee" android:id="@id/tvHeaderTitle" android:singleLine="true" android:marqueeRepeatLimit="marquee_forever" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toEndOf="@id/ivHeaderBack" app:layout_constraintTop_toTopOf="parent" style="@style/Header.Title.Khazana" />
+</androidx.constraintlayout.widget.ConstraintLayout>

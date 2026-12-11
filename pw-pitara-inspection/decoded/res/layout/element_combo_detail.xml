@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+      xmlns:app="http://schemas.android.com/apk/res-auto">
+        <androidx.constraintlayout.widget.ConstraintLayout android:id="@id/cl_main" android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <androidx.appcompat.widget.AppCompatImageView android:id="@id/tick_iv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_4" android:layout_marginStart="@dimen/dp_20" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" app:srcCompat="@drawable/ic_tick_green_test" />
+            <TextView android:textColor="@color/text_body_1" android:id="@id/detail_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/dp_8" app:layout_constraintStart_toEndOf="@id/tick_iv" app:layout_constraintTop_toTopOf="parent" style="@style/Text.SemiBold_12" />
+            <androidx.recyclerview.widget.RecyclerView android:orientation="vertical" android:id="@id/combo_detail_points_rcv" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_6" android:layout_marginStart="@dimen/dp_36" android:layout_marginEnd="@dimen/dp_32" app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" app:layout_constraintTop_toBottomOf="@id/detail_tv" />
+            <View android:id="@id/view_1" android:background="@color/gray_50" android:layout_width="match_parent" android:layout_height="@dimen/dp_1" android:layout_marginLeft="@dimen/dp_12" android:layout_marginTop="@dimen/dp_4" android:layout_marginRight="@dimen/dp_12" android:layout_marginBottom="@dimen/dp_8" android:layout_marginHorizontal="@dimen/dp_12" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintTop_toBottomOf="@id/combo_detail_points_rcv" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/img_premium" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_1" android:layout_marginRight="@dimen/dp_1" android:adjustViewBounds="true" android:layout_marginHorizontal="@dimen/dp_1" />
+        <androidx.compose.ui.platform.ComposeView android:layout_gravity="center|bottom" android:id="@id/btn_book_preview" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </FrameLayout>
+</androidx.core.widget.NestedScrollView>

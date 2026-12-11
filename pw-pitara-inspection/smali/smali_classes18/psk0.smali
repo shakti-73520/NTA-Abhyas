@@ -1,0 +1,98 @@
+.class public final synthetic Lpsk0;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+# interfaces
+.implements Lkotlin/jvm/functions/Function1;
+
+
+# instance fields
+.field public final synthetic a:Ld461;
+
+
+# direct methods
+.method public synthetic constructor <init>(Ld461;)V
+    .locals 0
+
+    .line 1
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lpsk0;->a:Ld461;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final invoke(Ljava/lang/Object;)Ljava/lang/Object;
+    .locals 11
+
+    .line 1
+    move-object v0, p1
+
+    .line 2
+    check-cast v0, Lx5v;
+
+    .line 3
+    .line 4
+    const-string p1, "$this$drawBehind"
+
+    .line 5
+    .line 6
+    invoke-static {v0, p1}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 7
+    .line 8
+    .line 9
+    iget-object p1, p0, Lpsk0;->a:Ld461;
+
+    .line 10
+    .line 11
+    invoke-interface {p1}, Ld461;->getValue()Ljava/lang/Object;
+
+    .line 12
+    .line 13
+    .line 14
+    move-result-object p1
+
+    .line 15
+    check-cast p1, Litj;
+
+    .line 16
+    .line 17
+    iget-wide v1, p1, Litj;->a:J
+
+    .line 18
+    .line 19
+    const/4 v9, 0x0
+
+    .line 20
+    const/16 v10, 0x7e
+
+    .line 21
+    .line 22
+    const-wide/16 v3, 0x0
+
+    .line 23
+    .line 24
+    const-wide/16 v5, 0x0
+
+    .line 25
+    .line 26
+    const/4 v7, 0x0
+
+    .line 27
+    const/4 v8, 0x0
+
+    .line 28
+    invoke-static/range {v0 .. v10}, Lw5v;->m(Lx5v;JJJFLv091;Lptj;I)V
+
+    .line 29
+    .line 30
+    .line 31
+    sget-object p1, Lkotlin/Unit;->a:Lkotlin/Unit;
+
+    .line 32
+    .line 33
+    return-object p1
+.end method

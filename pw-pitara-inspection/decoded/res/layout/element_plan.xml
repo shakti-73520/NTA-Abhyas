@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:background="@drawable/rounded_corner_4_c1c6ce" android:layout_width="wrap_content" android:layout_height="@dimen/dp_32" android:minWidth="@dimen/dimen_40dp" android:layout_marginEnd="@dimen/dp_4"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <TextView android:textColor="@color/text_body_2" android:id="@id/plan_duration_count_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_2" android:text="3" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent" style="@style/Text.SemiBold_12" />
+    <TextView android:textColor="@color/text_body_2" android:id="@id/mons" android:paddingLeft="@dimen/dp_4" android:paddingRight="@dimen/dimen_4dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/mons" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toBottomOf="@id/plan_duration_count_tv" style="@style/Text.Medium_10" />
+</androidx.constraintlayout.widget.ConstraintLayout>

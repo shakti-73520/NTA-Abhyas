@@ -1,0 +1,340 @@
+.class public final Ld3u$a;
+.super Labb1;
+.source "SourceFile"
+
+# interfaces
+.implements Lkotlin/jvm/functions/Function2;
+
+
+# annotations
+.annotation runtime Lbwr;
+    c = "com.penpencil.core.utils.downloadHelper.DownloadManagerImpl$download$job$1"
+    f = "DownloadManagerImpl.kt"
+    l = {
+        0x6d
+    }
+    m = "invokeSuspend"
+    v = 0x2
+.end annotation
+
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Ld3u;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)Lcom/penpencil/core/utils/downloadHelper/models/DownloadItem;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x19
+    name = null
+.end annotation
+
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Labb1;",
+        "Lkotlin/jvm/functions/Function2<",
+        "Lkqp;",
+        "Lhap<",
+        "-",
+        "Lkotlin/Unit;",
+        ">;",
+        "Ljava/lang/Object;",
+        ">;"
+    }
+.end annotation
+
+
+# instance fields
+.field public a:I
+
+.field public final synthetic b:Ld3u;
+
+.field public final synthetic c:Lokhttp3/Request;
+
+.field public final synthetic d:Ljava/lang/String;
+
+.field public final synthetic e:Lcom/penpencil/core/utils/downloadHelper/models/DownloadItem;
+
+.field public final synthetic f:Ljava/lang/String;
+
+.field public final synthetic g:Ljava/lang/String;
+
+.field public final synthetic h:Z
+
+
+# direct methods
+.method public constructor <init>(Ld3u;Lokhttp3/Request;Ljava/lang/String;Lcom/penpencil/core/utils/downloadHelper/models/DownloadItem;Ljava/lang/String;Ljava/lang/String;ZLhap;)V
+    .locals 0
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ld3u;",
+            "Lokhttp3/Request;",
+            "Ljava/lang/String;",
+            "Lcom/penpencil/core/utils/downloadHelper/models/DownloadItem;",
+            "Ljava/lang/String;",
+            "Ljava/lang/String;",
+            "Z",
+            "Lhap<",
+            "-",
+            "Ld3u$a;",
+            ">;)V"
+        }
+    .end annotation
+
+    .line 1
+    iput-object p1, p0, Ld3u$a;->b:Ld3u;
+
+    .line 2
+    .line 3
+    iput-object p2, p0, Ld3u$a;->c:Lokhttp3/Request;
+
+    .line 4
+    .line 5
+    iput-object p3, p0, Ld3u$a;->d:Ljava/lang/String;
+
+    .line 6
+    .line 7
+    iput-object p4, p0, Ld3u$a;->e:Lcom/penpencil/core/utils/downloadHelper/models/DownloadItem;
+
+    .line 8
+    .line 9
+    iput-object p5, p0, Ld3u$a;->f:Ljava/lang/String;
+
+    .line 10
+    .line 11
+    iput-object p6, p0, Ld3u$a;->g:Ljava/lang/String;
+
+    .line 12
+    .line 13
+    iput-boolean p7, p0, Ld3u$a;->h:Z
+
+    .line 14
+    .line 15
+    const/4 p1, 0x2
+
+    .line 16
+    invoke-direct {p0, p1, p8}, Labb1;-><init>(ILhap;)V
+
+    .line 17
+    .line 18
+    .line 19
+    return-void
+.end method
+
+
+# virtual methods
+.method public final create(Ljava/lang/Object;Lhap;)Lhap;
+    .locals 9
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "(",
+            "Ljava/lang/Object;",
+            "Lhap<",
+            "*>;)",
+            "Lhap<",
+            "Lkotlin/Unit;",
+            ">;"
+        }
+    .end annotation
+
+    .line 1
+    new-instance v0, Ld3u$a;
+
+    .line 2
+    .line 3
+    iget-object v6, p0, Ld3u$a;->g:Ljava/lang/String;
+
+    .line 4
+    .line 5
+    iget-boolean v7, p0, Ld3u$a;->h:Z
+
+    .line 6
+    .line 7
+    iget-object v1, p0, Ld3u$a;->b:Ld3u;
+
+    .line 8
+    .line 9
+    iget-object v2, p0, Ld3u$a;->c:Lokhttp3/Request;
+
+    .line 10
+    .line 11
+    iget-object v3, p0, Ld3u$a;->d:Ljava/lang/String;
+
+    .line 12
+    .line 13
+    iget-object v4, p0, Ld3u$a;->e:Lcom/penpencil/core/utils/downloadHelper/models/DownloadItem;
+
+    .line 14
+    .line 15
+    iget-object v5, p0, Ld3u$a;->f:Ljava/lang/String;
+
+    .line 16
+    .line 17
+    move-object v8, p2
+
+    .line 18
+    invoke-direct/range {v0 .. v8}, Ld3u$a;-><init>(Ld3u;Lokhttp3/Request;Ljava/lang/String;Lcom/penpencil/core/utils/downloadHelper/models/DownloadItem;Ljava/lang/String;Ljava/lang/String;ZLhap;)V
+
+    .line 19
+    .line 20
+    .line 21
+    return-object v0
+.end method
+
+.method public final invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    .locals 0
+
+    .line 1
+    check-cast p1, Lkqp;
+
+    .line 2
+    .line 3
+    check-cast p2, Lhap;
+
+    .line 4
+    .line 5
+    invoke-virtual {p0, p1, p2}, Ld3u$a;->create(Ljava/lang/Object;Lhap;)Lhap;
+
+    .line 6
+    .line 7
+    .line 8
+    move-result-object p1
+
+    .line 9
+    check-cast p1, Ld3u$a;
+
+    .line 10
+    .line 11
+    sget-object p2, Lkotlin/Unit;->a:Lkotlin/Unit;
+
+    .line 12
+    .line 13
+    invoke-virtual {p1, p2}, Ld3u$a;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
+
+    .line 14
+    .line 15
+    .line 16
+    move-result-object p1
+
+    .line 17
+    return-object p1
+.end method
+
+.method public final invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;
+    .locals 11
+
+    .line 1
+    sget-object v0, Llqp;->a:Llqp;
+
+    .line 2
+    .line 3
+    iget v1, p0, Ld3u$a;->a:I
+
+    .line 4
+    .line 5
+    const/4 v2, 0x1
+
+    .line 6
+    if-eqz v1, :cond_1
+
+    .line 7
+    .line 8
+    if-ne v1, v2, :cond_0
+
+    .line 9
+    .line 10
+    invoke-static {p1}, Lp201;->b(Ljava/lang/Object;)V
+
+    .line 11
+    .line 12
+    .line 13
+    goto :goto_0
+
+    .line 14
+    :cond_0
+    new-instance p1, Ljava/lang/IllegalStateException;
+
+    .line 15
+    .line 16
+    const-string v0, "call to \'resume\' before \'invoke\' with coroutine"
+
+    .line 17
+    .line 18
+    invoke-direct {p1, v0}, Ljava/lang/IllegalStateException;-><init>(Ljava/lang/String;)V
+
+    .line 19
+    .line 20
+    .line 21
+    throw p1
+
+    .line 22
+    :cond_1
+    invoke-static {p1}, Lp201;->b(Ljava/lang/Object;)V
+
+    .line 23
+    .line 24
+    .line 25
+    iget-object p1, p0, Ld3u$a;->e:Lcom/penpencil/core/utils/downloadHelper/models/DownloadItem;
+
+    .line 26
+    .line 27
+    invoke-virtual {p1}, Lcom/penpencil/core/utils/downloadHelper/models/DownloadItem;->getChannel()Lcti0;
+
+    .line 28
+    .line 29
+    .line 30
+    move-result-object v6
+
+    .line 31
+    iput v2, p0, Ld3u$a;->a:I
+
+    .line 32
+    .line 33
+    iget-object v3, p0, Ld3u$a;->b:Ld3u;
+
+    .line 34
+    .line 35
+    iget-object v4, p0, Ld3u$a;->c:Lokhttp3/Request;
+
+    .line 36
+    .line 37
+    iget-object v5, p0, Ld3u$a;->d:Ljava/lang/String;
+
+    .line 38
+    .line 39
+    iget-object v7, p0, Ld3u$a;->f:Ljava/lang/String;
+
+    .line 40
+    .line 41
+    iget-object v8, p0, Ld3u$a;->g:Ljava/lang/String;
+
+    .line 42
+    .line 43
+    iget-boolean v9, p0, Ld3u$a;->h:Z
+
+    .line 44
+    .line 45
+    move-object v10, p0
+
+    .line 46
+    invoke-static/range {v3 .. v10}, Ld3u;->f(Ld3u;Lokhttp3/Request;Ljava/lang/String;Lcti0;Ljava/lang/String;Ljava/lang/String;ZLlap;)Ljava/lang/Object;
+
+    .line 47
+    .line 48
+    .line 49
+    move-result-object p1
+
+    .line 50
+    if-ne p1, v0, :cond_2
+
+    .line 51
+    .line 52
+    return-object v0
+
+    .line 53
+    :cond_2
+    :goto_0
+    sget-object p1, Lkotlin/Unit;->a:Lkotlin/Unit;
+
+    .line 54
+    .line 55
+    return-object p1
+.end method

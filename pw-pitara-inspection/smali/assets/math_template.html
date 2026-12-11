@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Content</title>
+
+    <!-- KaTeX CSS -->
+    <link rel="stylesheet" href="katex/katex.min.css">
+
+    <!-- KaTeX JS -->
+    <script src="katex/katex.min.js"></script>
+
+    <style>
+        body {
+            font-size: 16px;
+            padding: 8px;
+            margin: 0;
+            background-color: transparent;
+            color: #D9D9DA;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            line-height: 1.5;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .katex {
+            font-size: 1em;
+        }
+
+        .katex-display {
+            margin: 0.5em 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+
+        p {
+            margin: 0.5em 0;
+        }
+    </style>
+
+    <!-- Optional per-instance overrides injected from Compose (font size/weight/color/etc.) -->
+    {{STYLE_OVERRIDE}}
+</head>
+
+<body>
+
+<div id="content">
+    {{CONTENT}}
+</div>
+
+<script>
+    (function() {
+        const contentDiv = document.getElementById("content");
+        if (!contentDiv) return;
+
+        /**
+         * Decode HTML entities
+         */
+        const decodeHTMLEntities = (text) => {
+            const textarea = document.createElement("textarea");
+            textarea.innerHTML = text;
+            return textarea.value;
+        };
+
+        /**
+         * Remove BR tags from LaTeX content
+         */
+        const removeBRTags = (text) => {
+            return text.replace(/<br\s*\/?>/gi, " ");
+        };
+
+        /**
+         * Process HTML and render math expressions with KaTeX
+         * Matches web MathRenderer implementation exactly
+         */
+        const processMathInHTML = (htmlString) => {
+            // 1. Replace literal escape sequences from API payloads
+            // Use (?!\w) to avoid breaking LaTeX commands like \right, \nu, \tan
+            let processed = htmlString.replace(/\\r\\n/g, "\n");
+            processed = processed.replace(/\\n(?!\w)/g, "\n");
+            processed = processed.replace(/\\r(?!\w)/g, "\n");
+            processed = processed.replace(/\\t(?!\w)/g, "\t");
+
+            // 2. Strip zero-width/invisible chars that can break layout
+            processed = processed.replace(/[\u200B-\u200D\uFEFF\u2060]/g, "");
+
+            // 3. Decode double-encoded HTML entities (e.g. &amp;lt; -> &lt; -> <)
+            for (let i = 0; i < 2; i++) {
+                const decoded = decodeHTMLEntities(processed);
+                if (decoded === processed) break;
+                processed = decoded;
+            }
+
+            // 4. Normalize excessive non-breaking spaces
+            processed = processed.replace(/(&nbsp;\s*){2,}/g, " ");
+
+            // 5. Normalize double-backslash math delimiters to single backslash
+            // API sometimes returns \\( \\) instead of \( \)
+            processed = processed.replace(/\\\\\(/g, "\\(");
+            processed = processed.replace(/\\\\\)/g, "\\)");
+            processed = processed.replace(/\\\\\[/g, "\\[");
+            processed = processed.replace(/\\\\\]/g, "\\]");
+
+            // Handle extra spaces like "\ \)" -> "\)"
+            processed = processed.replace(/\\\s+\\\)/g, "\\)");
+            processed = processed.replace(/\\\s+\\\]/g, "\\]");
+
+            // Decode HTML entities if needed (encoded KaTeX/MathML markup)
+            if (/&lt;\/?(?:span|math|m[a-z]+|p|div)\b/i.test(processed)) {
+                processed = decodeHTMLEntities(processed);
+            }
+
+            // Preserve MathML tags with placeholders
+            const mathmlPlaceholders = [];
+            processed = processed.replace(/<math[^>]*>[\s\S]*?<\/math>/gi, (match) => {
+                const placeholder = `__MATHML_PLACEHOLDER_${mathmlPlaceholders.length}__`;
+                mathmlPlaceholders.push(match);
+                return placeholder;
+            });
+
+            // Process \begin{equation}...\end{equation}
+            processed = processed.replace(
+                /\\begin\{equation\*?\}([\s\S]*?)\\end\{equation\*?\}/g,
+                (match, mathContent) => {
+                    try {
+                        let cleaned = mathContent.trim();
+                        cleaned = removeBRTags(cleaned);
+                        const decodedContent = decodeHTMLEntities(cleaned);
+                        return katex.renderToString(decodedContent, {
+                            throwOnError: false,
+                            displayMode: true
+                        });
+                    } catch (error) {
+                        console.warn("KaTeX equation error:", error);
+                        return match;
+                    }
+                }
+            );
+
+            // Process \begin{align}...\end{align}
+            processed = processed.replace(
+                /\\begin\{align\*?\}([\s\S]*?)\\end\{align\*?\}/g,
+                (match, mathContent) => {
+                    try {
+                        let cleaned = mathContent.trim();
+                        cleaned = removeBRTags(cleaned);
+                        const decodedContent = decodeHTMLEntities(cleaned);
+                        // Convert to aligned environment
+                        return katex.renderToString(`\\begin{aligned}${decodedContent}\\end{aligned}`, {
+                            throwOnError: false,
+                            displayMode: true
+                        });
+                    } catch (error) {
+                        console.warn("KaTeX align error:", error);
+                        return match;
+                    }
+                }
+            );
+
+            // Process display math $$...$$
+            processed = processed.replace(/\$\$([\s\S]*?)\$\$/g, (match, mathContent) => {
+                try {
+                    let cleaned = mathContent.trim();
+                    cleaned = removeBRTags(cleaned);
+                    if (!cleaned) return '';
+                    const decodedContent = decodeHTMLEntities(cleaned);
+                    return katex.renderToString(decodedContent, {
+                        throwOnError: false,
+                        displayMode: true
+                    });
+                } catch (error) {
+                    console.warn("KaTeX display math error:", error);
+                    return match;
+                }
+            });
+
+            // Process display math \[...\]
+            processed = processed.replace(/\\\[([\s\S]*?)\\\]/g, (match, mathContent) => {
+                try {
+                    let cleaned = mathContent.trim();
+                    cleaned = removeBRTags(cleaned);
+                    if (!cleaned) return '';
+                    const decodedContent = decodeHTMLEntities(cleaned);
+                    return katex.renderToString(decodedContent, {
+                        throwOnError: false,
+                        displayMode: true
+                    });
+                } catch (error) {
+                    console.warn("KaTeX display math error:", error);
+                    return match;
+                }
+            });
+
+            // Process inline math $...$
+            processed = processed.replace(/\$([^\$\n]+?)\$/g, (match, mathContent) => {
+                try {
+                    // Skip if already rendered
+                    if (match.includes('katex')) return match;
+                    let cleaned = mathContent.trim();
+                    cleaned = removeBRTags(cleaned);
+                    if (!cleaned) return '';
+                    const decodedContent = decodeHTMLEntities(cleaned);
+                    return katex.renderToString(decodedContent, {
+                        throwOnError: false,
+                        displayMode: false
+                    });
+                } catch (error) {
+                    console.warn("KaTeX inline math error:", error);
+                    return match;
+                }
+            });
+
+            // Process inline math \(...\)
+            processed = processed.replace(/\\\(([\s\S]*?)\\\)/g, (match, mathContent) => {
+                try {
+                    // Skip if already rendered
+                    if (match.includes('katex')) return match;
+                    let cleaned = mathContent.trim();
+                    cleaned = removeBRTags(cleaned);
+                    cleaned = cleaned.replace(/\s+/g, " ");
+                    if (!cleaned) return '';
+                    const decodedContent = decodeHTMLEntities(cleaned);
+                    return katex.renderToString(decodedContent, {
+                        throwOnError: false,
+                        displayMode: false
+                    });
+                } catch (error) {
+                    console.warn("KaTeX inline math error:", error);
+                    return match;
+                }
+            });
+
+            // Restore MathML placeholders
+            mathmlPlaceholders.forEach((mathml, index) => {
+                processed = processed.replace(`__MATHML_PLACEHOLDER_${index}__`, mathml);
+            });
+
+            return processed;
+        };
+
+        /**
+         * Recover malformed pre-rendered KaTeX blocks
+         * Matches web recoverMalformedKatex implementation
+         */
+        const recoverMalformedKatex = (container) => {
+            const stripInvisibleChars = (text) => {
+                return text.replace(/[\u200B-\u200D\uFEFF\s]+/g, "").trim();
+            };
+
+            const createNodeFromKatex = (latex, displayMode = false) => {
+                try {
+                    const rendered = katex.renderToString(latex, {
+                        throwOnError: false,
+                        displayMode
+                    });
+                    const wrapper = document.createElement("span");
+                    wrapper.innerHTML = rendered;
+                    return wrapper.firstElementChild;
+                } catch (error) {
+                    console.warn("KaTeX recovery error:", error);
+                    return null;
+                }
+            };
+
+            const katexNodes = container.querySelectorAll("span.katex");
+
+            katexNodes.forEach(katexNode => {
+                const htmlNode = katexNode.querySelector(".katex-html");
+                const hasVisibleKatexHtml = htmlNode &&
+                    stripInvisibleChars(htmlNode.textContent || "").length > 0;
+
+                if (hasVisibleKatexHtml) return;
+
+                const mathmlNode = katexNode.querySelector(".katex-mathml");
+                if (!mathmlNode) return;
+
+                const annotation = mathmlNode.querySelector('annotation[encoding="application/x-tex"]');
+                const latex = annotation ? annotation.textContent.trim() : null;
+
+                if (latex) {
+                    const recoveredNode = createNodeFromKatex(latex);
+                    if (recoveredNode) {
+                        katexNode.replaceWith(recoveredNode);
+                        return;
+                    }
+                }
+
+                const fallbackText = (mathmlNode.textContent || "").trim();
+                if (fallbackText) {
+                    katexNode.replaceWith(document.createTextNode(fallbackText));
+                }
+            });
+        };
+
+        // Get the raw HTML
+        let htmlContent = contentDiv.innerHTML;
+
+        // Process math in HTML
+        const processedHTML = processMathInHTML(htmlContent);
+
+        // Create fragment and process
+        const range = document.createRange();
+        range.selectNode(contentDiv);
+        const fragment = range.createContextualFragment(processedHTML);
+
+        // Recover any malformed KaTeX
+        recoverMalformedKatex(fragment);
+
+        // Replace content
+        contentDiv.innerHTML = '';
+        contentDiv.appendChild(fragment);
+    })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,70 @@
+.class public final synthetic Ll9b1;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+# interfaces
+.implements Ljava/lang/Runnable;
+
+
+# instance fields
+.field public final synthetic a:Lm9b1;
+
+.field public final synthetic b:Ljava/util/concurrent/atomic/AtomicReference;
+
+
+# direct methods
+.method public synthetic constructor <init>(Lm9b1;Ljava/util/concurrent/atomic/AtomicReference;)V
+    .locals 0
+
+    .line 1
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Ll9b1;->a:Lm9b1;
+
+    iput-object p2, p0, Ll9b1;->b:Ljava/util/concurrent/atomic/AtomicReference;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final run()V
+    .locals 3
+
+    .line 1
+    iget-object v0, p0, Ll9b1;->b:Ljava/util/concurrent/atomic/AtomicReference;
+
+    .line 2
+    .line 3
+    invoke-virtual {v0}, Ljava/util/concurrent/atomic/AtomicReference;->get()Ljava/lang/Object;
+
+    .line 4
+    .line 5
+    .line 6
+    move-result-object v0
+
+    .line 7
+    check-cast v0, Lcyo;
+
+    .line 8
+    .line 9
+    new-instance v1, Lkw5;
+
+    .line 10
+    .line 11
+    iget-object v2, p0, Ll9b1;->a:Lm9b1;
+
+    .line 12
+    .line 13
+    invoke-direct {v1, v2}, Lkw5;-><init>(Lj9b1;)V
+
+    .line 14
+    .line 15
+    .line 16
+    invoke-interface {v0, v1}, Lcyo;->accept(Ljava/lang/Object;)V
+
+    .line 17
+    .line 18
+    .line 19
+    return-void
+.end method

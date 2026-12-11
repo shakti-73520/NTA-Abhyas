@@ -1,0 +1,102 @@
+.class public final synthetic Ltvo0;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+# interfaces
+.implements Lkotlin/jvm/functions/Function1;
+
+
+# instance fields
+.field public final synthetic a:I
+
+
+# direct methods
+.method public synthetic constructor <init>(I)V
+    .locals 0
+
+    .line 1
+    iput p1, p0, Ltvo0;->a:I
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final invoke(Ljava/lang/Object;)Ljava/lang/Object;
+    .locals 1
+
+    .line 1
+    iget v0, p0, Ltvo0;->a:I
+
+    .line 2
+    .line 3
+    packed-switch v0, :pswitch_data_0
+
+    .line 4
+    .line 5
+    .line 6
+    check-cast p1, Lcom/penpencil_kmp/video_player/engine/PwPlayer;
+
+    .line 7
+    .line 8
+    invoke-static {p1}, Lcom/penpencil_kmp/video_player/ui/VideoPlayerKt;->b(Lcom/penpencil_kmp/video_player/engine/PwPlayer;)Lkotlin/Unit;
+
+    .line 9
+    .line 10
+    .line 11
+    move-result-object p1
+
+    .line 12
+    return-object p1
+
+    .line 13
+    :pswitch_0
+    check-cast p1, Lkotlin/text/MatchResult;
+
+    .line 14
+    .line 15
+    const-string v0, "it"
+
+    .line 16
+    .line 17
+    invoke-static {p1, v0}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 18
+    .line 19
+    .line 20
+    invoke-interface {p1}, Lkotlin/text/MatchResult;->b()Ljava/util/List;
+
+    .line 21
+    .line 22
+    .line 23
+    move-result-object p1
+
+    .line 24
+    const/4 v0, 0x1
+
+    .line 25
+    invoke-interface {p1, v0}, Ljava/util/List;->get(I)Ljava/lang/Object;
+
+    .line 26
+    .line 27
+    .line 28
+    move-result-object p1
+
+    .line 29
+    check-cast p1, Ljava/lang/CharSequence;
+
+    .line 30
+    .line 31
+    return-object p1
+
+    .line 32
+    nop
+
+    .line 33
+    :pswitch_data_0
+    .packed-switch 0x0
+        :pswitch_0
+    .end packed-switch
+.end method

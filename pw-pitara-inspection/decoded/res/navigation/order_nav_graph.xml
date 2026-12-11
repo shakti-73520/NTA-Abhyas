@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation android:id="@id/nav_host" app:startDestination="@id/buyTogetherFragment"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <fragment android:name="com.dashboard.order.ui.fbt.BuyTogetherFragment" android:id="@id/buyTogetherFragment">
+        <action android:id="@id/action_buyTogether_to_addAddress" app:destination="@id/addAddress" app:enterAnim="@anim/slide_in_right" app:exitAnim="@anim/slide_out_left" app:popEnterAnim="@anim/slide_in_left" app:popExitAnim="@anim/slide_out_right" />
+        <action android:id="@id/action_buyTogetherFragment_to_vidhyapeethPaymentConfirmationFragment" app:destination="@id/vidhyapeethPaymentConfirmationFragment" />
+        <action android:id="@id/action_buyTogetherFragment_to_paymentFeedback" app:destination="@id/paymentFeedBack" />
+        <action android:id="@id/action_buyTogetherFragment_to_batchPlus" app:destination="@id/batchPlus" app:enterAnim="@anim/slide_up" app:popExitAnim="@anim/slide_down" />
+        <action android:id="@id/action_buyTogether_to_coupon" app:destination="@id/coupon" app:enterAnim="@anim/slide_in_right" app:exitAnim="@anim/slide_out_left" app:popEnterAnim="@anim/slide_in_left" app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+    <fragment android:name="com.dashboard.order.ui.address.AddAddressFragment" android:id="@id/addAddress">
+        <argument android:name="batchId" app:argType="string" />
+        <argument android:name="batchName" app:argType="string" />
+        <argument android:name="className" app:argType="string" />
+        <argument android:name="exam" app:argType="string" />
+        <argument android:name="isOpenPaymentOnSubmitAddress" app:argType="boolean" />
+    </fragment>
+    <fragment android:label="VidhyapeethPaymentConfirmationFragment" android:name="com.dashboard.order.ui.vpPayment.VidhyapeethPaymentConfirmationFragment" android:id="@id/vidhyapeethPaymentConfirmationFragment">
+        <argument android:name="orderId" app:argType="string" />
+        <argument android:name="batchId" app:argType="string" />
+        <argument android:name="batchName" app:argType="string" />
+        <argument android:name="amountPaid" app:argType="string" />
+        <argument android:name="isFromNewDescription" android:defaultValue="false" app:argType="boolean" />
+    </fragment>
+    <fragment android:name="com.dashboard.order.ui.paymentFeedback.PaymentFeedBackFragment" android:id="@id/paymentFeedBack">
+        <argument android:name="paymentFeedbackArgs" app:argType="com.penpencil.core.utils.PaymentFeedbackArgs" />
+        <action android:id="@id/action_paymentFeedback_to_addAddress" app:destination="@id/addAddress" app:enterAnim="@anim/slide_in_right" app:exitAnim="@anim/slide_out_left" app:popEnterAnim="@anim/slide_in_left" app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+    <fragment android:name="com.dashboard.order.ui.coupon.CouponFragment" android:id="@id/coupon">
+        <argument android:name="couponRequestModel" app:argType="com.penpencil.network.response.CouponRequestModel" />
+        <argument android:name="isPathShala" android:defaultValue="false" app:argType="boolean" />
+        <argument android:name="isRenewEnabled" android:defaultValue="false" app:argType="boolean" />
+    </fragment>
+    <fragment android:name="com.dashboard.order.ui.batchplus.BatchPlusFragment" android:id="@id/batchPlus">
+        <argument android:name="batchPlusScreenArg" app:argType="com.dashboard.model.BatchPlusScreenArg" />
+        <action android:id="@id/action_batchPlus_to_buyTogetherFragment" app:destination="@id/buyTogetherFragment" />
+    </fragment>
+</navigation>

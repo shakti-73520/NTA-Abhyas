@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:background="@color/colorWhite" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:orientation="horizontal" android:id="@id/app_bar" android:background="@drawable/batch_home_design_bg" android:padding="@dimen/dp_5" android:layout_width="match_parent" android:layout_height="@dimen/dp_64">
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/back_btn_iv" android:padding="@dimen/dp_8" android:layout_width="@dimen/dp_40" android:layout_height="@dimen/dp_35" android:layout_centerVertical="true" android:layout_marginStart="@dimen/dp_6" android:layout_alignParentStart="true" app:srcCompat="@drawable/ic_left_arrow" app:tint="@color/gray_800" />
+        <TextView android:textSize="@dimen/dp_16" android:textColor="@color/text_heading" android:gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Bookmarks" android:layout_centerInParent="true" android:fontFamily="@font/redditsans_bold" />
+    </RelativeLayout>
+    <androidx.recyclerview.widget.RecyclerView android:id="@id/bookmark_subjects_rcv" android:paddingTop="@dimen/dp_10" android:clipToPadding="false" android:layout_width="match_parent" android:layout_height="match_parent" android:overScrollMode="never" />
+</LinearLayout>

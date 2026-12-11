@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:orientation="horizontal" android:id="@id/app_bar" android:padding="5.0dp" android:layout_width="match_parent" android:layout_height="?android:actionBarSize">
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/back_btn_iv" android:padding="5.0dp" android:layout_width="40.0dp" android:layout_height="35.0dp" android:layout_centerVertical="true" android:layout_marginStart="6.0dp" android:layout_alignParentStart="true" app:srcCompat="@null" />
+        <TextView android:textSize="17.0sp" android:textColor="@color/color_2C3539" android:gravity="center" android:id="@id/mode_tv" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="QA Mode" android:layout_centerInParent="true" android:fontFamily="@font/roboto" android:layout_marginStart="3.0dp" />
+    </RelativeLayout>
+    <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:overScrollMode="never">
+        <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+            <LinearLayout android:orientation="vertical" android:background="@drawable/question_bg" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="15.0dp" android:elevation="7.0dp">
+                <RelativeLayout android:background="@drawable/top_bg" android:padding="8.0dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+                    <TextView android:textSize="15.0sp" android:id="@id/question_no_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="01" android:layout_centerVertical="true" android:layout_marginStart="15.0dp" android:layout_alignParentStart="true" />
+                </RelativeLayout>
+                <LinearLayout android:background="@drawable/middle_bg" android:layout_width="match_parent" android:layout_height="wrap_content">
+                    <androidx.compose.ui.platform.ComposeView android:id="@id/question_web_view" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="5.0dp" />
+                </LinearLayout>
+                <androidx.appcompat.widget.AppCompatImageView android:id="@id/question_iv" android:background="@drawable/middle_bg" android:padding="10.0dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:scaleType="fitCenter" android:adjustViewBounds="true" />
+                <androidx.recyclerview.widget.RecyclerView android:id="@id/options_rv" android:layout_width="match_parent" android:layout_height="wrap_content" android:overScrollMode="never" />
+                <LinearLayout android:orientation="vertical" android:id="@id/solution_ll" android:background="@drawable/bottom_bg" android:layout_width="match_parent" android:layout_height="wrap_content">
+                    <LinearLayout android:gravity="center" android:paddingTop="5.0dp" android:paddingBottom="10.0dp" android:layout_width="match_parent" android:layout_height="wrap_content">
+                        <LinearLayout android:gravity="center" android:id="@id/report_question_ll" android:background="@drawable/report_question_bg" android:paddingTop="10.0dp" android:paddingBottom="10.0dp" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="15.0dp" android:paddingEnd="15.0dp">
+                            <androidx.appcompat.widget.AppCompatImageView android:background="@drawable/report_bg" android:layout_width="15.0dp" android:layout_height="15.0dp" android:layout_marginStart="5.0dp" android:layout_marginEnd="5.0dp" app:srcCompat="@drawable/report" />
+                            <TextView android:textSize="10.0sp" android:textColor="@color/exerciseBlue1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Report the question" android:layout_marginEnd="3.0dp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="20.0dp" android:layout_marginEnd="20.0dp">
+                        <TextView android:textSize="16.0sp" android:textStyle="bold" android:textColor="@color/color_04B23D" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Solution" android:layout_marginStart="10.0dp" />
+                        <androidx.appcompat.widget.AppCompatImageView android:id="@id/solution_iv" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5.0dp" android:layout_marginBottom="5.0dp" android:scaleType="fitCenter" android:adjustViewBounds="true" />
+                        <androidx.compose.ui.platform.ComposeView android:id="@id/solution_web_view" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="5.0dp" />
+                    </LinearLayout>
+                </LinearLayout>
+                <View android:id="@id/view" android:background="@drawable/bottom_bg_1" android:layout_width="match_parent" android:layout_height="30.0dp" />
+            </LinearLayout>
+            <com.google.android.material.button.MaterialButton android:textSize="17.0sp" android:textStyle="bold" android:textColor="@color/color_ffffff" android:gravity="center" android:layout_gravity="center" android:id="@id/submit_btn" android:visibility="gone" android:layout_width="275.0dp" android:layout_height="60.0dp" android:layout_marginBottom="15.0dp" android:text="Submit" android:textAllCaps="false" android:fontFamily="@font/roboto_bold" android:layout_marginStart="25.0dp" android:layout_marginEnd="25.0dp" android:elevation="6.0dp" android:backgroundTint="@color/exerciseBlue1" app:cornerRadius="25.0dp" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Converted from counsel_abandonment.svg — VectorDrawable for Compose Image (SVG unsupported on Android). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="133dp"
+    android:height="64dp"
+    android:viewportWidth="133"
+    android:viewportHeight="64">
+
+    <!-- Right disc (clock) -->
+    <path
+        android:fillColor="#F1EFFF"
+        android:pathData="M85.375,32a23.625,23.625 0 1,1 47.25,0a23.625,23.625 0 1,1 -47.25,0" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M85.375,32a23.625,23.625 0 1,1 47.25,0a23.625,23.625 0 1,1 -47.25,0"
+        android:strokeWidth="0.75"
+        android:strokeColor="#D9DCE1" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M121,32C121,38.627 115.627,44 109,44C102.373,44 97,38.627 97,32C97,25.373 102.373,20 109,20C115.627,20 121,25.373 121,32Z"
+        android:strokeWidth="2"
+        android:strokeColor="#1B2124"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M111.402,26.236L107.402,33.164L112.598,36.164"
+        android:strokeWidth="2"
+        android:strokeColor="#1B2124"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Left disc (play) -->
+    <path
+        android:fillColor="#F1EFFF"
+        android:pathData="M0.375,32a23.625,23.625 0 1,1 47.25,0a23.625,23.625 0 1,1 -47.25,0" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M0.375,32a23.625,23.625 0 1,1 47.25,0a23.625,23.625 0 1,1 -47.25,0"
+        android:strokeWidth="0.75"
+        android:strokeColor="#D9DCE1" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M15,23.537C15,22.396 16.223,21.673 17.223,22.223L32.61,30.686C33.647,31.256 33.647,32.745 32.61,33.314L17.223,41.777C16.223,42.327 15,41.604 15,40.463V23.537Z"
+        android:strokeWidth="1.5"
+        android:strokeColor="#1B2124"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Center disc (calendar) -->
+    <path
+        android:fillColor="#F1EFFF"
+        android:pathData="M35.5,32a31.5,31.5 0 1,1 63,0a31.5,31.5 0 1,1 -63,0" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M35.5,32a31.5,31.5 0 1,1 63,0a31.5,31.5 0 1,1 -63,0"
+        android:strokeWidth="1"
+        android:strokeColor="#D9DCE1" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M58.25,17V20.75M75.75,17V20.75M52,43.25V24.5C52,22.429 53.679,20.75 55.75,20.75H78.25C80.321,20.75 82,22.429 82,24.5V43.25M52,43.25C52,45.321 53.679,47 55.75,47H78.25C80.321,47 82,45.321 82,43.25M52,43.25V30.75C52,28.679 53.679,27 55.75,27H78.25C80.321,27 82,28.679 82,30.75V43.25M67,33.25H67.013V33.263H67V33.25ZM67,37H67.013V37.013H67V37ZM67,40.75H67.013V40.763H67V40.75ZM63.25,37H63.263V37.013H63.25V37ZM63.25,40.75H63.263V40.763H63.25V40.75ZM59.5,37H59.513V37.013H59.5V37ZM59.5,40.75H59.513V40.763H59.5V40.75ZM70.75,33.25H70.763V33.263H70.75V33.25ZM70.75,37H70.763V37.013H70.75V37ZM70.75,40.75H70.763V40.763H70.75V40.75ZM74.5,33.25H74.513V33.263H74.5V33.25ZM74.5,37H74.513V37.013H74.5V37Z"
+        android:strokeWidth="2"
+        android:strokeColor="#1B2124"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

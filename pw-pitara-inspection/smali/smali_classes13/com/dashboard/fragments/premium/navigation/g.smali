@@ -1,0 +1,55 @@
+.class public final Lcom/dashboard/fragments/premium/navigation/g;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+# interfaces
+.implements Lkotlin/jvm/functions/Function0;
+
+
+# annotations
+.annotation system Ldalvik/annotation/Signature;
+    value = {
+        "Ljava/lang/Object;",
+        "Lkotlin/jvm/functions/Function0<",
+        "Lkotlin/Unit;",
+        ">;"
+    }
+.end annotation
+
+
+# instance fields
+.field public final synthetic a:Lcom/dashboard/activity/PowerBatchActivity;
+
+
+# direct methods
+.method public constructor <init>(Lcom/dashboard/activity/PowerBatchActivity;)V
+    .locals 0
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lcom/dashboard/fragments/premium/navigation/g;->a:Lcom/dashboard/activity/PowerBatchActivity;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final invoke()Ljava/lang/Object;
+    .locals 1
+
+    .line 1
+    iget-object v0, p0, Lcom/dashboard/fragments/premium/navigation/g;->a:Lcom/dashboard/activity/PowerBatchActivity;
+
+    .line 2
+    .line 3
+    invoke-virtual {v0}, Landroid/app/Activity;->finish()V
+
+    .line 4
+    .line 5
+    .line 6
+    sget-object v0, Lkotlin/Unit;->a:Lkotlin/Unit;
+
+    .line 7
+    .line 8
+    return-object v0
+.end method

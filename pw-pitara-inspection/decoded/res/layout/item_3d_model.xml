@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <com.google.android.material.card.MaterialCardView android:id="@id/thumb_img_wrapper" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_12" app:cardCornerRadius="@dimen/dp_8" app:cardElevation="@dimen/dp_0" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintTop_toTopOf="parent">
+        <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+            <androidx.appcompat.widget.AppCompatImageView android:id="@id/model_3d_thumbnail" android:layout_width="match_parent" android:layout_height="@dimen/dp_165" android:scaleType="centerCrop" />
+            <View android:id="@id/title_shadow" android:background="@drawable/layout_shadow" android:layout_width="match_parent" android:layout_height="@dimen/dp_40" android:layout_alignBottom="@id/model_3d_thumbnail" />
+        </RelativeLayout>
+    </com.google.android.material.card.MaterialCardView>
+    <androidx.appcompat.widget.AppCompatTextView android:textColor="@color/white" android:id="@id/model_title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/dp_8" android:layout_marginStart="@dimen/dp_16" app:layout_constraintBottom_toBottomOf="@id/thumb_img_wrapper" app:layout_constraintStart_toStartOf="@id/thumb_img_wrapper" style="@style/Text.SemiBold_12" />
+</androidx.constraintlayout.widget.ConstraintLayout>

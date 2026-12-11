@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation android:id="@id/nav_host_study" app:startDestination="@id/landingPage"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <fragment android:label="Batch Landing" android:name="com.dashboard.fragments.k8.LandingPage" android:id="@id/landingPage" />
+    <fragment android:label="Study Page" android:name="com.dashboard.fragments.k8.StudyCardFragment" android:id="@id/StudyCard" />
+    <fragment android:label="Top Faculties" android:name="com.dashboard.fragments.k8.TopFacultiesPage" android:id="@id/TopFaculties" />
+    <fragment android:label="Self Learning Payment" android:name="com.dashboard.fragments.k8.SelfLearningPaymentFragment" android:id="@id/selfLearningPaymentFragment" />
+    <fragment android:label="Exo Player" android:name="com.dashboard.fragments.player.ExoPlayerFragment" android:id="@id/exoPlayer" />
+    <fragment android:label="Youtube Player" android:name="com.dashboard.fragments.player.YoutubePlayerFragment" android:id="@id/youtubePlayer" />
+    <fragment android:label="Webinar Listing" android:name="com.dashboard.fragments.centerpage.WebinarListingFragment" android:id="@id/webinarListingFragment" />
+    <fragment android:label="Frequently Bought Together" android:name="com.dashboard.fragments.mahapack.MahapackFrequentlyBoughtTogetherFragment" android:id="@id/mahapack_frequently_bought_together">
+        <action android:id="@id/goToMahapackOrderSummary" app:destination="@id/mahapack_order_summary" />
+    </fragment>
+    <fragment android:label="Order Summary" android:name="com.dashboard.fragments.mahapack.MahapackOrderSummaryFragment" android:id="@id/mahapack_order_summary" />
+    <fragment android:label="Your Teacher" android:name="com.dashboard.fragments.mahapack.YourTeacherFragment" android:id="@id/your_teacher" />
+    <fragment android:label="Your Schedule" android:name="com.dashboard.fragments.mahapack.YourScheduleFragment" android:id="@id/your_schedule" />
+    <fragment android:label="Webinar Description" android:name="com.dashboard.fragments.vidyapeeth.PwVidyapeethDescriptionFragment" android:id="@id/pwVidyapeethDescriptionFragment" />
+</navigation>

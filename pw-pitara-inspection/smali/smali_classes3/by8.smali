@@ -1,0 +1,105 @@
+.class public final synthetic Lby8;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+# interfaces
+.implements Lkotlin/jvm/functions/Function2;
+
+
+# instance fields
+.field public final synthetic a:Lky8;
+
+.field public final synthetic b:Ljava/lang/String;
+
+.field public final synthetic c:Z
+
+.field public final synthetic d:Lkotlin/jvm/functions/Function1;
+
+.field public final synthetic e:I
+
+
+# direct methods
+.method public synthetic constructor <init>(Lky8;Ljava/lang/String;ZLkotlin/jvm/functions/Function1;I)V
+    .locals 0
+
+    .line 1
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-object p1, p0, Lby8;->a:Lky8;
+
+    iput-object p2, p0, Lby8;->b:Ljava/lang/String;
+
+    iput-boolean p3, p0, Lby8;->c:Z
+
+    iput-object p4, p0, Lby8;->d:Lkotlin/jvm/functions/Function1;
+
+    iput p5, p0, Lby8;->e:I
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    .locals 6
+
+    .line 1
+    move-object v2, p1
+
+    .line 2
+    check-cast v2, Landroidx/compose/runtime/Composer;
+
+    .line 3
+    .line 4
+    check-cast p2, Ljava/lang/Integer;
+
+    .line 5
+    .line 6
+    invoke-virtual {p2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+
+    .line 7
+    .line 8
+    .line 9
+    iget p1, p0, Lby8;->e:I
+
+    .line 10
+    .line 11
+    or-int/lit8 p1, p1, 0x1
+
+    .line 12
+    .line 13
+    invoke-static {p1}, Lvgy0;->a(I)I
+
+    .line 14
+    .line 15
+    .line 16
+    move-result v1
+
+    .line 17
+    iget-object v0, p0, Lby8;->a:Lky8;
+
+    .line 18
+    .line 19
+    iget-object v3, p0, Lby8;->b:Ljava/lang/String;
+
+    .line 20
+    .line 21
+    iget-object v4, p0, Lby8;->d:Lkotlin/jvm/functions/Function1;
+
+    .line 22
+    .line 23
+    iget-boolean v5, p0, Lby8;->c:Z
+
+    .line 24
+    .line 25
+    invoke-virtual/range {v0 .. v5}, Lky8;->M(ILandroidx/compose/runtime/Composer;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Z)V
+
+    .line 26
+    .line 27
+    .line 28
+    sget-object p1, Lkotlin/Unit;->a:Lkotlin/Unit;
+
+    .line 29
+    .line 30
+    return-object p1
+.end method

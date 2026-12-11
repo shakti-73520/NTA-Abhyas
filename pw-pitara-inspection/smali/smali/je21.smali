@@ -1,0 +1,14 @@
+.class public interface abstract Lje21;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+
+# virtual methods
+.method public abstract a()Z
+.end method
+
+.method public abstract b(Ljava/lang/String;)V
+.end method
+
+.method public varargs abstract c([Landroidx/work/impl/model/WorkSpec;)V
+.end method

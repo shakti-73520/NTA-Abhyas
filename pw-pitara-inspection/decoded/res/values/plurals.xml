@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="correct_answers">
+        <item quantity="one">%d correct answer</item>
+        <item quantity="other">%d correct answers</item>
+    </plurals>
+    <plurals name="evaluation_failed_questions">
+        <item quantity="one">Evaluation failed for %d question</item>
+        <item quantity="other">Evaluation failed for %d questions</item>
+    </plurals>
+    <plurals name="exo_controls_fastforward_by_amount_description">
+        <item quantity="one">Fast forward %d second</item>
+        <item quantity="other">Fast forward %d seconds</item>
+    </plurals>
+    <plurals name="exo_controls_rewind_by_amount_description">
+        <item quantity="one">Rewind %d second</item>
+        <item quantity="other">Rewind %d seconds</item>
+    </plurals>
+    <plurals name="label_page_count">
+        <item quantity="one">%1$s page</item>
+        <item quantity="other">%1$s pages</item>
+    </plurals>
+    <plurals name="mtrl_badge_content_description">
+        <item quantity="one">%d new notification</item>
+        <item quantity="other">%d new notifications</item>
+    </plurals>
+    <plurals name="remaining_questions">
+        <item quantity="one">Only %d question left, complete now!</item>
+        <item quantity="other">Only %d questions left, complete now!</item>
+    </plurals>
+    <plurals name="submit_images">
+        <item quantity="one">Submit %d image</item>
+        <item quantity="other">Submit %d images</item>
+    </plurals>
+    <plurals name="upload_failed_questions">
+        <item quantity="one">Upload failed for %d question</item>
+        <item quantity="other">Upload failed for %d questions</item>
+    </plurals>
+    <plurals name="xp_correct_answers">
+        <item quantity="one">%1$d correct answer</item>
+        <item quantity="other">%1$d correct answers</item>
+    </plurals>
+    <plurals name="xp_mins_watched">
+        <item quantity="one">Watched for %1$d min</item>
+        <item quantity="other">Watched for %1$d mins</item>
+    </plurals>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape android:id="@id/listview_background_shape"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <corners android:topLeftRadius="0.0dp" android:topRightRadius="0.0dp" android:bottomLeftRadius="@dimen/dp_4" android:bottomRightRadius="@dimen/dp_4" />
+    <gradient android:startColor="#fff8cb05" android:endColor="#fffb9f14" android:angle="180.0" android:centerColor="#edfbb017" />
+</shape>

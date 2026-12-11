@@ -1,0 +1,64 @@
+.class public final Lz611;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+
+# static fields
+.field public static final a:Lkotlin/jvm/functions/Function3;
+    .annotation system Ldalvik/annotation/Signature;
+        value = {
+            "Lkotlin/jvm/functions/Function3<",
+            "Lps00<",
+            "Ljava/lang/Object;",
+            ">;",
+            "Ljava/lang/Object;",
+            "Lhap<",
+            "-",
+            "Lkotlin/Unit;",
+            ">;",
+            "Ljava/lang/Object;",
+            ">;"
+        }
+    .end annotation
+
+    .annotation build Lorg/jetbrains/annotations/NotNull;
+    .end annotation
+.end field
+
+
+# direct methods
+.method static constructor <clinit>()V
+    .locals 2
+
+    .line 1
+    sget-object v0, Lz611$a;->a:Lz611$a;
+
+    .line 2
+    .line 3
+    const-string v1, "null cannot be cast to non-null type kotlin.Function3<kotlinx.coroutines.flow.FlowCollector<kotlin.Any?>, kotlin.Any?, kotlin.coroutines.Continuation<kotlin.Unit>, kotlin.Any?>"
+
+    .line 4
+    .line 5
+    invoke-static {v0, v1}, Lkotlin/jvm/internal/Intrinsics;->h(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 6
+    .line 7
+    .line 8
+    const/4 v1, 0x3
+
+    .line 9
+    invoke-static {v1, v0}, Lyrg1;->e(ILjava/lang/Object;)Ljava/lang/Object;
+
+    .line 10
+    .line 11
+    .line 12
+    check-cast v0, Lkotlin/jvm/functions/Function3;
+
+    .line 13
+    .line 14
+    sput-object v0, Lz611;->a:Lkotlin/jvm/functions/Function3;
+
+    .line 15
+    .line 16
+    return-void
+.end method

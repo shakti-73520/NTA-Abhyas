@@ -1,0 +1,114 @@
+.class public final synthetic Lua71;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+# interfaces
+.implements Lkotlin/jvm/functions/Function0;
+
+
+# instance fields
+.field public final synthetic a:I
+
+
+# direct methods
+.method public synthetic constructor <init>(I)V
+    .locals 0
+
+    .line 1
+    iput p1, p0, Lua71;->a:I
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final invoke()Ljava/lang/Object;
+    .locals 8
+
+    .line 1
+    iget v0, p0, Lua71;->a:I
+
+    .line 2
+    .line 3
+    packed-switch v0, :pswitch_data_0
+
+    .line 4
+    .line 5
+    .line 6
+    sget v0, Lcom/penpencil/onboardingkmp/entrypoint/UserDetailsKmpActivity;->a:I
+
+    .line 7
+    .line 8
+    new-instance v0, Ldth1;
+
+    .line 9
+    .line 10
+    invoke-direct {v0}, Ljava/lang/Object;-><init>()V
+
+    .line 11
+    .line 12
+    .line 13
+    return-object v0
+
+    .line 14
+    :pswitch_0
+    new-instance v0, Ldz81;
+
+    .line 15
+    .line 16
+    new-instance v1, Lmzz0;
+
+    .line 17
+    .line 18
+    sget-object v2, Lr1x;->a:Lr1x;
+
+    .line 19
+    .line 20
+    const-wide/16 v4, 0x1269
+
+    .line 21
+    .line 22
+    const-wide/16 v6, 0x3e
+
+    .line 23
+    .line 24
+    const-string v3, "composeResources/penpencil_android_app.vp_center_page.generated.resources/values/string.commonMain.cvr"
+
+    .line 25
+    .line 26
+    invoke-direct/range {v1 .. v7}, Lmzz0;-><init>(Lr1x;Ljava/lang/String;JJ)V
+
+    .line 27
+    .line 28
+    .line 29
+    invoke-static {v1}, Lyl41;->b(Ljava/lang/Object;)Ljava/util/Set;
+
+    .line 30
+    .line 31
+    .line 32
+    move-result-object v1
+
+    .line 33
+    const-string v2, "string:could_not_load_centres"
+
+    .line 34
+    .line 35
+    const-string v3, "could_not_load_centres"
+
+    .line 36
+    .line 37
+    invoke-direct {v0, v2, v3, v1}, Ldz81;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/util/Set;)V
+
+    .line 38
+    .line 39
+    .line 40
+    return-object v0
+
+    .line 41
+    :pswitch_data_0
+    .packed-switch 0x0
+        :pswitch_0
+    .end packed-switch
+.end method

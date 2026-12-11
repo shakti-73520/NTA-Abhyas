@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView android:id="@id/layout_cv" android:layout_width="145.0dp" android:layout_height="75.0dp" android:layout_marginTop="@dimen/dimen_10dp" android:layout_marginBottom="@dimen/dimen_10dp" android:layout_marginStart="5.0dp" android:layout_marginEnd="10.0dp" android:layout_marginVertical="@dimen/dimen_10dp" app:cardBackgroundColor="@color/gray_white" app:cardCornerRadius="10.0dp" app:cardElevation="@dimen/dimen_8dp" app:strokeColor="@color/stroke_zero" app:strokeWidth="1.0dp"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <RelativeLayout android:orientation="vertical" android:paddingLeft="8.0dp" android:paddingTop="@dimen/dimen_7dp" android:paddingRight="8.0dp" android:paddingBottom="@dimen/dimen_7dp" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingHorizontal="8.0dp" android:paddingVertical="@dimen/dimen_7dp">
+        <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <androidx.cardview.widget.CardView android:layout_width="wrap_content" android:layout_height="match_parent" app:cardCornerRadius="@dimen/dp_2">
+                <View android:background="@color/primary_300" android:layout_width="@dimen/dp_4" android:layout_height="match_parent" />
+            </androidx.cardview.widget.CardView>
+            <TextView android:textSize="14.0sp" android:textColor="@color/text_heading" android:ellipsize="end" android:id="@id/topic_name_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Quadratic Equations" android:lines="2" android:fontFamily="@font/redditsans_bold" android:layout_marginStart="10.0dp" />
+        </LinearLayout>
+        <TextView android:textSize="10.0sp" android:textColor="@color/text_body_2" android:ellipsize="end" android:id="@id/chapter_name_tv" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Must Practice" android:singleLine="true" android:layout_alignParentBottom="true" android:fontFamily="@font/redditsans_semi_bold" android:layout_marginStart="14.0dp" />
+    </RelativeLayout>
+</com.google.android.material.card.MaterialCardView>

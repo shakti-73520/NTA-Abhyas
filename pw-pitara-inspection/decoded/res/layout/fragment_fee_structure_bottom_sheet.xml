@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout android:background="@android:color/transparent" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android">
+    <androidx.appcompat.widget.AppCompatImageView android:layout_gravity="center_horizontal" android:id="@id/cross_iv" android:background="@drawable/circle_close_icon" android:padding="@dimen/dp_10" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerHorizontal="true" app:srcCompat="@drawable/cross_icon" />
+    <RelativeLayout android:background="@drawable/vidhyapeeth_dialog_top" android:paddingBottom="@dimen/dp_32" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_12" android:layout_below="@id/cross_iv">
+        <androidx.appcompat.widget.AppCompatImageView android:id="@id/top_bar" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_6" android:layout_centerHorizontal="true" app:srcCompat="@drawable/bottom_sheet_dash_icon_top" />
+        <androidx.appcompat.widget.AppCompatTextView android:textColor="@color/text_heading" android:ellipsize="end" android:gravity="center_horizontal" android:id="@id/fee_tv" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/dp_23" android:text="@string/fee_structure" android:singleLine="true" android:layout_below="@id/top_bar" style="@style/Text.Bold_18.Black" />
+        <androidx.appcompat.widget.AppCompatTextView android:textColor="@color/text_heading" android:gravity="center_horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="@dimen/dp_16" android:layout_marginTop="@dimen/dp_12" android:layout_marginRight="@dimen/dp_16" android:text="@string/fee_structure_desc" android:layout_below="@id/fee_tv" android:layout_marginHorizontal="@dimen/dp_16" style="@style/Text.Medium_14" />
+    </RelativeLayout>
+</RelativeLayout>

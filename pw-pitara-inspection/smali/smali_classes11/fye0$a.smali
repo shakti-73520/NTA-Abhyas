@@ -1,0 +1,268 @@
+.class public final Lfye0$a;
+.super Lle21$a;
+.source "SourceFile"
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lfye0;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x9
+    name = "a"
+.end annotation
+
+
+# instance fields
+.field public final a:Landroid/os/Handler;
+
+.field public final b:Lgr01;
+
+.field public volatile c:Z
+
+
+# direct methods
+.method public constructor <init>(Landroid/os/Handler;)V
+    .locals 2
+
+    .line 1
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    .line 2
+    .line 3
+    .line 4
+    iput-object p1, p0, Lfye0$a;->a:Landroid/os/Handler;
+
+    .line 5
+    .line 6
+    sget-object p1, Lfr01;->b:Lfr01;
+
+    .line 7
+    .line 8
+    iget-object p1, p1, Lfr01;->a:Ljava/util/concurrent/atomic/AtomicReference;
+
+    .line 9
+    .line 10
+    invoke-virtual {p1}, Ljava/util/concurrent/atomic/AtomicReference;->get()Ljava/lang/Object;
+
+    .line 11
+    .line 12
+    .line 13
+    move-result-object v0
+
+    .line 14
+    if-nez v0, :cond_2
+
+    .line 15
+    .line 16
+    sget-object v0, Lgr01;->a:Lgr01;
+
+    .line 17
+    .line 18
+    :cond_0
+    const/4 v1, 0x0
+
+    .line 19
+    invoke-virtual {p1, v1, v0}, Ljava/util/concurrent/atomic/AtomicReference;->compareAndSet(Ljava/lang/Object;Ljava/lang/Object;)Z
+
+    .line 20
+    .line 21
+    .line 22
+    move-result v1
+
+    .line 23
+    if-eqz v1, :cond_1
+
+    .line 24
+    .line 25
+    goto :goto_0
+
+    .line 26
+    :cond_1
+    invoke-virtual {p1}, Ljava/util/concurrent/atomic/AtomicReference;->get()Ljava/lang/Object;
+
+    .line 27
+    .line 28
+    .line 29
+    move-result-object v1
+
+    .line 30
+    if-eqz v1, :cond_0
+
+    .line 31
+    .line 32
+    :cond_2
+    :goto_0
+    invoke-virtual {p1}, Ljava/util/concurrent/atomic/AtomicReference;->get()Ljava/lang/Object;
+
+    .line 33
+    .line 34
+    .line 35
+    move-result-object p1
+
+    .line 36
+    check-cast p1, Lgr01;
+
+    .line 37
+    .line 38
+    iput-object p1, p0, Lfye0$a;->b:Lgr01;
+
+    .line 39
+    .line 40
+    return-void
+.end method
+
+
+# virtual methods
+.method public final a(Lg41;)Lzva1;
+    .locals 3
+
+    .line 1
+    const-wide/16 v0, 0x0
+
+    .line 2
+    .line 3
+    sget-object v2, Ljava/util/concurrent/TimeUnit;->MILLISECONDS:Ljava/util/concurrent/TimeUnit;
+
+    .line 4
+    .line 5
+    invoke-virtual {p0, p1, v0, v1, v2}, Lfye0$a;->c(Lg41;JLjava/util/concurrent/TimeUnit;)Lzva1;
+
+    .line 6
+    .line 7
+    .line 8
+    move-result-object p1
+
+    .line 9
+    return-object p1
+.end method
+
+.method public final c(Lg41;JLjava/util/concurrent/TimeUnit;)Lzva1;
+    .locals 3
+
+    .line 1
+    sget-object v0, Ldza1;->a:Ldza1$a;
+
+    .line 2
+    .line 3
+    iget-boolean v1, p0, Lfye0$a;->c:Z
+
+    .line 4
+    .line 5
+    if-eqz v1, :cond_0
+
+    .line 6
+    .line 7
+    return-object v0
+
+    .line 8
+    :cond_0
+    iget-object v1, p0, Lfye0$a;->b:Lgr01;
+
+    .line 9
+    .line 10
+    invoke-virtual {v1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+
+    .line 11
+    .line 12
+    .line 13
+    new-instance v1, Lfye0$b;
+
+    .line 14
+    .line 15
+    iget-object v2, p0, Lfye0$a;->a:Landroid/os/Handler;
+
+    .line 16
+    .line 17
+    invoke-direct {v1, p1, v2}, Lfye0$b;-><init>(Lg41;Landroid/os/Handler;)V
+
+    .line 18
+    .line 19
+    .line 20
+    invoke-static {v2, v1}, Landroid/os/Message;->obtain(Landroid/os/Handler;Ljava/lang/Runnable;)Landroid/os/Message;
+
+    .line 21
+    .line 22
+    .line 23
+    move-result-object p1
+
+    .line 24
+    iput-object p0, p1, Landroid/os/Message;->obj:Ljava/lang/Object;
+
+    .line 25
+    .line 26
+    iget-object v2, p0, Lfye0$a;->a:Landroid/os/Handler;
+
+    .line 27
+    .line 28
+    invoke-virtual {p4, p2, p3}, Ljava/util/concurrent/TimeUnit;->toMillis(J)J
+
+    .line 29
+    .line 30
+    .line 31
+    move-result-wide p2
+
+    .line 32
+    invoke-virtual {v2, p1, p2, p3}, Landroid/os/Handler;->sendMessageDelayed(Landroid/os/Message;J)Z
+
+    .line 33
+    .line 34
+    .line 35
+    iget-boolean p1, p0, Lfye0$a;->c:Z
+
+    .line 36
+    .line 37
+    if-eqz p1, :cond_1
+
+    .line 38
+    .line 39
+    iget-object p1, p0, Lfye0$a;->a:Landroid/os/Handler;
+
+    .line 40
+    .line 41
+    invoke-virtual {p1, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
+
+    .line 42
+    .line 43
+    .line 44
+    return-object v0
+
+    .line 45
+    :cond_1
+    return-object v1
+.end method
+
+.method public final d()Z
+    .locals 1
+
+    .line 1
+    iget-boolean v0, p0, Lfye0$a;->c:Z
+
+    .line 2
+    .line 3
+    return v0
+.end method
+
+.method public final e()V
+    .locals 1
+
+    .line 1
+    const/4 v0, 0x1
+
+    .line 2
+    iput-boolean v0, p0, Lfye0$a;->c:Z
+
+    .line 3
+    .line 4
+    iget-object v0, p0, Lfye0$a;->a:Landroid/os/Handler;
+
+    .line 5
+    .line 6
+    invoke-virtual {v0, p0}, Landroid/os/Handler;->removeCallbacksAndMessages(Ljava/lang/Object;)V
+
+    .line 7
+    .line 8
+    .line 9
+    return-void
+.end method

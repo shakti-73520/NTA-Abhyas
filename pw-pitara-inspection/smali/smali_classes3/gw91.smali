@@ -1,0 +1,205 @@
+.class public final synthetic Lgw91;
+.super Ljava/lang/Object;
+.source "SourceFile"
+
+# interfaces
+.implements Lkotlin/jvm/functions/Function2;
+
+
+# instance fields
+.field public final synthetic a:Z
+
+.field public final synthetic b:Landroidx/fragment/app/FragmentActivity;
+
+.field public final synthetic c:Lkotlin/jvm/functions/Function1;
+
+.field public final synthetic d:Lkotlin/jvm/functions/Function0;
+
+
+# direct methods
+.method public synthetic constructor <init>(Landroidx/fragment/app/FragmentActivity;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;Z)V
+    .locals 0
+
+    .line 1
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    iput-boolean p4, p0, Lgw91;->a:Z
+
+    iput-object p1, p0, Lgw91;->b:Landroidx/fragment/app/FragmentActivity;
+
+    iput-object p3, p0, Lgw91;->c:Lkotlin/jvm/functions/Function1;
+
+    iput-object p2, p0, Lgw91;->d:Lkotlin/jvm/functions/Function0;
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public final invoke(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+    .locals 6
+
+    .line 1
+    move-object v1, p1
+
+    .line 2
+    check-cast v1, Ljava/lang/String;
+
+    .line 3
+    .line 4
+    move-object v2, p2
+
+    .line 5
+    check-cast v2, Ljava/lang/String;
+
+    .line 6
+    .line 7
+    const-string p1, "passId"
+
+    .line 8
+    .line 9
+    invoke-static {v1, p1}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 10
+    .line 11
+    .line 12
+    const-string p1, "cohortid"
+
+    .line 13
+    .line 14
+    invoke-static {v2, p1}, Lkotlin/jvm/internal/Intrinsics;->checkNotNullParameter(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 15
+    .line 16
+    .line 17
+    iget-boolean p1, p0, Lgw91;->a:Z
+
+    .line 18
+    .line 19
+    iget-object p2, p0, Lgw91;->b:Landroidx/fragment/app/FragmentActivity;
+
+    .line 20
+    .line 21
+    if-eqz p1, :cond_0
+
+    .line 22
+    .line 23
+    new-instance p1, Landroid/content/Intent;
+
+    .line 24
+    .line 25
+    const-class v0, Lcom/penpencil/testSeriesKmm/TestSeriesPageActivity;
+
+    .line 26
+    .line 27
+    invoke-direct {p1, p2, v0}, Landroid/content/Intent;-><init>(Landroid/content/Context;Ljava/lang/Class;)V
+
+    .line 28
+    .line 29
+    .line 30
+    const-string v0, "is_from"
+
+    .line 31
+    .line 32
+    const-string v1, "hamburger_test_series"
+
+    .line 33
+    .line 34
+    invoke-virtual {p1, v0, v1}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+
+    .line 35
+    .line 36
+    .line 37
+    move-result-object p1
+
+    .line 38
+    invoke-virtual {p2, p1}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+
+    .line 39
+    .line 40
+    .line 41
+    goto :goto_0
+
+    .line 42
+    :cond_0
+    const-string p1, "fwdLocation"
+
+    .line 43
+    .line 44
+    const-string v0, "PASS COMPARISON"
+
+    .line 45
+    .line 46
+    const-class v3, Lcom/penpencil/ts/ui/feature/testseries/TestSeriesActivity;
+
+    .line 47
+    .line 48
+    invoke-static {p2, v3, p1, v0}, Lo5z0;->a(Landroidx/fragment/app/FragmentActivity;Ljava/lang/Class;Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+
+    .line 49
+    .line 50
+    .line 51
+    move-result-object p1
+
+    .line 52
+    new-instance v0, Lcom/penpencil/ts/ui/feature/testseries/route/args/PassComparisonArgs;
+
+    .line 53
+    .line 54
+    const/4 v4, 0x4
+
+    .line 55
+    const/4 v5, 0x0
+
+    .line 56
+    const/4 v3, 0x0
+
+    .line 57
+    invoke-direct/range {v0 .. v5}, Lcom/penpencil/ts/ui/feature/testseries/route/args/PassComparisonArgs;-><init>(Ljava/lang/String;Ljava/lang/String;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+
+    .line 58
+    .line 59
+    .line 60
+    const-string v1, "pass_comparison_args"
+
+    .line 61
+    .line 62
+    invoke-virtual {p1, v1, v0}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Landroid/os/Parcelable;)Landroid/content/Intent;
+
+    .line 63
+    .line 64
+    .line 65
+    invoke-virtual {p2, p1}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+
+    .line 66
+    .line 67
+    .line 68
+    :goto_0
+    const-string p1, "click"
+
+    .line 69
+    .line 70
+    iget-object p2, p0, Lgw91;->c:Lkotlin/jvm/functions/Function1;
+
+    .line 71
+    .line 72
+    invoke-interface {p2, p1}, Lkotlin/jvm/functions/Function1;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
+
+    .line 73
+    .line 74
+    .line 75
+    iget-object p1, p0, Lgw91;->d:Lkotlin/jvm/functions/Function0;
+
+    .line 76
+    .line 77
+    invoke-interface {p1}, Lkotlin/jvm/functions/Function0;->invoke()Ljava/lang/Object;
+
+    .line 78
+    .line 79
+    .line 80
+    sget-object p1, Lkotlin/Unit;->a:Lkotlin/Unit;
+
+    .line 81
+    .line 82
+    return-object p1
+.end method

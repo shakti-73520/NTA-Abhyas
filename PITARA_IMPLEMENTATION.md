@@ -148,3 +148,25 @@ When diagnosing a new rendering issue:
 - API payload extraction, topic labeling, sanitized rich text, FIB reconstruction, MCQ checks, media rendering, pagination, and reader navigation: `public/pitara.html`.
 - The PW hub's Pitara launch action: search for `kind: 'pitara'` and `window.location.href = '/pitara.html'` in `public/pw.html`.
 - The large app reference is tracked at `pw-pitara-inspection/` in this checkout and remains available for future inspection.
+
+## Decoded-APK parity audit across all 14 nugget kinds
+
+Inspected `NuggetListKt.smali`, `NuggetsMapper.smali`, `ExperienceIndexSheetKt.smali`, `TableNuggetKt.smali`, `StiNuggetKt.smali`, `MTCNuggetKt.smali`, `QuestionNuggetKt.smali`, `AudioNuggetKt.smali`, `SubjectiveNuggetKt.smali`, and their DTO/domain models in `pw-pitara-inspection/`, and updated `public/pitara.html`:
+
+- **Rich text (`NOTE` / `content[]`):** Fixed `richBlock()` so `textFormat === "CTX"` no longer renders `ctx` twice (formatted + unformatted), and updated `value.list` bullet rendering to respect `bullet` values (`"NONE"` / `"false"` / custom glyphs) and `bulletColor`.
+- **`IMAGE`:** Ensured top-level `imageUri` / `imageURI` / `imgUri` renders with `imgWidth` and `caption` even when `item.content` already contains caption/text blocks.
+- **`AUDIOCLIP`:** Added `item.caption` rendering below `<audio controls>` (matching `AudioNuggetKt.smali`) and a clear unavailable notice when `audioURI` is omitted.
+- **`TABLE`:** Updated `item.table` rendering to consume `TableDto.cells` (2D `CellDto` array with `text` / `viewFormat`) alongside `columns` (column headers) and `rows` (row headers), matching `TableNuggetKt.smali` instead of treating `rows` as cell arrays.
+- **`STI`:** Replaced the empty `<ol>` label list with `StiNuggetKt.smali`'s interactive overlay boxes using `StiLabel` (`xTop`, `yTop`, `xBottom`, `yBottom` scaled on PW's `0..1000` grid or `0..1` normalized fallback), with tap-to-reveal and a "Reveal all labels" / "Hide all labels" toggle.
+- **`MCQ` / `SCQ` / `TRUEFALSE` / `QUESTION`:** Added `correctChoiceIndices()` and multi-select support for `MCQ` (and multi-answer `QUESTION`s) with "Select all that apply", partial/exact grading feedback, and `question.hints` toggle support.
+- **`MTC`:** Added `optionHtml()` support for `viewFormat === "IMAGE"` LHS items and row-by-row grading in `#checkStructured` using `MtcDataDto.rhs` matching `MTCRhs.id`.
+- **`SUBJECTIVE`:** Added `question.hints` toggle and submission confirmation feedback alongside the existing response box and solution reveal.
+
+## Pixel Retro redesign & interactive upgrades
+
+- Restyled `public/pitara.html` to match the app's Pixel Retro design system (`public/pw.html` palette `#f5ebd7` / `#fffaf0` / `#1e1a17` / `#d99a26` / `#c65424` / `#2e8b4a` / `#28559a`, `Pixelify Sans` headings, `JetBrains Mono` controls/badges, hard offset shadows, high-contrast reader & solution typography).
+- Added maximize (`⛶`) controls in the top header, below the program setup bar, in the nugget list toolbar, and inside the reader header (supporting full-viewport reader mode and `Esc` exit).
+- Added a nugget `kind` filter bar (`ALL` + per-kind counts) in the nugget list view.
+- Added reader zoom controls (`−`, `100%`, `+`, `Fit`, `↺`) + two-finger pinch-to-zoom for all nugget kinds, keyboard `←`/`→` navigation, and a fullscreen image lightbox (`#imgLightbox`) triggered by double-click/double-tap on any reader image with pinch/wheel/button zoom and drag-to-pan.
+- Fixed `NOTE` `CTX` rendering in `richBlock()`: when `textFormat === "CTX"`, skip duplicate `rtx`/`text`/`html` fallback fields, sanitize `ctx` values with `safeHtml()` (so `<br />` renders as line breaks instead of literal text), and bold double-quoted mnemonic phrases via text-node wrapping.
+- Fixed inline MathJax formatting in `.reader` and `.quiz-option`: forced inline `display="true"` `<mjx-container>` elements inside sentences/options to render `inline-block` (preventing unwanted line breaks around `&`, `<`, `>`, parentheses, and periods) and removed `<p>` bottom margins inside `.quiz-option`.

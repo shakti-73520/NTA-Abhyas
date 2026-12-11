@@ -156,6 +156,8 @@ object RepoManager {
                     val skip = rel.isBlank() ||
                         rel == "android-app" ||
                         rel.startsWith("android-app/") ||
+                        rel == "pw-pitara-inspection" ||
+                        rel.startsWith("pw-pitara-inspection/") ||
                         rel.startsWith(".git/") ||
                         rel.startsWith(".github/") ||
                         rel.endsWith(".apk")

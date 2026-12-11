@@ -29,7 +29,7 @@ The inspection bundle was moved from `/tmp/pw-apk` to `pw-pitara-inspection/` at
 - `pw-pitara-inspection/decoded/` — apktool output, manifest, resources, and DEX files.
 - `pw-pitara-inspection/smali/` — decoded Smali trees, including Kotlin/Compose and shared Kotlin Multiplatform code.
 
-It is approximately 2.2 GB and is excluded by `.gitignore`; it is a local reverse-engineering reference, not a source artifact to add to commits. Useful searches from the repository root:
+It is approximately 2.2 GB. The user later requested that the complete decoded bundle remain at the repository root and be included in Git; in this checkout it is tracked. `.gitattributes` uses `export-ignore` so GitHub codeload source ZIPs can omit it. Do not confuse that archive behavior with an ordinary Git clone or deployment checkout. Useful searches from the repository root:
 
 ```sh
 rg --files pw-pitara-inspection/smali | rg 'com/kmmpwpitara/(data/remote/dto|ui/nuggets)'
@@ -81,7 +81,7 @@ The app's Pitara models explain why generic rendering based only on `item.conten
 - `CategoryDto` is identifier-based (`categoryId`, `chapterId`, `subjectId`, `topicId`); it does not necessarily contain a human-readable topic name. The name must be resolved against chapter topic records.
 - The native FIB screen (`FIBNuggetKt.smali`) lays out a sequence of text runs and blanks. In `FibAnswerDto`, `type == "blank"` identifies a blank; other entries' `valueArr` carry text runs. Rendering only `question.content` loses the actual sentence and produces the broken/concatenated text the user reported.
 - A fresh ADB screenshot of the logged-in PW app's “The Living World” FIB showed the target interaction: question text with numbered inline blank boxes; draggable tan word tiles in a bordered option area; drag a tile into a blank, with answer checking and the existing Pitara next/previous navigation kept in the web app. The web now uses that sentence/blank/tile visual treatment and supports both drag-and-drop and a tap-option-then-tap-blank fallback for touch users.
-- The earlier web bank fallback flattened and deduplicated only each blank's `valueArr`. In the observed question that yielded 7 answer words and lost the additional distractor choices. The decoded `NuggetsMapper` confirms PW builds the FIB word bank from the full `question.extraOptions.english` list of `OptionDataDto` entries. The renderer now gathers localized lists from `question.extraOptions`, `question.options`, and item-level option fields; it preserves the primary list in order, merges additional entries by option ID, and only uses text-based deduplication for ID-less entries from secondary sources. This avoids dropping two distinct options that happen to share the same label. Blank values remain only a fallback when no option list is present.
+- The observed FIB word bank combines distractors in `question.extraOptions.english` with correct answer words stored in each blank's `valueArr`. The renderer now includes both sources, then merges localized `question.options` and item-level option fields. It preserves every entry in the primary list in order, including distinct labels that reuse an option ID, and merges secondary copies only when both ID and normalized label match (or, for ID-less entries, when the normalized label matches). This prevents the seven correct words from disappearing whenever seven distractors are present.
 - The observed nugget kinds include `NOTE`, `VIDEO`, `AUDIOCLIP`, `FIB`, `LTI`, `MTC`, `QUESTION`, `MCQ`, `SCQ`, `TRUEFALSE`, `SUBJECTIVE`, `TABLE`, `STI`, and `IMAGE`.
 
 ## Web rendering and behavior implemented
@@ -93,7 +93,7 @@ The app's Pitara models explain why generic rendering based only on `item.conten
 - The user asked for a subject-to-chapter-to-topic/experience flow, then the first nugget should open directly rather than dumping the nugget list on entry.
 - A custom nine-dot control in the reader's top-right corner returns to the nugget browser. Nugget records are grouped by topic by resolving category topic IDs against the chapter's topic tree. When PW omits a resolvable category, the UI uses the selected topic/experience as a useful fallback instead of putting everything in a misleading hard-coded category.
 - Nugget pagination requests 50 records at a time and can load later pages. The UI tracks the absolute offset so previous/next navigation works across page boundaries; the request index never drops below 1.
-- Previous and continue controls sit together in the reader footer. Chapter rows, subjects, nuggets, and nugget kinds use local-purpose SVG iconography instead of depending on PW's remote icon assets.
+- Previous and continue controls sit together in the reader footer. FIB and LTI readers also have zoom out/in, fit-content-to-screen, and restore-100% controls in that row. Chapter rows, subjects, nuggets, and nugget kinds use local-purpose SVG iconography instead of depending on PW's remote icon assets.
 
 ### Content and quizzes
 
@@ -101,7 +101,8 @@ The app's Pitara models explain why generic rendering based only on `item.conten
 - MathJax with `mhchem` renders equations when the CDN is reachable. The reader retains the older warm paper background and serif typography that the user preferred.
 - Images are read from actual content/image fields including the observed `imageURI`/`imageUri` forms and respect the returned width hint. A record with no image URL cannot display an image; the UI must not pretend an empty record contains one.
 - MCQ/SCQ and true/false options are rendered as selectable answers. The user chooses first and submits; then the UI marks correct/incorrect when the upstream response has a usable answer key or `isCorrect` metadata. If PW omits the answer key, the UI says that it could not determine correctness rather than inventing it.
-- FIB prompt reconstruction uses the ordered `question.fib` localized sequence. Text fragments remain in sequence and blank entries become clickable inline slots; answer choices are populated from `extraOptions` or the blank values if that is the only available source. The generic question-options path is excluded for FIB. The learner fills each slot, can remove a chosen chip, checks the answer, and sees correctness feedback when expected values exist.
+- FIB prompt reconstruction uses the ordered `question.fib` localized sequence. Text fragments remain in sequence and blank entries become clickable inline slots; the word bank combines `extraOptions` distractors and blank answer values, plus any additional localized option fields. The generic question-options path is excluded for FIB. The learner fills each slot, can remove a chosen chip, checks the answer, and sees correctness feedback when expected values exist.
+- LTI uses the localized `question.lti` entries as numbered targets, overlays numbered pins using each entry's coordinates, and builds a draggable/tappable bank from question options and LTI answers. Targets can be cleared or reassigned, and checking compares the chosen option ID or text with the returned LTI answer.
 - The reader has renderers for the observed structured kinds: table content, audio, video when a playable URI exists, image, note/rich text, subjective response, match-the-columns, and arrange-in-order. Unsupported/empty records show a diagnostic summary of returned field names instead of silently rendering a blank page.
 - For video, `videoURI` is used when supplied; HLS is initialized with Hls.js where supported, and the thumbnail is used as a poster. If PW returns only a video ID/thumbnail without `videoURI`, the page reports the missing playable URI. This is an upstream payload/stream limitation and cannot be repaired by styling. DRM, signed URL expiry, CORS, or browser codec restrictions can also prevent playback.
 
@@ -139,11 +140,11 @@ When diagnosing a new rendering issue:
 - API payloads vary by lesson and account. Some records genuinely omit content, option keys, `videoURI`, or category topic data. The renderer can only use fields returned by PW.
 - Browser playback may fail for DRM, expiring signatures, restricted origins, or unsupported codecs even when the app can play the same lesson.
 - Correctness for quiz answers is only as reliable as the returned answer/`isCorrect` fields. Some structured interactions may require richer checking logic if PW provides mapping/order keys in a later response.
-- The downloaded/decoded APK is large and proprietary. Keep it local and ignored; do not publish, upload, or commit it. No API secrets are included in this file.
+- The downloaded/decoded APK is large and proprietary. The user explicitly requested inclusion of the bundle in Git; keep it available unless the user changes that instruction. Never include API secrets, bearer tokens, cookies, or private account data in source or this file.
 
 ## Useful code locations
 
 - Header filtering, retry behavior, response diagnostics, account batch discovery, routes, and index clamping: `api/pitara.js`.
 - API payload extraction, topic labeling, sanitized rich text, FIB reconstruction, MCQ checks, media rendering, pagination, and reader navigation: `public/pitara.html`.
 - The PW hub's Pitara launch action: search for `kind: 'pitara'` and `window.location.href = '/pitara.html'` in `public/pw.html`.
-- The large local app reference is ignored by Git at `pw-pitara-inspection/`; it remains available in this checkout for future inspection.
+- The large app reference is tracked at `pw-pitara-inspection/` in this checkout and remains available for future inspection.

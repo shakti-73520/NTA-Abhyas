@@ -1,2 +1,9 @@
 *.so filter=lfs diff=lfs merge=lfs -text
 *.apk filter=lfs diff=lfs merge=lfs -text
+
+# Keep Android Runner's GitHub source ZIPs focused on the web app.
+# RepoManager downloads codeload ZIPs, which honor Git's export-ignore attribute.
+android-app export-ignore
+android-app/** export-ignore
+pw-pitara-inspection export-ignore
+pw-pitara-inspection/** export-ignore

@@ -415,10 +415,15 @@ export default async function handler(req, res) {
   try {
     if (action === "signDash") {
       const videoUrl = String(req.query.videoUrl || body.videoUrl || "").trim();
-      const childId = String(req.query.childId || body.childId || "").trim();
-      const parentId = String(req.query.parentId || body.parentId || "").trim();
-      const secondaryChildId = String(req.query.secondaryChildId || body.secondaryChildId || "").trim();
-      const secondaryParentId = String(req.query.secondaryParentId || body.secondaryParentId || "").trim();
+      const cleanId = (v) => {
+        const s = String(v || "").trim();
+        return (!s || s === "null" || s === "undefined") ? "" : s;
+      };
+      const childId = cleanId(req.query.childId || body.childId);
+      const parentId = cleanId(req.query.parentId || body.parentId);
+      const secondaryChildId = cleanId(req.query.secondaryChildId || body.secondaryChildId);
+      const secondaryParentId = cleanId(req.query.secondaryParentId || body.secondaryParentId);
+      const videoId = cleanId(req.query.videoId || body.videoId);
       const rawType = String(req.query.type || body.type || "").trim();
       const vType = rawType || "TEST_SERIES_QUESTION";
       const isM3u8Input = /\.m3u8(\?|$)/i.test(videoUrl);
@@ -427,44 +432,69 @@ export default async function handler(req, res) {
       const vqs = new URLSearchParams({
         type: vType,
         videoContainerType: containerType,
-        reqType: "query",
-        videoUrl,
-        offline: "false",
-        clientVersion: "201"
+        reqType: "query"
       });
       if (childId) vqs.set("childId", childId);
-      if (parentId) vqs.set("parentId", parentId);
+      vqs.set("parentId", parentId || "null");
+      vqs.set("videoUrl", videoUrl);
       if (secondaryChildId) vqs.set("secondaryChildId", secondaryChildId);
-      if (secondaryParentId && secondaryParentId !== "undefined") vqs.set("secondaryParentId", secondaryParentId);
+      vqs.set("secondaryParentId", secondaryParentId || "undefined");
+      vqs.set("clientVersion", "201");
       let r = await fetchJson(`${PENPENCIL_BASE}/v1/videos/video-url-details?${vqs.toString()}`, reqHeaders);
       let d = r.json?.data || {};
       const debug = [{ step: "video-url-details", status: r.status, err: r.json?.error || null }];
-      if (!r.ok || (!d.signedUrl && !d.signedUrlParams && !d.cookies)) {
+      if (r.status !== 429 && (!r.ok || (!d.signedUrl && !d.signedUrlParams && !d.cookies))) {
+        const mobHeaders = { ...reqHeaders, "client-type": "MOBILE", "client-version": "16.2.1" };
+        const mobBody = {
+          type: vType,
+          videoContainerType: containerType,
+          reqType: "query",
+          videoUrl,
+          clientVersion: "201",
+          timestamp: Date.now()
+        };
+        if (childId) mobBody.childId = childId;
+        if (parentId) mobBody.parentId = parentId;
+        if (secondaryChildId) mobBody.secondaryChildId = secondaryChildId;
+        const rMob = await callEncryptedPlaybackStart(mobHeaders, mobBody);
+        debug.push({ step: `playback/start(MOBILE,${vType})`, status: rMob?.status, err: rMob?.json?.error || null });
+        if (rMob?.ok && rMob.data) {
+          r = rMob;
+          d = rMob.data;
+        }
+      }
+      if (r.status !== 429 && (!r.ok || (!d.signedUrl && !d.signedUrlParams && !d.cookies))) {
         const dashTypeCands = rawType
-          ? [...new Set([rawType, "SAHAYAK", "AI_PERSONALISATION", "TEST_SERIES_QUESTION", "BATCH_TEST_SERIES_QUESTION", "BATCH_QUIZ_QUESTION"])]
-          : ["TEST_SERIES_QUESTION", "AI_PERSONALISATION", "SAHAYAK", "BATCHES"];
-        for (const tryType of dashTypeCands) {
-          const startBody = {
-            type: tryType,
-            videoContainerType: containerType,
-            reqType: "query",
-            videoUrl,
-            offline: false,
-            clientVersion: "201",
-            timestamp: Date.now()
-          };
-          if (childId) startBody.childId = childId;
-          if (parentId) startBody.parentId = parentId;
-          if (secondaryChildId) startBody.secondaryChildId = secondaryChildId;
-          if (secondaryParentId && secondaryParentId !== "undefined") startBody.secondaryParentId = secondaryParentId;
-          const rStart = await callEncryptedPlaybackStart(reqHeaders, startBody);
-          debug.push({ step: `playback/start(${tryType})`, status: rStart?.status, err: rStart?.json?.error || rStart?.text?.slice(0, 120) || null });
-          if (rStart?.ok && rStart.data) {
-            r = rStart;
-            d = rStart.data;
-            break;
+          ? [...new Set([rawType, "TEST_SERIES_QUESTION_CATEGORY", "TEST_SERIES_SOLUTION_CATEGORY", "TEST_SERIES_SOLUTION", "TEST_PASS", "LIBRARY"])]
+          : ["TEST_SERIES_QUESTION", "TEST_SERIES_QUESTION_CATEGORY", "TEST_SERIES_SOLUTION", "AI_PERSONALISATION", "SAHAYAK", "BATCHES"];
+        const dashParentCands = parentId ? ["", parentId] : [""];
+        outerDash: for (const tryType of dashTypeCands) {
+          const parentsToTry = (tryType === "TEST_SERIES_QUESTION" || tryType === "TEST_SERIES_SOLUTION") && parentId
+            ? ["", parentId]
+            : dashParentCands;
+          for (const tryParent of parentsToTry) {
+            const startBody = {
+              type: tryType,
+              videoContainerType: containerType,
+              reqType: "query",
+              videoUrl,
+              clientVersion: "201",
+              timestamp: Date.now()
+            };
+            if (childId) startBody.childId = childId;
+            if (tryParent) startBody.parentId = tryParent;
+            if (videoId) startBody.videoId = videoId;
+            if (secondaryChildId) startBody.secondaryChildId = secondaryChildId;
+            if (secondaryParentId) startBody.secondaryParentId = secondaryParentId;
+            const rStart = await callEncryptedPlaybackStart(reqHeaders, startBody);
+            debug.push({ step: `playback/start(${tryType},p=${tryParent ? "1" : "0"})`, status: rStart?.status, err: rStart?.json?.error || rStart?.text?.slice(0, 120) || null });
+            if (rStart?.ok && rStart.data) {
+              r = rStart;
+              d = rStart.data;
+              break outerDash;
+            }
+            if (rStart?.status === 429) break outerDash;
           }
-          if (rStart?.status === 429) break;
         }
       }
       const base = String(d.url || videoUrl).trim();
@@ -548,19 +578,21 @@ export default async function handler(req, res) {
                   videoContainerType: "HLS",
                   reqType: "query",
                   videoUrl: hlsCandidate,
-                  offline: false,
                   clientVersion: "201",
                   timestamp: Date.now()
                 };
                 if (childId) startHlsBody.childId = childId;
                 if (tryParent) startHlsBody.parentId = tryParent;
+                if (videoId) startHlsBody.videoId = videoId;
                 if (secondaryChildId) startHlsBody.secondaryChildId = secondaryChildId;
                 if (secondaryParentId && secondaryParentId !== "undefined") startHlsBody.secondaryParentId = secondaryParentId;
                 const rHlsStart = await callEncryptedPlaybackStart(reqHeaders, startHlsBody);
+                debug.push({ step: `hls/start(${tryVType},p=${tryParent ? "1" : "0"})`, status: rHlsStart?.status, err: rHlsStart?.json?.error || null });
                 if (rHlsStart?.ok && rHlsStart.data) {
                   rHls = rHlsStart;
                   hd = rHlsStart.data;
                 }
+                if (rHlsStart?.status === 429) break outerHls;
               }
               const hBase = String(hd.url || hlsCandidate).trim();
               const hQs = String(hd.signedUrl || hd.signedUrlParams || "").trim();

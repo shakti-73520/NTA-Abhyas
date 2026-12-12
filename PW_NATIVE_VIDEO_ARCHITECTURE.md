@@ -99,7 +99,33 @@ Given `kidHex` (32-char lowercase hex from `default_KID` in `master.mpd`) and `a
 
 ---
 
-## 4. Proxy & Player Fixes (`api/all-tests.js` & `public/video-player.js`)
+## 4. `TEST_SERIES_QUESTION` / PW Hub Test Series Fix (`parentId=null` & `secondaryParentId=undefined`)
+
+### Root Cause of `"Video not found"` on PW Hub Test Series
+For non-batch test series (`Abhyaas Master Series`, etc.), `GET /v1/videos/video-url-details` returned `400 "Video not found"` whenever `parentId` was omitted or `offline=false` was included.
+
+Inspecting a live logged-in `https://www.pw.live/practice-v2/test/.../solutions` → `https://www.pw.live/watch/...` session revealed the exact URL PW Web sends:
+```text
+GET https://api.penpencil.co/v1/videos/video-url-details
+  ?type=TEST_SERIES_QUESTION
+  &videoContainerType=DASH
+  &reqType=query
+  &childId=<testId>
+  &parentId=null
+  &videoUrl=<encoded master.mpd>
+  &secondaryChildId=<questionId>
+  &secondaryParentId=undefined
+  &clientVersion=201
+```
+
+### Exact Fix in `api/all-tests.js` (`signDash`)
+- Send `parentId: parentId || "null"` and `secondaryParentId: secondaryParentId || "undefined"` literally as strings when not provided.
+- Do **not** include `offline=false` in `video-url-details` or `playback/start` (`B(e)` in `pw.live/watch` never sends `offline`).
+- Pass `videoId` from `typeId` if present in `public/video-player.js`.
+
+---
+
+## 5. Proxy & Player Fixes (`api/all-tests.js` & `public/video-player.js`)
 
 1. **`BATCHES` HLS fallback enabled**: Removed `&& vType !== "BATCHES"` in `signDash` so `BATCHES` streams can also fall back to HLS if ClearKey isn't returned.
 2. **Encrypted HLS (`EXT-X-KEY`) allowed**: Removed `!m3u8Text.includes("EXT-X-KEY")` rejection; `dashProxy` rewrites `URI="..."` in `.m3u8` playlists and forwards `x-pw-auth` to `api.penpencil.co/v1/videos/get-hls-key`.
@@ -109,22 +135,31 @@ Given `kidHex` (32-char lowercase hex from `default_KID` in `master.mpd`) and `a
 
 ---
 
-## 5. Verification Status
+## 6. Verification Status & Proven Workflow for Remaining Modules
 
 ### Verified Working
 - **PW Batches Video Lectures (`public/pw.html` + `api/pw-batches.js`)**:
   - Tested `Yakeen 2.0 2027` → `Physics by MR Sir` → `Basic Maths and Calculus` → Lecture 1 (`Summary Lecture || One Shot`).
-  - `POST /api/all-tests?action=signDash` returned `200 OK` with `clearKeys` populated and signed `master.mpd`.
+  - `POST /api/all-tests?action=signDash` returned `200 OK` (`playback/start` via `pw_raze.wasm`) with `clearKeys` populated and signed `master.mpd`.
   - `dashProxy` loaded `master.mpd`, `init.mp4`, and media segments with `200 OK`, playing live decrypted video (`0:02 / 1:12:17`) with zero console errors.
-- **All Tests / AITS (`public/all-tests.html`)** & **YouTube embeds**: Working.
+- **PW Hub Test Series — Abhyaas Master Series (`public/pw.html` + `api/all-tests.js`)**:
+  - Tested `Abhyaas Master Series` → `Biodiversity And Conservation` → Q01 (`424beb75-f740-4bf3-bcc6-e8417bf54cfc/master.mpd`).
+  - `POST /api/all-tests?action=signDash` returned `200 OK` (`video-url-details`) with `clearKeys` populated (`{"hmp_vuwFle-9hLrl5r8BFw":"GlUqXmCJoEWLW615EWJb9w"}`), `dashProxy` segments `200 OK`, playing live decrypted video (`0:19 / 7:40`) with zero errors.
+- **All Tests — AITS-3 (`public/all-tests.html` + `api/all-tests.js`)**:
+  - Tested `[Paid] Yakeen 2.0 2027` → `AITS 2027` → `AITS-3` → Q01 (`966a1877-ba2c-4ec9-a1f7-fb3a43c75d07/master.mpd`).
+  - `POST /api/all-tests?action=signDash` returned `200 OK` with `clearKeys` populated (`{"6Kdu8YDO7sVEEC0N1eSS7w":"l7Ae457lA1i93PqgwDK3sg"}`), `dashProxy` segments `200 OK`, playing live decrypted video with zero errors.
+- **YouTube embeds** (`Last 7 Years PYQ` NEET 2021 Q01, `NCERT Back Exercises` Q01): Working.
 
-### Pending / Observed Gaps for Kit & Infinite
-- **Kit (`public/kit.html`)**: Passing `vType=AI_PERSONALISATION`, `parentId=698ec4d979fb4aa23c1fd2c3`, `childId=<mappingId>`, `secondaryChildId=<qbgQuestionId>` resolves the video in `Media Api Node` (no longer `"Video not found"`), but returns `403 Unauthorized` unless `parentId` matches the batch/program ID entitled to that Kit mapping.
-- **Infinite (`public/infinite.html`)**: Passing `vType=TEST_SERIES_QUESTION`, `parentId=698ec4d979fb4aa23c1fd2c3`, `childId=<testId>`, `secondaryChildId=<questionId>` returns `400 Invalid testModeId` because Infinite Practice `v3/test-service/.../infinitePractice` IDs differ from `testModeId` used by `TEST_SERIES_QUESTION`.
+### Proven Workflow to Fix Any Remaining PW Video Module (Kit, Infinite, etc.)
+Whenever any PW native video module (such as **Kit**, **Infinite**, or another PW Hub series) fails in `signDash`:
+1. Open the exact failing question/lecture on `https://www.pw.live` (logged in).
+2. Capture the `GET /v1/videos/video-url-details` or `POST /v1/videos/playback/start` request triggered when clicking **Video Solution** / **Watch** (`page.waitForResponse` or Chrome DevTools Network).
+3. Compare the exact `type`, `childId`, `parentId`, `secondaryChildId`, `secondaryParentId`, `videoId`, and `videoUrl` sent by `pw.live`.
+4. Update the watch-URL builder in the corresponding page (`public/kit.html`, `public/infinite.html`, `api/all-tests.js`, etc.) to emit those exact parameters, then verify `signDash` `200 OK` + `clearKeys` + `dashProxy` `200 OK` + live `<video>` playback.
 
 ---
 
-## 6. Future Troubleshooting Checklist
+## 7. Future Troubleshooting Checklist
 
 1. **If `playback/start` fails with `wasm_crypto_failed` or envelope schema errors**:
    - Check `https://www.pw.live/watch/raze/pw_raze.manifest.json` and re-download `https://www.pw.live/watch/raze/pw_raze.wasm` into `lib/pw_raze.wasm`.

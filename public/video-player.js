@@ -76,7 +76,8 @@
               childId: wu.searchParams.get('childId') || wu.searchParams.get('testId') || '',
               parentId: wu.searchParams.get('parentId') || wu.searchParams.get('batchId') || '',
               secondaryParentId: wu.searchParams.get('secondaryParentId') || '',
-              secondaryChildId: wu.searchParams.get('secondaryChildId') || wu.searchParams.get('questionId') || ''
+              secondaryChildId: wu.searchParams.get('secondaryChildId') || wu.searchParams.get('questionId') || '',
+              videoId: wu.searchParams.get('videoId') || wu.searchParams.get('typeId') || ''
             }
           };
         }

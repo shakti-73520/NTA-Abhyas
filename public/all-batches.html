@@ -773,7 +773,10 @@
         });
         const watchUrl = vRes.watchUrl || vRes.url || '';
         if (watchUrl && window.openInlineVideoPlayer) {
-          await window.openInlineVideoPlayer(mount, watchUrl, item.title);
+          await window.openInlineVideoPlayer(mount, watchUrl, item.title, {
+            externalWatchUrl: vRes.studyPandaWatchUrl || '',
+            externalLabel: '↗ Open in StudyPanda'
+          });
         } else if (vRes.studyPandaWatchUrl) {
           window.open(vRes.studyPandaWatchUrl, '_blank', 'noopener');
         }

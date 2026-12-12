@@ -113,7 +113,7 @@
     return { kind: 'iframe', src: s };
   }
 
-  window.openInlineVideoPlayer = async function (container, url, title) {
+  window.openInlineVideoPlayer = async function (container, url, title, opts = {}) {
     if (!container) return;
     const resolvedUrl = String(url || '').trim();
     let media = toEmbedUrl(resolvedUrl);
@@ -197,13 +197,13 @@
     if (media.isPwWatch || /cloudfront\.net/i.test(resolvedUrl)) {
       const pwLink = document.createElement('a');
       pwLink.className = 'vp-btn vp-hide-on-clean';
-      pwLink.href = /^https:\/\/www\.pw\.live\/watch\//i.test(resolvedUrl)
+      pwLink.href = opts.externalWatchUrl || (/^https:\/\/www\.pw\.live\/watch\//i.test(resolvedUrl)
         ? resolvedUrl
-        : `https://www.pw.live/watch/?type=penpencilvdo&mode=public-feeds&cameFrom=test-series&src=${encodeURIComponent(url)}`;
+        : `https://www.pw.live/watch/?type=penpencilvdo&mode=public-feeds&cameFrom=test-series&src=${encodeURIComponent(url)}`);
       pwLink.target = '_blank';
       pwLink.rel = 'noopener';
       pwLink.style.textDecoration = 'none';
-      pwLink.textContent = '↗ PW Player';
+      pwLink.textContent = opts.externalLabel || '↗ PW Player';
       bar.insertBefore(pwLink, maxBtn);
     }
 
@@ -453,10 +453,11 @@
     } else if (media.kind === 'drm_blocked') {
       const msg = document.createElement('div');
       msg.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;text-align:center;color:#dfd4c3;font:13px/1.5 -apple-system,BlinkMacSystemFont,sans-serif';
-      const watchHref = /^https:\/\/www\.pw\.live\/watch\//i.test(resolvedUrl)
+      const watchHref = opts.externalWatchUrl || (/^https:\/\/www\.pw\.live\/watch\//i.test(resolvedUrl)
         ? resolvedUrl
-        : `https://www.pw.live/watch/?type=penpencilvdo&mode=public-feeds&cameFrom=test-series&src=${encodeURIComponent(url)}`;
-      msg.innerHTML = `<div>This PW video stream requires PW's native player (<code>BATCHES</code> ClearKey/DRM).</div><a class="vp-btn" href="${watchHref.replace(/"/g, '&quot;')}" target="_blank" rel="noopener" style="text-decoration:none;background:#d99a26;color:#111;border-color:#000">↗ Open in PW Player</a>`;
+        : `https://www.pw.live/watch/?type=penpencilvdo&mode=public-feeds&cameFrom=test-series&src=${encodeURIComponent(url)}`);
+      const watchLabel = opts.externalLabel || '↗ Open in PW Player';
+      msg.innerHTML = `<div>${opts.externalWatchUrl ? 'Inline playback needs PW Authorization in Keys (3/3), or open directly in StudyPanda:' : "This PW video stream requires PW's native player (<code>BATCHES</code> ClearKey/DRM)."}</div><a class="vp-btn" href="${watchHref.replace(/"/g, '&quot;')}" target="_blank" rel="noopener" style="text-decoration:none;background:#d99a26;color:#111;border-color:#000">${watchLabel}</a>`;
       stage.appendChild(msg);
     } else {
       const ifr = document.createElement('iframe');

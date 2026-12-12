@@ -466,7 +466,7 @@ export default async function handler(req, res) {
       if (r.status !== 429 && (!r.ok || (!d.signedUrl && !d.signedUrlParams && !d.cookies))) {
         const dashTypeCands = rawType
           ? [...new Set([rawType, "TEST_SERIES_QUESTION_CATEGORY", "TEST_SERIES_SOLUTION_CATEGORY", "TEST_SERIES_SOLUTION", "TEST_PASS", "LIBRARY"])]
-          : ["TEST_SERIES_QUESTION", "TEST_SERIES_QUESTION_CATEGORY", "TEST_SERIES_SOLUTION", "AI_PERSONALISATION", "SAHAYAK", "BATCHES"];
+          : ["TEST_SERIES_QUESTION", "TEST_SERIES_QUESTION_CATEGORY", "TEST_SERIES_SOLUTION", "AI_PERSONALISATION", "SAHAYAK", "LIBRARY", "RECORDED", "OTT", "BATCHES"];
         const dashParentCands = parentId ? ["", parentId] : [""];
         outerDash: for (const tryType of dashTypeCands) {
           const parentsToTry = (tryType === "TEST_SERIES_QUESTION" || tryType === "TEST_SERIES_SOLUTION") && parentId

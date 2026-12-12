@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PW Book · NTA Abhyas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>window.MathJax={loader:{load:['[tex]/mhchem']},tex:{packages:{'[+]':['mhchem']},inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],processEscapes:true,processEnvironments:true},svg:{fontCache:'global'}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root{
+      --bg:#f5ebd7;--card:#fffaf0;--ink:#1e1a17;--muted:#6f6458;
+      --accent:#c65424;--gold:#d99a26;--green:#2e8b4a;--blue:#28559a;
+      --line:#1e1a17;--shadow:4px 4px 0 #1e1a17;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;padding:14px;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+    .wrap{max-width:1240px;margin:auto}
+    header{background:var(--ink);color:#fff;border:3px solid var(--line);border-top:6px solid var(--gold);box-shadow:var(--shadow);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+    .hd-left{display:flex;align-items:center;gap:12px}
+    .hd-icon{width:38px;height:38px;background:var(--gold);border:2px solid #fff;padding:5px;display:grid;place-items:center;flex:none}
+    .hd-icon img{width:100%;height:100%;object-fit:contain}
+    h1{font:700 22px/1.15 "Pixelify Sans",monospace;color:var(--gold);margin:0}
+    header p{color:#dfd4c3;margin:3px 0 0;font:12px "JetBrains Mono",monospace}
+    .actions,.row-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    button,.btn{cursor:pointer;font:700 12px "JetBrains Mono",monospace;padding:8px 12px;border:2px solid var(--line);background:var(--card);color:var(--ink);box-shadow:2px 2px 0 var(--line);text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:transform .1s,box-shadow .1s}
+    button:hover,.btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--line);background:#fff}
+    button:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+    button img,.btn img{width:16px;height:16px;object-fit:contain}
+    .primary{background:var(--gold);color:#111}
+    .primary:hover{background:#e5a832;color:#111}
+    .dark{background:#2d2621;color:var(--gold);border-color:var(--gold)}
+    .dark:hover{background:#3a312a;color:#ffe299}
+    .btn-green{background:var(--green);color:#fff}
+    .btn-green:hover{background:#26773f;color:#fff}
+    .btn-blue{background:var(--blue);color:#fff}
+    .btn-blue:hover{background:#214780;color:#fff}
+
+    .panel{background:var(--card);border:2px solid var(--line);box-shadow:var(--shadow);padding:14px;margin-bottom:14px}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+    .tab-btn{background:#efe4ce;color:var(--ink)}
+    .tab-btn.active{background:var(--ink);color:var(--gold);border-color:var(--ink)}
+
+    .toolbar{display:grid;grid-template-columns:minmax(220px,1.5fr) repeat(3,minmax(130px,auto));gap:10px;align-items:center}
+    @media(max-width:840px){.toolbar{grid-template-columns:1fr 1fr}}
+    @media(max-width:540px){.toolbar{grid-template-columns:1fr}}
+    .search-box{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:#fff;padding:0 10px}
+    .search-box img{width:16px;height:16px;opacity:.7}
+    .search-box input{border:0;outline:none;width:100%;padding:9px 0;font:600 13px "JetBrains Mono",monospace;background:transparent;color:var(--ink)}
+    select{padding:9px 10px;border:2px solid var(--line);background:#fff;font:700 12px "JetBrains Mono",monospace;color:var(--ink)}
+
+    .books-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+    @media(max-width:980px){.books-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:680px){.books-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .book-card{background:var(--card);border:2px solid var(--line);box-shadow:var(--shadow);display:flex;flex-direction:column;cursor:pointer;transition:transform .1s,box-shadow .1s;overflow:hidden}
+    .book-card:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--line);background:#fff}
+    .book-cover{position:relative;aspect-ratio:3/4;background:#e6d8be;border-bottom:2px solid var(--line);display:grid;place-items:center;overflow:hidden}
+    .book-cover img{width:100%;height:100%;object-fit:cover;display:block}
+    .book-cover .fallback{font:700 13px "Pixelify Sans",monospace;padding:12px;text-align:center;color:var(--muted)}
+    .book-badge{position:absolute;top:8px;left:8px;background:var(--ink);color:var(--gold);border:2px solid var(--gold);padding:2px 7px;font:700 10px "JetBrains Mono",monospace;text-transform:uppercase}
+    .book-badge.free{background:var(--green);color:#fff;border-color:#1e1a17}
+    .book-body{padding:10px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+    .book-title{font:700 15px/1.25 "Pixelify Sans",monospace;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .book-meta{font:600 11px/1.35 "JetBrains Mono",monospace;color:var(--muted)}
+
+    .book-hero{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+    .book-hero-cover{width:110px;height:146px;border:2px solid var(--line);box-shadow:3px 3px 0 var(--line);background:#e6d8be;object-fit:cover;flex:none}
+    .book-hero-info{flex:1;min-width:220px}
+    .book-hero-info h2{font:700 21px/1.2 "Pixelify Sans",monospace;margin:0 0 6px}
+    .pill{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border:2px solid var(--line);background:#efe4ce;font:700 11px "JetBrains Mono",monospace;margin:2px 6px 2px 0}
+    .pill.green{background:#dff4e4;color:#14532d;border-color:var(--green)}
+
+    .group-title{font:700 15px "Pixelify Sans",monospace;background:#efe4ce;border:2px solid var(--line);padding:6px 12px;margin:14px 0 8px;display:inline-block}
+    .chapter-list{display:grid;gap:10px}
+    .chapter-row{background:var(--card);border:2px solid var(--line);box-shadow:3px 3px 0 var(--line);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;cursor:pointer}
+    .chapter-row:hover{background:#fff;transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--line)}
+    .chapter-num{background:var(--ink);color:var(--gold);padding:3px 8px;font:700 11px "JetBrains Mono",monospace;border:2px solid var(--line);margin-right:8px}
+    .chapter-title{font:700 16px/1.3 "Pixelify Sans",monospace}
+    .chapter-stats{font:600 11px "JetBrains Mono",monospace;color:var(--muted);margin-top:4px}
+
+    .read-layout{display:grid;grid-template-columns:270px 1fr;gap:14px;align-items:start}
+    @media(max-width:860px){.read-layout{grid-template-columns:1fr}}
+    .sections-panel{max-height:72vh;overflow:auto}
+    .section-item{padding:8px 10px;border:2px solid var(--line);background:#fff;margin-bottom:8px;cursor:pointer;font:600 12px/1.35 "JetBrains Mono",monospace}
+    .section-item:hover,.section-item.active{background:#efe4ce;border-color:var(--accent)}
+    .pdf-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:2px solid var(--line);margin-bottom:10px}
+    .pdf-canvas-wrap{background:#2d2621;border:2px solid var(--line);padding:12px;overflow:auto;max-height:74vh;display:flex;flex-direction:column;align-items:center;gap:12px}
+    .pdf-canvas-wrap canvas{max-width:100%;height:auto;box-shadow:0 4px 18px rgba(0,0,0,.45);background:#fff}
+
+    .quiz-card{background:#fff;border:2px solid var(--line);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+    .quiz-q{font:600 16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;margin-bottom:12px}
+    .quiz-opts{display:grid;gap:8px}
+    .quiz-opt{width:100%;justify-content:flex-start;text-align:left;padding:10px 13px;background:#fffaf0;font:500 15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+    .quiz-opt.correct{background:#dff4e4;border-color:var(--green);color:#14532d}
+    .quiz-opt.wrong{background:#fde8e4;border-color:#b42318;color:#7a1c13}
+    .quiz-sol{margin-top:10px;padding:10px 12px;border:2px dashed var(--line);background:#f9f3e6;font-size:14px}
+
+    .msg{padding:11px 14px;border:2px solid var(--line);box-shadow:3px 3px 0 var(--line);margin-bottom:12px;font:600 13px "JetBrains Mono",monospace;display:none}
+    .msg.show{display:block}
+    .msg.err{background:#fde8e4;border-color:#b42318;color:#7a1c13}
+    .msg.info{background:#efe4ce;color:var(--ink)}
+    .empty{text-align:center;padding:34px 16px;border:2px dashed var(--line);background:var(--card);font:600 13px "JetBrains Mono",monospace;color:var(--muted)}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hd-left">
+      <div class="hd-icon"><img src="/icons/pw-book/ic_pwbooks.svg" alt="PW Book"></div>
+      <div>
+        <h1>PW Book</h1>
+        <p id="hdSub">My Books · Chapters · Question Papers · Read &amp; Practice</p>
+      </div>
+    </div>
+    <div class="actions">
+      <a class="btn dark" href="/pw.html">← PW Hub</a>
+      <button type="button" id="syncBtn" class="primary">↻ Sync Books</button>
+    </div>
+  </header>
+
+  <div id="msgBox" class="msg"></div>
+
+  <!-- VIEW 1: MY BOOKS / EXPLORE -->
+  <section id="booksView">
+    <div class="panel">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-book-mode="books">My Books</button>
+        <button type="button" class="tab-btn" data-book-mode="purchased">Purchased</button>
+        <button type="button" class="tab-btn" data-book-mode="explore">Explore</button>
+      </div>
+      <div class="toolbar">
+        <div class="search-box">
+          <img src="/icons/pw-book/ic_search.svg" alt="">
+          <input id="searchInput" type="search" placeholder="Search by book, author or teacher…">
+        </div>
+        <select id="subjectFilter"><option value="">Subject: All</option></select>
+        <select id="accessFilter">
+          <option value="">Access Type: All</option>
+          <option value="free">Free</option>
+          <option value="paid">Paid</option>
+        </select>
+        <select id="classFilter"><option value="">Class: All</option></select>
+      </div>
+    </div>
+    <div id="booksGrid" class="books-grid"></div>
+  </section>
+
+  <!-- VIEW 2: BOOK DETAIL (CHAPTERS | QUESTION PAPERS) -->
+  <section id="detailView" style="display:none">
+    <div class="panel">
+      <div class="actions" style="margin-bottom:12px">
+        <button type="button" id="backBooksBtn">← Back to Books</button>
+      </div>
+      <div id="bookHero" class="book-hero"></div>
+      <div class="tabs" style="margin-top:14px;margin-bottom:0">
+        <button type="button" class="tab-btn active" data-detail-tab="chapters">Chapters</button>
+        <button type="button" class="tab-btn" data-detail-tab="papers">Question Papers</button>
+      </div>
+    </div>
+    <div id="detailContent"></div>
+  </section>
+
+  <!-- VIEW 3: CHAPTER (READ | PRACTICE) -->
+  <section id="chapterView" style="display:none">
+    <div class="panel">
+      <div class="actions" style="justify-content:space-between;margin-bottom:10px">
+        <button type="button" id="backDetailBtn">← Back to Chapters</button>
+        <div class="tabs" style="margin-bottom:0">
+          <button type="button" class="tab-btn active" data-ch-tab="read">
+            <img src="/icons/pw-book/ic_book_open.svg" alt=""> Read
+          </button>
+          <button type="button" class="tab-btn" data-ch-tab="practice">
+            <img src="/icons/pw-book/ic_practice_set.svg" alt=""> Practice
+          </button>
+        </div>
+      </div>
+      <div id="chapterHead"></div>
+    </div>
+
+    <div id="readTab">
+      <div class="read-layout">
+        <div class="panel sections-panel">
+          <div style="font:700 14px 'Pixelify Sans',monospace;margin-bottom:8px">Chapter Sections</div>
+          <div id="sectionsList"></div>
+        </div>
+        <div class="panel">
+          <div class="pdf-toolbar">
+            <div class="actions">
+              <button type="button" id="pdfPrevBtn">◀ Prev</button>
+              <span id="pdfPageInfo" style="font:700 12px 'JetBrains Mono',monospace">Page — / —</span>
+              <button type="button" id="pdfNextBtn">Next ▶</button>
+            </div>
+            <div class="actions">
+              <button type="button" id="pdfZoomOut">−</button>
+              <button type="button" id="pdfZoomIn">+</button>
+              <button type="button" id="pdfDownloadBtn" class="btn-green">
+                <img src="/icons/pw-book/ic_download.svg" alt=""> Save PDF
+              </button>
+            </div>
+          </div>
+          <div id="pdfWrap" class="pdf-canvas-wrap"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="practiceTab" style="display:none">
+      <div id="practiceContent"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  if (window.pdfjsLib) {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  const state = {
+    mode: 'books',
+    books: [],
+    filteredBooks: [],
+    activeBook: null,
+    chapters: [],
+    questionPapers: [],
+    detailTab: 'chapters',
+    activeChapter: null,
+    chTab: 'read',
+    sections: [],
+    pdfDoc: null,
+    pdfPage: 1,
+    pdfScale: 1.35,
+    pdfUrl: '',
+    quizItems: []
+  };
+
+  function showMsg(text, kind = 'info') {
+    const box = $('msgBox');
+    if (!text) { box.className = 'msg'; box.textContent = ''; return; }
+    box.className = `msg show ${kind === 'err' ? 'err' : 'info'}`;
+    box.textContent = text;
+  }
+
+  function readPwHeaders() {
+    for (const k of ['pwAiGuruHeadersV1', 'abhyas_aiguru_headers_v1', 'pwx_headers_v1', 'pw_headers']) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const val = String(raw).trim();
+        if (val.startsWith('{')) {
+          const parsed = JSON.parse(val);
+          const authKey = Object.keys(parsed).find(x => x.toLowerCase() === 'authorization' && String(parsed[x] || '').trim());
+          if (authKey) return parsed;
+        } else if (val.length > 15) {
+          return { Authorization: val.startsWith('Bearer ') ? val : `Bearer ${val}` };
+        }
+      } catch {}
+    }
+    return null;
+  }
+
+  async function api(action, payload = {}) {
+    const headers = readPwHeaders();
+    if (!headers) {
+      throw new Error('PW Authorization token is not configured. Open PW Hub → Keys (3/3) to save your PW token first.');
+    }
+    const res = await fetch('/api/pw-book', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, headers, ...payload })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    return data;
+  }
+
+  function showView(name) {
+    $('booksView').style.display = name === 'books' ? 'block' : 'none';
+    $('detailView').style.display = name === 'detail' ? 'block' : 'none';
+    $('chapterView').style.display = name === 'chapter' ? 'block' : 'none';
+  }
+
+  function populateFilterDropdowns() {
+    const subjects = [...new Set(state.books.map(b => b.subjectName).filter(Boolean))].sort();
+    const classes = [...new Set(state.books.flatMap(b => b.classes?.length ? b.classes : (b.displayClass ? [b.displayClass] : [])).filter(Boolean))].sort();
+    const prevSubj = $('subjectFilter').value;
+    const prevCls = $('classFilter').value;
+    $('subjectFilter').innerHTML = '<option value="">Subject: All</option>' + subjects.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+    $('classFilter').innerHTML = '<option value="">Class: All</option>' + classes.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    if (subjects.includes(prevSubj)) $('subjectFilter').value = prevSubj;
+    if (classes.includes(prevCls)) $('classFilter').value = prevCls;
+  }
+
+  function applyBookFilters() {
+    const q = $('searchInput').value.trim().toLowerCase();
+    const subj = $('subjectFilter').value;
+    const acc = $('accessFilter').value;
+    const cls = $('classFilter').value;
+
+    state.filteredBooks = state.books.filter(b => {
+      if (q && !(`${b.title} ${b.author} ${b.subjectName} ${b.edition}`.toLowerCase().includes(q))) return false;
+      if (subj && b.subjectName !== subj) return false;
+      if (acc === 'free' && b.isPaid) return false;
+      if (acc === 'paid' && !b.isPaid) return false;
+      if (cls && !(b.classes?.includes(cls) || b.displayClass === cls)) return false;
+      return true;
+    });
+    renderBooks();
+  }
+
+  function renderBooks() {
+    const grid = $('booksGrid');
+    if (!state.filteredBooks.length) {
+      grid.innerHTML = '<div class="empty" style="grid-column:1/-1">No PW Books match your filters. Try clearing filters or switching to Explore.</div>';
+      return;
+    }
+    grid.innerHTML = state.filteredBooks.map(b => `
+      <article class="book-card" data-book-id="${esc(b.bookId)}">
+        <div class="book-cover">
+          ${b.icon ? `<img src="${esc(b.icon)}" alt="${esc(b.title)}" loading="lazy">` : `<div class="fallback">${esc(b.title)}</div>`}
+          <span class="book-badge ${b.isPaid ? '' : 'free'}">${b.isPurchased ? 'OWNED' : (b.isPaid ? 'PAID' : 'FREE')}</span>
+        </div>
+        <div class="book-body">
+          <div class="book-title">${esc(b.title)}</div>
+          <div class="book-meta">${esc([b.author, b.edition].filter(Boolean).join(' · ') || b.subjectName || 'Digital Book')}</div>
+          <div class="book-meta">${esc([b.subjectName, b.displayClass].filter(Boolean).join(' · '))}</div>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  async function loadBooks() {
+    showMsg('Loading PW Books…');
+    try {
+      const data = await api('my-books', { mode: state.mode, page: 1, limit: 60 });
+      state.books = data.books || [];
+      populateFilterDropdowns();
+      applyBookFilters();
+      showMsg('');
+    } catch (err) {
+      state.books = [];
+      renderBooks();
+      showMsg(err.message, 'err');
+    }
+  }
+
+  async function openBook(bookId) {
+    showMsg('Loading book chapters…');
+    try {
+      const data = await api('book-details', { bookId });
+      state.activeBook = data.book;
+      state.chapters = data.chapters || [];
+      state.questionPapers = data.questionPapers || [];
+      state.detailTab = 'chapters';
+      document.querySelectorAll('[data-detail-tab]').forEach(el => el.classList.toggle('active', el.dataset.detailTab === 'chapters'));
+      renderBookDetail();
+      showView('detail');
+      showMsg('');
+    } catch (err) {
+      showMsg(err.message, 'err');
+    }
+  }
+
+  function renderBookDetail() {
+    const b = state.activeBook || {};
+    $('bookHero').innerHTML = `
+      ${b.icon ? `<img class="book-hero-cover" src="${esc(b.icon)}" alt="">` : ''}
+      <div class="book-hero-info">
+        <h2>${esc(b.title || 'Book')}</h2>
+        <div class="book-meta" style="margin-bottom:8px">${esc([b.edition, b.author, b.publisher].filter(Boolean).join(' · '))}</div>
+        <div>
+          ${b.subjectName ? `<span class="pill">${esc(b.subjectName)}</span>` : ''}
+          ${b.displayClass ? `<span class="pill">${esc(b.displayClass)}</span>` : ''}
+          <span class="pill green">${b.isPurchased ? 'Purchased · Added to Books' : (b.isPaid ? 'Paid Book' : 'Free Access')}</span>
+        </div>
+      </div>
+    `;
+
+    const container = $('detailContent');
+    if (state.detailTab === 'papers') {
+      if (!state.questionPapers.length) {
+        container.innerHTML = '<div class="empty">No Question Papers listed in this book.</div>';
+        return;
+      }
+      container.innerHTML = `<div class="chapter-list">${state.questionPapers.map(renderChapterRow).join('')}</div>`;
+      return;
+    }
+
+    if (!state.chapters.length) {
+      container.innerHTML = '<div class="empty">No Chapters found for this book.</div>';
+      return;
+    }
+    const groups = new Map();
+    for (const ch of state.chapters) {
+      const key = ch.className || 'All Chapters';
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(ch);
+    }
+    let html = '';
+    for (const [cls, list] of groups.entries()) {
+      html += `<div class="group-title">${esc(cls)} (${list.length})</div>`;
+      html += `<div class="chapter-list">${list.map(renderChapterRow).join('')}</div>`;
+    }
+    container.innerHTML = html;
+  }
+
+  function renderChapterRow(ch) {
+    const stats = [
+      ch.sectionCount ? `${ch.sectionCount} Sections` : '',
+      ch.mcqCount ? `${ch.mcqCount} MCQs` : '',
+      ch.pyqCount ? `${ch.pyqCount} PYQs` : '',
+      ch.examplesCount ? `${ch.examplesCount} Examples` : ''
+    ].filter(Boolean).join(' · ');
+    return `
+      <div class="chapter-row" data-chapter-id="${esc(ch.id)}">
+        <div>
+          <div>
+            ${ch.displayChapterNumber ? `<span class="chapter-num">CH-${esc(ch.displayChapterNumber)}</span>` : ''}
+            <span class="chapter-title">${esc(ch.title)}</span>
+          </div>
+          ${stats ? `<div class="chapter-stats">${esc(stats)}</div>` : ''}
+        </div>
+        <div class="row-actions">
+          <button type="button" class="primary" data-ch-open="${esc(ch.id)}" data-open-tab="read">
+            <img src="/icons/pw-book/ic_book_open.svg" alt=""> Read
+          </button>
+          <button type="button" class="btn-green" data-ch-open="${esc(ch.id)}" data-open-tab="practice">
+            <img src="/icons/pw-book/ic_practice_set.svg" alt=""> Practice
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  async function openChapter(chapterId, tab = 'read') {
+    const ch = [...state.chapters, ...state.questionPapers].find(c => c.id === chapterId);
+    if (!ch) return;
+    state.activeChapter = ch;
+    state.chTab = tab;
+    state.pdfDoc = null;
+    state.pdfPage = 1;
+    state.pdfUrl = ch.readingDetails?.chapterPdfUrl || '';
+    state.sections = [];
+    state.quizItems = [];
+
+    $('chapterHead').innerHTML = `
+      <div style="font:700 18px/1.25 'Pixelify Sans',monospace">${ch.displayChapterNumber ? `CH-${esc(ch.displayChapterNumber)} · ` : ''}${esc(ch.title)}</div>
+      <div class="book-meta">${esc(state.activeBook?.title || '')}</div>
+    `;
+    switchChapterTab(tab);
+    showView('chapter');
+
+    loadChapterSections(ch);
+    if (tab === 'read') loadChapterPdf();
+    else loadChapterPractice();
+  }
+
+  function switchChapterTab(tab) {
+    state.chTab = tab;
+    document.querySelectorAll('[data-ch-tab]').forEach(el => el.classList.toggle('active', el.dataset.chTab === tab));
+    $('readTab').style.display = tab === 'read' ? 'block' : 'none';
+    $('practiceTab').style.display = tab === 'practice' ? 'block' : 'none';
+  }
+
+  async function loadChapterSections(ch) {
+    $('sectionsList').innerHTML = '<div class="book-meta">Loading sections…</div>';
+    try {
+      const data = await api('chapter-sections', { bookId: ch.bookId || state.activeBook?.bookId, chapterId: ch.id });
+      state.sections = data.sections || [];
+      if (!state.sections.length) {
+        $('sectionsList').innerHTML = '<div class="book-meta">No sections indexed for this chapter.</div>';
+        return;
+      }
+      $('sectionsList').innerHTML = state.sections.map((s, idx) => `
+        <div class="section-item" data-sec-idx="${idx}">
+          <div>${esc(s.sectionName || s.title || `Section ${idx + 1}`)}</div>
+          <div class="book-meta">${s.pageNumber ? `Page ${esc(s.pageNumber)}` : ''}${s.isImportant ? ' · ★ Important' : ''}</div>
+        </div>
+      `).join('');
+    } catch (err) {
+      $('sectionsList').innerHTML = `<div class="book-meta">${esc(err.message)}</div>`;
+    }
+  }
+
+  async function loadChapterPdf() {
+    const wrap = $('pdfWrap');
+    if (!state.pdfUrl) {
+      $('pdfPageInfo').textContent = 'No PDF';
+      wrap.innerHTML = '<div class="empty" style="width:100%">This chapter has no direct PDF URL (try Practice tab or sections).</div>';
+      return;
+    }
+    if (state.pdfDoc) {
+      renderPdfPage();
+      return;
+    }
+    wrap.innerHTML = '<div class="empty" style="width:100%">Loading chapter PDF…</div>';
+    try {
+      const headers = readPwHeaders();
+      const res = await fetch('/api/pw-book', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'pdf-proxy', headers, url: state.pdfUrl })
+      });
+      if (!res.ok) throw new Error(`PDF proxy returned HTTP ${res.status}`);
+      const buf = await res.arrayBuffer();
+      state.pdfDoc = await window.pdfjsLib.getDocument({ data: buf }).promise;
+      state.pdfPage = 1;
+      renderPdfPage();
+    } catch (err) {
+      wrap.innerHTML = `<div class="empty" style="width:100%">Could not render PDF: ${esc(err.message)}</div>`;
+    }
+  }
+
+  async function renderPdfPage() {
+    if (!state.pdfDoc) return;
+    const page = await state.pdfDoc.getPage(state.pdfPage);
+    const viewport = page.getViewport({ scale: state.pdfScale });
+    const canvas = document.createElement('canvas');
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+    await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+    $('pdfWrap').replaceChildren(canvas);
+    $('pdfPageInfo').textContent = `Page ${state.pdfPage} / ${state.pdfDoc.numPages}`;
+    $('pdfPrevBtn').disabled = state.pdfPage <= 1;
+    $('pdfNextBtn').disabled = state.pdfPage >= state.pdfDoc.numPages;
+  }
+
+  async function loadChapterPractice() {
+    const ch = state.activeChapter;
+    if (!ch) return;
+    const box = $('practiceContent');
+    box.innerHTML = '<div class="panel">Loading Practice questions…</div>';
+
+    let testActionsHtml = '';
+    const linkedTests = [];
+    if (ch.testId) linkedTests.push({ testId: ch.testId, label: 'Chapter Practice Test' });
+    for (const ct of ch.combinedTestsWithType || []) {
+      if (ct?.testId) linkedTests.push({ testId: ct.testId, label: ct.type || ct.name || 'Practice Test' });
+    }
+    if (linkedTests.length) {
+      testActionsHtml = `<div class="panel">
+        <div style="font:700 15px 'Pixelify Sans',monospace;margin-bottom:8px">Linked Tests</div>
+        <div class="row-actions">
+          ${linkedTests.map(t => `<button type="button" class="btn-blue" data-launch-test="${esc(t.testId)}">📝 Open ${esc(t.label)}</button>`).join('')}
+        </div>
+      </div>`;
+    }
+
+    try {
+      const res = await api('chapter-quiz', {
+        bookId: ch.bookId || state.activeBook?.bookId,
+        chapterId: ch.id
+      });
+      const d = res.data || {};
+      const questions = Array.isArray(d.questions) ? d.questions : (Array.isArray(d) ? d : []);
+      state.quizItems = questions;
+      if (!questions.length && !linkedTests.length) {
+        box.innerHTML = '<div class="empty">No Practice questions returned for this chapter yet. Select a section or try another chapter.</div>';
+        return;
+      }
+      box.innerHTML = testActionsHtml + questions.map((q, qi) => {
+        const qText = q.question?.text || q.questionText || q.text || 'Question';
+        const opts = Array.isArray(q.options) ? q.options : [];
+        return `
+          <div class="quiz-card" data-qi="${qi}">
+            <div class="quiz-q"><b>Q${qi + 1}.</b> ${qText}</div>
+            <div class="quiz-opts">
+              ${opts.map((o, oi) => `<button type="button" class="quiz-opt" data-qi="${qi}" data-oi="${oi}">${esc(String.fromCharCode(65 + oi))}. ${o.text || o.option || o}</button>`).join('')}
+            </div>
+            <div class="quiz-sol" id="sol-${qi}" style="display:none">${q.solution?.text || q.explanation || ''}</div>
+          </div>
+        `;
+      }).join('');
+      if (window.MathJax?.typesetPromise) window.MathJax.typesetPromise([box]).catch(() => {});
+    } catch (err) {
+      box.innerHTML = testActionsHtml + `<div class="empty">Practice API note: ${esc(err.message)}</div>`;
+    }
+  }
+
+  // Event wiring
+  document.querySelectorAll('[data-book-mode]').forEach(btn => {
+    btn.onclick = () => {
+      state.mode = btn.dataset.bookMode;
+      document.querySelectorAll('[data-book-mode]').forEach(b => b.classList.toggle('active', b === btn));
+      loadBooks();
+    };
+  });
+
+  $('syncBtn').onclick = loadBooks;
+  $('searchInput').oninput = applyBookFilters;
+  $('subjectFilter').onchange = applyBookFilters;
+  $('accessFilter').onchange = applyBookFilters;
+  $('classFilter').onchange = applyBookFilters;
+
+  $('booksGrid').onclick = e => {
+    const card = e.target.closest('[data-book-id]');
+    if (card) openBook(card.dataset.bookId);
+  };
+
+  $('backBooksBtn').onclick = () => showView('books');
+  $('backDetailBtn').onclick = () => showView('detail');
+
+  document.querySelectorAll('[data-detail-tab]').forEach(btn => {
+    btn.onclick = () => {
+      state.detailTab = btn.dataset.detailTab;
+      document.querySelectorAll('[data-detail-tab]').forEach(b => b.classList.toggle('active', b === btn));
+      renderBookDetail();
+    };
+  });
+
+  $('detailContent').onclick = e => {
+    const actionBtn = e.target.closest('[data-ch-open]');
+    if (actionBtn) {
+      e.stopPropagation();
+      openChapter(actionBtn.dataset.chOpen, actionBtn.dataset.openTab || 'read');
+      return;
+    }
+    const row = e.target.closest('[data-chapter-id]');
+    if (row) openChapter(row.dataset.chapterId, 'read');
+  };
+
+  document.querySelectorAll('[data-ch-tab]').forEach(btn => {
+    btn.onclick = () => {
+      const tab = btn.dataset.chTab;
+      switchChapterTab(tab);
+      if (tab === 'read') loadChapterPdf();
+      else loadChapterPractice();
+    };
+  });
+
+  $('sectionsList').onclick = async e => {
+    const item = e.target.closest('[data-sec-idx]');
+    if (!item) return;
+    document.querySelectorAll('.section-item').forEach(el => el.classList.toggle('active', el === item));
+    const sec = state.sections[Number(item.dataset.secIdx)];
+    if (sec?.pageNumber && state.pdfDoc) {
+      const p = Math.max(1, Math.min(state.pdfDoc.numPages, Number(sec.pageNumber)));
+      state.pdfPage = p;
+      if (state.chTab === 'read') renderPdfPage();
+    }
+  };
+
+  $('pdfPrevBtn').onclick = () => { if (state.pdfPage > 1) { state.pdfPage--; renderPdfPage(); } };
+  $('pdfNextBtn').onclick = () => { if (state.pdfDoc && state.pdfPage < state.pdfDoc.numPages) { state.pdfPage++; renderPdfPage(); } };
+  $('pdfZoomIn').onclick = () => { state.pdfScale = Math.min(2.6, state.pdfScale + 0.2); renderPdfPage(); };
+  $('pdfZoomOut').onclick = () => { state.pdfScale = Math.max(0.7, state.pdfScale - 0.2); renderPdfPage(); };
+  $('pdfDownloadBtn').onclick = async () => {
+    if (!state.pdfUrl) return;
+    const headers = readPwHeaders();
+    const res = await fetch('/api/pw-book', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'pdf-proxy', headers, url: state.pdfUrl })
+    });
+    if (!res.ok) return showMsg(`Failed to download PDF (${res.status})`, 'err');
+    const blob = await res.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${(state.activeChapter?.title || 'pw-book-chapter').replace(/[^a-z0-9-_]+/gi, '_')}.pdf`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  };
+
+  $('practiceContent').onclick = e => {
+    const optBtn = e.target.closest('.quiz-opt');
+    if (optBtn) {
+      const qi = Number(optBtn.dataset.qi);
+      const oi = Number(optBtn.dataset.oi);
+      const q = state.quizItems[qi];
+      if (!q) return;
+      const opts = Array.isArray(q.options) ? q.options : [];
+      const card = optBtn.closest('.quiz-card');
+      card.querySelectorAll('.quiz-opt').forEach((b, idx) => {
+        const isCorrect = Boolean(opts[idx]?.isCorrect || opts[idx]?.correct);
+        b.classList.remove('correct', 'wrong');
+        if (isCorrect) b.classList.add('correct');
+        else if (idx === oi) b.classList.add('wrong');
+      });
+      const sol = $('sol-' + qi);
+      if (sol && sol.innerHTML.trim()) sol.style.display = 'block';
+    }
+  };
+
+  loadBooks();
+})();
+</script>
+</body>
+</html>

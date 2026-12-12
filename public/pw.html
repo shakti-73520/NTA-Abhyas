@@ -181,6 +181,14 @@
       badge: 'LIVE · PDF BANK'
     },
     {
+      id: 'pw-book',
+      kind: 'pw-book',
+      icon: '📘',
+      title: 'PW Book',
+      desc: 'My Books, Explore, Subject & Access filters, Chapters & Question Papers with Read (PDF) & Practice tabs.',
+      badge: 'LIVE · PW BOOK'
+    },
+    {
       id: 'chapterwise-neet',
       kind: 'library',
       icon: '📚',
@@ -599,6 +607,10 @@
     }
     if (card.kind === 'pdf-bank') {
       window.location.href = '/pdf-bank.html';
+      return;
+    }
+    if (card.kind === 'pw-book') {
+      window.location.href = '/pw-book.html';
       return;
     }
     state.activeCard = card;

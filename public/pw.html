@@ -173,6 +173,14 @@
       badge: 'LIVE · CONCEPT LAB'
     },
     {
+      id: 'pdf-bank',
+      kind: 'pdf-bank',
+      icon: '📄',
+      title: 'PW PDF Bank',
+      desc: 'Browse Mindmaps, Short Notes, Formula Charts, NCERT & PYQ PDFs by exam with search & in-page viewer.',
+      badge: 'LIVE · PDF BANK'
+    },
+    {
       id: 'chapterwise-neet',
       kind: 'library',
       icon: '📚',
@@ -576,6 +584,10 @@
     }
     if (card.kind === 'concept-lab') {
       window.location.href = '/concept-lab.html';
+      return;
+    }
+    if (card.kind === 'pdf-bank') {
+      window.location.href = '/pdf-bank.html';
       return;
     }
     state.activeCard = card;

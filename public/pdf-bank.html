@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>PW PDF Bank — Pixel Retro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Pixelify+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5ebd7;
+      --bg-2: #efe1c4;
+      --card: #fffaf0;
+      --ink: #1e1a17;
+      --muted: #6f6458;
+      --accent: #c65424;
+      --gold: #d99a26;
+      --green: #2e8b4a;
+      --blue: #28559a;
+      --line: #1e1a17;
+      --shadow: 4px 4px 0 #1e1a17;
+      --shadow-sm: 2px 2px 0 #1e1a17;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: 'Pixelify Sans', system-ui, sans-serif; }
+    body {
+      min-height: 100vh;
+      background-image:
+        linear-gradient(to right, rgba(30, 26, 23, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 26, 23, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .shell { max-width: 1120px; margin: 0 auto; padding: 14px 14px 40px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--card); border: 2px solid var(--line); box-shadow: var(--shadow);
+      padding: 10px 14px; margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .title { font-size: 1.35rem; font-weight: 700; letter-spacing: 0.02em; margin: 0; }
+    .badge {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700;
+      background: var(--gold); color: var(--ink); border: 2px solid var(--line); padding: 2px 8px;
+    }
+    .btn {
+      font-family: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer;
+      background: var(--card); color: var(--ink); border: 2px solid var(--line);
+      box-shadow: var(--shadow-sm); padding: 7px 12px; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px; touch-action: manipulation;
+    }
+    .btn:active { transform: translate(2px, 2px); box-shadow: none; }
+    .btn-primary { background: var(--accent); color: #fffaf0; }
+    .btn-blue { background: var(--blue); color: #fffaf0; }
+    .btn-green { background: var(--green); color: #fffaf0; }
+    .btn-sm { padding: 5px 9px; font-size: 0.82rem; }
+
+    .controls-bar {
+      display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center;
+      background: var(--bg); border: 2px solid var(--line);
+      padding: 10px 12px; margin-bottom: 12px;
+    }
+    @media (max-width: 720px) {
+      .controls-bar { grid-template-columns: 1fr; }
+    }
+    .exam-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .exam-label {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; font-weight: 700;
+      color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;
+    }
+    select, input[type="search"] {
+      font-family: inherit; font-size: 0.98rem; font-weight: 600; color: var(--ink);
+      background: var(--bg); border: 2px solid var(--line); padding: 8px 10px; outline: none;
+    }
+    select { min-width: 140px; cursor: pointer; }
+    .search-form { display: flex; gap: 8px; width: 100%; }
+    .search-form input { flex: 1; min-width: 0; }
+
+    .workspace {
+      background: var(--card); border: 2px solid var(--line); box-shadow: var(--shadow);
+      padding: 14px; min-height: 420px;
+    }
+    .workspace.maximized {
+      position: fixed; inset: 0; z-index: 900; border: none; box-shadow: none;
+      overflow-y: auto; padding: 16px;
+    }
+    .ws-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border-bottom: 2px dashed rgba(30, 26, 23, 0.25); padding-bottom: 10px; margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .breadcrumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 0.95rem; font-weight: 700; }
+    .crumb {
+      background: var(--bg-2); border: 2px solid var(--line); padding: 3px 9px; cursor: pointer;
+      touch-action: manipulation;
+    }
+    .crumb.active { background: var(--gold); }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px;
+    }
+    .card {
+      background: var(--bg); border: 2px solid var(--line); box-shadow: var(--shadow-sm);
+      padding: 14px; cursor: pointer; touch-action: manipulation;
+      display: flex; flex-direction: column; gap: 8px; transition: transform 0.08s ease;
+    }
+    .card:hover { background: #fff4df; }
+    .card:active { transform: translate(2px, 2px); box-shadow: none; }
+    .card-top { display: flex; align-items: center; gap: 10px; }
+    .card-icon {
+      width: 40px; height: 40px; flex-shrink: 0; border: 2px solid var(--line);
+      background: var(--card); display: flex; align-items: center; justify-content: center;
+      overflow: hidden; font-size: 1.25rem;
+    }
+    .card-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .card-title { font-size: 1.05rem; font-weight: 700; line-height: 1.2; word-break: break-word; }
+    .card-meta {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .pill {
+      display: inline-block; padding: 2px 6px; border: 1.5px solid var(--line);
+      background: var(--card); font-weight: 700; color: var(--ink);
+    }
+    .pill-pdf { background: var(--green); color: #fffaf0; }
+
+    .search-group { margin-bottom: 18px; }
+    .search-group-title {
+      font-size: 1rem; font-weight: 700; margin: 0 0 8px; padding: 4px 8px;
+      background: var(--bg-2); border-left: 4px solid var(--accent);
+    }
+
+    .status-box {
+      padding: 28px 16px; text-align: center; border: 2px dashed var(--line); background: var(--bg);
+      font-size: 1rem; color: var(--muted);
+    }
+    .status-box.error { border-color: var(--accent); color: var(--accent); background: #fff0ea; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 1000; background: rgba(30, 26, 23, 0.72);
+      display: none; align-items: center; justify-content: center; padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(1040px, 100%); height: min(90vh, 860px); background: var(--card);
+      border: 3px solid var(--line); box-shadow: 6px 6px 0 var(--line);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; background: var(--bg-2); border-bottom: 2px solid var(--line); flex-wrap: wrap;
+    }
+    .modal-title { font-size: 1rem; font-weight: 700; margin: 0; word-break: break-word; }
+    .modal-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .modal-body { flex: 1; background: #2b2622; position: relative; }
+    .modal-body iframe { width: 100%; height: 100%; border: none; background: #fff; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <a class="btn btn-sm" href="/pw.html">← PW Hub</a>
+        <h1 class="title">📄 PW PDF Bank</h1>
+        <span class="badge">LIVE · STUDY MATERIAL</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button id="refreshBtn" class="btn btn-sm" type="button">↻ Refresh</button>
+      </div>
+    </header>
+
+    <main id="workspace" class="workspace">
+      <section class="controls-bar" aria-label="Exam and search controls">
+        <div class="exam-wrap">
+          <label class="exam-label" for="examSelect">YOUR EXAM</label>
+          <select id="examSelect" aria-label="Select exam">
+            <option value="">Loading…</option>
+          </select>
+          <button id="maxBtn" class="btn btn-sm" type="button" title="Maximize workspace">⛶</button>
+        </div>
+        <form id="searchForm" class="search-form">
+          <input id="searchInput" type="search" placeholder="Search notes, mindmaps, PYQs, formula charts…" autocomplete="off">
+          <button class="btn btn-blue" type="submit">🔍 Search</button>
+          <button id="clearSearchBtn" class="btn" type="button" style="display:none;">✕ Clear</button>
+        </form>
+      </section>
+      <div class="ws-head">
+        <nav id="breadcrumbs" class="breadcrumbs" aria-label="Breadcrumb"></nav>
+        <span id="countBadge" class="badge" style="display:none;"></span>
+      </div>
+      <div id="contentArea">
+        <div class="status-box">Loading PDF Bank exams & categories…</div>
+      </div>
+    </main>
+  </div>
+
+  <div id="pdfModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="pdfModalTitle" class="modal-title">PDF Viewer</h2>
+        <div class="modal-actions">
+          <a id="pdfOpenTab" class="btn btn-sm btn-blue" href="#" target="_blank" rel="noopener">↗ Open Tab</a>
+          <a id="pdfDownload" class="btn btn-sm btn-green" href="#" download target="_blank" rel="noopener">⬇ Download</a>
+          <button id="pdfClose" class="btn btn-sm btn-primary" type="button">✕ Close</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div id="pdfLoading" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fffaf0;font-size:1rem;background:#2b2622;">Loading PDF…</div>
+        <iframe id="pdfFrame" title="PDF Preview"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LS_KEYS = ['pwAiGuruHeadersV1', 'abhyas_aiguru_headers_v1', 'pwx_headers_v1', 'pw_headers', 'pw_auth_data', 'pwAuth', 'pw_session', 'pw_tokens'];
+    const EXAM_STORAGE_KEY = 'pw_pdf_bank_exam';
+
+    const state = {
+      exams: [],
+      selectedExam: '',
+      stack: [], // [{ label, deeplink, items }]
+      searchQuery: '',
+      searchResults: null
+    };
+
+    function getAuthHeaders() {
+      for (const key of LS_KEYS) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            const authKey = Object.keys(parsed).find((x) => x.toLowerCase() === 'authorization' && String(parsed[x] || '').trim());
+            if (authKey) return parsed;
+            const token = parsed.access_token || parsed.token;
+            if (token) {
+              const out = { authorization: String(token) };
+              if (parsed.randomId || parsed.randomid) out.randomid = String(parsed.randomId || parsed.randomid);
+              return out;
+            }
+          }
+        } catch {}
+      }
+      const direct = localStorage.getItem('token') || localStorage.getItem('pw_token');
+      return direct ? { authorization: direct } : null;
+    }
+
+    async function callApi(action, payload = {}) {
+      const headers = getAuthHeaders();
+      if (!headers) {
+        throw new Error('No PW authorization found. Please sign in on PW Hub first.');
+      }
+      const res = await fetch('/api/pdf-bank', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, headers, ...payload })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.success === false) {
+        throw new Error(data?.error || data?.message || `Request failed (${res.status})`);
+      }
+      return data;
+    }
+
+    function esc(str) {
+      return String(str ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
+    function pickPdfUrl(item) {
+      return item?.filelink || item?.file || item?.textFile || item?.pdfUrl || item?.url || '';
+    }
+
+    function isPdfItem(item) {
+      const url = pickPdfUrl(item);
+      if (url && /^https?:\/\//i.test(url)) return true;
+      const t = String(item?.type || '').toUpperCase();
+      return t === 'PDF' || t === 'FILE';
+    }
+
+    const pdfCache = new Map(); // url -> { blobUrl, timer }
+    let activePdfUrl = '';
+
+    async function openPdfModal(title, url) {
+      const modal = document.getElementById('pdfModal');
+      const frame = document.getElementById('pdfFrame');
+      const loading = document.getElementById('pdfLoading');
+      document.getElementById('pdfModalTitle').textContent = title || 'PDF Document';
+      document.getElementById('pdfOpenTab').href = url;
+      document.getElementById('pdfDownload').href = url;
+      activePdfUrl = url;
+      loading.textContent = 'Loading PDF into cache…';
+      loading.style.display = 'flex';
+      frame.src = 'about:blank';
+      modal.classList.add('open');
+
+      try {
+        let entry = pdfCache.get(url);
+        if (entry) {
+          if (entry.timer) {
+            clearTimeout(entry.timer);
+            entry.timer = null;
+          }
+        } else {
+          const res = await fetch('/api/pdf-bank', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'pdf-proxy', url })
+          });
+          if (!res.ok) throw new Error(`Failed to load PDF (${res.status})`);
+          const rawBlob = await res.blob();
+          const pdfBlob = new Blob([rawBlob], { type: 'application/pdf' });
+          const blobUrl = URL.createObjectURL(pdfBlob);
+          entry = { blobUrl, timer: null };
+          pdfCache.set(url, entry);
+        }
+        if (activePdfUrl !== url) return;
+        frame.src = entry.blobUrl;
+        loading.style.display = 'none';
+      } catch (err) {
+        if (activePdfUrl === url) {
+          loading.textContent = err?.message || 'Unable to preview PDF inline. Use Open Tab or Download.';
+        }
+      }
+    }
+
+    function closePdfModal() {
+      const modal = document.getElementById('pdfModal');
+      modal.classList.remove('open');
+      document.getElementById('pdfFrame').src = 'about:blank';
+      const url = activePdfUrl;
+      activePdfUrl = '';
+      if (url && pdfCache.has(url)) {
+        const entry = pdfCache.get(url);
+        if (entry.timer) clearTimeout(entry.timer);
+        entry.timer = setTimeout(() => {
+          URL.revokeObjectURL(entry.blobUrl);
+          pdfCache.delete(url);
+        }, 120000);
+      }
+    }
+
+    function renderBreadcrumbs() {
+      const nav = document.getElementById('breadcrumbs');
+      if (state.searchQuery) {
+        nav.innerHTML = `<span class="crumb active">Search: "${esc(state.searchQuery)}"</span>`;
+        return;
+      }
+      const rootCrumb = `<button class="crumb ${state.stack.length === 0 ? 'active' : ''}" type="button" data-crumb="-1">${esc(state.selectedExam || 'Categories')}</button>`;
+      const rest = state.stack.map((s, idx) => {
+        const active = idx === state.stack.length - 1 ? 'active' : '';
+        return `<span aria-hidden="true">›</span><button class="crumb ${active}" type="button" data-crumb="${idx}">${esc(s.label)}</button>`;
+      }).join('');
+      nav.innerHTML = rootCrumb + rest;
+      nav.querySelectorAll('[data-crumb]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-crumb'));
+          if (idx < 0) {
+            state.stack = [];
+          } else {
+            state.stack = state.stack.slice(0, idx + 1);
+          }
+          renderCurrentView();
+        });
+      });
+    }
+
+    function renderNodeCards(items, emptyMsg) {
+      const area = document.getElementById('contentArea');
+      const countBadge = document.getElementById('countBadge');
+      if (!Array.isArray(items) || items.length === 0) {
+        countBadge.style.display = 'none';
+        area.innerHTML = `<div class="status-box">${esc(emptyMsg)}</div>`;
+        return;
+      }
+      countBadge.textContent = `${items.length} ITEMS`;
+      countBadge.style.display = 'inline-block';
+
+      area.innerHTML = `<div class="grid">${items.map((item, idx) => {
+        const pdf = isPdfItem(item);
+        const iconHtml = item.icon
+          ? `<img src="${esc(item.icon)}" alt="" loading="lazy">`
+          : (pdf ? '📄' : '📁');
+        const typeLabel = pdf ? 'PDF' : (item.type || 'FOLDER');
+        return `
+          <div class="card" role="button" tabindex="0" data-idx="${idx}">
+            <div class="card-top">
+              <div class="card-icon">${iconHtml}</div>
+              <div class="card-title">${esc(item.name || 'Untitled')}</div>
+            </div>
+            <div class="card-meta">
+              <span class="pill ${pdf ? 'pill-pdf' : ''}">${esc(typeLabel)}</span>
+              <span>${pdf ? 'Open PDF →' : 'Open →'}</span>
+            </div>
+          </div>
+        `;
+      }).join('')}</div>`;
+
+      area.querySelectorAll('.card').forEach((card) => {
+        const activate = () => {
+          const item = items[Number(card.getAttribute('data-idx'))];
+          if (item) handleItemClick(item);
+        };
+        card.addEventListener('click', activate);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
+        });
+      });
+    }
+
+    async function handleItemClick(item) {
+      const pdfUrl = pickPdfUrl(item);
+      if (pdfUrl && /^https?:\/\//i.test(pdfUrl)) {
+        openPdfModal(item.name || 'PDF Document', pdfUrl);
+        return;
+      }
+      if (!item.deeplink) {
+        alert('No PDF link or sub-folder available for this item.');
+        return;
+      }
+      const area = document.getElementById('contentArea');
+      area.innerHTML = `<div class="status-box">Loading ${esc(item.name || 'items')}…</div>`;
+      try {
+        const res = await callApi('child-nodes', { deeplink: item.deeplink });
+        const children = Array.isArray(res?.data) ? res.data : [];
+        children.sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999));
+        state.searchQuery = '';
+        state.searchResults = null;
+        document.getElementById('clearSearchBtn').style.display = 'none';
+        state.stack.push({ label: item.name || 'Folder', deeplink: item.deeplink, items: children });
+        renderCurrentView();
+      } catch (err) {
+        area.innerHTML = `<div class="status-box error">${esc(err.message)}</div>`;
+      }
+    }
+
+    function renderSearchResults() {
+      const area = document.getElementById('contentArea');
+      const countBadge = document.getElementById('countBadge');
+      const groups = Array.isArray(state.searchResults) ? state.searchResults : [];
+      if (groups.length === 0) {
+        countBadge.style.display = 'none';
+        area.innerHTML = `<div class="status-box">No results found for "${esc(state.searchQuery)}".</div>`;
+        return;
+      }
+      let total = 0;
+      const html = groups.map((g, gi) => {
+        const nodes = Array.isArray(g.Nodes) ? g.Nodes : (Array.isArray(g.nodes) ? g.nodes : []);
+        const groupTitle = g.Category || g.category || g.name || 'Results';
+        total += nodes.length;
+        return `
+          <div class="search-group">
+            <h3 class="search-group-title">${esc(groupTitle)}</h3>
+            <div class="grid">
+              ${nodes.map((n, ni) => {
+                const pdf = isPdfItem(n);
+                const iconHtml = n.icon ? `<img src="${esc(n.icon)}" alt="" loading="lazy">` : (pdf ? '📄' : '📁');
+                return `
+                  <div class="card" role="button" tabindex="0" data-gi="${gi}" data-ni="${ni}">
+                    <div class="card-top">
+                      <div class="card-icon">${iconHtml}</div>
+                      <div class="card-title">${esc(n.name || 'Untitled')}</div>
+                    </div>
+                    <div class="card-meta">
+                      <span class="pill ${pdf ? 'pill-pdf' : ''}">${pdf ? 'PDF' : 'FOLDER'}</span>
+                      <span>${pdf ? 'Open PDF →' : 'Open →'}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+      countBadge.textContent = `${total} RESULTS`;
+      countBadge.style.display = 'inline-block';
+      area.innerHTML = html;
+
+      area.querySelectorAll('.card').forEach((card) => {
+        const activate = () => {
+          const g = groups[Number(card.getAttribute('data-gi'))];
+          const nodes = Array.isArray(g?.Nodes) ? g.Nodes : (Array.isArray(g?.nodes) ? g.nodes : []);
+          const n = nodes[Number(card.getAttribute('data-ni'))];
+          if (n) handleItemClick(n);
+        };
+        card.addEventListener('click', activate);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
+        });
+      });
+    }
+
+    function renderCurrentView() {
+      renderBreadcrumbs();
+      if (state.searchQuery) {
+        renderSearchResults();
+        return;
+      }
+      if (state.stack.length > 0) {
+        const top = state.stack[state.stack.length - 1];
+        renderNodeCards(top.items, 'No PDFs or folders inside this section.');
+        return;
+      }
+      const examObj = state.exams.find((e) => e.exam === state.selectedExam);
+      const cats = Array.isArray(examObj?.categories) ? [...examObj.categories] : [];
+      cats.sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999));
+      renderNodeCards(cats, 'No categories found for this exam.');
+    }
+
+    async function loadExams() {
+      const area = document.getElementById('contentArea');
+      area.innerHTML = `<div class="status-box">Loading PDF Bank exams & categories…</div>`;
+      try {
+        const res = await callApi('exams-with-categories');
+        const list = Array.isArray(res?.data) ? res.data : [];
+        state.exams = list;
+        const select = document.getElementById('examSelect');
+        if (list.length === 0) {
+          select.innerHTML = `<option value="">No exams</option>`;
+          area.innerHTML = `<div class="status-box">No exams returned by Study Material API.</div>`;
+          return;
+        }
+        const saved = localStorage.getItem(EXAM_STORAGE_KEY);
+        const preferred = list.find((e) => e.exam === saved)?.exam
+          || list.find((e) => String(e.exam).toUpperCase() === 'NEET')?.exam
+          || list[0].exam;
+        state.selectedExam = preferred;
+        select.innerHTML = list.map((e) => `<option value="${esc(e.exam)}" ${e.exam === preferred ? 'selected' : ''}>${esc(e.exam)}</option>`).join('');
+        state.stack = [];
+        state.searchQuery = '';
+        state.searchResults = null;
+        renderCurrentView();
+      } catch (err) {
+        area.innerHTML = `<div class="status-box error">${esc(err.message)}</div>`;
+      }
+    }
+
+    document.getElementById('examSelect').addEventListener('change', (e) => {
+      state.selectedExam = e.target.value;
+      localStorage.setItem(EXAM_STORAGE_KEY, state.selectedExam);
+      state.stack = [];
+      state.searchQuery = '';
+      state.searchResults = null;
+      document.getElementById('clearSearchBtn').style.display = 'none';
+      renderCurrentView();
+    });
+
+    document.getElementById('searchForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const q = document.getElementById('searchInput').value.trim();
+      if (!q || !state.selectedExam) return;
+      const area = document.getElementById('contentArea');
+      area.innerHTML = `<div class="status-box">Searching "${esc(q)}" in ${esc(state.selectedExam)}…</div>`;
+      try {
+        const res = await callApi('search', { exam: state.selectedExam, query: q });
+        state.searchQuery = q;
+        state.searchResults = Array.isArray(res?.data) ? res.data : [];
+        document.getElementById('clearSearchBtn').style.display = 'inline-flex';
+        renderCurrentView();
+      } catch (err) {
+        area.innerHTML = `<div class="status-box error">${esc(err.message)}</div>`;
+      }
+    });
+
+    document.getElementById('clearSearchBtn').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').style.display = 'none';
+      state.searchQuery = '';
+      state.searchResults = null;
+      renderCurrentView();
+    });
+
+    document.getElementById('maxBtn').addEventListener('click', () => {
+      const ws = document.getElementById('workspace');
+      const maxed = ws.classList.toggle('maximized');
+      document.getElementById('maxBtn').textContent = maxed ? '🗗' : '⛶';
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', loadExams);
+    document.getElementById('pdfClose').addEventListener('click', closePdfModal);
+    document.getElementById('pdfModal').addEventListener('click', (e) => {
+      if (e.target.id === 'pdfModal') closePdfModal();
+    });
+
+    loadExams();
+  </script>
+</body>
+</html>

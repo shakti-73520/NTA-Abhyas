@@ -1,3 +1,7 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawn } from "node:child_process";
 import { encryptPlaybackPayload, decryptPlaybackEnvelope } from "../lib/pw-raze.js";
 
 const PENPENCIL_BASE = "https://api.penpencil.co";
@@ -376,6 +380,74 @@ export default async function handler(req, res) {
       return res.status(200).send(buf);
     } catch {
       return res.status(502).send("DASH proxy error");
+    }
+  }
+
+  if (action === "downloadMp4") {
+    const body = parseBody(req);
+    const streamUrl = String(body.streamUrl || "").trim();
+    const kind = String(body.kind || (streamUrl.includes(".m3u8") ? "hls" : "dash")).toLowerCase();
+    const cookies = String(body.cookies || "").trim();
+    const auth = String(body.auth || "").trim();
+    const clearKeys = body.clearKeys && typeof body.clearKeys === "object" ? body.clearKeys : null;
+    const safeTitle = String(body.title || "pw_video").replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^_+|_+$/g, "") || "pw_video";
+    let parsed;
+    try { parsed = new URL(streamUrl); } catch { return res.status(400).json({ error: "Invalid streamUrl" }); }
+    const host = parsed.hostname.toLowerCase();
+    if (parsed.protocol !== "https:" || !(host.endsWith(".cloudfront.net") || host.endsWith(".pw.live"))) {
+      return res.status(403).json({ error: "Host not allowed" });
+    }
+    let keyHex = "";
+    if (clearKeys) {
+      const firstKey = Object.values(clearKeys).find((v) => typeof v === "string" && v.trim());
+      if (firstKey) {
+        const b64 = firstKey.replace(/-/g, "+").replace(/_/g, "/");
+        const pad = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+        keyHex = Buffer.from(pad, "base64").toString("hex");
+      }
+    }
+    const tmpOut = path.join(os.tmpdir(), `pw_dl_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.mp4`);
+    const cleanup = () => { fs.unlink(tmpOut, () => {}); };
+    try {
+      const args = ["-y", "-loglevel", "error"];
+      let inputUrl = streamUrl;
+      if (kind === "hls") {
+        const port = req.socket?.localPort || process.env.PORT || 3005;
+        const ckParam = cookies ? `&ck=${encodeURIComponent(cookies)}` : "";
+        inputUrl = `http://127.0.0.1:${port}/api/all-tests?action=dashProxy&url=${encodeURIComponent(streamUrl)}${ckParam}`;
+        if (auth) args.push("-headers", `x-pw-auth: ${auth}\r\n`);
+      } else {
+        if (cookies) args.push("-headers", `Cookie: ${cookies}\r\n`);
+        if (/^[0-9a-f]{32}$/i.test(keyHex)) args.push("-cenc_decryption_key", keyHex);
+      }
+      args.push("-i", inputUrl, "-c", "copy");
+      if (kind === "hls") args.push("-bsf:a", "aac_adtstoasc");
+      args.push("-movflags", "+faststart", tmpOut);
+
+      await new Promise((resolve, reject) => {
+        let stderr = "";
+        const proc = spawn("ffmpeg", args, { stdio: ["ignore", "ignore", "pipe"] });
+        proc.stderr.on("data", (d) => { if (stderr.length < 4000) stderr += d.toString(); });
+        proc.on("error", (err) => reject(Object.assign(err, { isSpawnErr: true })));
+        proc.on("close", (code) => {
+          if (code === 0) resolve();
+          else reject(new Error(stderr.trim() || `ffmpeg exited with code ${code}`));
+        });
+      });
+
+      const stat = await fs.promises.stat(tmpOut);
+      res.setHeader("Content-Type", "video/mp4");
+      res.setHeader("Content-Length", String(stat.size));
+      res.setHeader("Content-Disposition", `attachment; filename="${safeTitle}.mp4"`);
+      const rs = fs.createReadStream(tmpOut);
+      rs.on("close", cleanup);
+      rs.on("error", cleanup);
+      rs.pipe(res);
+      return;
+    } catch (err) {
+      cleanup();
+      if (err?.code === "ENOENT") return res.status(501).json({ error: "ffmpeg_unavailable" });
+      return res.status(500).json({ error: err?.message || "MP4 download failed" });
     }
   }
 

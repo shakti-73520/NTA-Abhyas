@@ -207,6 +207,32 @@
         try {
           dlBtn.textContent = '⬇ …';
           const pwHdrs = getPwHeaders();
+          const mp4Res = await fetch('/api/all-tests?action=downloadMp4', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              streamUrl: media.src,
+              kind: media.kind,
+              clearKeys: media.clearKeys || null,
+              cookies: media.cookies || '',
+              auth: pwHdrs?.Authorization || '',
+              title: title || 'pw_video'
+            })
+          });
+          if (mp4Res.ok) {
+            const blob = await mp4Res.blob();
+            const burl = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = burl;
+            a.download = `${(title || 'pw_video').replace(/[^A-Za-z0-9._-]+/g, '_')}.mp4`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(burl), 10000);
+            return;
+          }
+          if (mp4Res.status !== 501) {
+            const errJson = await mp4Res.json().catch(() => null);
+            throw new Error(errJson?.error || `Download HTTP ${mp4Res.status}`);
+          }
           let hlsSrc = media.kind === 'hls' ? media.src : '';
           let hlsCookies = media.cookies || '';
           let useProxy = Boolean(media.useAllTestsProxy);

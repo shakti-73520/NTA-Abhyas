@@ -245,7 +245,20 @@
       return direct ? { authorization: direct } : null;
     }
 
+    async function ensureVaultHydrated() {
+      if (getAuthHeaders()) return;
+      try {
+        const r = await fetch('/api/vault');
+        const v = await r.json();
+        if (v?.pwHeaders) {
+          const val = v.pwHeaders.startsWith('{') ? v.pwHeaders : JSON.stringify({ authorization: v.pwHeaders });
+          localStorage.setItem('pwAiGuruHeadersV1', val);
+        }
+      } catch {}
+    }
+
     async function callApi(action, payload = {}) {
+      await ensureVaultHydrated();
       const headers = getAuthHeaders();
       if (!headers) {
         throw new Error('No PW authorization found. Please sign in on PW Hub first.');

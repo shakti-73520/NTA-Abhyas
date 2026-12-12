@@ -2815,8 +2815,25 @@ function renderVaultView(){
     clearCredential(btn.dataset.vaultClear);
     renderVaultView();
   });
-  $("#vaultGeminiKey")?.addEventListener("input",e=>{try{localStorage.setItem("geminiApiKeyV1",e.target.value.trim());}catch{}});
-  $("#vaultGroqKey")?.addEventListener("input",e=>{try{localStorage.setItem("groqApiKeyV1",e.target.value.trim());}catch{}});
+  async function syncVaultFromServer(){
+    try{
+      const r=await fetch("/api/vault");
+      const v=await r.json();
+      if(!v||!v.storageMap)return;
+      for(const [prop,lsKey] of Object.entries(v.storageMap)){
+        const val=String(v[prop]||"").trim();
+        if(val&&(!localStorage.getItem(lsKey)||v.sources?.[prop]==="web")){
+          localStorage.setItem(lsKey,val);
+        }
+      }
+    }catch{}
+  }
+  function pushVaultToServer(patch){
+    try{fetch("/api/vault",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(patch)}).catch(()=>{});}catch{}
+  }
+  syncVaultFromServer();
+  $("#vaultGeminiKey")?.addEventListener("input",e=>{const v=e.target.value.trim();try{localStorage.setItem("geminiApiKeyV1",v);}catch{}pushVaultToServer({geminiApiKey:v});});
+  $("#vaultGroqKey")?.addEventListener("input",e=>{const v=e.target.value.trim();try{localStorage.setItem("groqApiKeyV1",v);}catch{}pushVaultToServer({groqApiKey:v});});
   const VAULT_BACKUP_KEYS=["ntaToken","ntaEcdhKeyJwk","pyqStudioHeaders","neetprepStudioHeaders","pwAiGuruHeadersV1","geminiApiKeyV1","groqApiKeyV1","pwBatchTestsCfgV1"];
   $("#vaultExportBtn")?.addEventListener("click",()=>{
     const keys={};

@@ -282,6 +282,17 @@
     maximized: false
   };
 
+  (async function syncVaultOnLoad() {
+    try {
+      const r = await fetch('/api/vault');
+      const v = await r.json();
+      if (v?.pwHeaders && (!getSavedHeaders() || v?.sources?.pwHeaders === 'web')) {
+        const val = v.pwHeaders.startsWith('{') ? v.pwHeaders : JSON.stringify({ authorization: v.pwHeaders });
+        localStorage.setItem('pwAiGuruHeadersV1', val);
+      }
+    } catch {}
+  })();
+
   function getSavedHeaders() {
     for (const k of ['pwAiGuruHeadersV1', 'abhyas_aiguru_headers_v1', 'pwx_headers_v1', 'pw_headers']) {
       try {

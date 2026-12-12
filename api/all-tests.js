@@ -383,7 +383,51 @@ export default async function handler(req, res) {
     }
   }
 
-  if (action === "downloadMp4") {
+  const mp4Jobs = (globalThis.__pwMp4Jobs = globalThis.__pwMp4Jobs || new Map());
+  const parseIsoDurationSec = (iso) => {
+    const m = String(iso || "").match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:([\d.]+)S)?/i);
+    if (!m) return 0;
+    return (Number(m[1] || 0) * 3600) + (Number(m[2] || 0) * 60) + Number(m[3] || 0);
+  };
+
+  if (action === "downloadMp4Status") {
+    const jobId = String(req.query.jobId || "").trim();
+    const job = mp4Jobs.get(jobId);
+    if (!job) return res.status(404).json({ error: "Download job not found" });
+    return res.status(200).json({
+      status: job.status,
+      percent: job.percent,
+      sizeBytes: job.sizeBytes,
+      error: job.error || null,
+      filename: `${job.safeTitle}.mp4`
+    });
+  }
+
+  if (action === "downloadMp4File") {
+    const jobId = String(req.query.jobId || "").trim();
+    const job = mp4Jobs.get(jobId);
+    if (!job || job.status !== "ready") return res.status(404).send("Download not ready");
+    try {
+      const stat = await fs.promises.stat(job.tmpOut);
+      res.setHeader("Content-Type", "video/mp4");
+      res.setHeader("Content-Length", String(stat.size));
+      res.setHeader("Content-Disposition", `attachment; filename="${job.safeTitle}.mp4"`);
+      const rs = fs.createReadStream(job.tmpOut);
+      const cleanup = () => {
+        fs.unlink(job.tmpOut, () => {});
+        fs.unlink(job.tmpMpd, () => {});
+        mp4Jobs.delete(jobId);
+      };
+      rs.on("close", cleanup);
+      rs.on("error", cleanup);
+      rs.pipe(res);
+      return;
+    } catch {
+      return res.status(404).send("File missing");
+    }
+  }
+
+  if (action === "startDownloadMp4" || action === "downloadMp4") {
     const body = parseBody(req);
     const streamUrl = String(body.streamUrl || "").trim();
     const kind = String(body.kind || (streamUrl.includes(".m3u8") ? "hls" : "dash")).toLowerCase();
@@ -406,12 +450,14 @@ export default async function handler(req, res) {
         keyHex = Buffer.from(pad, "base64").toString("hex");
       }
     }
-    const tmpOut = path.join(os.tmpdir(), `pw_dl_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.mp4`);
-    const tmpMpd = path.join(os.tmpdir(), `pw_dl_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.mpd`);
-    const cleanup = () => { fs.unlink(tmpOut, () => {}); fs.unlink(tmpMpd, () => {}); };
+    const jobId = `mp4_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const tmpOut = path.join(os.tmpdir(), `pw_dl_${jobId}.mp4`);
+    const tmpMpd = path.join(os.tmpdir(), `pw_dl_${jobId}.mpd`);
+    const cleanup = () => { fs.unlink(tmpOut, () => {}); fs.unlink(tmpMpd, () => {}); mp4Jobs.delete(jobId); };
     try {
-      const args = ["-y", "-loglevel", "error"];
+      const args = ["-y", "-loglevel", "error", "-progress", "pipe:1"];
       let inputUrl = streamUrl;
+      let totalSeconds = 0;
       if (kind === "hls") {
         const port = req.socket?.localPort || process.env.PORT || 3005;
         const ckParam = cookies ? `&ck=${encodeURIComponent(cookies)}` : "";
@@ -423,6 +469,8 @@ export default async function handler(req, res) {
           const rMpd = await fetch(streamUrl, { headers: mpdHeaders, signal: AbortSignal.timeout(15000) });
           if (!rMpd.ok) throw new Error(`Manifest HTTP ${rMpd.status}`);
           let mpdText = await rMpd.text();
+          const durMatch = mpdText.match(/mediaPresentationDuration="([^"]+)"/i);
+          if (durMatch) totalSeconds = parseIsoDurationSec(durMatch[1]);
           const baseDir = new URL(".", parsed).toString().split("?")[0];
           const addSign = (rawAttr) => {
             const unesc = rawAttr.replace(/&amp;/g, "&");
@@ -448,17 +496,53 @@ export default async function handler(req, res) {
       if (kind === "hls") args.push("-bsf:a", "aac_adtstoasc");
       args.push("-movflags", "+faststart", tmpOut);
 
-      await new Promise((resolve, reject) => {
+      const job = { jobId, status: "running", percent: 0, sizeBytes: 0, error: null, safeTitle, tmpOut, tmpMpd };
+      mp4Jobs.set(jobId, job);
+
+      const donePromise = new Promise((resolve, reject) => {
         let stderr = "";
-        const proc = spawn("ffmpeg", args, { stdio: ["ignore", "ignore", "pipe"] });
+        let progBuf = "";
+        const proc = spawn("ffmpeg", args, { stdio: ["ignore", "pipe", "pipe"] });
+        proc.stdout.on("data", (d) => {
+          progBuf += d.toString();
+          const lines = progBuf.split(/\r?\n/);
+          progBuf = lines.pop() || "";
+          for (const line of lines) {
+            const eq = line.indexOf("=");
+            if (eq < 0) continue;
+            const k = line.slice(0, eq).trim();
+            const v = line.slice(eq + 1).trim();
+            if (k === "total_size" && /^\d+$/.test(v)) job.sizeBytes = Number(v);
+            if (k === "out_time_us" && /^\d+$/.test(v) && totalSeconds > 0) {
+              job.percent = Math.min(99, Math.max(job.percent, Math.round((Number(v) / 1e6 / totalSeconds) * 100)));
+            }
+          }
+        });
         proc.stderr.on("data", (d) => { if (stderr.length < 4000) stderr += d.toString(); });
-        proc.on("error", (err) => reject(Object.assign(err, { isSpawnErr: true })));
+        proc.on("error", (err) => reject(err));
         proc.on("close", (code) => {
-          if (code === 0) resolve();
-          else reject(new Error(stderr.trim() || `ffmpeg exited with code ${code}`));
+          if (code === 0) {
+            job.status = "ready";
+            job.percent = 100;
+            resolve();
+          } else {
+            const msg = stderr.trim() || `ffmpeg exited with code ${code}`;
+            job.status = "error";
+            job.error = msg;
+            reject(new Error(msg));
+          }
         });
       });
 
+      // Auto-expire abandoned temp files after 15 minutes
+      setTimeout(() => { if (mp4Jobs.has(jobId)) cleanup(); }, 15 * 60 * 1000).unref?.();
+
+      if (action === "startDownloadMp4") {
+        donePromise.catch(() => {});
+        return res.status(200).json({ jobId, totalSeconds });
+      }
+
+      await donePromise;
       const stat = await fs.promises.stat(tmpOut);
       res.setHeader("Content-Type", "video/mp4");
       res.setHeader("Content-Length", String(stat.size));

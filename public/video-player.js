@@ -207,7 +207,7 @@
         try {
           dlBtn.textContent = '⬇ …';
           const pwHdrs = getPwHeaders();
-          const mp4Res = await fetch('/api/all-tests?action=downloadMp4', {
+          const mp4Res = await fetch('/api/all-tests?action=startDownloadMp4', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -220,14 +220,26 @@
             })
           });
           if (mp4Res.ok) {
-            const blob = await mp4Res.blob();
-            const burl = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = burl;
-            a.download = `${(title || 'pw_video').replace(/[^A-Za-z0-9._-]+/g, '_')}.mp4`;
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(burl), 10000);
-            return;
+            const { jobId } = await mp4Res.json();
+            while (true) {
+              await new Promise((r) => setTimeout(r, 800));
+              const sr = await fetch(`/api/all-tests?action=downloadMp4Status&jobId=${encodeURIComponent(jobId)}`);
+              const sj = await sr.json().catch(() => null);
+              if (!sr.ok || !sj) throw new Error(sj?.error || `Status HTTP ${sr.status}`);
+              if (sj.status === 'error') throw new Error(sj.error || 'MP4 download failed');
+              if (sj.status === 'ready') {
+                dlBtn.textContent = '⬇ 100%';
+                const a = document.createElement('a');
+                a.href = `/api/all-tests?action=downloadMp4File&jobId=${encodeURIComponent(jobId)}`;
+                a.download = sj.filename || `${(title || 'pw_video').replace(/[^A-Za-z0-9._-]+/g, '_')}.mp4`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                return;
+              }
+              const mb = sj.sizeBytes ? ` (${Math.round(sj.sizeBytes / 1048576)}MB)` : '';
+              dlBtn.textContent = sj.percent > 0 ? `⬇ ${sj.percent}%${mb}` : `⬇ …${mb}`;
+            }
           }
           if (mp4Res.status !== 501) {
             const errJson = await mp4Res.json().catch(() => null);

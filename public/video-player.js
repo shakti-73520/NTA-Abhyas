@@ -19,7 +19,8 @@
       .vp-box.vp-clean .vp-btn{background:rgba(14,16,23,.72);backdrop-filter:blur(4px)}
       .vp-box.vp-hide-yt .vp-stage iframe{pointer-events:none}
       .vp-stage iframe,.vp-stage video{position:absolute;inset:0;width:100%;height:100%;border:0}
-      #pwDlFab{position:fixed;right:18px;bottom:18px;z-index:99990;width:52px;height:52px;border-radius:12px;border:3px solid #1e1a17;background:#d99a26;color:#1e1a17;box-shadow:4px 4px 0 #1e1a17;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:0;transition:transform .08s}
+      #pwDlFab{position:fixed;right:18px;bottom:18px;z-index:99990;width:52px;height:52px;border-radius:12px;border:3px solid #1e1a17;background:#d99a26;color:#1e1a17;box-shadow:4px 4px 0 #1e1a17;display:none;align-items:center;justify-content:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:0;transition:transform .08s}
+      #pwDlFab.show{display:flex}
       #pwDlFab:active{cursor:grabbing;transform:translate(1px,1px)}
       #pwDlFab svg{width:26px;height:26px;pointer-events:none}
       #pwDlFabBadge{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;border:2px solid #1e1a17;background:#2e8b4a;color:#fff;font:700 10px/16px 'JetBrains Mono',monospace;text-align:center;display:none}
@@ -519,6 +520,8 @@
         }
       }
       if (!isTop) return;
+      const fab = document.getElementById('pwDlFab');
+      if (fab) fab.classList.toggle('show', jobs.length > 0);
       const badge = document.getElementById('pwDlFabBadge');
       if (badge) {
         const running = jobs.filter(j => j.status === 'running');

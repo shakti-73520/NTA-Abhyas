@@ -58,7 +58,8 @@ const KEYS = [
   ["pwHeaders", "PW_HEADERS", "pwAiGuruHeadersV1"],
   ["geminiApiKey", "GEMINI_API_KEY", "geminiApiKeyV1"],
   ["groqApiKey", "GROQ_API_KEY", "groqApiKeyV1"],
-  ["pwBatchTestsCfg", "PW_BATCH_TESTS_CFG", "pwBatchTestsCfgV1"]
+  ["pwBatchTestsCfg", "PW_BATCH_TESTS_CFG", "pwBatchTestsCfgV1"],
+  ["studyPandaCookie", "STUDYPANDA_COOKIE", "studyPandaCookieV1"]
 ];
 
 function resolvedVault() {

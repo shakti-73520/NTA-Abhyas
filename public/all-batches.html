@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Batches · StudyPanda</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="/video-player.js"></script>
+  <style>
+    :root{
+      --bg:#f5ebd7;--card:#fffaf0;--ink:#1e1a17;--muted:#6f6458;
+      --accent:#c65424;--gold:#d99a26;--green:#2e8b4a;--blue:#28559a;
+      --border:#1e1a17;--shadow:4px 4px 0 #1e1a17;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:14px}
+    .wrap{max-width:1280px;margin:0 auto}
+    .hd{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;padding:12px 16px;border:3px solid var(--border);border-top:6px solid var(--gold);box-shadow:var(--shadow);margin-bottom:14px}
+    .hd-title h1{margin:0;font:700 20px "Pixelify Sans",monospace;color:var(--gold)}
+    .hd-title p{margin:2px 0 0;font-size:12px;color:#dfd4c3}
+    .hd-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .btn{cursor:pointer;font:700 12px "JetBrains Mono",monospace;padding:7px 12px;border:2px solid var(--border);background:var(--card);color:var(--ink);box-shadow:2px 2px 0 var(--border);display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+    .btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--border)}
+    .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+    .btn.gold{background:var(--gold);color:#111}
+    .btn.green{background:var(--green);color:#fff}
+    .btn.blue{background:var(--blue);color:#fff}
+    .btn.accent{background:var(--accent);color:#fff}
+    .btn.dark{background:#2d2621;color:var(--gold);border-color:var(--gold)}
+
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:2px solid var(--border);box-shadow:var(--shadow);padding:10px 12px;margin-bottom:12px}
+    .batch-search-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--card);border:2px solid var(--border);box-shadow:var(--shadow);padding:10px 12px;margin-bottom:12px}
+    .batch-search-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;min-width:260px}
+    .batch-search-row input{flex:1;min-width:220px;padding:7px 10px;border:2px solid var(--border);background:#fff;font:600 12px "JetBrains Mono",monospace}
+    .batch-pager{display:flex;gap:6px;align-items:center;font:700 11px "JetBrains Mono",monospace;color:var(--muted)}
+    .tabs{display:flex;flex-wrap:wrap;gap:6px}
+    .tab{cursor:pointer;font:700 12px "JetBrains Mono",monospace;padding:6px 10px;border:2px solid var(--border);background:#efe4ce;color:var(--ink)}
+    .tab.active{background:var(--ink);color:var(--gold)}
+    .subtabs{display:none;flex-wrap:wrap;gap:6px;background:var(--card);border:2px solid var(--border);box-shadow:var(--shadow);padding:8px 12px;margin-bottom:12px}
+    .subtabs.show{display:flex}
+    .subtab{cursor:pointer;font:600 11px "JetBrains Mono",monospace;padding:4px 9px;border:1.5px solid var(--border);background:#fff;color:var(--ink)}
+    .subtab.active{background:var(--accent);color:#fff}
+    .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .controls select,.controls input{padding:6px 9px;border:2px solid var(--border);background:#fff;font:600 12px "JetBrains Mono",monospace}
+
+    .status-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font:12px "JetBrains Mono",monospace;color:var(--muted);margin-bottom:10px;padding:0 2px}
+    .err{background:#fde8e4;border:2px solid #b42318;color:#7a1c13;padding:10px 12px;margin-bottom:12px;font-weight:600;display:none}
+    .err.show{display:block}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+    .card{background:var(--card);border:2px solid var(--border);box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:8px;justify-content:space-between}
+    .card-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+    .badge{font:700 10px "JetBrains Mono",monospace;padding:2px 7px;border:1.5px solid var(--border);text-transform:uppercase;display:inline-block}
+    .badge.Available{background:#dce9ff;color:#143a73}
+    .badge.PDF{background:#fff0d4;color:#8a4500}
+    .badge.Attempted{background:#d9f0de;color:#14532d}
+    .card-title{font:700 14px/1.35 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);margin:2px 0}
+    .card-meta{font:11px "JetBrains Mono",monospace;color:var(--muted)}
+    .card-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:4px}
+    .card-actions.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .card-actions .btn{padding:6px 4px;font-size:10.5px;justify-content:center;gap:4px;white-space:nowrap;min-width:0;text-decoration:none}
+
+    .overlay{position:fixed;inset:0;z-index:2200;background:rgba(20,16,14,.86);display:none;align-items:center;justify-content:center;padding:12px}
+    .overlay.open{display:flex}
+    .modal{width:min(760px,100%);max-height:88dvh;background:var(--card);border:3px solid var(--border);border-top:7px solid var(--gold);box-shadow:7px 7px 0 #000;display:flex;flex-direction:column;overflow:hidden}
+    .modal.pdf-modal{width:min(1060px,100%);height:90dvh;max-height:92dvh}
+    .modal.pdf-modal.full{width:100%;height:96dvh;max-height:96dvh}
+    .modal-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--ink);color:#fff;border-bottom:3px solid var(--gold)}
+    .modal-hd b{font:700 15px "Pixelify Sans",monospace;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .modal-hd-actions{display:flex;gap:6px;align-items:center;flex:none}
+    .modal-body{padding:14px;overflow:auto;font-size:13px;line-height:1.6}
+    .pdf-frame{width:100%;height:100%;border:0;background:#2a2520;flex:1}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="hd-title">
+      <h1>🎓 All Batches (StudyPanda)</h1>
+      <p>All 10,000+ PW batches with search — Lectures, Notes PDFs, DPP PDFs, DPP Videos, Exercises &amp; Announcements</p>
+    </div>
+    <div class="hd-actions">
+      <button type="button" class="btn gold" id="syncBtn">🔄 Refresh</button>
+      <button type="button" class="btn dark" id="maxBtn" title="Toggle Fullscreen">⛶</button>
+    </div>
+  </div>
+
+  <div class="batch-search-bar">
+    <div class="batch-search-row">
+      <input id="batchSearchInput" type="search" placeholder="Search all 10,000+ batches (e.g. Udaan, Yakeen, Lakshya, Arjuna)…" />
+      <button type="button" class="btn gold" id="batchSearchBtn">🔍 Search</button>
+      <button type="button" class="btn" id="batchClearBtn" style="display:none">✕ Clear</button>
+    </div>
+    <div class="batch-pager">
+      <button type="button" class="btn" id="prevPageBtn" disabled>◀ Prev</button>
+      <span id="pageLabel">Page 1</span>
+      <button type="button" class="btn" id="nextPageBtn" disabled>Next ▶</button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="tabs" id="catTabs"></div>
+    <div class="controls">
+      <select id="batchSelect" title="Select Batch" style="max-width:260px"></select>
+      <select id="chapterSelect" title="Select Chapter / Topic" style="max-width:260px"></select>
+      <input id="searchInput" type="search" placeholder="Filter items…" style="min-width:190px" />
+    </div>
+  </div>
+
+  <div id="subTabs" class="subtabs show"></div>
+
+  <div id="errBox" class="err"></div>
+  <div class="status-bar">
+    <span id="statusText">Loading batches…</span>
+    <span id="syncTime"></span>
+  </div>
+
+  <div id="cardsGrid" class="grid"></div>
+</div>
+
+<div class="overlay" id="pdfOverlay">
+  <div class="modal pdf-modal" id="pdfModal">
+    <div class="modal-hd">
+      <b id="pdfTitle">📝 PDF Viewer</b>
+      <div class="modal-hd-actions">
+        <a id="pdfDownloadBtn" class="btn green" href="#" download style="text-decoration:none">⬇ Download</a>
+        <a id="pdfExtBtn" class="btn" href="#" target="_blank" rel="noopener" style="text-decoration:none">↗ Open</a>
+        <button type="button" class="btn dark" id="pdfMaxBtn" title="Fullscreen">⛶</button>
+        <button type="button" class="btn gold" id="pdfCloseBtn">✕ Close</button>
+      </div>
+    </div>
+    <div class="modal-body" id="pdfBody" style="padding:12px;display:flex;flex-direction:column;align-items:center;gap:12px;background:#2a2520;flex:1"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  let state = {
+    batches: [],
+    batchPage: 1,
+    totalPages: 1,
+    totalItems: 0,
+    batchQuery: '',
+    activeBatchId: '',
+    batchSubjects: [],
+    activeSubjectId: '',
+    batchTopics: [],
+    activeChapterId: '',
+    contentType: 'LECTURES',
+    items: [],
+    exercises: [],
+    announcements: [],
+    filterText: '',
+    maximized: false
+  };
+
+  function getCookie() {
+    return String(localStorage.getItem('studyPandaCookieV1') || '').trim();
+  }
+
+  async function spPost(action, extra = {}) {
+    const res = await fetch(`/api/studypanda?action=${encodeURIComponent(action)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cookie: getCookie(), ...extra })
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) throw new Error(data?.error || `Request failed (${res.status})`);
+    return data || {};
+  }
+
+  function renderTabs() {
+    $('catTabs').innerHTML = state.batchSubjects.map(s => {
+      const active = s.batchSubjectId === state.activeSubjectId;
+      return `<button type="button" class="tab ${active ? 'active' : ''}" data-subj="${esc(s.batchSubjectId)}">${esc(s.name)}${s.lectureCount ? ` (${s.lectureCount})` : ''}</button>`;
+    }).join('');
+  }
+
+  function renderContentTabs() {
+    const cTabs = [
+      { id: 'LECTURES', label: '🎬 Lectures' },
+      { id: 'NOTES', label: '📄 Notes PDF' },
+      { id: 'DPP_PDF', label: '📑 DPP PDF' },
+      { id: 'DPP_VIDEOS', label: '🎥 DPP Videos' },
+      { id: 'EXERCISES', label: '📝 Exercises' },
+      { id: 'ANNOUNCEMENTS', label: '📢 Announcements' }
+    ];
+    $('subTabs').classList.add('show');
+    $('subTabs').innerHTML = cTabs.map(t => `<button type="button" class="subtab ${t.id === state.contentType ? 'active' : ''}" data-btype="${t.id}">${t.label}</button>`).join('');
+  }
+
+  function renderCards() {
+    const q = state.filterText.trim().toLowerCase();
+
+    if (state.contentType === 'ANNOUNCEMENTS') {
+      const list = state.announcements.filter(a => !q || `${a.title} ${a.text}`.toLowerCase().includes(q));
+      $('statusText').textContent = `Showing ${list.length} of ${state.announcements.length} announcements`;
+      if (!list.length) {
+        $('cardsGrid').innerHTML = `<div class="card"><b>No announcements found.</b><div class="card-meta">Try another batch or search term.</div></div>`;
+        return;
+      }
+      $('cardsGrid').innerHTML = list.map(a => {
+        const att = a.attachments?.[0] || null;
+        return `
+          <div class="card">
+            <div>
+              <div class="card-top">
+                <span class="badge Available">${esc(a.title || 'ANNOUNCEMENT')}</span>
+                <span class="card-meta">${esc(a.date)}</span>
+              </div>
+              <div class="card-title" style="font-weight:500;font-size:13px;white-space:pre-wrap">${esc(a.text)}</div>
+            </div>
+            ${att ? `<div class="card-actions two">
+              <button type="button" class="btn gold" data-pdf-act="view" data-pdf-url="${esc(att.url)}" data-pdf-title="${esc(att.title)}">👁 View</button>
+              <a class="btn green" href="/api/all-tests?action=pdfProxy&url=${encodeURIComponent(att.url)}&download=1&filename=${encodeURIComponent(att.title)}" download="${esc(att.title)}.pdf">⬇ Download</a>
+            </div>` : ''}
+          </div>
+        `;
+      }).join('');
+      return;
+    }
+
+    if (state.contentType === 'EXERCISES') {
+      const list = state.exercises.filter(ex => !q || ex.title.toLowerCase().includes(q));
+      $('statusText').textContent = `Showing ${list.length} of ${state.exercises.length} exercises`;
+      if (!list.length) {
+        $('cardsGrid').innerHTML = `<div class="card"><b>No exercises found.</b><div class="card-meta">Try another chapter or tab.</div></div>`;
+        return;
+      }
+      $('cardsGrid').innerHTML = list.map(ex => `
+        <div class="card">
+          <div>
+            <div class="card-top">
+              <span class="badge Attempted">EXERCISE</span>
+              <span class="card-meta">${esc(ex.date)}</span>
+            </div>
+            <div class="card-title">${esc(ex.title)}</div>
+            <div class="card-meta">${ex.totalQuestions} Qs · ${ex.totalMarks} Marks · ${ex.maxDuration} Mins</div>
+          </div>
+          <div class="card-actions" style="grid-template-columns:1fr">
+            <a class="btn blue" href="https://streampw.studypanda.live/study/batches/${encodeURIComponent(state.activeBatchId)}" target="_blank" rel="noopener">↗ Open on StudyPanda</a>
+          </div>
+        </div>
+      `).join('');
+      return;
+    }
+
+    const list = state.items.filter(it => !q || it.title.toLowerCase().includes(q));
+    $('statusText').textContent = `Showing ${list.length} of ${state.items.length} items`;
+    if (!list.length) {
+      $('cardsGrid').innerHTML = `<div class="card"><b>No items found.</b><div class="card-meta">Try another chapter or content tab.</div></div>`;
+      return;
+    }
+
+    const isPdfOnly = state.contentType === 'NOTES' || state.contentType === 'DPP_PDF';
+    $('cardsGrid').innerHTML = list.map((it, idx) => {
+      const att = it.attachments?.[0] || null;
+      if (isPdfOnly) {
+        const pdfUrl = att?.url || '';
+        const pdfTitle = att?.title || it.title;
+        return `
+          <div class="card">
+            <div>
+              <div class="card-top">
+                <span class="badge PDF">${state.contentType === 'NOTES' ? 'NOTES PDF' : 'DPP PDF'}</span>
+                <span class="card-meta">${esc(it.date)}</span>
+              </div>
+              <div class="card-title">${esc(it.title)}</div>
+              <div class="card-meta">${pdfUrl ? 'View inline in PDF Dialog or Download' : 'PDF link unavailable'}</div>
+            </div>
+            <div class="card-actions two">
+              <button type="button" class="btn gold" data-pdf-act="view" data-pdf-url="${esc(pdfUrl)}" data-pdf-title="${esc(pdfTitle)}" ${pdfUrl ? '' : 'disabled'}>👁 View PDF</button>
+              <a class="btn green" href="/api/all-tests?action=pdfProxy&url=${encodeURIComponent(pdfUrl)}&download=1&filename=${encodeURIComponent(pdfTitle)}" download="${esc(pdfTitle)}.pdf" ${pdfUrl ? '' : 'style="pointer-events:none;opacity:.5"'}>⬇ Download</a>
+            </div>
+          </div>
+        `;
+      }
+      const spUrl = `https://streampw.studypanda.live/watch?${new URLSearchParams({
+        batchId: state.activeBatchId,
+        SubjectId: state.activeSubjectId,
+        ChildId: it.scheduleId,
+        Type: it.urlType || 'penpencilvdo',
+        VideoUrl: '',
+        isLocked: 'true',
+        topicId: state.activeChapterId
+      }).toString()}`;
+      return `
+        <div class="card" data-lec-idx="${idx}">
+          <div>
+            <div class="card-top">
+              <span class="badge Available">${state.contentType === 'DPP_VIDEOS' ? 'DPP VIDEO' : 'LECTURE'}</span>
+              <span class="card-meta">${esc([it.date, it.duration].filter(Boolean).join(' · '))}</span>
+            </div>
+            <div class="card-title">${esc(it.title)}</div>
+          </div>
+          <div class="card-actions" style="grid-template-columns:${att ? 'repeat(4,minmax(0,1fr))' : 'repeat(2,minmax(0,1fr))'}">
+            <button type="button" class="btn accent" data-lec-watch="${esc(it.scheduleId)}">▶ Watch</button>
+            <a class="btn blue" href="${esc(spUrl)}" target="_blank" rel="noopener">↗ StudyPanda</a>
+            ${att ? `<button type="button" class="btn gold" data-pdf-act="view" data-pdf-url="${esc(att.url)}" data-pdf-title="${esc(att.title)}">👁 Notes</button>
+            <a class="btn green" href="/api/all-tests?action=pdfProxy&url=${encodeURIComponent(att.url)}&download=1&filename=${encodeURIComponent(att.title)}" download="${esc(att.title)}.pdf">⬇ PDF</a>` : ''}
+          </div>
+          <div class="lec-vid-mount"></div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function updatePager() {
+    $('prevPageBtn').disabled = state.batchPage <= 1;
+    $('nextPageBtn').disabled = state.batchPage >= state.totalPages;
+    const totalTxt = state.totalPages > 1 ? ` of ${state.totalPages}` : '';
+    const countTxt = state.totalItems ? ` (${state.totalItems.toLocaleString()} batches)` : '';
+    $('pageLabel').textContent = `Page ${state.batchPage}${totalTxt}${countTxt}`;
+    $('batchClearBtn').style.display = state.batchQuery ? 'inline-flex' : 'none';
+  }
+
+  async function loadBatches(page = 1) {
+    $('errBox').classList.remove('show');
+    state.batchPage = Math.max(1, page);
+    $('statusText').textContent = state.batchQuery ? `Searching batches for "${state.batchQuery}"…` : `Loading all batches (page ${state.batchPage})…`;
+    try {
+      const res = state.batchQuery
+        ? await spPost('searchBatch', { name: state.batchQuery, page: state.batchPage })
+        : await spPost('allBatches', { page: state.batchPage });
+      state.batches = Array.isArray(res.batches) ? res.batches : [];
+      state.totalPages = Number(res.totalPages || 1);
+      state.totalItems = Number(res.totalItems || state.batches.length);
+      updatePager();
+      $('batchSelect').innerHTML = state.batches.length
+        ? state.batches.map(b => `<option value="${esc(b.batchId)}">${esc(b.name)}${b.language ? ` · ${esc(b.language)}` : ''}</option>`).join('')
+        : '<option value="">No batches found</option>';
+      state.activeBatchId = state.batches[0]?.batchId || '';
+      if (state.activeBatchId) await loadBatchDetails();
+      else {
+        state.batchSubjects = [];
+        state.batchTopics = [];
+        state.items = [];
+        renderTabs();
+        $('chapterSelect').innerHTML = '';
+        renderCards();
+      }
+    } catch (err) {
+      $('errBox').textContent = err.message;
+      $('errBox').classList.add('show');
+    }
+  }
+
+  async function loadBatchDetails() {
+    $('errBox').classList.remove('show');
+    if (!state.activeBatchId) return;
+    $('statusText').textContent = 'Loading batch subjects…';
+    try {
+      const res = await spPost('batchDetails', { batchId: state.activeBatchId });
+      state.batchSubjects = Array.isArray(res.subjects) ? res.subjects : [];
+      state.activeSubjectId = state.batchSubjects[0]?.batchSubjectId || '';
+      renderTabs();
+      renderContentTabs();
+      if (state.contentType === 'ANNOUNCEMENTS') {
+        await loadContentItems();
+      } else if (state.activeSubjectId) {
+        await loadTopics();
+      } else {
+        state.batchTopics = [];
+        state.items = [];
+        $('chapterSelect').innerHTML = '';
+        renderCards();
+      }
+    } catch (err) {
+      $('errBox').textContent = err.message;
+      $('errBox').classList.add('show');
+    }
+  }
+
+  async function loadTopics() {
+    $('errBox').classList.remove('show');
+    if (!state.activeBatchId || !state.activeSubjectId) return;
+    $('statusText').textContent = 'Loading chapters…';
+    try {
+      const res = await spPost('topics', { batchId: state.activeBatchId, batchSubjectId: state.activeSubjectId, page: 1 });
+      state.batchTopics = Array.isArray(res.topics) ? res.topics : [];
+      state.activeChapterId = state.batchTopics[0]?.chapterId || '';
+      $('chapterSelect').innerHTML = state.batchTopics.length
+        ? state.batchTopics.map(t => `<option value="${esc(t.chapterId)}" ${t.chapterId === state.activeChapterId ? 'selected' : ''}>${esc(t.name)} (${t.videos || 0}V/${t.notes || 0}N)</option>`).join('')
+        : '<option value="">No chapters</option>';
+      renderContentTabs();
+      await loadContentItems();
+    } catch (err) {
+      $('errBox').textContent = err.message;
+      $('errBox').classList.add('show');
+    }
+  }
+
+  async function loadContentItems() {
+    $('errBox').classList.remove('show');
+    if (!state.activeBatchId) return;
+    $('statusText').textContent = `Loading ${state.contentType}…`;
+    try {
+      if (state.contentType === 'ANNOUNCEMENTS') {
+        const res = await spPost('announcements', { batchId: state.activeBatchId, page: 1 });
+        state.announcements = Array.isArray(res.announcements) ? res.announcements : [];
+      } else if (!state.activeSubjectId || !state.activeChapterId) {
+        state.items = [];
+        state.exercises = [];
+      } else {
+        const res = await spPost('contents', {
+          batchId: state.activeBatchId,
+          batchSubjectId: state.activeSubjectId,
+          chapterId: state.activeChapterId,
+          contentType: state.contentType,
+          page: 1
+        });
+        if (state.contentType === 'EXERCISES') {
+          state.exercises = Array.isArray(res.exercises) ? res.exercises : [];
+        } else {
+          state.items = Array.isArray(res.items) ? res.items : [];
+        }
+      }
+      $('syncTime').textContent = `Updated: ${new Date().toLocaleTimeString()}`;
+      renderCards();
+    } catch (err) {
+      $('errBox').textContent = err.message;
+      $('errBox').classList.add('show');
+    }
+  }
+
+  let pdfJsPromise = null;
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfJsPromise) return pdfJsPromise;
+    pdfJsPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      s.onload = () => {
+        if (window.pdfjsLib) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          resolve(window.pdfjsLib);
+        } else reject(new Error('PDF.js unavailable'));
+      };
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+    return pdfJsPromise;
+  }
+
+  async function openPdfDialog(url, title) {
+    if (!url) return;
+    const proxyView = `/api/all-tests?action=pdfProxy&url=${encodeURIComponent(url)}`;
+    const proxyDl = `${proxyView}&download=1&filename=${encodeURIComponent(title || 'notes')}`;
+    $('pdfTitle').textContent = `📝 ${title || 'Notes PDF'}`;
+    $('pdfDownloadBtn').href = proxyDl;
+    $('pdfExtBtn').href = url;
+    const body = $('pdfBody');
+    body.innerHTML = '<div style="color:#dfd4c3;font:12px JetBrains Mono,monospace;padding:18px">Loading PDF pages…</div>';
+    $('pdfOverlay').classList.add('open');
+    try {
+      const pdfjs = await loadPdfJs();
+      const doc = await pdfjs.getDocument(proxyView).promise;
+      body.innerHTML = '';
+      const targetW = Math.min(960, Math.max(320, body.clientWidth - 28));
+      for (let pageNum = 1; pageNum <= doc.numPages; pageNum++) {
+        const page = await doc.getPage(pageNum);
+        const vp0 = page.getViewport({ scale: 1 });
+        const scale = Math.max(1.1, targetW / vp0.width);
+        const vp = page.getViewport({ scale });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.floor(vp.width);
+        canvas.height = Math.floor(vp.height);
+        canvas.style.cssText = 'max-width:100%;height:auto;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.45)';
+        body.appendChild(canvas);
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+      }
+    } catch {
+      body.innerHTML = `<iframe class="pdf-frame" src="${esc(proxyView)}" title="PDF Viewer"></iframe>`;
+    }
+  }
+
+  $('batchSearchBtn').onclick = () => { state.batchQuery = $('batchSearchInput').value.trim(); loadBatches(1); };
+  $('batchSearchInput').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); state.batchQuery = $('batchSearchInput').value.trim(); loadBatches(1); } };
+  $('batchClearBtn').onclick = () => { $('batchSearchInput').value = ''; state.batchQuery = ''; loadBatches(1); };
+  $('prevPageBtn').onclick = () => { if (state.batchPage > 1) loadBatches(state.batchPage - 1); };
+  $('nextPageBtn').onclick = () => { if (state.batchPage < state.totalPages) loadBatches(state.batchPage + 1); };
+  $('syncBtn').onclick = () => loadBatches(state.batchPage);
+  $('batchSelect').onchange = e => { state.activeBatchId = e.target.value; loadBatchDetails(); };
+  $('chapterSelect').onchange = e => { state.activeChapterId = e.target.value; loadContentItems(); };
+  $('searchInput').oninput = e => { state.filterText = e.target.value; renderCards(); };
+
+  $('catTabs').onclick = e => {
+    const subjBtn = e.target.closest('[data-subj]');
+    if (!subjBtn) return;
+    state.activeSubjectId = subjBtn.dataset.subj || '';
+    renderTabs();
+    loadTopics();
+  };
+
+  $('subTabs').onclick = e => {
+    const btypeBtn = e.target.closest('[data-btype]');
+    if (!btypeBtn) return;
+    state.contentType = btypeBtn.dataset.btype || 'LECTURES';
+    renderContentTabs();
+    loadContentItems();
+  };
+
+  $('cardsGrid').onclick = async e => {
+    const watchBtn = e.target.closest('[data-lec-watch]');
+    if (watchBtn) {
+      const sid = watchBtn.dataset.lecWatch;
+      const cardEl = watchBtn.closest('.card');
+      const mount = cardEl?.querySelector('.lec-vid-mount');
+      const item = state.items.find(x => x.scheduleId === sid);
+      if (!mount || !item) return;
+      watchBtn.disabled = true;
+      const origTxt = watchBtn.textContent;
+      watchBtn.textContent = 'Loading…';
+      try {
+        const vRes = await spPost('lectureVideo', {
+          batchId: state.activeBatchId,
+          batchSubjectId: state.activeSubjectId,
+          chapterId: state.activeChapterId,
+          scheduleId: sid
+        });
+        const watchUrl = vRes.watchUrl || vRes.url || '';
+        if (watchUrl && window.openInlineVideoPlayer) {
+          await window.openInlineVideoPlayer(mount, watchUrl, item.title);
+        } else if (vRes.studyPandaWatchUrl) {
+          window.open(vRes.studyPandaWatchUrl, '_blank', 'noopener');
+        }
+      } catch (err) {
+        $('errBox').textContent = err.message;
+        $('errBox').classList.add('show');
+      } finally {
+        watchBtn.disabled = false;
+        watchBtn.textContent = origTxt;
+      }
+      return;
+    }
+    const pdfBtn = e.target.closest('[data-pdf-act="view"]');
+    if (pdfBtn) {
+      openPdfDialog(pdfBtn.dataset.pdfUrl, pdfBtn.dataset.pdfTitle);
+    }
+  };
+
+  $('pdfCloseBtn').onclick = () => { $('pdfOverlay').classList.remove('open'); $('pdfBody').innerHTML = ''; };
+  $('pdfMaxBtn').onclick = () => $('pdfModal').classList.toggle('full');
+  $('maxBtn').onclick = () => {
+    state.maximized = !state.maximized;
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'ALL_BATCHES_SET_MAXIMIZED', maximized: state.maximized }, location.origin);
+    }
+  };
+
+  renderContentTabs();
+  loadBatches(1);
+})();
+</script>
+</body>
+</html>

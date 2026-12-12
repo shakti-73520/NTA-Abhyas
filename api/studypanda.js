@@ -1,0 +1,325 @@
+import fs from "node:fs";
+import path from "node:path";
+
+const SP_BASE = "https://streampw.studypanda.live";
+
+function parseBody(req) {
+  if (!req.body) return {};
+  if (typeof req.body === "string") {
+    try { return JSON.parse(req.body); } catch { return {}; }
+  }
+  return req.body;
+}
+
+function readCookieFromKeyEnv() {
+  try {
+    const raw = fs.readFileSync(path.join(process.cwd(), "key.env"), "utf8");
+    for (const line of raw.split(/\r?\n/)) {
+      const t = line.trim();
+      if (!t || t.startsWith("#")) continue;
+      if (t.startsWith("STUDYPANDA_COOKIE=")) {
+        let v = t.slice("STUDYPANDA_COOKIE=".length).trim();
+        if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) v = v.slice(1, -1);
+        return v;
+      }
+    }
+  } catch {}
+  return "";
+}
+
+function readCookieFromOverrides() {
+  try {
+    const raw = fs.readFileSync(path.join(process.cwd(), "data", "vault-overrides.json"), "utf8");
+    const parsed = JSON.parse(raw);
+    if (typeof parsed?.studyPandaCookie === "string") return parsed.studyPandaCookie.trim();
+  } catch {}
+  return "";
+}
+
+function resolveCookie(body) {
+  let c = String(body?.cookie || "").trim();
+  if (!c) c = readCookieFromOverrides();
+  if (!c) c = String(process.env.STUDYPANDA_COOKIE || "").trim();
+  if (!c) c = readCookieFromKeyEnv();
+  if (!c) return "";
+  if (c.startsWith("{")) {
+    try {
+      const obj = JSON.parse(c);
+      if (obj.cookie) return String(obj.cookie).trim();
+      if (obj.accessToken) return `accessToken=${obj.accessToken}${obj.refreshToken ? `; refreshToken=${obj.refreshToken}` : ""}${obj.anon_id ? `; anon_id=${obj.anon_id}` : ""}`;
+    } catch {}
+  }
+  if (!c.includes("=") && c.startsWith("eyJ")) return `accessToken=${c}`;
+  return c;
+}
+
+function formatDuration(secOrStr) {
+  if (secOrStr == null || secOrStr === "") return "";
+  if (typeof secOrStr === "string" && secOrStr.includes(":")) return secOrStr;
+  const sec = Number(secOrStr);
+  if (!Number.isFinite(sec) || sec <= 0) return "";
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = Math.floor(sec % 60);
+  return h > 0 ? `${h}h ${m}m` : `${m}m ${s}s`;
+}
+
+function attachmentUrl(att) {
+  if (!att) return "";
+  if (att.url && /^https?:\/\//i.test(att.url)) return String(att.url);
+  if (att.baseUrl && att.key) return `${String(att.baseUrl).replace(/\/+$/, "")}/${String(att.key).replace(/^\/+/, "")}`;
+  return "";
+}
+
+function normalizeAttachments(hwList) {
+  const out = [];
+  const arr = Array.isArray(hwList) ? hwList : [];
+  for (const hw of arr) {
+    const atts = Array.isArray(hw?.attachmentIds) ? hw.attachmentIds : [];
+    for (const a of atts) {
+      const url = attachmentUrl(a);
+      if (url) {
+        out.push({
+          title: String(a.name || hw.topic || hw.note || "Notes PDF").trim(),
+          url
+        });
+      }
+    }
+  }
+  return out;
+}
+
+async function fetchSp(apiPath, cookie) {
+  const headers = {
+    Accept: "application/json, text/plain, */*",
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+    Referer: `${SP_BASE}/study/batches`
+  };
+  if (cookie) headers.Cookie = cookie;
+  const r = await fetch(`${SP_BASE}${apiPath}`, { headers, signal: AbortSignal.timeout(20000) });
+  const text = await r.text();
+  let json = null;
+  try { json = JSON.parse(text); } catch {}
+  return { ok: r.ok, status: r.status, json, text };
+}
+
+function normalizeBatch(b) {
+  return {
+    batchId: String(b?.batchId || b?._id || ""),
+    name: String(b?.batchName || b?.name || "Untitled Batch").trim(),
+    language: String(b?.language || ""),
+    byName: String(b?.byName || ""),
+    batchType: String(b?.BatchType || ""),
+    batchImage: String(b?.batchImage || "")
+  };
+}
+
+export default async function handler(req, res) {
+  const action = String(req.query.action || "").trim();
+  const body = parseBody(req);
+  const cookie = resolveCookie(body);
+
+  try {
+    if (action === "allBatches") {
+      const page = Math.max(1, Number(body.page || req.query.page || 1));
+      const r = await fetchSp(`/api/AllBatches?page=${page}`, cookie);
+      if (!r.ok) return res.status(r.status || 502).json({ error: r.json?.message || `StudyPanda AllBatches failed (${r.status})` });
+      const raw = Array.isArray(r.json?.data) ? r.json.data : [];
+      return res.status(200).json({
+        success: true,
+        currentPage: Number(r.json?.currentPage || page),
+        totalPages: Number(r.json?.totalPages || 1),
+        totalItems: Number(r.json?.totalItems || raw.length),
+        batches: raw.map(normalizeBatch).filter((b) => b.batchId)
+      });
+    }
+
+    if (action === "searchBatch") {
+      const q = String(body.name ?? body.q ?? req.query.name ?? "").trim();
+      const page = Math.max(1, Number(body.page || req.query.page || 1));
+      if (!q) {
+        const r = await fetchSp(`/api/AllBatches?page=${page}`, cookie);
+        if (!r.ok) return res.status(r.status || 502).json({ error: r.json?.message || `StudyPanda AllBatches failed (${r.status})` });
+        const raw = Array.isArray(r.json?.data) ? r.json.data : [];
+        return res.status(200).json({
+          success: true,
+          currentPage: Number(r.json?.currentPage || page),
+          totalPages: Number(r.json?.totalPages || 1),
+          totalItems: Number(r.json?.totalItems || raw.length),
+          batches: raw.map(normalizeBatch).filter((b) => b.batchId)
+        });
+      }
+      const r = await fetchSp(`/api/searchBatch?name=${encodeURIComponent(q)}&page=${page}`, cookie);
+      if (!r.ok) return res.status(r.status || 502).json({ error: r.json?.message || `StudyPanda search failed (${r.status})` });
+      const raw = Array.isArray(r.json?.data) ? r.json.data : [];
+      return res.status(200).json({
+        success: true,
+        currentPage: page,
+        totalPages: Number(r.json?.totalPages || (raw.length >= 15 ? page + 1 : page)),
+        totalItems: Number(r.json?.totalItems || raw.length),
+        batches: raw.map(normalizeBatch).filter((b) => b.batchId)
+      });
+    }
+
+    if (action === "batchDetails") {
+      const batchId = String(body.batchId || "").trim();
+      if (!batchId) return res.status(400).json({ error: "batchId required" });
+      const r = await fetchSp(`/api/BatchInfo?BatchId=${encodeURIComponent(batchId)}&Type=details`, cookie);
+      if (!r.ok) return res.status(r.status || 502).json({ error: r.json?.message || `BatchInfo failed (${r.status})` });
+      const d = r.json?.data || {};
+      const subjects = (Array.isArray(d.subjects) ? d.subjects : []).map((s) => ({
+        batchSubjectId: String(s?.slug || s?._id || s?.subjectId || ""),
+        subjectId: String(s?.subjectId || s?._id || ""),
+        slug: String(s?.slug || ""),
+        name: String(s?.subject || s?.name || "Subject").trim(),
+        lectureCount: Number(s?.lectureCount || 0)
+      })).filter((s) => s.batchSubjectId);
+      return res.status(200).json({
+        success: true,
+        batchName: String(d.batchName || d.name || ""),
+        subjects
+      });
+    }
+
+    if (action === "announcements") {
+      const batchId = String(body.batchId || "").trim();
+      const page = Math.max(1, Number(body.page || 1));
+      if (!batchId) return res.status(400).json({ error: "batchId required" });
+      const r = await fetchSp(`/api/BatchInfo?BatchId=${encodeURIComponent(batchId)}&Type=announcement&page=${page}`, cookie);
+      if (!r.ok) return res.status(r.status || 502).json({ error: r.json?.message || `Announcements failed (${r.status})` });
+      const raw = Array.isArray(r.json?.data) ? r.json.data : [];
+      const items = raw.map((a) => ({
+        id: String(a?._id || ""),
+        title: String(a?.type || "ANNOUNCEMENT"),
+        text: String(a?.announcement || a?.message || ""),
+        date: a?.createdAt ? String(a.createdAt).slice(0, 10) : "",
+        attachments: a?.attachment ? [{ title: a.attachment.name || "Attachment", url: attachmentUrl(a.attachment) }].filter((x) => x.url) : []
+      }));
+      return res.status(200).json({ success: true, announcements: items });
+    }
+
+    if (action === "topics") {
+      const batchId = String(body.batchId || "").trim();
+      const subjectSlug = String(body.batchSubjectId || body.subjectSlug || "").trim();
+      const page = Math.max(1, Number(body.page || 1));
+      if (!batchId || !subjectSlug) return res.status(400).json({ error: "batchId and batchSubjectId required" });
+      const r = await fetchSp(`/api/SubjectInfo?BatchId=${encodeURIComponent(batchId)}&SubjectId=${encodeURIComponent(subjectSlug)}&page=${page}`, cookie);
+      if (!r.ok) return res.status(r.status || 502).json({ error: r.json?.message || `SubjectInfo failed (${r.status})` });
+      const raw = Array.isArray(r.json?.data) ? r.json.data : [];
+      const topics = raw.map((t) => ({
+        chapterId: String(t?.slug || t?._id || ""),
+        topicId: String(t?._id || ""),
+        name: String(t?.name || "Chapter").trim(),
+        videos: Number(t?.videos || t?.lectureVideos || 0),
+        notes: Number(t?.notes || 0),
+        exercises: Number(t?.exercises || 0)
+      })).filter((t) => t.chapterId);
+      return res.status(200).json({ success: true, topics });
+    }
+
+    if (action === "contents") {
+      const batchId = String(body.batchId || "").trim();
+      const subjectSlug = String(body.batchSubjectId || body.subjectSlug || "").trim();
+      const topicSlug = String(body.chapterId || body.topicSlug || "").trim();
+      const contentType = String(body.contentType || "LECTURES").trim();
+      const page = Math.max(1, Number(body.page || 1));
+      if (!batchId || !subjectSlug || !topicSlug) return res.status(400).json({ error: "batchId, batchSubjectId, and chapterId required" });
+
+      const typeMap = {
+        LECTURES: "videos",
+        NOTES: "notes",
+        DPP_PDF: "DppNotes",
+        DPP_VIDEOS: "DppVideos",
+        EXERCISES: "exercises"
+      };
+      const spType = typeMap[contentType] || contentType;
+      const r = await fetchSp(`/api/TopicInfo?BatchId=${encodeURIComponent(batchId)}&SubjectId=${encodeURIComponent(subjectSlug)}&TopicId=${encodeURIComponent(topicSlug)}&ContentType=${encodeURIComponent(spType)}&page=${page}`, cookie);
+      if (!r.ok) return res.status(r.status || 502).json({ error: r.json?.message || `TopicInfo failed (${r.status})` });
+      const raw = Array.isArray(r.json?.data) ? r.json.data : [];
+
+      if (spType === "exercises") {
+        const exercises = [];
+        for (const row of raw) {
+          const exList = Array.isArray(row?.exerciseIds) ? row.exerciseIds : [];
+          for (const ex of exList) {
+            const c0 = Array.isArray(ex?.content) ? ex.content[0] : null;
+            const det = c0?.exerciseDetails || {};
+            exercises.push({
+              exerciseId: String(c0?.exerciseId || det?._id || ex?._id || ""),
+              title: String(ex?.title || row?.topic || "Exercise").trim(),
+              totalQuestions: Number(det?.totalQuestions || 0),
+              totalMarks: Number(det?.totalMarks || 0),
+              maxDuration: Number(det?.maxDuration || 0),
+              date: row?.date ? String(row.date).slice(0, 10) : ""
+            });
+          }
+        }
+        return res.status(200).json({ success: true, exercises });
+      }
+
+      const items = raw.map((it) => {
+        const vd = it?.videoDetails || {};
+        const attachments = normalizeAttachments(it?.homeworkIds);
+        const title = String(it?.topic || vd?.name || attachments[0]?.title || "Item").trim();
+        return {
+          scheduleId: String(it?._id || ""),
+          title,
+          date: it?.date ? String(it.date).slice(0, 10) : (it?.startTime ? String(it.startTime).slice(0, 10) : ""),
+          duration: formatDuration(vd?.duration),
+          urlType: String(it?.urlType || "penpencilvdo"),
+          videoId: String(vd?._id || vd?.id || ""),
+          attachments
+        };
+      });
+      return res.status(200).json({ success: true, items });
+    }
+
+    if (action === "lectureVideo") {
+      const batchId = String(body.batchId || "").trim();
+      const subjectSlug = String(body.batchSubjectId || body.subjectSlug || "").trim();
+      const topicSlug = String(body.chapterId || body.topicSlug || "").trim();
+      const contentId = String(body.scheduleId || body.contentId || "").trim();
+      if (!batchId || !subjectSlug || !contentId) return res.status(400).json({ error: "batchId, batchSubjectId, and scheduleId required" });
+
+      const r = await fetchSp(`/api/Schedule?BatchId=${encodeURIComponent(batchId)}&SubjectId=${encodeURIComponent(subjectSlug)}&ContentId=${encodeURIComponent(contentId)}`, cookie);
+      if (!r.ok) return res.status(r.status || 502).json({ error: r.json?.message || `Schedule failed (${r.status})` });
+      const d = r.json?.data || {};
+      const rawUrl = String(d.url || d.videoDetails?.videoUrl || d.videoDetails?.embedCode || "").trim();
+      const urlType = String(d.urlType || "penpencilvdo");
+      const videoId = String(d.videoDetails?._id || d.videoDetails?.id || "");
+      let watchUrl = rawUrl;
+      if (rawUrl && /\.(mpd|m3u8)(\?|$)/i.test(rawUrl) && /cloudfront\.net|pw\.live/i.test(rawUrl)) {
+        const qs = new URLSearchParams({
+          type: urlType,
+          vType: "BATCHES",
+          parentId: batchId,
+          childId: contentId,
+          src: rawUrl
+        });
+        if (videoId) qs.set("videoId", videoId);
+        watchUrl = `https://www.pw.live/watch/?${qs.toString()}`;
+      }
+      const spWatchUrl = `${SP_BASE}/watch?${new URLSearchParams({
+        batchId,
+        SubjectId: subjectSlug,
+        ChildId: contentId,
+        Type: urlType,
+        VideoUrl: "",
+        isLocked: "true",
+        topicId: topicSlug
+      }).toString()}`;
+      return res.status(200).json({
+        success: true,
+        url: rawUrl,
+        watchUrl,
+        studyPandaWatchUrl: spWatchUrl,
+        title: String(d.topic || d.videoDetails?.name || ""),
+        attachments: normalizeAttachments(d.homeworkIds)
+      });
+    }
+
+    return res.status(400).json({ error: `Unknown action: ${action}` });
+  } catch (err) {
+    return res.status(502).json({ error: err?.message || "StudyPanda proxy error" });
+  }
+}

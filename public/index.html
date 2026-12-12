@@ -2997,7 +2997,7 @@ function renderWebviewPane(kind){
           `}
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap">
-              <label for="wvValueInput" style="font-size:11px;font-weight:700">CAPTURED VALUE (AUTO-FILLS &amp; AUTO-SAVES ON CAPTURE OR PASTE):</label>
+              <label for="wvValueInput" style="font-size:11px;font-weight:700">CREDENTIAL VALUE (PASTE VALUE &amp; CLICK SAVE &amp; CONTINUE):</label>
               <button class="vault-btn ghost" type="button" id="wvPasteBtn" style="padding:5px 9px;font-size:10px">📋 PASTE FROM CLIPBOARD</button>
             </div>
             <textarea class="wv-input" id="wvValueInput" placeholder="${esc(spec.placeholder)}">${esc(currentVal)}</textarea>
@@ -3083,23 +3083,13 @@ function renderWebviewPane(kind){
   });
   $("#wvSaveBtn",overlay).onclick=()=>completeCapture(input.value,"Manual save");
 
-  let pasteTimer=null;
-  input.addEventListener("input",()=>{
-    clearTimeout(pasteTimer);
-    pasteTimer=setTimeout(()=>{
-      const v=input.value.trim();
-      if(!v)return;
-      if((kind==="nta"&&isValidNtaToken(v))||(kind==="ecdh"&&parseEcdhJwk(v))||(kind==="pyq"&&parsePyqHeaders(v))||(kind==="neetprep"&&parseNeetprepHeaders(v))||(kind==="studypanda"&&parseStudyPandaCookie(v))){
-        completeCapture(v,"Auto-detected valid value");
-      }
-    },180);
-  });
-
   $("#wvPasteBtn",overlay).onclick=async()=>{
     try{
       const clip=await navigator.clipboard.readText();
       if(!clip.trim()){appendLog("Clipboard is empty.","warn");return;}
-      completeCapture(clip,"Clipboard paste");
+      input.value=clip.trim();
+      statusMsg.style.color="var(--amber)";
+      statusMsg.textContent="Pasted from clipboard — click 💾 SAVE & CONTINUE to save.";
     }catch{
       input.focus();
       statusMsg.style.color="var(--amber)";
@@ -3199,9 +3189,8 @@ function renderWebviewPane(kind){
       markStep(3);
     };
 
-    overlay.__onCapture=(payload)=>{
-      markStep(4);
-      completeCapture(payload,"Auto-captured from webview");
+    overlay.__onCapture=()=>{
+      appendLog("Auto-fill & auto-save on capture is disabled. Paste the value manually and click Save.");
     };
   }
 }
@@ -3209,35 +3198,7 @@ function renderWebviewPane(kind){
 window.addEventListener("message",event=>{
   const data=event.data;
   if(!data||typeof data!=="object")return;
-  if(data.type==="NTA_TOKEN_CAPTURE"&&data.token){
-    if(vaultState.overlay&&vaultState.activeKind==="nta"&&vaultState.overlay.__onCapture){
-      vaultState.overlay.__onCapture(data.token);
-    }else if(isValidNtaToken(data.token)){
-      saveCredential("nta",data.token);
-      renderVaultView();
-    }
-  }else if(data.type==="PYQ_HEADER_CAPTURE"&&data.headers){
-    if(vaultState.overlay&&vaultState.activeKind==="pyq"&&vaultState.overlay.__onCapture){
-      vaultState.overlay.__onCapture(data.headers);
-    }else if(parsePyqHeaders(data.headers)){
-      saveCredential("pyq",data.headers);
-      renderVaultView();
-    }
-  }else if(data.type==="NEETPREP_HEADER_CAPTURE"&&data.headers){
-    if(vaultState.overlay&&vaultState.activeKind==="neetprep"&&vaultState.overlay.__onCapture){
-      vaultState.overlay.__onCapture(data.headers);
-    }else if(parseNeetprepHeaders(data.headers)){
-      saveCredential("neetprep",data.headers);
-      renderVaultView();
-    }
-  }else if(data.type==="AIGURU_HEADER_CAPTURE"&&data.headers){
-    if(vaultState.overlay&&vaultState.activeKind==="aiguru"&&vaultState.overlay.__onCapture){
-      vaultState.overlay.__onCapture(data.headers);
-    }else if(parseAiGuruHeaders(data.headers)){
-      saveCredential("aiguru",data.headers);
-      renderVaultView();
-    }
-  }else if(event.origin===location.origin&&data.type==="ROUTE_SYNC"&&data.path){
+  if(event.origin===location.origin&&data.type==="ROUTE_SYNC"&&data.path){
     if(data.module==="pyq"||data.module==="neetprep"||data.module==="pwx")lastModuleRoutes[data.module]=data.path;
     if(state.module===data.module&&!vaultState.overlay)setAppRoute(data.path,{replace:Boolean(data.replace)});
   }else if(event.origin===location.origin&&(data.type==="NEETPREP_SET_MAXIMIZED"||data.type==="PYQ_SET_MAXIMIZED"||data.type==="PWX_SET_MAXIMIZED"||data.type==="AIGURU_SET_MAXIMIZED"||data.type==="INFINITE_SET_MAXIMIZED"||data.type==="KIT_SET_MAXIMIZED"||data.type==="BATCH_TESTS_SET_MAXIMIZED"||data.type==="ALL_TESTS_SET_MAXIMIZED"||data.type==="PW_SET_MAXIMIZED"||data.type==="ALL_BATCHES_SET_MAXIMIZED"||data.type==="SIMULATIONS_SET_MAXIMIZED"||data.type==="QBANK_SET_MAXIMIZED"||data.type==="FAVORITES_SET_MAXIMIZED")){

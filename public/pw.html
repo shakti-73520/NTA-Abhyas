@@ -165,6 +165,14 @@
       badge: 'LIVE · PITARA'
     },
     {
+      id: 'concept-lab',
+      kind: 'concept-lab',
+      icon: '🧪',
+      title: 'PW Concept Lab',
+      desc: 'Generate and explore Quick Notes, Simulations, Mindmaps & Flashcards from YouTube, PDFs or Chapters.',
+      badge: 'LIVE · CONCEPT LAB'
+    },
+    {
       id: 'chapterwise-neet',
       kind: 'library',
       icon: '📚',
@@ -564,6 +572,10 @@
   async function openHubCard(card) {
     if (card.kind === 'pitara') {
       window.location.href = '/pitara.html';
+      return;
+    }
+    if (card.kind === 'concept-lab') {
+      window.location.href = '/concept-lab.html';
       return;
     }
     state.activeCard = card;

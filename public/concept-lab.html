@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PW Concept Lab · NTA Abhyas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f5ebd7;--card:#fffaf0;--ink:#1e1a17;--muted:#6f6458;
+      --accent:#c65424;--gold:#d99a26;--green:#2e8b4a;--blue:#28559a;
+      --line:#1e1a17;--shadow:4px 4px 0 #1e1a17;
+    }
+    *{box-sizing:border-box}
+    html,body{overflow-y:auto;-webkit-overflow-scrolling:touch}
+    body{margin:0;padding:14px;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+    .wrap{max-width:1240px;margin:auto}
+    header{background:var(--ink);color:#fff;border:3px solid var(--line);border-top:6px solid var(--gold);box-shadow:var(--shadow);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+    header h1{margin:0;font:700 21px/1.2 "Pixelify Sans",monospace;color:var(--gold)}
+    header p{margin:3px 0 0;color:#dfd4c3;font-size:12px}
+    .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    button,.button{cursor:pointer;font:700 12px "JetBrains Mono",monospace;padding:8px 12px;border:2px solid var(--line);background:var(--card);color:var(--ink);box-shadow:2px 2px 0 var(--line);text-decoration:none;display:inline-flex;align-items:center;gap:6px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .1s,box-shadow .1s}
+    button:hover,.button:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--line);background:#fff}
+    button:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+    .primary{background:var(--gold);color:#111}
+    .primary:hover{background:#e5a832;color:#111}
+    .dark{background:#2d2621;color:var(--gold);border-color:var(--gold)}
+    .dark:hover{background:#3a312a;color:#ffe299}
+    .btn-blue{background:var(--blue);color:#fff}
+    .btn-blue:hover{background:#214780;color:#fff}
+    .btn-green{background:var(--green);color:#fff}
+    .btn-red{background:#fde8e4;color:#7a1c13;border-color:#b42318}
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:2px solid var(--line);border-top:5px solid var(--gold);box-shadow:var(--shadow);padding:10px 14px;margin-bottom:14px}
+    .toolbar label{font:700 11px "JetBrains Mono",monospace;text-transform:uppercase;color:var(--muted);margin-right:6px}
+    .toolbar select{padding:7px 10px;border:2px solid var(--line);background:#fff;font:600 12px "JetBrains Mono",monospace;max-width:340px}
+    .message{padding:10px 14px;margin-bottom:12px;display:none;border:2px solid var(--line);font:600 13px "JetBrains Mono",monospace;box-shadow:3px 3px 0 var(--line)}
+    .message.show{display:block}
+    .error{background:#fde8e4;border-color:#b42318;color:#7a1c13}
+    .loading{background:#fff0d4;border-color:var(--line);color:var(--ink)}
+    .ok{background:#dff4e4;border-color:var(--green);color:#14532d}
+    .sec-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 10px}
+    .sec-hd h2{margin:0;font:700 19px "Pixelify Sans",monospace;color:var(--ink)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+    .proj-card{background:var(--card);border:2px solid var(--line);border-top:5px solid var(--gold);box-shadow:var(--shadow);padding:13px;display:flex;flex-direction:column;gap:10px}
+    .proj-top{display:flex;gap:12px;align-items:flex-start}
+    .proj-thumb{width:96px;height:62px;flex:none;border:2px solid var(--line);background:#efe4ce;object-fit:cover;display:grid;place-items:center;font:700 22px "Pixelify Sans",monospace}
+    .proj-info{min-width:0;flex:1}
+    .proj-title{font:700 15px/1.35 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);margin:0 0 4px}
+    .proj-sub{font:600 11px "JetBrains Mono",monospace;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+    .badge{font:700 10px "JetBrains Mono",monospace;padding:2px 6px;border:1.5px solid var(--line);background:#efe4ce;text-transform:uppercase}
+    .badge.COMPLETED{background:#dff4e4;color:#14532d;border-color:var(--green)}
+    .badge.IN_PROGRESS,.badge.PENDING,.badge.PROCESSING{background:#fff0d4;color:#8a4500}
+    .badge.FAILED{background:#fde8e4;color:#7a1c13;border-color:#b42318}
+    .art-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .art-btn{justify-content:space-between;padding:8px 10px;background:#fff;font:700 11.5px "JetBrains Mono",monospace;text-align:left;min-height:40px}
+    .art-btn .art-left{display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .art-btn.locked{opacity:.6;background:#f3efe6}
+    .art-btn.pending{background:#fff8e4}
+    .proj-actions{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:auto;padding-top:4px;border-top:1.5px dashed #d5cab8}
+    .create-panel{background:var(--card);border:3px solid var(--line);border-top:6px solid var(--accent);box-shadow:var(--shadow);padding:18px;margin-top:14px;text-align:center}
+    .create-panel p{margin:4px 0 14px;font:600 13px "JetBrains Mono",monospace;color:var(--muted)}
+    .yt-row{display:flex;gap:8px;max-width:680px;margin:0 auto 12px}
+    .yt-row input{flex:1;padding:10px 12px;border:2px solid var(--line);background:#fff;font:600 13px "JetBrains Mono",monospace;color:var(--ink)}
+    .create-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;max-width:680px;margin:0 auto}
+    .create-btns>*{flex:1;min-width:200px;justify-content:center;padding:11px 14px}
+    .empty{padding:24px 16px;text-align:center;border:2px dashed var(--line);background:var(--card);color:var(--muted);font:600 13px "JetBrains Mono",monospace}
+    .overlay{position:fixed;inset:0;z-index:2400;background:rgba(20,16,14,.88);display:none;align-items:center;justify-content:center;padding:12px}
+    .overlay.open{display:flex}
+    .modal{width:min(1080px,100%);height:90dvh;background:var(--card);border:3px solid var(--line);border-top:7px solid var(--gold);box-shadow:7px 7px 0 #000;display:flex;flex-direction:column;overflow:hidden}
+    .modal.full{width:100%;height:96dvh}
+    .modal.picker{width:min(760px,100%);height:auto;max-height:86dvh}
+    .modal-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--ink);color:#fff;border-bottom:3px solid var(--gold)}
+    .modal-hd strong{font:700 15px "Pixelify Sans",monospace;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+    .modal-hd .actions{flex:none;flex-wrap:nowrap;gap:6px}
+    .icon-btn{width:34px;height:34px;min-width:34px;padding:0;justify-content:center;font-size:15px;line-height:1}
+    .modal-body{padding:14px;overflow-y:auto;flex:1}
+    .modal-frame{width:100%;height:100%;border:0;flex:1;background:#fff}
+    .art-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;background:#efe4ce;border-bottom:2px solid var(--line)}
+    .picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+    .picker-card{background:#fff;border:2px solid var(--line);box-shadow:2px 2px 0 var(--line);padding:12px;cursor:pointer;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px;touch-action:manipulation}
+    .picker-card:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--line);background:#fff8e4}
+    body.maximized{padding:8px}
+    body.maximized .wrap{max-width:none}
+    body.maximized header{display:none}
+    @media(max-width:620px){body{padding:8px}.grid{grid-template-columns:1fr}.yt-row{flex-direction:column}.art-grid{grid-template-columns:1fr 1fr}}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div>
+      <h1>🧪 PW Concept Lab</h1>
+      <p>Pixel Retro · Trending, My Projects, Quick Notes, Simulations, Mindmaps &amp; Flashcards</p>
+    </div>
+    <div class="actions">
+      <a class="button" href="/pw.html">← PW Hub</a>
+      <button type="button" id="refreshBtn" class="primary">↻ Refresh</button>
+      <button type="button" id="maxBtn" class="dark" title="Maximize">⛶</button>
+    </div>
+  </header>
+
+  <section class="toolbar">
+    <div class="actions">
+      <label for="batchSelect">Batch</label>
+      <select id="batchSelect"><option value="">Discovering batches…</option></select>
+    </div>
+    <div class="actions">
+      <button type="button" id="restoreMaxBtn" class="dark" style="display:none">✕ Restore Header</button>
+      <span id="statusSummary" class="badge">LIVE · CONCEPT LAB</span>
+    </div>
+  </section>
+
+  <div id="msgBox" class="message"></div>
+
+  <div class="sec-hd">
+    <h2>🔥 Trending</h2>
+  </div>
+  <section id="trendingGrid" class="grid"><div class="empty">Loading trending projects…</div></section>
+
+  <div class="sec-hd">
+    <h2>📁 My Projects</h2>
+    <button type="button" id="toggleAllProjects">View all ›</button>
+  </div>
+  <section id="myProjectsGrid" class="grid"><div class="empty">Loading your projects…</div></section>
+
+  <section class="create-panel">
+    <h2 style="margin:0;font:700 20px 'Pixelify Sans',monospace">✨ Create New Project</h2>
+    <p>Generate Quick Notes, Simulations, Mind-maps or Flashcards from a YouTube video link, PDF, or Chapter</p>
+    <div class="yt-row">
+      <input id="ytInput" type="url" placeholder="Paste a YouTube video link (https://youtube.com/watch?v=...)">
+      <button type="button" id="ytSubmitBtn" class="primary">Generate →</button>
+    </div>
+    <div class="create-btns">
+      <button type="button" id="uploadPdfBtn" class="btn-blue">📄 Upload PDF</button>
+      <input id="pdfFileInput" type="file" accept="application/pdf" hidden>
+      <button type="button" id="selectChapterBtn">📖 Select Chapter</button>
+    </div>
+  </section>
+</main>
+
+<div id="artefactOverlay" class="overlay" aria-hidden="true" role="dialog">
+  <div id="artefactModal" class="modal">
+    <div class="modal-hd">
+      <strong id="artefactTitle">Concept Lab Artefact</strong>
+      <div class="actions">
+        <button type="button" id="artefactPdfBtn" class="dark icon-btn" title="Print / Save PDF" aria-label="Print or Save PDF" style="display:none">📄</button>
+        <button type="button" id="artefactLandscapeBtn" class="dark icon-btn" title="Landscape Fullscreen" aria-label="Landscape Fullscreen" style="display:none">📺</button>
+        <a id="artefactNewTab" class="button dark icon-btn" target="_blank" rel="noopener noreferrer" title="Open in new tab" aria-label="Open in new tab">↗</a>
+        <button type="button" id="artefactMaxBtn" class="dark icon-btn" title="Maximize" aria-label="Maximize">⛶</button>
+        <button type="button" id="artefactCloseBtn" class="primary icon-btn" title="Close" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div id="artefactTabs" class="art-tabs" style="display:none"></div>
+    <iframe id="artefactFrame" class="modal-frame" title="Concept Lab Artefact Viewer"></iframe>
+  </div>
+</div>
+
+<div id="chapterOverlay" class="overlay" aria-hidden="true" role="dialog">
+  <div class="modal picker">
+    <div class="modal-hd">
+      <strong id="chapterModalTitle">📖 Select Subject</strong>
+      <div class="actions">
+        <button type="button" id="chapterBackBtn" style="display:none">← Subjects</button>
+        <button type="button" id="chapterCloseBtn" class="primary">✕ Close</button>
+      </div>
+    </div>
+    <div id="chapterModalBody" class="modal-body"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const DEFAULT_COHORT_ID = '634fd383b08be600181ddd62';
+  const YAKEEN_2027_BATCH_ID = '698ec4d979fb4aa23c1fd2c3';
+  const state = {
+    headers: null,
+    batches: [],
+    batchId: YAKEEN_2027_BATCH_ID,
+    cohortId: DEFAULT_COHORT_ID,
+    trending: [],
+    projects: [],
+    showAllProjects: false,
+    subjects: [],
+    selectedSubject: null
+  };
+
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function headers() {
+    for (const k of ['pwAiGuruHeadersV1', 'abhyas_aiguru_headers_v1', 'pwx_headers_v1', 'pw_headers']) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const val = String(raw).trim();
+        if (val.startsWith('{')) {
+          const h = JSON.parse(val);
+          const a = Object.keys(h).find(x => x.toLowerCase() === 'authorization' && String(h[x] || '').trim());
+          if (a) return h;
+        } else if (val.length > 15) {
+          return { Authorization: val.startsWith('Bearer ') ? val : `Bearer ${val}` };
+        }
+      } catch {}
+    }
+    return null;
+  }
+  function notify(msg, type = 'error') {
+    const box = $('msgBox');
+    box.className = `message show ${type}`;
+    box.textContent = msg;
+  }
+  function clearMsg() {
+    const box = $('msgBox');
+    box.className = 'message';
+    box.textContent = '';
+  }
+  async function api(action, extra = {}) {
+    state.headers = headers();
+    if (!state.headers) throw Error('PW authorization not found. Save or refresh your PW token in Keys (3/3).');
+    const res = await fetch(`/api/concept-lab?action=${encodeURIComponent(action)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ headers: state.headers, ...extra })
+    });
+    let data;
+    try { data = await res.json(); } catch { throw Error(`Concept Lab proxy returned HTTP ${res.status}.`); }
+    if (!res.ok) throw Error(data?.error || `Concept Lab request failed (${res.status}).`);
+    return data;
+  }
+  function listOf(res, keys = []) {
+    for (const k of [...keys, 'projects', 'items', 'subjects', 'data', 'list']) {
+      if (Array.isArray(res?.[k])) return res[k];
+      if (Array.isArray(res?.data?.[k])) return res.data[k];
+    }
+    if (Array.isArray(res?.data)) return res.data;
+    if (Array.isArray(res)) return res;
+    return [];
+  }
+  function fmtDate(iso) {
+    if (!iso) return '';
+    try { return new Date(iso).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); } catch { return ''; }
+  }
+
+  const ARTEFACT_META = [
+    { key: 'notes', altKey: 'quickNotes', label: 'Quick Notes', icon: '📝' },
+    { key: 'simulations', label: 'Simulations', icon: '⚛️' },
+    { key: 'mindmap', label: 'Mindmap', icon: '🧠' },
+    { key: 'flashcards', label: 'Flashcards', icon: '🗂️' }
+  ];
+  function artefactOf(proj, meta) {
+    return proj?.artefacts?.[meta.key] || (meta.altKey ? proj?.artefacts?.[meta.altKey] : null);
+  }
+
+  function renderProjectCard(proj, isMine, projIdx) {
+    const id = String(proj?.id || proj?._id || proj?.videoId || projIdx);
+    const title = String(proj?.title || 'Untitled Project');
+    const sub = String(proj?.channelName || proj?.subtitle || proj?.contentType || 'Concept Lab');
+    const thumb = String(proj?.thumbnailUrl || '');
+    const status = String(proj?.generationStatus || proj?.status || '').toUpperCase();
+    const dateStr = fmtDate(proj?.createdAt || proj?.updatedAt);
+    const artefacts = proj?.artefacts || {};
+
+    const artHtml = ARTEFACT_META.map(m => {
+      const a = artefactOf(proj, m);
+      const items = Array.isArray(a?.items) ? a.items : [];
+      const aStatus = String(a?.generationStatus || '').toUpperCase();
+      const locked = Boolean(a?.locked);
+      const readyUrl = items.find(it => it?.cdnUrl || it?.jsonCdnUrl)?.cdnUrl || items.find(it => it?.jsonCdnUrl)?.jsonCdnUrl || '';
+      const cls = locked ? 'locked' : (!readyUrl && aStatus && aStatus !== 'COMPLETED' ? 'pending' : '');
+      const rightTag = locked ? '🔒' : (readyUrl ? (items.length > 1 ? `(${items.length}) ›` : '›') : (aStatus === 'IN_PROGRESS' || aStatus === 'PENDING' ? '⏳' : '—'));
+      return `<button type="button" class="art-btn ${cls}" data-proj-idx="${projIdx}" data-art-key="${esc(m.key)}" data-mine="${isMine ? '1' : '0'}" title="${esc(a?.title || m.label)}">
+        <span class="art-left">${m.icon} ${esc(m.label)}</span><span>${esc(rightTag)}</span>
+      </button>`;
+    }).join('');
+
+    const thumbHtml = /^https?:\/\//i.test(thumb)
+      ? `<img class="proj-thumb" src="${esc(thumb)}" alt="${esc(title)}">`
+      : `<div class="proj-thumb">🧪</div>`;
+
+    const footerActions = isMine ? `<div class="proj-actions">
+      ${status && status !== 'COMPLETED' ? `<button type="button" data-check-proj="${esc(id)}">↻ Check Status</button>` : ''}
+      <button type="button" class="btn-red" data-del-proj="${esc(id)}">🗑 Delete</button>
+    </div>` : '';
+
+    return `<article class="proj-card">
+      <div class="proj-top">
+        ${thumbHtml}
+        <div class="proj-info">
+          <h3 class="proj-title">${esc(title)}</h3>
+          <div class="proj-sub">
+            <span>${esc(sub)}</span>
+            ${dateStr ? `<span>· ${esc(dateStr)}</span>` : ''}
+            ${status ? `<span class="badge ${esc(status)}">${esc(status)}</span>` : ''}
+          </div>
+        </div>
+      </div>
+      <div class="art-grid">${artHtml}</div>
+      ${footerActions}
+    </article>`;
+  }
+
+  function bindCardEvents(container, list) {
+    container.querySelectorAll('[data-proj-idx]').forEach(btn => {
+      btn.onclick = () => {
+        const proj = list[Number(btn.dataset.projIdx)];
+        if (!proj) return;
+        const key = btn.dataset.artKey;
+        const meta = ARTEFACT_META.find(m => m.key === key) || { key, label: key, icon: '🧪' };
+        const art = artefactOf(proj, meta);
+        if (!art) { notify(`${meta.label} is not available for "${proj.title || 'this project'}".`, 'loading'); return; }
+        if (art.locked) { notify(`${meta.label} is locked on this PW account.`, 'loading'); return; }
+        const items = (Array.isArray(art.items) ? art.items : []).filter(it => it?.cdnUrl || it?.jsonCdnUrl);
+        if (!items.length) {
+          const st = String(art.generationStatus || '').toUpperCase();
+          notify(art.error || (st && st !== 'COMPLETED' ? `${meta.label} is still ${st.toLowerCase()}. Try Check Status.` : `No ${meta.label} URL returned yet for "${proj.title || 'this project'}".`), 'loading');
+          return;
+        }
+        openArtefactModal(`${meta.icon} ${proj.title || 'Project'} · ${art.title || meta.label}`, items, key);
+      };
+    });
+    container.querySelectorAll('[data-check-proj]').forEach(btn => {
+      btn.onclick = async () => {
+        btn.disabled = true;
+        try {
+          await api('project-status', { projectId: btn.dataset.checkProj });
+          await loadProjects();
+          notify('Project status refreshed.', 'ok');
+        } catch (e) { notify(e.message); btn.disabled = false; }
+      };
+    });
+    container.querySelectorAll('[data-del-proj]').forEach(btn => {
+      btn.onclick = async () => {
+        btn.disabled = true;
+        try {
+          await api('delete-project', { projectId: btn.dataset.delProj });
+          state.projects = state.projects.filter(p => String(p?.id || p?._id || '') !== btn.dataset.delProj);
+          renderProjects();
+          notify('Project deleted.', 'ok');
+        } catch (e) { notify(e.message); btn.disabled = false; }
+      };
+    });
+  }
+
+  function renderTrending() {
+    const el = $('trendingGrid');
+    if (!state.trending.length) {
+      el.innerHTML = '<div class="empty">No trending Concept Lab projects were returned for this batch.</div>';
+      return;
+    }
+    el.innerHTML = state.trending.map((p, i) => renderProjectCard(p, false, i)).join('');
+    bindCardEvents(el, state.trending);
+  }
+
+  function renderProjects() {
+    const el = $('myProjectsGrid');
+    const shown = state.showAllProjects ? state.projects : state.projects.slice(0, 4);
+    $('toggleAllProjects').textContent = state.showAllProjects ? `Show fewer (${state.projects.length})` : `View all (${state.projects.length}) ›`;
+    if (!shown.length) {
+      el.innerHTML = '<div class="empty">No personal Concept Lab projects yet. Create one below using a YouTube link, PDF, or Chapter.</div>';
+      return;
+    }
+    el.innerHTML = shown.map((p, i) => renderProjectCard(p, true, i)).join('');
+    bindCardEvents(el, shown);
+  }
+
+  let currentArtefactKey = '', currentArtefactItem = null, currentArtefactTitle = '';
+  function openArtefactModal(title, items, artKey = '') {
+    currentArtefactKey = artKey;
+    currentArtefactTitle = title;
+    $('artefactTitle').textContent = title;
+    const isPrintable = artKey === 'notes' || artKey === 'quickNotes' || artKey === 'mindmap';
+    $('artefactPdfBtn').style.display = isPrintable ? 'inline-flex' : 'none';
+    $('artefactLandscapeBtn').style.display = artKey === 'simulations' ? 'inline-flex' : 'none';
+    const tabs = $('artefactTabs');
+    const showItem = async (it) => {
+      currentArtefactItem = it;
+      const url = it.cdnUrl || it.jsonCdnUrl;
+      $('artefactNewTab').href = url;
+      $('artefactFrame').removeAttribute('src');
+      $('artefactFrame').srcdoc = '<html><body style="font-family:monospace;padding:24px;background:#f5ebd7;color:#1e1a17">Loading interactive artefact…</body></html>';
+      try {
+        const res = await api('fetch-artefact', { url });
+        $('artefactFrame').srcdoc = res.html || '<p>Empty artefact.</p>';
+      } catch (e) {
+        $('artefactFrame').srcdoc = `<html><body style="font-family:monospace;padding:24px;background:#fde8e4;color:#7a1c13">Could not load artefact: ${esc(e.message)}</body></html>`;
+      }
+    };
+    if (items.length > 1) {
+      tabs.style.display = 'flex';
+      tabs.innerHTML = items.map((it, i) => `<button type="button" class="${i === 0 ? 'primary' : ''}" data-art-idx="${i}">${esc(it.name || it.format || `Part ${i + 1}`)}</button>`).join('');
+      tabs.querySelectorAll('button').forEach(b => {
+        b.onclick = () => {
+          tabs.querySelectorAll('button').forEach(x => x.classList.remove('primary'));
+          b.classList.add('primary');
+          showItem(items[Number(b.dataset.artIdx)]);
+        };
+      });
+    } else {
+      tabs.style.display = 'none';
+      tabs.innerHTML = '';
+    }
+    showItem(items[0]);
+    $('artefactOverlay').classList.add('open');
+    $('artefactOverlay').setAttribute('aria-hidden', 'false');
+  }
+
+  function closeArtefactModal() {
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    try { screen.orientation?.unlock?.(); } catch {}
+    $('artefactModal').classList.remove('full');
+    $('artefactOverlay').classList.remove('open');
+    $('artefactOverlay').setAttribute('aria-hidden', 'true');
+    $('artefactFrame').removeAttribute('srcdoc');
+  }
+
+  async function loadBatches() {
+    try {
+      const d = await api('batches');
+      state.batches = d.batches || [];
+      const sel = $('batchSelect');
+      if (state.batches.length) {
+        sel.innerHTML = state.batches.map(b => `<option value="${esc(b.id)}" data-cohort="${esc(b.cohortId || DEFAULT_COHORT_ID)}">${esc(b.name)}</option>`).join('');
+        const pref = state.batches.find(b => b.id === YAKEEN_2027_BATCH_ID || /yakeen.*2(?:\.0)?.*2027/i.test(b.name)) || state.batches[0];
+        sel.value = pref.id;
+        state.batchId = pref.id;
+        state.cohortId = pref.cohortId || DEFAULT_COHORT_ID;
+      } else {
+        sel.innerHTML = `<option value="${YAKEEN_2027_BATCH_ID}">Yakeen NEET 2.0 2027 (Default)</option>`;
+      }
+    } catch {
+      $('batchSelect').innerHTML = `<option value="${YAKEEN_2027_BATCH_ID}">Yakeen NEET 2.0 2027 (Default)</option>`;
+    }
+  }
+
+  async function loadTrending() {
+    $('trendingGrid').innerHTML = '<div class="empty">Loading trending projects…</div>';
+    try {
+      const d = await api('trending', { batchId: state.batchId, cohortId: state.cohortId });
+      state.trending = listOf(d, ['projects', 'trendingProjects', 'items']);
+      renderTrending();
+    } catch (e) {
+      $('trendingGrid').innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+    }
+  }
+
+  async function loadProjects() {
+    $('myProjectsGrid').innerHTML = '<div class="empty">Loading your projects…</div>';
+    try {
+      const d = await api('projects', { page: 1, limit: 30 });
+      state.projects = listOf(d, ['projects', 'items', 'docs']);
+      renderProjects();
+    } catch (e) {
+      $('myProjectsGrid').innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+    }
+  }
+
+  async function loadAll() {
+    clearMsg();
+    $('statusSummary').textContent = 'SYNCING…';
+    await Promise.all([loadTrending(), loadProjects()]);
+    $('statusSummary').textContent = `TRENDING: ${state.trending.length} · MY PROJECTS: ${state.projects.length}`;
+  }
+
+  async function openChapterPicker() {
+    $('chapterOverlay').classList.add('open');
+    $('chapterOverlay').setAttribute('aria-hidden', 'false');
+    $('chapterModalTitle').textContent = '📖 Select Subject';
+    $('chapterBackBtn').style.display = 'none';
+    $('chapterModalBody').innerHTML = '<div class="empty">Loading subjects and chapters…</div>';
+    try {
+      if (!state.subjects.length) {
+        const d = await api('subject-chapters', { batchId: state.batchId, cohortId: state.cohortId });
+        state.subjects = listOf(d, ['subjects', 'items']);
+      }
+      renderSubjectsPicker();
+    } catch (e) {
+      $('chapterModalBody').innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+    }
+  }
+
+  function renderSubjectsPicker() {
+    $('chapterModalTitle').textContent = '📖 Select Subject';
+    $('chapterBackBtn').style.display = 'none';
+    if (!state.subjects.length) {
+      $('chapterModalBody').innerHTML = '<div class="empty">No Concept Lab subjects found for this batch.</div>';
+      return;
+    }
+    $('chapterModalBody').innerHTML = `<div class="picker-grid">${state.subjects.map((s, i) => `
+      <button type="button" class="picker-card" data-sub-idx="${i}">
+        <div><strong>${esc(s.name || 'Subject')}</strong><div class="proj-sub">${(s.chapters || []).length} chapters</div></div>
+        <span>›</span>
+      </button>`).join('')}</div>`;
+    $('chapterModalBody').querySelectorAll('[data-sub-idx]').forEach(b => {
+      b.onclick = () => {
+        state.selectedSubject = state.subjects[Number(b.dataset.subIdx)];
+        renderChaptersPicker();
+      };
+    });
+  }
+
+  function renderChaptersPicker() {
+    const s = state.selectedSubject;
+    const chaps = Array.isArray(s?.chapters) ? s.chapters : [];
+    $('chapterModalTitle').textContent = `📖 ${s?.name || 'Subject'} · Select Chapter`;
+    $('chapterBackBtn').style.display = 'inline-flex';
+    if (!chaps.length) {
+      $('chapterModalBody').innerHTML = '<div class="empty">No chapters available in this subject.</div>';
+      return;
+    }
+    $('chapterModalBody').innerHTML = `<div class="picker-grid">${chaps.map((c, i) => `
+      <button type="button" class="picker-card" data-chap-idx="${i}">
+        <div><strong>${esc(c.name || 'Chapter')}</strong><div class="proj-sub">Generate Notes, Sim, Mindmap &amp; Flashcards</div></div>
+        <span>⚡</span>
+      </button>`).join('')}</div>`;
+    $('chapterModalBody').querySelectorAll('[data-chap-idx]').forEach(b => {
+      b.onclick = async () => {
+        const ch = chaps[Number(b.dataset.chapIdx)];
+        b.disabled = true;
+        try {
+          await api('create-project', {
+            contentType: 'chapter',
+            contentUrl: ch.defaultPdfUrl || '',
+            subjectId: s.subjectId || s.id || s._id,
+            chapterId: ch.chapterId || ch.id || ch._id,
+            title: ch.name,
+            batchId: state.batchId,
+            cohortId: state.cohortId
+          });
+          $('chapterOverlay').classList.remove('open');
+          $('chapterOverlay').setAttribute('aria-hidden', 'true');
+          notify(`Created Concept Lab project for "${ch.name}".`, 'ok');
+          await loadProjects();
+        } catch (e) {
+          b.disabled = false;
+          notify(e.message);
+          let errEl = $('chapterModalBody').querySelector('.message');
+          if (!errEl) { errEl = document.createElement('div'); errEl.className = 'message show error'; $('chapterModalBody').prepend(errEl); }
+          errEl.textContent = e.message;
+        }
+      };
+    });
+  }
+
+  $('ytSubmitBtn').onclick = async () => {
+    const yt = $('ytInput').value.trim();
+    if (!/^https?:\/\//i.test(yt)) { notify('Paste a valid YouTube link first.'); return; }
+    $('ytSubmitBtn').disabled = true;
+    try {
+      await api('create-project', { contentType: 'youtube', contentUrl: yt, batchId: state.batchId, cohortId: state.cohortId });
+      $('ytInput').value = '';
+      notify('YouTube Concept Lab project created! Generating artefacts…', 'ok');
+      await loadProjects();
+    } catch (e) { notify(e.message); } finally { $('ytSubmitBtn').disabled = false; }
+  };
+
+  $('uploadPdfBtn').onclick = () => $('pdfFileInput').click();
+  $('pdfFileInput').onchange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    $('uploadPdfBtn').disabled = true;
+    notify(`Uploading ${file.name}…`, 'loading');
+    try {
+      const base64Data = await new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(String(r.result || ''));
+        r.onerror = () => rej(Error('Could not read PDF file.'));
+        r.readAsDataURL(file);
+      });
+      const up = await api('upload-pdf', { fileName: file.name, base64Data });
+      const d = up?.data || up;
+      const contentUrl = d?.url || (d?.baseUrl && d?.key ? `${d.baseUrl}${d.key}` : '');
+      if (!contentUrl) throw Error('Upload succeeded but PW did not return a file URL.');
+      await api('create-project', { contentType: 'pdf', contentUrl, title: file.name.replace(/\.pdf$/i, ''), batchId: state.batchId, cohortId: state.cohortId });
+      notify(`PDF project created for "${file.name}"!`, 'ok');
+      await loadProjects();
+    } catch (err) { notify(err.message); } finally { $('uploadPdfBtn').disabled = false; $('pdfFileInput').value = ''; }
+  };
+
+  $('selectChapterBtn').onclick = openChapterPicker;
+  $('chapterBackBtn').onclick = renderSubjectsPicker;
+  $('chapterCloseBtn').onclick = () => { $('chapterOverlay').classList.remove('open'); $('chapterOverlay').setAttribute('aria-hidden', 'true'); };
+  $('artefactCloseBtn').onclick = closeArtefactModal;
+  $('artefactMaxBtn').onclick = () => {
+    const full = $('artefactModal').classList.toggle('full');
+    $('artefactMaxBtn').textContent = full ? '❐' : '⛶';
+  };
+  $('artefactLandscapeBtn').onclick = async () => {
+    const modal = $('artefactModal');
+    const isFull = Boolean(document.fullscreenElement);
+    if (!isFull) {
+      modal.classList.add('full');
+      try { await modal.requestFullscreen?.(); } catch {}
+      try { await screen.orientation?.lock?.('landscape'); } catch {}
+      $('artefactLandscapeBtn').textContent = '✕';
+    } else {
+      try { screen.orientation?.unlock?.(); } catch {}
+      try { await document.exitFullscreen?.(); } catch {}
+      modal.classList.remove('full');
+      $('artefactLandscapeBtn').textContent = '📺';
+    }
+  };
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) {
+      try { screen.orientation?.unlock?.(); } catch {}
+      $('artefactLandscapeBtn').textContent = '📺';
+    }
+  });
+  $('artefactPdfBtn').onclick = async () => {
+    const isMindmap = currentArtefactKey === 'mindmap';
+    const frame = $('artefactFrame');
+    const doc = frame.contentDocument;
+    if (!doc || !doc.head) { notify('Artefact is still loading…', 'loading'); return; }
+    if (isMindmap) {
+      for (let pass = 0; pass < 4; pass++) {
+        let clicked = 0;
+        doc.querySelectorAll('[aria-expanded="false"],button.expand,.toggle-btn,.node-toggle,.expand-btn').forEach(el => {
+          try { el.click(); clicked++; } catch {}
+        });
+        if (!clicked) break;
+        await new Promise(r => setTimeout(r, 80));
+      }
+    }
+    let st = doc.getElementById('cl-pdf-print-style');
+    if (!st) {
+      st = doc.createElement('style');
+      st.id = 'cl-pdf-print-style';
+      doc.head.appendChild(st);
+    }
+    st.textContent = `@page{size:letter;margin:0}
+      @media print{
+        *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+        html,body{margin:0 !important;padding:6mm !important;height:auto !important;overflow:visible !important}
+        img{max-width:100% !important;height:auto !important}
+      }`;
+    await Promise.all([...doc.images].map(i => i.complete ? null : new Promise(r => { i.onload = i.onerror = r; })));
+    frame.contentWindow?.focus();
+    frame.contentWindow?.print();
+  };
+  $('toggleAllProjects').onclick = () => { state.showAllProjects = !state.showAllProjects; renderProjects(); };
+  $('refreshBtn').onclick = loadAll;
+  $('batchSelect').onchange = (e) => {
+    const opt = e.target.selectedOptions?.[0];
+    state.batchId = e.target.value || YAKEEN_2027_BATCH_ID;
+    state.cohortId = opt?.dataset?.cohort || DEFAULT_COHORT_ID;
+    state.subjects = [];
+    loadAll();
+  };
+  const toggleMax = () => {
+    const on = document.body.classList.toggle('maximized');
+    $('restoreMaxBtn').style.display = on ? 'inline-flex' : 'none';
+  };
+  $('maxBtn').onclick = toggleMax;
+  $('restoreMaxBtn').onclick = toggleMax;
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if ($('artefactOverlay').classList.contains('open')) closeArtefactModal();
+      else if ($('chapterOverlay').classList.contains('open')) $('chapterCloseBtn').click();
+      else if (document.body.classList.contains('maximized')) toggleMax();
+    }
+  });
+
+  (async () => {
+    await loadBatches();
+    await loadAll();
+  })();
+})();
+</script>
+</body>
+</html>

@@ -1,3 +1,5 @@
+import { encryptPlaybackPayload, decryptPlaybackEnvelope } from "../lib/pw-raze.js";
+
 const PENPENCIL_BASE = "https://api.penpencil.co";
 const DEFAULT_BATCH_ID = "698ec4d979fb4aa23c1fd2c3";
 
@@ -36,12 +38,32 @@ function isSafeId(val) {
   return typeof val === "string" && /^[A-Za-z0-9_-]{3,80}$/.test(val.trim());
 }
 
-async function fetchJson(url, headers) {
-  const r = await fetch(url, { method: "GET", headers, signal: AbortSignal.timeout(20000) });
+async function fetchJson(url, headers, init = {}) {
+  const mergedHeaders = { ...headers, ...(init.headers || {}) };
+  const r = await fetch(url, { method: init.method || "GET", body: init.body, headers: mergedHeaders, signal: AbortSignal.timeout(20000) });
   const text = await r.text();
   let json = null;
   try { json = JSON.parse(text); } catch { json = null; }
   return { ok: r.ok, status: r.status, json, text };
+}
+
+async function callEncryptedPlaybackStart(reqHeaders, payloadObj) {
+  try {
+    const { userId, body: encBody } = await encryptPlaybackPayload(reqHeaders, payloadObj);
+    const r = await fetchJson(`${PENPENCIL_BASE}/v1/videos/playback/start`, reqHeaders, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", userid: userId },
+      body: JSON.stringify(encBody)
+    });
+    const rawData = r.json?.data ?? r.json;
+    if (r.ok && rawData && typeof rawData === "object" && rawData.ciphertext && rawData.iv && rawData.tag) {
+      const dec = await decryptPlaybackEnvelope(reqHeaders, rawData);
+      return { ok: true, status: r.status, json: { success: true, data: dec }, data: dec };
+    }
+    return { ok: r.ok, status: r.status, json: r.json, data: rawData, text: r.text };
+  } catch (err) {
+    return { ok: false, status: 500, json: { error: { message: err?.message || "raze_error" } }, text: err?.message || "" };
+  }
 }
 
 async function postJson(url, headers, bodyObj = {}) {
@@ -303,6 +325,11 @@ export default async function handler(req, res) {
     }
     try {
       const fetchHeaders = { "User-Agent": "Mozilla/5.0" };
+      if (req.headers["x-pw-cookie"]) {
+        fetchHeaders.Cookie = String(req.headers["x-pw-cookie"]);
+      } else if (req.query.ck) {
+        fetchHeaders.Cookie = String(req.query.ck);
+      }
       if (isPenpencilKey && req.headers["x-pw-auth"]) {
         fetchHeaders.Authorization = String(req.headers["x-pw-auth"]);
         fetchHeaders["client-version"] = "201";
@@ -392,67 +419,105 @@ export default async function handler(req, res) {
       const parentId = String(req.query.parentId || body.parentId || "").trim();
       const secondaryChildId = String(req.query.secondaryChildId || body.secondaryChildId || "").trim();
       const secondaryParentId = String(req.query.secondaryParentId || body.secondaryParentId || "").trim();
-      const vType = String(req.query.type || body.type || "TEST_SERIES_QUESTION").trim();
-      const containerType = String(req.query.videoContainerType || body.videoContainerType || "DASH").trim().toUpperCase();
+      const rawType = String(req.query.type || body.type || "").trim();
+      const vType = rawType || "TEST_SERIES_QUESTION";
+      const isM3u8Input = /\.m3u8(\?|$)/i.test(videoUrl);
+      const containerType = String(req.query.videoContainerType || body.videoContainerType || (isM3u8Input ? "HLS" : "DASH")).trim().toUpperCase();
       if (!videoUrl.startsWith("https://")) return res.status(400).json({ error: "Invalid videoUrl." });
       const vqs = new URLSearchParams({
         type: vType,
         videoContainerType: containerType,
         reqType: "query",
-        childId,
-        parentId,
         videoUrl,
-        secondaryChildId,
+        offline: "false",
         clientVersion: "201"
       });
-      const r = await fetchJson(`${PENPENCIL_BASE}/v1/videos/video-url-details?${vqs.toString()}`, reqHeaders);
-      const d = r.json?.data || {};
+      if (childId) vqs.set("childId", childId);
+      if (parentId) vqs.set("parentId", parentId);
+      if (secondaryChildId) vqs.set("secondaryChildId", secondaryChildId);
+      if (secondaryParentId && secondaryParentId !== "undefined") vqs.set("secondaryParentId", secondaryParentId);
+      let r = await fetchJson(`${PENPENCIL_BASE}/v1/videos/video-url-details?${vqs.toString()}`, reqHeaders);
+      let d = r.json?.data || {};
+      const debug = [{ step: "video-url-details", status: r.status, err: r.json?.error || null }];
+      if (!r.ok || (!d.signedUrl && !d.signedUrlParams && !d.cookies)) {
+        const startBody = {
+          type: vType,
+          videoContainerType: containerType,
+          reqType: "query",
+          videoUrl,
+          offline: false,
+          clientVersion: "201",
+          timestamp: Date.now()
+        };
+        if (childId) startBody.childId = childId;
+        if (parentId) startBody.parentId = parentId;
+        if (secondaryChildId) startBody.secondaryChildId = secondaryChildId;
+        if (secondaryParentId && secondaryParentId !== "undefined") startBody.secondaryParentId = secondaryParentId;
+        const rStart = await callEncryptedPlaybackStart(reqHeaders, startBody);
+        debug.push({ step: "playback/start", status: rStart?.status, err: rStart?.json?.error || rStart?.text?.slice(0, 120) || null });
+        if (rStart?.ok && rStart.data) {
+          r = rStart;
+          d = rStart.data;
+        }
+      }
       const base = String(d.url || videoUrl).trim();
       const qsPart = String(d.signedUrl || d.signedUrlParams || "").trim();
       const fullUrl = qsPart.startsWith("http")
         ? qsPart
         : (qsPart ? `${base.split("?")[0]}${qsPart.startsWith("?") ? qsPart : "?" + qsPart}` : base);
+      const cookies = String(d.cookies || "").trim();
       let clearKeys = null;
-      try {
-        const rMpd = await fetch(fullUrl, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(10000) });
-        if (rMpd.ok) {
-          const mpdText = await rMpd.text();
-          const km = mpdText.match(/default_KID="([0-9a-fA-F-]+)"/i);
-          if (km) {
-            const kidHex = km[1].replace(/-/g, "").toLowerCase();
-            const kidB64Url = Buffer.from(kidHex, "hex").toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-            const encKey1 = Buffer.from(kidHex, "utf8").toString("base64");
-            const rOtp = await fetchJson(`${PENPENCIL_BASE}/v1/videos/get-otp?key=${encodeURIComponent(encKey1)}&isEncoded=true`, reqHeaders);
-            if (rOtp.ok && rOtp.json?.data?.otp) {
-              const otpRaw = String(rOtp.json.data.otp);
-              const authClean = String(reqHeaders.Authorization || "").replace(/^Bearer\s+/i, "");
-              const decodedBytes = Buffer.from(otpRaw, "base64");
-              let keyHex = "";
-              if (decodedBytes.length === 16) {
-                keyHex = decodedBytes.toString("hex");
-              } else {
-                const otpStr = decodedBytes.toString("utf8");
-                let xored = "";
-                for (let i = 0; i < otpStr.length; i++) {
-                  xored += String.fromCharCode(otpStr.charCodeAt(i) ^ authClean.charCodeAt(i % authClean.length));
+      if (!isM3u8Input && containerType === "DASH") {
+        try {
+          const mpdHeaders = { "User-Agent": "Mozilla/5.0", ...(cookies ? { Cookie: cookies } : {}) };
+          const rMpd = await fetch(fullUrl, { headers: mpdHeaders, signal: AbortSignal.timeout(10000) });
+          if (rMpd.ok) {
+            const mpdText = await rMpd.text();
+            const km = mpdText.match(/default_KID="([0-9a-fA-F-]+)"/i);
+            if (km) {
+              const kidHex = km[1].replace(/-/g, "").toLowerCase();
+              const kidB64Url = Buffer.from(kidHex, "hex").toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+              const authClean = String(reqHeaders.Authorization || "").replace(/^Bearer\s+/i, "").trim();
+              const xorBytes = [...kidHex].map((ch, i) => ch.charCodeAt(0) ^ authClean.charCodeAt(i % authClean.length));
+              const b64Xored = Buffer.from(xorBytes).toString("base64");
+              const encKey1 = [...b64Xored].map((ch) => ("000" + ch.charCodeAt(0).toString(16)).slice(-4)).join("");
+              const rOtp = await fetchJson(`${PENPENCIL_BASE}/v1/videos/get-otp?key=${encodeURIComponent(encKey1)}&isEncoded=true`, reqHeaders);
+              if (rOtp.ok && rOtp.json?.data?.otp) {
+                const otpRaw = String(rOtp.json.data.otp);
+                const decodedBytes = Buffer.from(otpRaw, "base64");
+                let keyHex = "";
+                if (decodedBytes.length === 16) {
+                  keyHex = decodedBytes.toString("hex");
+                } else {
+                  let xored = "";
+                  for (let i = 0; i < decodedBytes.length; i++) {
+                    xored += String.fromCharCode(decodedBytes[i] ^ authClean.charCodeAt(i % authClean.length));
+                  }
+                  keyHex = /^[0-9a-f]{32}$/i.test(xored) ? xored : Buffer.from(xored, "utf8").toString("hex");
                 }
-                keyHex = /^[0-9a-f]{32}$/i.test(xored) ? xored : Buffer.from(xored, "utf8").toString("hex");
-              }
-              if (/^[0-9a-f]{32}$/i.test(keyHex)) {
-                const keyB64Url = Buffer.from(keyHex, "hex").toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-                clearKeys = { [kidB64Url]: keyB64Url };
+                if (/^[0-9a-f]{32}$/i.test(keyHex)) {
+                  const keyB64Url = Buffer.from(keyHex, "hex").toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+                  clearKeys = { [kidB64Url]: keyB64Url };
+                }
               }
             }
           }
-        }
-      } catch {}
+        } catch {}
+      }
       let hlsUrl = null;
-      if (!clearKeys && vType !== "BATCHES") {
+      let hlsCookies = "";
+      if (isM3u8Input && r.ok && qsPart) {
+        hlsUrl = fullUrl;
+        hlsCookies = cookies;
+      }
+      if (!clearKeys && !hlsUrl) {
         try {
-          const hlsCandidate = videoUrl.replace(/\/master\.mpd(\?.*)?$/i, "/master.m3u8");
-          const vTypeCands = vType === "BATCH_QUIZ_VIDEO_SOLUTION" || vType === "BATCH_QUIZ_QUESTION"
-            ? ["BATCH_QUIZ_QUESTION", "BATCH_TEST_SERIES_QUESTION", "TEST_SERIES_QUESTION"]
-            : [...new Set([vType, vType === "BATCH_TEST_SERIES_QUESTION" ? "TEST_SERIES_QUESTION" : "BATCH_TEST_SERIES_QUESTION"])];
+          const hlsCandidate = isM3u8Input ? videoUrl : videoUrl.replace(/\/master\.mpd(\?.*)?$/i, "/master.m3u8");
+          const vTypeCands = rawType
+            ? (rawType === "BATCH_QUIZ_VIDEO_SOLUTION" || rawType === "BATCH_QUIZ_QUESTION"
+              ? ["BATCH_QUIZ_QUESTION", "BATCH_TEST_SERIES_QUESTION", "TEST_SERIES_QUESTION", "BATCHES", "SAHAYAK"]
+              : [...new Set([rawType, "BATCHES", "BATCH_TEST_SERIES_QUESTION", "TEST_SERIES_QUESTION", "SAHAYAK", "DPP_VIDEOS"])])
+            : ["TEST_SERIES_QUESTION", "SAHAYAK", "BATCHES", "BATCH_TEST_SERIES_QUESTION", "DPP_VIDEOS", "BATCH_QUIZ_QUESTION"];
           const parentCands = parentId ? [parentId, ""] : [""];
           outerHls: for (const tryParent of parentCands) {
             for (const tryVType of vTypeCands) {
@@ -460,25 +525,51 @@ export default async function handler(req, res) {
                 type: tryVType,
                 videoContainerType: "HLS",
                 reqType: "query",
-                childId,
-                parentId: tryParent,
                 videoUrl: hlsCandidate,
-                secondaryChildId,
-                ...(secondaryParentId && secondaryParentId !== "undefined" ? { secondaryParentId } : {}),
+                offline: "false",
                 clientVersion: "201"
               });
-              const rHls = await fetchJson(`${PENPENCIL_BASE}/v1/videos/video-url-details?${hqs.toString()}`, reqHeaders);
-              const hd = rHls.json?.data || {};
+              if (childId) hqs.set("childId", childId);
+              if (tryParent) hqs.set("parentId", tryParent);
+              if (secondaryChildId) hqs.set("secondaryChildId", secondaryChildId);
+              if (secondaryParentId && secondaryParentId !== "undefined") hqs.set("secondaryParentId", secondaryParentId);
+              let rHls = await fetchJson(`${PENPENCIL_BASE}/v1/videos/video-url-details?${hqs.toString()}`, reqHeaders);
+              let hd = rHls.json?.data || {};
+              if (!rHls.ok || (!hd.signedUrl && !hd.signedUrlParams && !hd.cookies)) {
+                const startHlsBody = {
+                  type: tryVType,
+                  videoContainerType: "HLS",
+                  reqType: "query",
+                  videoUrl: hlsCandidate,
+                  offline: false,
+                  clientVersion: "201",
+                  timestamp: Date.now()
+                };
+                if (childId) startHlsBody.childId = childId;
+                if (tryParent) startHlsBody.parentId = tryParent;
+                if (secondaryChildId) startHlsBody.secondaryChildId = secondaryChildId;
+                if (secondaryParentId && secondaryParentId !== "undefined") startHlsBody.secondaryParentId = secondaryParentId;
+                const rHlsStart = await callEncryptedPlaybackStart(reqHeaders, startHlsBody);
+                if (rHlsStart?.ok && rHlsStart.data) {
+                  rHls = rHlsStart;
+                  hd = rHlsStart.data;
+                }
+              }
               const hBase = String(hd.url || hlsCandidate).trim();
               const hQs = String(hd.signedUrl || hd.signedUrlParams || "").trim();
+              const hCookies = String(hd.cookies || "").trim();
               const hFull = hQs.startsWith("http")
                 ? hQs
                 : (hQs ? `${hBase.split("?")[0]}${hQs.startsWith("?") ? hQs : "?" + hQs}` : hBase);
-              if (rHls.ok && hQs) {
-                const rM3u8 = await fetch(hFull, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(8000) });
+              if (rHls.ok && (hQs || hCookies)) {
+                const rM3u8 = await fetch(hFull, {
+                  headers: { "User-Agent": "Mozilla/5.0", ...(hCookies ? { Cookie: hCookies } : {}) },
+                  signal: AbortSignal.timeout(8000)
+                });
                 const m3u8Text = rM3u8.ok ? await rM3u8.text() : "";
-                if (rM3u8.ok && m3u8Text.includes("#EXTM3U") && !m3u8Text.includes("EXT-X-KEY")) {
+                if (rM3u8.ok && m3u8Text.includes("#EXTM3U")) {
                   hlsUrl = hFull;
+                  hlsCookies = hCookies;
                   break outerHls;
                 }
               }
@@ -486,7 +577,16 @@ export default async function handler(req, res) {
           }
         } catch {}
       }
-      return res.status(hlsUrl ? 200 : r.status).json({ signedUrl: fullUrl, clearKeys, hlsUrl, data: d });
+      return res.status(hlsUrl || clearKeys ? 200 : r.status).json({
+        signedUrl: fullUrl,
+        clearKeys,
+        hlsUrl,
+        cookies: hlsCookies || cookies,
+        data: d,
+        upstreamStatus: r.status,
+        upstreamError: !r.ok ? (r.json || r.text) : undefined,
+        debug
+      });
     }
 
     if (action === "getOtp") {

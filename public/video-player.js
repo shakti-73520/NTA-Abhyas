@@ -104,9 +104,9 @@
           });
           const j = await r.json().catch(() => null);
           if (j?.hlsUrl) {
-            media = { ...media, kind: 'hls', src: j.hlsUrl, useAllTestsProxy: true };
-          } else if (j?.signedUrl && /Key-Pair-Id=/i.test(j.signedUrl)) {
-            media = { ...media, src: j.signedUrl, clearKeys: j.clearKeys || null };
+            media = { ...media, kind: 'hls', src: j.hlsUrl, cookies: j.cookies || '', useAllTestsProxy: true };
+          } else if (j?.signedUrl && (/Key-Pair-Id=/i.test(j.signedUrl) || j.clearKeys || j.cookies)) {
+            media = { ...media, src: j.signedUrl, clearKeys: j.clearKeys || null, cookies: j.cookies || '' };
           } else {
             media = { ...media, kind: 'drm_blocked' };
           }
@@ -312,7 +312,8 @@
                     if (signedQs && !u.searchParams.has('Key-Pair-Id')) {
                       u.search = signedQs;
                     }
-                    return `/api/all-tests?action=dashProxy&url=${encodeURIComponent(u.toString())}`;
+                    const ckParam = media.cookies ? `&ck=${encodeURIComponent(media.cookies)}` : '';
+                    return `/api/all-tests?action=dashProxy&url=${encodeURIComponent(u.toString())}${ckParam}`;
                   } catch {
                     return reqUrl;
                   }
@@ -325,14 +326,16 @@
                   }
                 });
               }
-              player.initialize(v, `/api/all-tests?action=dashProxy&url=${encodeURIComponent(media.src)}`, true);
+              const ckParam = media.cookies ? `&ck=${encodeURIComponent(media.cookies)}` : '';
+              player.initialize(v, `/api/all-tests?action=dashProxy&url=${encodeURIComponent(media.src)}${ckParam}`, true);
             } else { v.src = media.src; }
           })
           .catch(() => { v.src = media.src; });
       } else if (media.kind === 'hls') {
-        const hlsSrc = media.useAllTestsProxy
-          ? `/api/all-tests?action=dashProxy&url=${encodeURIComponent(media.src)}`
-          : /cloudfront\.net|neetprep\.com/i.test(media.src)
+        const ckParam = media.cookies ? `&ck=${encodeURIComponent(media.cookies)}` : '';
+        const hlsSrc = (media.useAllTestsProxy || /cloudfront\.net|pw\.live/i.test(media.src))
+          ? `/api/all-tests?action=dashProxy&url=${encodeURIComponent(media.src)}${ckParam}`
+          : /neetprep\.com/i.test(media.src)
             ? `/api/neetprep?action=hlsProxy&url=${encodeURIComponent(media.src)}`
             : media.src;
         loadScriptOnce('https://cdn.jsdelivr.net/npm/hls.js@latest')
@@ -343,6 +346,9 @@
                 xhrSetup(xhr, reqUrl) {
                   if (pwHdrs?.Authorization && String(reqUrl || '').includes('get-hls-key')) {
                     xhr.setRequestHeader('x-pw-auth', pwHdrs.Authorization);
+                  }
+                  if (media.cookies && String(reqUrl || '').includes('action=dashProxy')) {
+                    xhr.setRequestHeader('x-pw-cookie', media.cookies);
                   }
                 }
               });

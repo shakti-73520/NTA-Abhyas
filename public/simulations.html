@@ -279,7 +279,10 @@
 
     function closeSim() {
       document.getElementById('simModal').classList.remove('open');
+      document.getElementById('simDialog').classList.remove('maximized');
+      document.getElementById('simMaxBtn').textContent = '⛶ Maximize';
       document.getElementById('simFrame').src = 'about:blank';
+      try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'SIMULATIONS_SET_MAXIMIZED', maximized: false }, location.origin); } catch {}
       if (document.fullscreenElement) {
         document.exitFullscreen().catch(() => {});
       }
@@ -360,6 +363,7 @@
       const dlg = document.getElementById('simDialog');
       const maxed = dlg.classList.toggle('maximized');
       document.getElementById('simMaxBtn').textContent = maxed ? '🗗 Restore' : '⛶ Maximize';
+      try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'SIMULATIONS_SET_MAXIMIZED', maximized: maxed }, location.origin); } catch {}
     });
     document.getElementById('simLandBtn').addEventListener('click', async () => {
       const dlg = document.getElementById('simDialog');

@@ -411,9 +411,11 @@
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
     try { screen.orientation?.unlock?.(); } catch {}
     $('artefactModal').classList.remove('full');
+    $('artefactMaxBtn').textContent = '⛶';
     $('artefactOverlay').classList.remove('open');
     $('artefactOverlay').setAttribute('aria-hidden', 'true');
     $('artefactFrame').removeAttribute('srcdoc');
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'PW_SET_MAXIMIZED', maximized: document.body.classList.contains('maximized') }, location.origin); } catch {}
   }
 
   async function loadBatches() {
@@ -586,6 +588,7 @@
   $('artefactMaxBtn').onclick = () => {
     const full = $('artefactModal').classList.toggle('full');
     $('artefactMaxBtn').textContent = full ? '❐' : '⛶';
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'PW_SET_MAXIMIZED', maximized: full || document.body.classList.contains('maximized') }, location.origin); } catch {}
   };
   $('artefactLandscapeBtn').onclick = async () => {
     const modal = $('artefactModal');

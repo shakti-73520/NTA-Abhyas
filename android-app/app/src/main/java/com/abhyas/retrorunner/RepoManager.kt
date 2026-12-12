@@ -10,6 +10,8 @@ import java.io.FileOutputStream
 import java.util.concurrent.TimeUnit
 import java.util.zip.ZipInputStream
 
+class GitHubAuthRequiredException(message: String) : Exception(message)
+
 data class RepoAnalysis(
     val owner: String,
     val repo: String,
@@ -38,42 +40,49 @@ object RepoManager {
         return m.groupValues[1] to m.groupValues[2]
     }
 
-    private fun getText(url: String): String? {
-        val req = Request.Builder()
+    private fun getTextWithStatus(url: String, pat: String = ""): Pair<Int, String?> {
+        val b = Request.Builder()
             .url(url)
             .header("Accept", "application/vnd.github+json")
             .header("User-Agent", "AbhyasRetroRunner/1.0")
-            .build()
-        client.newCall(req).execute().use { res ->
-            if (!res.isSuccessful) return null
-            return res.body?.string()
+        if (pat.isNotBlank()) b.header("Authorization", "Bearer ${pat.trim()}")
+        client.newCall(b.build()).execute().use { res ->
+            if (!res.isSuccessful) return res.code to null
+            return res.code to res.body?.string()
         }
     }
 
-    fun analyzeRepo(rawUrl: String): RepoAnalysis {
+    private fun getText(url: String, pat: String = ""): String? = getTextWithStatus(url, pat).second
+
+    fun analyzeRepo(rawUrl: String, pat: String = ""): RepoAnalysis {
         val (owner, repo) = parseGitHubUrl(rawUrl)
             ?: throw IllegalArgumentException("Invalid GitHub URL. Example: https://github.com/owner/repo")
 
-        val metaRaw = getText("https://api.github.com/repos/$owner/$repo")
-            ?: throw IllegalStateException("Repo not found or GitHub API rate-limited.")
+        val (metaCode, metaRaw) = getTextWithStatus("https://api.github.com/repos/$owner/$repo", pat)
+        if (metaRaw == null) {
+            if (metaCode == 401 || metaCode == 403 || (metaCode == 404 && pat.isBlank())) {
+                throw GitHubAuthRequiredException("Private repo or GitHub auth required (HTTP $metaCode).")
+            }
+            throw IllegalStateException("Repo not found or GitHub API error (HTTP $metaCode).")
+        }
         val meta = JSONObject(metaRaw)
         val branch = meta.optString("default_branch", "main").ifBlank { "main" }
 
-        val contentsRaw = getText("https://api.github.com/repos/$owner/$repo/contents?ref=$branch") ?: "[]"
+        val contentsRaw = getText("https://api.github.com/repos/$owner/$repo/contents?ref=$branch", pat) ?: "[]"
         val contentsArr = JSONArray(contentsRaw)
         val rootFiles = mutableListOf<String>()
         for (i in 0 until contentsArr.length()) {
             rootFiles.add(contentsArr.getJSONObject(i).optString("name", ""))
         }
 
-        val publicRaw = getText("https://api.github.com/repos/$owner/$repo/contents/public?ref=$branch") ?: "[]"
+        val publicRaw = getText("https://api.github.com/repos/$owner/$repo/contents/public?ref=$branch", pat) ?: "[]"
         val publicArr = try { JSONArray(publicRaw) } catch (_: Exception) { JSONArray() }
         val publicFiles = mutableListOf<String>()
         for (i in 0 until publicArr.length()) {
             publicFiles.add(publicArr.getJSONObject(i).optString("name", ""))
         }
 
-        val pkgText = getText("https://raw.githubusercontent.com/$owner/$repo/$branch/package.json") ?: ""
+        val pkgText = getText("https://raw.githubusercontent.com/$owner/$repo/$branch/package.json", pat) ?: ""
         val reasons = mutableListOf<String>()
         var runtime = "Unknown"
         var entryFile = ""
@@ -135,15 +144,31 @@ object RepoManager {
         )
     }
 
-    fun downloadAndDeploy(ctx: Context, entry: WebAppEntry): WebAppEntry {
+    fun downloadAndDeploy(ctx: Context, entry: WebAppEntry, pat: String = ""): WebAppEntry {
         val (owner, repo) = parseGitHubUrl(entry.repoUrl)
             ?: throw IllegalArgumentException("Invalid GitHub URL")
-        val zipUrl = "https://codeload.github.com/$owner/$repo/zip/refs/heads/${entry.branch}"
+        val cleanPat = pat.trim()
+        val zipUrl = if (cleanPat.isNotBlank()) {
+            "https://api.github.com/repos/$owner/$repo/zipball/${entry.branch}"
+        } else {
+            "https://codeload.github.com/$owner/$repo/zip/refs/heads/${entry.branch}"
+        }
         val destDir = PrefsStore.appDir(ctx, entry.id)
 
-        val req = Request.Builder().url(zipUrl).header("User-Agent", "AbhyasRetroRunner/1.0").build()
-        client.newCall(req).execute().use { res ->
-            if (!res.isSuccessful) throw IllegalStateException("Download failed: HTTP ${res.code}")
+        val reqBuilder = Request.Builder()
+            .url(zipUrl)
+            .header("User-Agent", "AbhyasRetroRunner/1.0")
+        if (cleanPat.isNotBlank()) {
+            reqBuilder.header("Accept", "application/vnd.github+json")
+            reqBuilder.header("Authorization", "Bearer $cleanPat")
+        }
+        client.newCall(reqBuilder.build()).execute().use { res ->
+            if (!res.isSuccessful) {
+                if (res.code == 401 || res.code == 403 || (res.code == 404 && cleanPat.isBlank())) {
+                    throw GitHubAuthRequiredException("Private repo requires a valid GitHub PAT (HTTP ${res.code}).")
+                }
+                throw IllegalStateException("Download failed: HTTP ${res.code}")
+            }
             val body = res.body ?: throw IllegalStateException("Empty ZIP response")
             val destCanonical = destDir.canonicalPath
 

@@ -392,12 +392,45 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun showGitHubPatDialog(reason: String, onSaved: () -> Unit) {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(40, 24, 40, 12)
+        }
+        val tv = TextView(this).apply {
+            text = if (reason.isNotBlank()) "$reason\n\nEnter your GitHub Personal Access Token (PAT). It will be saved for future sync & clone." else "Enter your GitHub Personal Access Token (PAT) for private repositories. It will be saved for future sync & clone."
+            textSize = 12f
+        }
+        val etPat = EditText(this).apply {
+            hint = "ghp_... or github_pat_..."
+            setText(PrefsStore.getGitHubPat(this@MainActivity))
+        }
+        box.addView(tv)
+        box.addView(etPat)
+        AlertDialog.Builder(this)
+            .setTitle("GitHub Private Repo PAT")
+            .setView(box)
+            .setPositiveButton("Save & Retry") { _, _ ->
+                val pat = etPat.text.toString().trim()
+                if (pat.isBlank()) {
+                    toast("GitHub PAT cannot be empty")
+                } else {
+                    PrefsStore.setGitHubPat(this, pat)
+                    toast("GitHub PAT saved ✔")
+                    onSaved()
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
     private fun syncApp(app: WebAppEntry, autoStart: Boolean) {
         uiScope.launch {
             toast("Downloading ${app.name} from GitHub…")
             appendLog("[sync] Cloning ${app.repoUrl} (${app.branch})…")
             try {
-                val updated = withContext(Dispatchers.IO) { RepoManager.downloadAndDeploy(this@MainActivity, app) }
+                val pat = PrefsStore.getGitHubPat(this@MainActivity)
+                val updated = withContext(Dispatchers.IO) { RepoManager.downloadAndDeploy(this@MainActivity, app, pat) }
                 val list = PrefsStore.getApps(this@MainActivity)
                 val idx = list.indexOfFirst { it.id == updated.id }
                 if (idx >= 0) list[idx] = updated else list.add(updated)
@@ -412,6 +445,9 @@ class MainActivity : AppCompatActivity() {
                         handler.postDelayed({ refreshServerStatus(); refreshPwaStatus() }, 1200)
                     }, 700)
                 }
+            } catch (e: GitHubAuthRequiredException) {
+                appendLog("[sync] Auth required: ${e.message}")
+                showGitHubPatDialog(e.message ?: "") { syncApp(app, autoStart) }
             } catch (e: Exception) {
                 appendLog("[sync] ERROR: ${e.message}")
                 toast("Sync failed: ${e.message}")
@@ -424,7 +460,8 @@ class MainActivity : AppCompatActivity() {
         tvAnalysisResult.text = "Analyzing $url via GitHub API…"
         uiScope.launch {
             try {
-                val a = withContext(Dispatchers.IO) { RepoManager.analyzeRepo(url) }
+                val pat = PrefsStore.getGitHubPat(this@MainActivity)
+                val a = withContext(Dispatchers.IO) { RepoManager.analyzeRepo(url, pat) }
                 lastAnalysis = a
                 val badge = if (a.compatible) "✔ COMPATIBLE WITH ANDROID RUNNER" else "✖ NOT DIRECTLY COMPATIBLE"
                 tvAnalysisResult.text = buildString {
@@ -432,6 +469,9 @@ class MainActivity : AppCompatActivity() {
                     appendLine("Repo: ${a.owner}/${a.repo} (${a.branch})")
                     a.summaryLines.forEach { appendLine("• $it") }
                 }
+            } catch (e: GitHubAuthRequiredException) {
+                tvAnalysisResult.text = "Private repo — waiting for GitHub PAT…"
+                showGitHubPatDialog(e.message ?: "") { runRepoAnalysis() }
             } catch (e: Exception) {
                 tvAnalysisResult.text = "Analysis failed: ${e.message}"
             }
@@ -464,7 +504,8 @@ class MainActivity : AppCompatActivity() {
         tvAnalysisResult.text = "Analyzing & cloning $url…"
         uiScope.launch {
             try {
-                val a = withContext(Dispatchers.IO) { RepoManager.analyzeRepo(url) }
+                val pat = PrefsStore.getGitHubPat(this@MainActivity)
+                val a = withContext(Dispatchers.IO) { RepoManager.analyzeRepo(url, pat) }
                 lastAnalysis = a
                 val slug = "${a.owner}-${a.repo}".lowercase().replace(Regex("[^a-z0-9-]"), "-")
                 val existing = PrefsStore.getApps(this@MainActivity).find { it.id == slug }
@@ -478,7 +519,7 @@ class MainActivity : AppCompatActivity() {
                     port = port,
                     envVars = existing?.envVars ?: emptyMap()
                 )
-                val deployed = withContext(Dispatchers.IO) { RepoManager.downloadAndDeploy(this@MainActivity, entry) }
+                val deployed = withContext(Dispatchers.IO) { RepoManager.downloadAndDeploy(this@MainActivity, entry, pat) }
                 val apps = PrefsStore.getApps(this@MainActivity)
                 val idx = apps.indexOfFirst { it.id == deployed.id }
                 if (idx >= 0) apps[idx] = deployed else apps.add(deployed)
@@ -488,6 +529,9 @@ class MainActivity : AppCompatActivity() {
                 tvAnalysisResult.text = "✔ Cloned & deployed ${deployed.name} on port ${deployed.port}!\nTap ▶ Start on Server tab."
                 NodeServerService.restart(this@MainActivity)
                 handler.postDelayed({ NodeServerService.start(this@MainActivity) }, 700)
+            } catch (e: GitHubAuthRequiredException) {
+                tvAnalysisResult.text = "Private repo — waiting for GitHub PAT…"
+                showGitHubPatDialog(e.message ?: "") { cloneAndAddRepo() }
             } catch (e: Exception) {
                 tvAnalysisResult.text = "Deploy failed: ${e.message}"
             }
@@ -620,18 +664,24 @@ class MainActivity : AppCompatActivity() {
             hint = "Default Domain (e.g. shakti.buzz)"
             setText(PrefsStore.getCloudflareRootDomain(this@MainActivity))
         }
+        val etGhPat = EditText(this).apply {
+            hint = "GitHub PAT (for private repos: ghp_...)"
+            setText(PrefsStore.getGitHubPat(this@MainActivity))
+        }
         box.addView(etGem)
         box.addView(etGroq)
         box.addView(etCfPat)
         box.addView(etCfRoot)
+        box.addView(etGhPat)
         AlertDialog.Builder(this)
-            .setTitle("🔑 AI & Cloudflare Keys")
+            .setTitle("🔑 AI, Cloudflare & GitHub Keys")
             .setView(box)
             .setPositiveButton("Save") { _, _ ->
                 PrefsStore.setGeminiKey(this, etGem.text.toString())
                 PrefsStore.setGroqKey(this, etGroq.text.toString())
                 PrefsStore.setCloudflarePat(this, etCfPat.text.toString())
                 PrefsStore.setCloudflareRootDomain(this, etCfRoot.text.toString().ifBlank { "shakti.buzz" })
+                PrefsStore.setGitHubPat(this, etGhPat.text.toString())
                 toast("Keys saved ✔")
             }
             .setNegativeButton("Cancel", null)

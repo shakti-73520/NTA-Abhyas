@@ -27,6 +27,7 @@ object PrefsStore {
     private const val KEY_WAKELOCK = "keep_wakelock"
     private const val KEY_GEMINI = "gemini_api_key"
     private const val KEY_GROQ = "groq_api_key"
+    private const val KEY_GITHUB_PAT = "github_pat"
     private const val KEY_SHOULD_RUN = "should_run"
     private const val KEY_PREFERRED_BROWSER = "preferred_browser"
 
@@ -212,6 +213,9 @@ object PrefsStore {
 
     fun getGroqKey(ctx: Context): String = prefs(ctx).getString(KEY_GROQ, "") ?: ""
     fun setGroqKey(ctx: Context, k: String) = prefs(ctx).edit().putString(KEY_GROQ, k.trim()).apply()
+
+    fun getGitHubPat(ctx: Context): String = prefs(ctx).getString(KEY_GITHUB_PAT, "") ?: ""
+    fun setGitHubPat(ctx: Context, pat: String) = prefs(ctx).edit().putString(KEY_GITHUB_PAT, pat.trim()).apply()
 
     fun getCloudflarePat(ctx: Context): String = readState(ctx).optString("cf_pat", "")
     fun setCloudflarePat(ctx: Context, pat: String) = writeState(ctx) { it.put("cf_pat", pat.trim()) }

@@ -293,6 +293,7 @@ export default async function handler(req, res) {
             const det = c0?.exerciseDetails || {};
             exercises.push({
               exerciseId: String(c0?.exerciseId || det?._id || ex?._id || ""),
+              batchScheduleId: String(row?._id || ""),
               title: String(ex?.title || row?.topic || "Exercise").trim(),
               totalQuestions: Number(det?.totalQuestions || 0),
               totalMarks: Number(det?.totalMarks || 0),

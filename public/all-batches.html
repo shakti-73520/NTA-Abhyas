@@ -63,6 +63,7 @@
     .card-title{font:700 14.5px/1.35 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);margin:2px 0}
     .card-meta{font:11px "JetBrains Mono",monospace;color:var(--muted)}
     .card-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:4px}
+    .card-actions.four{grid-template-columns:repeat(4,minmax(0,1fr))}
     .card-actions.one{grid-template-columns:1fr}
     .card-actions .btn{padding:6px 6px;font-size:11px;justify-content:center;gap:4px;white-space:nowrap;min-width:0}
 
@@ -119,6 +120,16 @@
   <div id="cardsGrid" class="grid"></div>
 </div>
 
+<div class="overlay" id="infoOverlay">
+  <div class="modal">
+    <div class="modal-hd">
+      <b id="infoTitle">Syllabus</b>
+      <button type="button" class="btn gold" id="infoCloseBtn">✕ Close</button>
+    </div>
+    <div class="modal-body" id="infoBody"></div>
+  </div>
+</div>
+
 <div class="overlay" id="pdfOverlay">
   <div class="modal pdf-modal" id="pdfModal">
     <div class="modal-hd">
@@ -166,6 +177,36 @@
 
   function getCookie() {
     return String(localStorage.getItem('studyPandaCookieV1') || '').trim();
+  }
+
+  function getPwHeaders() {
+    for (const k of ['pwAiGuruHeadersV1', 'abhyas_aiguru_headers_v1', 'pwx_headers_v1', 'pw_headers']) {
+      try {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        const s = String(raw).trim();
+        if (s.startsWith('{')) {
+          const parsed = JSON.parse(s);
+          if (parsed && typeof parsed === 'object' && Object.keys(parsed).some(x => x.toLowerCase() === 'authorization' && String(parsed[x] || '').trim())) return parsed;
+        } else if (s.length > 15) {
+          return { Authorization: s.startsWith('Bearer ') ? s : `Bearer ${s}` };
+        }
+      } catch {}
+    }
+    return null;
+  }
+
+  async function allTestsPost(action, extra = {}) {
+    const headers = getPwHeaders();
+    if (!headers) throw new Error('PW authorization required to open/CBT/PDF exercises. Save your PW token in Keys (3/3) first.');
+    const res = await fetch(`/api/all-tests?action=${encodeURIComponent(action)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ headers, ...extra })
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) throw new Error(data?.error || `Request failed (${res.status})`);
+    return data || {};
   }
 
   async function spPost(action, extra = {}) {
@@ -398,8 +439,11 @@
               <div class="card-title">${esc(ex.title)}</div>
               <div class="card-meta">${ex.totalQuestions} Qs · ${ex.totalMarks} Marks · ${ex.maxDuration} Mins</div>
             </div>
-            <div class="card-actions one">
-              <a class="btn blue" href="https://streampw.studypanda.live/study/batches/${encodeURIComponent(state.activeBatch.batchId)}/subjects/${encodeURIComponent(state.activeSubject.batchSubjectId)}/subject-topics/${encodeURIComponent(state.activeChapter.chapterId)}" target="_blank" rel="noopener">↗ Open on StudyPanda</a>
+            <div class="card-actions four">
+              <button type="button" class="btn gold" data-ex-act="open" data-ex-id="${esc(ex.exerciseId)}">📖 Open</button>
+              <button type="button" class="btn green" data-ex-act="cbt" data-ex-id="${esc(ex.exerciseId)}">🧠 CBT</button>
+              <button type="button" class="btn blue" data-ex-act="pdf" data-ex-id="${esc(ex.exerciseId)}">🖨 PDF</button>
+              <button type="button" class="btn" data-ex-act="info" data-ex-id="${esc(ex.exerciseId)}">📋 Syllabus</button>
             </div>
           </div>
         `).join('');
@@ -745,8 +789,74 @@
     const pdfBtn = e.target.closest('[data-pdf-act="view"]');
     if (pdfBtn) {
       openPdfDialog(pdfBtn.dataset.pdfUrl, pdfBtn.dataset.pdfTitle);
+      return;
+    }
+    const exBtn = e.target.closest('[data-ex-act]');
+    if (exBtn) {
+      const ex = state.exercises.find(x => x.exerciseId === exBtn.dataset.exId);
+      if (!ex) return;
+      if (exBtn.dataset.exAct === 'info') showExerciseSyllabus(ex);
+      else launchExercise(ex, exBtn.dataset.exAct);
     }
   };
+
+  $('infoCloseBtn').onclick = () => $('infoOverlay').classList.remove('open');
+
+  async function launchExercise(ex, mode) {
+    $('errBox').classList.remove('show');
+    $('statusText').textContent = `Loading questions & solutions for ${ex.title}…`;
+    try {
+      const data = await allTestsPost('questions', {
+        testId: ex.exerciseId,
+        testName: ex.title,
+        testSource: 'BATCH_QUIZ',
+        batchId: state.activeBatch?.batchId || '',
+        batchScheduleId: ex.batchScheduleId || ''
+      });
+      const merged = Array.isArray(data.merged) ? data.merged : [];
+      if (!merged.length) throw new Error('No questions returned.');
+      const testObj = {
+        id: ex.exerciseId,
+        testName: ex.title,
+        title: ex.title,
+        durationMinutes: ex.maxDuration || 60,
+        maxMarks: ex.totalMarks || merged.length * 4
+      };
+      if (window.parent && window.parent !== window) {
+        const type = mode === 'open' ? 'EXTERNAL_OPEN_TEST' : mode === 'cbt' ? 'EXTERNAL_LAUNCH_CBT' : 'EXTERNAL_OPEN_PDF';
+        window.parent.postMessage({
+          type,
+          test: testObj,
+          merged,
+          returnModule: 'all-batches',
+          xpath: `/all-batches/${ex.exerciseId}`,
+          opts: {}
+        }, location.origin);
+      }
+      renderView();
+    } catch (err) {
+      $('errBox').textContent = err.message;
+      $('errBox').classList.add('show');
+      renderView();
+    }
+  }
+
+  async function showExerciseSyllabus(ex) {
+    $('infoTitle').textContent = `Syllabus · ${ex.title}`;
+    $('infoBody').innerHTML = 'Loading syllabus…';
+    $('infoOverlay').classList.add('open');
+    try {
+      const res = await allTestsPost('instructions', { testId: ex.exerciseId });
+      const d = res?.data || res || {};
+      const pick = v => typeof v === 'string' ? v : (v?.en || v?.hi || '');
+      const syl = pick(d.syllabus || d.multiSyllabus || d.testSyllabus);
+      const gen = pick(d.multiGeneralInstructions || d.generalInstructions || d.instructions);
+      const meta = `<p style="font:700 12px JetBrains Mono,monospace;margin-top:0">Questions: ${d.totalQuestions || ex.totalQuestions || 0} · Marks: ${d.totalMarks || ex.totalMarks || 0} · Duration: ${d.maxDuration || ex.maxDuration || 0} mins</p>`;
+      $('infoBody').innerHTML = syl ? `${meta}${syl}` : (gen ? `${meta}${gen}` : `${meta}<pre style="white-space:pre-wrap">${esc(JSON.stringify(d, null, 2))}</pre>`);
+    } catch (err) {
+      $('infoBody').textContent = err.message;
+    }
+  }
 
   $('pdfCloseBtn').onclick = () => { $('pdfOverlay').classList.remove('open'); $('pdfBody').innerHTML = ''; };
   $('pdfMaxBtn').onclick = () => $('pdfModal').classList.toggle('full');

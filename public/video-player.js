@@ -201,20 +201,45 @@
           a.click();
           return;
         }
-        if (media.kind !== 'hls') return;
+        if (media.kind !== 'hls' && media.kind !== 'dash') return;
         dlBtn.disabled = true;
         const orig = dlBtn.textContent;
         try {
-          dlBtn.textContent = '⬇ 0%';
+          dlBtn.textContent = '⬇ …';
           const pwHdrs = getPwHeaders();
+          let hlsSrc = media.kind === 'hls' ? media.src : '';
+          let hlsCookies = media.cookies || '';
+          let useProxy = Boolean(media.useAllTestsProxy);
+          if (media.kind === 'dash') {
+            if (!pwHdrs) throw new Error('PW authorization required to download this video.');
+            const rawBase = String(media.signParams?.videoUrl || media.src || '').split('?')[0];
+            const m3u8Cand = rawBase.replace(/\/master\.mpd$/i, '/master.m3u8');
+            const sr = await fetch('/api/all-tests?action=signDash', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                headers: pwHdrs,
+                ...(media.signParams || {}),
+                videoUrl: m3u8Cand,
+                videoContainerType: 'HLS'
+              })
+            });
+            const sj = await sr.json().catch(() => null);
+            hlsSrc = sj?.hlsUrl || (sj?.signedUrl && /\.m3u8/i.test(sj.signedUrl) ? sj.signedUrl : '');
+            hlsCookies = sj?.cookies || hlsCookies;
+            useProxy = true;
+            if (!hlsSrc) throw new Error(sj?.upstreamError?.error?.message || 'HLS download stream unavailable for this DASH video.');
+          }
+          dlBtn.textContent = '⬇ 0%';
           const fetchProxyText = async (u) => {
             const r = await fetch(u);
             if (!r.ok) throw new Error(`HTTP ${r.status}`);
             return r.text();
           };
-          const masterUrl = media.useAllTestsProxy
-            ? `/api/all-tests?action=dashProxy&url=${encodeURIComponent(media.src)}`
-            : media.src;
+          const ckParam = hlsCookies ? `&ck=${encodeURIComponent(hlsCookies)}` : '';
+          const masterUrl = useProxy || /cloudfront\.net|pw\.live/i.test(hlsSrc)
+            ? `/api/all-tests?action=dashProxy&url=${encodeURIComponent(hlsSrc)}${ckParam}`
+            : hlsSrc;
           let plText = await fetchProxyText(masterUrl);
           if (plText.includes('#EXT-X-STREAM-INF')) {
             const lines = plText.split(/\r?\n/).map(s => s.trim()).filter(Boolean);

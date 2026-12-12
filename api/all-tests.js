@@ -353,7 +353,8 @@ export default async function handler(req, res) {
             if (abs.hostname === parsed.hostname && parsed.search && !abs.searchParams.has("Key-Pair-Id")) {
               abs.search = parsed.search;
             }
-            return `/api/all-tests?action=dashProxy&url=${encodeURIComponent(abs.toString())}`;
+            const ckSuffix = req.query.ck ? `&ck=${encodeURIComponent(String(req.query.ck))}` : "";
+            return `/api/all-tests?action=dashProxy&url=${encodeURIComponent(abs.toString())}${ckSuffix}`;
           } catch {
             return rawUri;
           }

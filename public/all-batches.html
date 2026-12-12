@@ -44,6 +44,13 @@
     .subtabs.show{display:flex}
     .subtab{cursor:pointer;font:700 11.5px "JetBrains Mono",monospace;padding:6px 11px;border:2px solid var(--border);background:#fff;color:var(--ink)}
     .subtab.active{background:var(--ink);color:var(--gold)}
+    .src-toggle{display:inline-flex;border:2px solid var(--gold);background:#2d2621;padding:2px;gap:2px}
+    .src-btn{cursor:pointer;font:700 11px "JetBrains Mono",monospace;padding:5px 10px;border:0;background:transparent;color:#dfd4c3}
+    .src-btn.active{background:var(--gold);color:#111}
+    .cat-pills{display:none;flex-wrap:wrap;gap:6px;background:var(--card);border:2px solid var(--border);box-shadow:var(--shadow);padding:8px 12px;margin-bottom:12px;max-height:92px;overflow-y:auto}
+    .cat-pills.show{display:flex}
+    .cat-pill{cursor:pointer;font:700 11px "JetBrains Mono",monospace;padding:4px 9px;border:1.5px solid var(--border);background:#efe4ce;color:var(--ink)}
+    .cat-pill.active{background:var(--accent);color:#fff}
 
     .status-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font:12px "JetBrains Mono",monospace;color:var(--muted);margin-bottom:10px;padding:0 2px}
     .err{background:#fde8e4;border:2px solid #b42318;color:#7a1c13;padding:10px 12px;margin-bottom:12px;font-weight:600;display:none}
@@ -87,6 +94,10 @@
       <p id="hdSub">All 10,000+ PW batches · Live/Today Classes, Subjects, Chapters, Lectures, Notes &amp; DPPs</p>
     </div>
     <div class="hd-actions">
+      <div class="src-toggle" role="group" aria-label="Batch Source">
+        <button type="button" class="src-btn active" data-src="studypanda">🐼 StudyPanda</button>
+        <button type="button" class="src-btn" data-src="muftukmall">⚡ MuftukMall</button>
+      </div>
       <button type="button" class="btn" id="backBtn" style="display:none">← Back</button>
       <button type="button" class="btn gold" id="syncBtn">🔄 Refresh</button>
       <button type="button" class="btn dark" id="maxBtn" title="Toggle Fullscreen">⛶</button>
@@ -109,6 +120,7 @@
     <input id="filterInput" class="filter-input" type="search" placeholder="Filter…" style="display:none" />
   </div>
 
+  <div id="catPills" class="cat-pills"></div>
   <div id="subTabs" class="subtabs"></div>
 
   <div id="errBox" class="err"></div>
@@ -149,13 +161,17 @@
 (() => {
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const PIN_KEY = 'spPinnedBatchesV1';
-  const getPinned = () => { try { const a = JSON.parse(localStorage.getItem(PIN_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
-  const setPinned = (arr) => { try { localStorage.setItem(PIN_KEY, JSON.stringify(arr)); } catch {} };
+  const SRC_KEY = 'allBatchesSourceV1';
+  const getPinKey = () => state.source === 'muftukmall' ? 'mmPinnedBatchesV1' : 'spPinnedBatchesV1';
+  const getPinned = () => { try { const a = JSON.parse(localStorage.getItem(getPinKey()) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
+  const setPinned = (arr) => { try { localStorage.setItem(getPinKey(), JSON.stringify(arr)); } catch {} };
 
   let state = {
+    source: localStorage.getItem(SRC_KEY) === 'muftukmall' ? 'muftukmall' : 'studypanda',
     view: 'batches', // 'batches' | 'batch' | 'chapters' | 'topic'
     batches: [],
+    categories: [],
+    activeCategory: 'All',
     batchPage: 1,
     totalPages: 1,
     totalItems: 0,
@@ -210,10 +226,11 @@
   }
 
   async function spPost(action, extra = {}) {
-    const res = await fetch(`/api/studypanda?action=${encodeURIComponent(action)}`, {
+    const endpoint = state.source === 'muftukmall' ? '/api/muftukmall' : '/api/studypanda';
+    const res = await fetch(`${endpoint}?action=${encodeURIComponent(action)}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ cookie: getCookie(), ...extra })
+      body: JSON.stringify(state.source === 'muftukmall' ? extra : { cookie: getCookie(), ...extra })
     });
     const data = await res.json().catch(() => null);
     if (!res.ok) throw new Error(data?.error || `Request failed (${res.status})`);
@@ -221,6 +238,13 @@
   }
 
   function renderHeaderAndCrumbs() {
+    const isMm = state.source === 'muftukmall';
+    $('hdTitle').textContent = isMm ? '⚡ All Batches (MuftukMall)' : '🎓 All Batches (StudyPanda)';
+    $('hdSub').textContent = isMm
+      ? '4,490+ PW batches with category filters & search — Subjects, Weekly Live, Chapters, Videos, Notes & DPPs'
+      : 'All 10,000+ PW batches · Live/Today Classes, Subjects, Chapters, Lectures, Notes & DPPs';
+    document.querySelectorAll('.src-btn').forEach(b => b.classList.toggle('active', b.dataset.src === state.source));
+
     const isBatches = state.view === 'batches';
     $('backBtn').style.display = isBatches ? 'none' : 'inline-flex';
     $('batchSearchRow').style.display = isBatches ? 'flex' : 'none';
@@ -228,9 +252,16 @@
     $('filterInput').style.display = isBatches ? 'none' : 'block';
     $('filterInput').value = state.filterText;
 
+    const showCats = isBatches && isMm && state.categories.length > 0 && !state.batchQuery;
+    $('catPills').classList.toggle('show', showCats);
+    if (showCats) {
+      const allCats = ['All', ...state.categories];
+      $('catPills').innerHTML = allCats.map(c => `<button type="button" class="cat-pill ${c === state.activeCategory ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+    }
+
     const crumbs = [];
     if (!isBatches) {
-      crumbs.push(`<button type="button" class="crumb-btn" data-nav="batches">🎓 All Batches</button>`);
+      crumbs.push(`<button type="button" class="crumb-btn" data-nav="batches">${isMm ? '⚡ All Batches' : '🎓 All Batches'}</button>`);
       if (state.activeBatch) {
         if (state.view === 'batch') {
           crumbs.push(`<span>›</span><span class="crumb-cur">${esc(state.activeBatch.name)}</span>`);
@@ -254,24 +285,36 @@
   }
 
   function renderSubTabs() {
+    const isMm = state.source === 'muftukmall';
     if (state.view === 'batch') {
-      const tabs = [
-        { id: 'SUBJECTS', label: '📚 Subjects' },
-        { id: 'LIVE', label: '🔴 Live / Today Classes' },
-        { id: 'ANNOUNCEMENTS', label: '📢 Announcements' }
-      ];
+      const tabs = isMm
+        ? [
+            { id: 'SUBJECTS', label: '📚 Subjects' },
+            { id: 'LIVE', label: '🔴 Live / Weekly' }
+          ]
+        : [
+            { id: 'SUBJECTS', label: '📚 Subjects' },
+            { id: 'LIVE', label: '🔴 Live / Today Classes' },
+            { id: 'ANNOUNCEMENTS', label: '📢 Announcements' }
+          ];
       $('subTabs').classList.add('show');
       $('subTabs').innerHTML = tabs.map(t => `<button type="button" class="subtab ${t.id === state.batchTab ? 'active' : ''}" data-btab="${t.id}">${t.label}</button>`).join('');
       return;
     }
     if (state.view === 'topic') {
-      const tabs = [
-        { id: 'LECTURES', label: '🎬 Lectures' },
-        { id: 'NOTES', label: '📄 Notes PDF' },
-        { id: 'DPP_PDF', label: '📑 DPP PDF' },
-        { id: 'DPP_VIDEOS', label: '🎥 DPP Videos' },
-        { id: 'EXERCISES', label: '📝 Exercises' }
-      ];
+      const tabs = isMm
+        ? [
+            { id: 'LECTURES', label: '🎬 Videos' },
+            { id: 'NOTES', label: '📄 Notes' },
+            { id: 'DPP_PDF', label: '📑 DPP PDF' }
+          ]
+        : [
+            { id: 'LECTURES', label: '🎬 Lectures' },
+            { id: 'NOTES', label: '📄 Notes PDF' },
+            { id: 'DPP_PDF', label: '📑 DPP PDF' },
+            { id: 'DPP_VIDEOS', label: '🎥 DPP Videos' },
+            { id: 'EXERCISES', label: '📝 Exercises' }
+          ];
       $('subTabs').classList.add('show');
       $('subTabs').innerHTML = tabs.map(t => `<button type="button" class="subtab ${t.id === state.topicTab ? 'active' : ''}" data-ttab="${t.id}">${t.label}</button>`).join('');
       return;
@@ -463,6 +506,7 @@
           const att = it.attachments?.[0] || null;
           const pdfUrl = att?.url || '';
           const pdfTitle = att?.title || it.title;
+          const fallbackHref = it.contentsPageUrl || '';
           return `
             <div class="card">
               <div>
@@ -472,10 +516,12 @@
                 </div>
                 <div class="card-title">${esc(it.title)}</div>
               </div>
-              <div class="card-actions">
-                <button type="button" class="btn gold" data-pdf-act="view" data-pdf-url="${esc(pdfUrl)}" data-pdf-title="${esc(pdfTitle)}" ${pdfUrl ? '' : 'disabled'}>👁 View PDF</button>
-                <a class="btn green" href="/api/all-tests?action=pdfProxy&url=${encodeURIComponent(pdfUrl)}&download=1&filename=${encodeURIComponent(pdfTitle)}" download="${esc(pdfTitle)}.pdf" ${pdfUrl ? '' : 'style="pointer-events:none;opacity:.5"'}>⬇ Download</a>
-              </div>
+              ${pdfUrl ? `<div class="card-actions">
+                <button type="button" class="btn gold" data-pdf-act="view" data-pdf-url="${esc(pdfUrl)}" data-pdf-title="${esc(pdfTitle)}">👁 View PDF</button>
+                <a class="btn green" href="/api/all-tests?action=pdfProxy&url=${encodeURIComponent(pdfUrl)}&download=1&filename=${encodeURIComponent(pdfTitle)}" download="${esc(pdfTitle)}.pdf">⬇ Download</a>
+              </div>` : fallbackHref ? `<div class="card-actions one">
+                <a class="btn blue" href="${esc(fallbackHref)}" target="_blank" rel="noopener">↗ Open PDF on MuftukMall</a>
+              </div>` : `<div class="card-actions"><button type="button" class="btn" disabled>PDF unavailable</button></div>`}
             </div>
           `;
         }).join('');
@@ -487,6 +533,29 @@
   }
 
   function renderLectureCard(it, subjSlug) {
+    if (state.source === 'muftukmall') {
+      const mmUrl = it.playerUrl || `https://pw.muftukmall.in/player?${new URLSearchParams({
+        batchid: state.activeBatch?.batchId || '',
+        subjectid: subjSlug || '',
+        chapterid: state.activeChapter?.chapterId || '',
+        lectureid: it.scheduleId || ''
+      }).toString()}`;
+      return `
+        <div class="card">
+          <div>
+            ${it.image ? `<img class="batch-thumb" src="${esc(it.image)}" alt="${esc(it.title)}" loading="lazy" style="margin-bottom:8px">` : ''}
+            <div class="card-top">
+              <span class="badge Available">${esc(it.tag || 'VIDEO')}</span>
+              <span class="card-meta">${esc([it.subjectName, it.date, it.duration].filter(Boolean).join(' · '))}</span>
+            </div>
+            <div class="card-title">${esc(it.title)}</div>
+          </div>
+          <div class="card-actions one">
+            <a class="btn accent" href="${esc(mmUrl)}" target="_blank" rel="noopener">▶ Watch on MuftukMall ↗</a>
+          </div>
+        </div>
+      `;
+    }
     const att = it.attachments?.[0] || null;
     const isLive = /live/i.test(it.tag || '');
     const badgeText = it.tag || (state.topicTab === 'DPP_VIDEOS' ? 'DPP VIDEO' : 'LECTURE');
@@ -528,9 +597,14 @@
     renderSubTabs();
     $('statusText').textContent = state.batchQuery ? `Searching batches for "${state.batchQuery}"…` : `Loading all batches (page ${state.batchPage})…`;
     try {
+      if (state.source === 'muftukmall' && !state.categories.length) {
+        spPost('categories').then(cRes => {
+          if (Array.isArray(cRes.categories)) { state.categories = cRes.categories; renderHeaderAndCrumbs(); }
+        }).catch(() => {});
+      }
       const res = state.batchQuery
         ? await spPost('searchBatch', { name: state.batchQuery, page: state.batchPage })
-        : await spPost('allBatches', { page: state.batchPage });
+        : await spPost('allBatches', { page: state.batchPage, category: state.activeCategory });
       state.batches = Array.isArray(res.batches) ? res.batches : [];
       state.totalPages = Number(res.totalPages || 1);
       state.totalItems = Number(res.totalItems || state.batches.length);
@@ -674,6 +748,23 @@
     }
   }
 
+  document.querySelector('.src-toggle').onclick = e => {
+    const btn = e.target.closest('[data-src]');
+    if (!btn || btn.dataset.src === state.source) return;
+    state.source = btn.dataset.src;
+    try { localStorage.setItem(SRC_KEY, state.source); } catch {}
+    state.batchQuery = '';
+    $('batchSearchInput').value = '';
+    state.activeCategory = 'All';
+    state.categories = [];
+    loadBatches(1);
+  };
+  $('catPills').onclick = e => {
+    const pill = e.target.closest('[data-cat]');
+    if (!pill) return;
+    state.activeCategory = pill.dataset.cat || 'All';
+    loadBatches(1);
+  };
   $('batchSearchBtn').onclick = () => { state.batchQuery = $('batchSearchInput').value.trim(); loadBatches(1); };
   $('batchSearchInput').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); state.batchQuery = $('batchSearchInput').value.trim(); loadBatches(1); } };
   $('batchClearBtn').onclick = () => { $('batchSearchInput').value = ''; state.batchQuery = ''; loadBatches(1); };

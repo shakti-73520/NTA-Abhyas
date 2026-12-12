@@ -138,6 +138,9 @@
 (() => {
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const PIN_KEY = 'spPinnedBatchesV1';
+  const getPinned = () => { try { const a = JSON.parse(localStorage.getItem(PIN_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
+  const setPinned = (arr) => { try { localStorage.setItem(PIN_KEY, JSON.stringify(arr)); } catch {} };
 
   let state = {
     view: 'batches', // 'batches' | 'batch' | 'chapters' | 'topic'
@@ -251,29 +254,40 @@
     const q = state.filterText.trim().toLowerCase();
 
     if (state.view === 'batches') {
+      const pinned = getPinned();
+      const pinnedIds = new Set(pinned.map(p => p.batchId));
+      const combined = state.batchQuery
+        ? state.batches
+        : [...pinned, ...state.batches.filter(b => !pinnedIds.has(b.batchId))];
+      state.renderedBatches = combined;
       $('statusText').textContent = state.batchQuery
-        ? `Showing ${state.batches.length} batches for "${state.batchQuery}" (Page ${state.batchPage})`
-        : `Showing ${state.batches.length} batches · Page ${state.batchPage} of ${state.totalPages}`;
-      if (!state.batches.length) {
+        ? `Showing ${combined.length} batches for "${state.batchQuery}" (Page ${state.batchPage})`
+        : `Showing ${combined.length} batches (${pinned.length} pinned) · Page ${state.batchPage} of ${state.totalPages}`;
+      if (!combined.length) {
         $('cardsGrid').innerHTML = `<div class="card"><b>No batches found.</b><div class="card-meta">Try a different search keyword.</div></div>`;
         return;
       }
-      $('cardsGrid').innerHTML = state.batches.map((b, i) => `
-        <div class="card clickable" data-open-batch="${i}">
+      $('cardsGrid').innerHTML = combined.map((b, i) => {
+        const isPin = pinnedIds.has(b.batchId);
+        return `
+        <div class="card clickable" data-open-batch="${i}" style="${isPin ? 'border-top:5px solid var(--accent)' : ''}">
           <div>
             ${b.batchImage ? `<img class="batch-thumb" src="${esc(b.batchImage)}" alt="${esc(b.name)}" loading="lazy">` : ''}
             <div class="card-top" style="margin-top:8px">
               <span class="badge ${b.batchType === 'FREE' ? 'Attempted' : 'Available'}">${esc(b.batchType || 'BATCH')}</span>
+              ${isPin ? '<span class="badge Live">📌 PINNED</span>' : ''}
               <span class="card-meta">${esc(b.language || '')}</span>
             </div>
             <div class="card-title">${esc(b.name)}</div>
             ${b.byName ? `<div class="card-meta">${esc(b.byName)}</div>` : ''}
           </div>
-          <div class="card-actions one">
+          <div class="card-actions">
             <button type="button" class="btn gold">Open Batch →</button>
+            <button type="button" class="btn ${isPin ? 'accent' : ''}" data-pin-batch="${i}">${isPin ? '📌 Pinned' : '📌 Pin'}</button>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
       return;
     }
 
@@ -664,9 +678,21 @@
   };
 
   $('cardsGrid').onclick = async e => {
+    const pinEl = e.target.closest('[data-pin-batch]');
+    if (pinEl) {
+      e.stopPropagation();
+      const b = (state.renderedBatches || state.batches)[Number(pinEl.dataset.pinBatch)];
+      if (!b) return;
+      const cur = getPinned();
+      const exists = cur.some(p => p.batchId === b.batchId);
+      const next = exists ? cur.filter(p => p.batchId !== b.batchId) : [b, ...cur];
+      setPinned(next);
+      renderView();
+      return;
+    }
     const bEl = e.target.closest('[data-open-batch]');
     if (bEl) {
-      const b = state.batches[Number(bEl.dataset.openBatch)];
+      const b = (state.renderedBatches || state.batches)[Number(bEl.dataset.openBatch)];
       if (b) openBatch(b);
       return;
     }

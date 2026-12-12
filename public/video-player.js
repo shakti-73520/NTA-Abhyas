@@ -120,7 +120,9 @@
     if (!media.src) return;
     if ((media.kind === 'dash' || media.kind === 'hls') && !/Key-Pair-Id=/i.test(media.src)) {
       const headers = getPwHeaders();
-      if (headers) {
+      if (!headers) {
+        media = { ...media, kind: 'drm_blocked' };
+      } else {
         try {
           const r = await fetch('/api/all-tests?action=signDash', {
             method: 'POST',

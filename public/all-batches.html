@@ -30,37 +30,41 @@
     .btn.accent{background:var(--accent);color:#fff}
     .btn.dark{background:#2d2621;color:var(--gold);border-color:var(--gold)}
 
+    .crumbs{display:none;flex-wrap:wrap;gap:6px;align-items:center;background:var(--card);border:2px solid var(--border);box-shadow:var(--shadow);padding:8px 12px;margin-bottom:12px;font:700 12px "JetBrains Mono",monospace}
+    .crumbs.show{display:flex}
+    .crumb-btn{cursor:pointer;background:#efe4ce;border:1.5px solid var(--border);padding:4px 9px;font:inherit;color:var(--ink)}
+    .crumb-btn:hover{background:var(--gold)}
+    .crumb-cur{color:var(--accent);font-weight:700}
+
     .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:2px solid var(--border);box-shadow:var(--shadow);padding:10px 12px;margin-bottom:12px}
-    .batch-search-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:var(--card);border:2px solid var(--border);box-shadow:var(--shadow);padding:10px 12px;margin-bottom:12px}
     .batch-search-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;min-width:260px}
-    .batch-search-row input{flex:1;min-width:220px;padding:7px 10px;border:2px solid var(--border);background:#fff;font:600 12px "JetBrains Mono",monospace}
+    .batch-search-row input,.filter-input{flex:1;min-width:220px;padding:7px 10px;border:2px solid var(--border);background:#fff;font:600 12px "JetBrains Mono",monospace}
     .batch-pager{display:flex;gap:6px;align-items:center;font:700 11px "JetBrains Mono",monospace;color:var(--muted)}
-    .tabs{display:flex;flex-wrap:wrap;gap:6px}
-    .tab{cursor:pointer;font:700 12px "JetBrains Mono",monospace;padding:6px 10px;border:2px solid var(--border);background:#efe4ce;color:var(--ink)}
-    .tab.active{background:var(--ink);color:var(--gold)}
     .subtabs{display:none;flex-wrap:wrap;gap:6px;background:var(--card);border:2px solid var(--border);box-shadow:var(--shadow);padding:8px 12px;margin-bottom:12px}
     .subtabs.show{display:flex}
-    .subtab{cursor:pointer;font:600 11px "JetBrains Mono",monospace;padding:4px 9px;border:1.5px solid var(--border);background:#fff;color:var(--ink)}
-    .subtab.active{background:var(--accent);color:#fff}
-    .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-    .controls select,.controls input{padding:6px 9px;border:2px solid var(--border);background:#fff;font:600 12px "JetBrains Mono",monospace}
+    .subtab{cursor:pointer;font:700 11.5px "JetBrains Mono",monospace;padding:6px 11px;border:2px solid var(--border);background:#fff;color:var(--ink)}
+    .subtab.active{background:var(--ink);color:var(--gold)}
 
     .status-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font:12px "JetBrains Mono",monospace;color:var(--muted);margin-bottom:10px;padding:0 2px}
     .err{background:#fde8e4;border:2px solid #b42318;color:#7a1c13;padding:10px 12px;margin-bottom:12px;font-weight:600;display:none}
     .err.show{display:block}
 
-    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
     .card{background:var(--card);border:2px solid var(--border);box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:8px;justify-content:space-between}
-    .card-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+    .card.clickable{cursor:pointer;transition:transform .12s}
+    .card.clickable:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--border)}
+    .batch-thumb{width:100%;aspect-ratio:16/9;object-fit:cover;border:2px solid var(--border);background:#efe4ce;display:block}
+    .card-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
     .badge{font:700 10px "JetBrains Mono",monospace;padding:2px 7px;border:1.5px solid var(--border);text-transform:uppercase;display:inline-block}
     .badge.Available{background:#dce9ff;color:#143a73}
     .badge.PDF{background:#fff0d4;color:#8a4500}
     .badge.Attempted{background:#d9f0de;color:#14532d}
-    .card-title{font:700 14px/1.35 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);margin:2px 0}
+    .badge.Live{background:#c65424;color:#fff}
+    .card-title{font:700 14.5px/1.35 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);margin:2px 0}
     .card-meta{font:11px "JetBrains Mono",monospace;color:var(--muted)}
-    .card-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:4px}
-    .card-actions.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .card-actions .btn{padding:6px 4px;font-size:10.5px;justify-content:center;gap:4px;white-space:nowrap;min-width:0;text-decoration:none}
+    .card-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:4px}
+    .card-actions.one{grid-template-columns:1fr}
+    .card-actions .btn{padding:6px 6px;font-size:11px;justify-content:center;gap:4px;white-space:nowrap;min-width:0}
 
     .overlay{position:fixed;inset:0;z-index:2200;background:rgba(20,16,14,.86);display:none;align-items:center;justify-content:center;padding:12px}
     .overlay.open{display:flex}
@@ -78,38 +82,33 @@
 <div class="wrap">
   <div class="hd">
     <div class="hd-title">
-      <h1>🎓 All Batches (StudyPanda)</h1>
-      <p>All 10,000+ PW batches with search — Lectures, Notes PDFs, DPP PDFs, DPP Videos, Exercises &amp; Announcements</p>
+      <h1 id="hdTitle">🎓 All Batches (StudyPanda)</h1>
+      <p id="hdSub">All 10,000+ PW batches · Live/Today Classes, Subjects, Chapters, Lectures, Notes &amp; DPPs</p>
     </div>
     <div class="hd-actions">
+      <button type="button" class="btn" id="backBtn" style="display:none">← Back</button>
       <button type="button" class="btn gold" id="syncBtn">🔄 Refresh</button>
       <button type="button" class="btn dark" id="maxBtn" title="Toggle Fullscreen">⛶</button>
     </div>
   </div>
 
-  <div class="batch-search-bar">
-    <div class="batch-search-row">
+  <div id="crumbs" class="crumbs"></div>
+
+  <div class="toolbar" id="searchToolbar">
+    <div class="batch-search-row" id="batchSearchRow">
       <input id="batchSearchInput" type="search" placeholder="Search all 10,000+ batches (e.g. Udaan, Yakeen, Lakshya, Arjuna)…" />
       <button type="button" class="btn gold" id="batchSearchBtn">🔍 Search</button>
       <button type="button" class="btn" id="batchClearBtn" style="display:none">✕ Clear</button>
     </div>
-    <div class="batch-pager">
+    <div class="batch-pager" id="batchPager">
       <button type="button" class="btn" id="prevPageBtn" disabled>◀ Prev</button>
       <span id="pageLabel">Page 1</span>
       <button type="button" class="btn" id="nextPageBtn" disabled>Next ▶</button>
     </div>
+    <input id="filterInput" class="filter-input" type="search" placeholder="Filter…" style="display:none" />
   </div>
 
-  <div class="toolbar">
-    <div class="tabs" id="catTabs"></div>
-    <div class="controls">
-      <select id="batchSelect" title="Select Batch" style="max-width:260px"></select>
-      <select id="chapterSelect" title="Select Chapter / Topic" style="max-width:260px"></select>
-      <input id="searchInput" type="search" placeholder="Filter items…" style="min-width:190px" />
-    </div>
-  </div>
-
-  <div id="subTabs" class="subtabs show"></div>
+  <div id="subTabs" class="subtabs"></div>
 
   <div id="errBox" class="err"></div>
   <div class="status-bar">
@@ -125,8 +124,8 @@
     <div class="modal-hd">
       <b id="pdfTitle">📝 PDF Viewer</b>
       <div class="modal-hd-actions">
-        <a id="pdfDownloadBtn" class="btn green" href="#" download style="text-decoration:none">⬇ Download</a>
-        <a id="pdfExtBtn" class="btn" href="#" target="_blank" rel="noopener" style="text-decoration:none">↗ Open</a>
+        <a id="pdfDownloadBtn" class="btn green" href="#" download>⬇ Download</a>
+        <a id="pdfExtBtn" class="btn" href="#" target="_blank" rel="noopener">↗ Open</a>
         <button type="button" class="btn dark" id="pdfMaxBtn" title="Fullscreen">⛶</button>
         <button type="button" class="btn gold" id="pdfCloseBtn">✕ Close</button>
       </div>
@@ -141,20 +140,23 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   let state = {
+    view: 'batches', // 'batches' | 'batch' | 'chapters' | 'topic'
     batches: [],
     batchPage: 1,
     totalPages: 1,
     totalItems: 0,
     batchQuery: '',
-    activeBatchId: '',
-    batchSubjects: [],
-    activeSubjectId: '',
-    batchTopics: [],
-    activeChapterId: '',
-    contentType: 'LECTURES',
+    activeBatch: null,
+    batchTab: 'SUBJECTS', // 'SUBJECTS' | 'LIVE' | 'ANNOUNCEMENTS'
+    subjects: [],
+    todays: [],
+    announcements: [],
+    activeSubject: null,
+    chapters: [],
+    activeChapter: null,
+    topicTab: 'LECTURES', // 'LECTURES' | 'NOTES' | 'DPP_PDF' | 'DPP_VIDEOS' | 'EXERCISES'
     items: [],
     exercises: [],
-    announcements: [],
     filterText: '',
     maximized: false
   };
@@ -174,140 +176,64 @@
     return data || {};
   }
 
-  function renderTabs() {
-    $('catTabs').innerHTML = state.batchSubjects.map(s => {
-      const active = s.batchSubjectId === state.activeSubjectId;
-      return `<button type="button" class="tab ${active ? 'active' : ''}" data-subj="${esc(s.batchSubjectId)}">${esc(s.name)}${s.lectureCount ? ` (${s.lectureCount})` : ''}</button>`;
-    }).join('');
+  function renderHeaderAndCrumbs() {
+    const isBatches = state.view === 'batches';
+    $('backBtn').style.display = isBatches ? 'none' : 'inline-flex';
+    $('batchSearchRow').style.display = isBatches ? 'flex' : 'none';
+    $('batchPager').style.display = isBatches ? 'flex' : 'none';
+    $('filterInput').style.display = isBatches ? 'none' : 'block';
+    $('filterInput').value = state.filterText;
+
+    const crumbs = [];
+    if (!isBatches) {
+      crumbs.push(`<button type="button" class="crumb-btn" data-nav="batches">🎓 All Batches</button>`);
+      if (state.activeBatch) {
+        if (state.view === 'batch') {
+          crumbs.push(`<span>›</span><span class="crumb-cur">${esc(state.activeBatch.name)}</span>`);
+        } else {
+          crumbs.push(`<span>›</span><button type="button" class="crumb-btn" data-nav="batch">${esc(state.activeBatch.name)}</button>`);
+        }
+      }
+      if (state.activeSubject && (state.view === 'chapters' || state.view === 'topic')) {
+        if (state.view === 'chapters') {
+          crumbs.push(`<span>›</span><span class="crumb-cur">${esc(state.activeSubject.name)}</span>`);
+        } else {
+          crumbs.push(`<span>›</span><button type="button" class="crumb-btn" data-nav="chapters">${esc(state.activeSubject.name)}</button>`);
+        }
+      }
+      if (state.activeChapter && state.view === 'topic') {
+        crumbs.push(`<span>›</span><span class="crumb-cur">${esc(state.activeChapter.name)}</span>`);
+      }
+    }
+    $('crumbs').innerHTML = crumbs.join(' ');
+    $('crumbs').classList.toggle('show', crumbs.length > 0);
   }
 
-  function renderContentTabs() {
-    const cTabs = [
-      { id: 'LECTURES', label: '🎬 Lectures' },
-      { id: 'NOTES', label: '📄 Notes PDF' },
-      { id: 'DPP_PDF', label: '📑 DPP PDF' },
-      { id: 'DPP_VIDEOS', label: '🎥 DPP Videos' },
-      { id: 'EXERCISES', label: '📝 Exercises' },
-      { id: 'ANNOUNCEMENTS', label: '📢 Announcements' }
-    ];
-    $('subTabs').classList.add('show');
-    $('subTabs').innerHTML = cTabs.map(t => `<button type="button" class="subtab ${t.id === state.contentType ? 'active' : ''}" data-btype="${t.id}">${t.label}</button>`).join('');
-  }
-
-  function renderCards() {
-    const q = state.filterText.trim().toLowerCase();
-
-    if (state.contentType === 'ANNOUNCEMENTS') {
-      const list = state.announcements.filter(a => !q || `${a.title} ${a.text}`.toLowerCase().includes(q));
-      $('statusText').textContent = `Showing ${list.length} of ${state.announcements.length} announcements`;
-      if (!list.length) {
-        $('cardsGrid').innerHTML = `<div class="card"><b>No announcements found.</b><div class="card-meta">Try another batch or search term.</div></div>`;
-        return;
-      }
-      $('cardsGrid').innerHTML = list.map(a => {
-        const att = a.attachments?.[0] || null;
-        return `
-          <div class="card">
-            <div>
-              <div class="card-top">
-                <span class="badge Available">${esc(a.title || 'ANNOUNCEMENT')}</span>
-                <span class="card-meta">${esc(a.date)}</span>
-              </div>
-              <div class="card-title" style="font-weight:500;font-size:13px;white-space:pre-wrap">${esc(a.text)}</div>
-            </div>
-            ${att ? `<div class="card-actions two">
-              <button type="button" class="btn gold" data-pdf-act="view" data-pdf-url="${esc(att.url)}" data-pdf-title="${esc(att.title)}">👁 View</button>
-              <a class="btn green" href="/api/all-tests?action=pdfProxy&url=${encodeURIComponent(att.url)}&download=1&filename=${encodeURIComponent(att.title)}" download="${esc(att.title)}.pdf">⬇ Download</a>
-            </div>` : ''}
-          </div>
-        `;
-      }).join('');
+  function renderSubTabs() {
+    if (state.view === 'batch') {
+      const tabs = [
+        { id: 'SUBJECTS', label: '📚 Subjects' },
+        { id: 'LIVE', label: '🔴 Live / Today Classes' },
+        { id: 'ANNOUNCEMENTS', label: '📢 Announcements' }
+      ];
+      $('subTabs').classList.add('show');
+      $('subTabs').innerHTML = tabs.map(t => `<button type="button" class="subtab ${t.id === state.batchTab ? 'active' : ''}" data-btab="${t.id}">${t.label}</button>`).join('');
       return;
     }
-
-    if (state.contentType === 'EXERCISES') {
-      const list = state.exercises.filter(ex => !q || ex.title.toLowerCase().includes(q));
-      $('statusText').textContent = `Showing ${list.length} of ${state.exercises.length} exercises`;
-      if (!list.length) {
-        $('cardsGrid').innerHTML = `<div class="card"><b>No exercises found.</b><div class="card-meta">Try another chapter or tab.</div></div>`;
-        return;
-      }
-      $('cardsGrid').innerHTML = list.map(ex => `
-        <div class="card">
-          <div>
-            <div class="card-top">
-              <span class="badge Attempted">EXERCISE</span>
-              <span class="card-meta">${esc(ex.date)}</span>
-            </div>
-            <div class="card-title">${esc(ex.title)}</div>
-            <div class="card-meta">${ex.totalQuestions} Qs · ${ex.totalMarks} Marks · ${ex.maxDuration} Mins</div>
-          </div>
-          <div class="card-actions" style="grid-template-columns:1fr">
-            <a class="btn blue" href="https://streampw.studypanda.live/study/batches/${encodeURIComponent(state.activeBatchId)}" target="_blank" rel="noopener">↗ Open on StudyPanda</a>
-          </div>
-        </div>
-      `).join('');
+    if (state.view === 'topic') {
+      const tabs = [
+        { id: 'LECTURES', label: '🎬 Lectures' },
+        { id: 'NOTES', label: '📄 Notes PDF' },
+        { id: 'DPP_PDF', label: '📑 DPP PDF' },
+        { id: 'DPP_VIDEOS', label: '🎥 DPP Videos' },
+        { id: 'EXERCISES', label: '📝 Exercises' }
+      ];
+      $('subTabs').classList.add('show');
+      $('subTabs').innerHTML = tabs.map(t => `<button type="button" class="subtab ${t.id === state.topicTab ? 'active' : ''}" data-ttab="${t.id}">${t.label}</button>`).join('');
       return;
     }
-
-    const list = state.items.filter(it => !q || it.title.toLowerCase().includes(q));
-    $('statusText').textContent = `Showing ${list.length} of ${state.items.length} items`;
-    if (!list.length) {
-      $('cardsGrid').innerHTML = `<div class="card"><b>No items found.</b><div class="card-meta">Try another chapter or content tab.</div></div>`;
-      return;
-    }
-
-    const isPdfOnly = state.contentType === 'NOTES' || state.contentType === 'DPP_PDF';
-    $('cardsGrid').innerHTML = list.map((it, idx) => {
-      const att = it.attachments?.[0] || null;
-      if (isPdfOnly) {
-        const pdfUrl = att?.url || '';
-        const pdfTitle = att?.title || it.title;
-        return `
-          <div class="card">
-            <div>
-              <div class="card-top">
-                <span class="badge PDF">${state.contentType === 'NOTES' ? 'NOTES PDF' : 'DPP PDF'}</span>
-                <span class="card-meta">${esc(it.date)}</span>
-              </div>
-              <div class="card-title">${esc(it.title)}</div>
-              <div class="card-meta">${pdfUrl ? 'View inline in PDF Dialog or Download' : 'PDF link unavailable'}</div>
-            </div>
-            <div class="card-actions two">
-              <button type="button" class="btn gold" data-pdf-act="view" data-pdf-url="${esc(pdfUrl)}" data-pdf-title="${esc(pdfTitle)}" ${pdfUrl ? '' : 'disabled'}>👁 View PDF</button>
-              <a class="btn green" href="/api/all-tests?action=pdfProxy&url=${encodeURIComponent(pdfUrl)}&download=1&filename=${encodeURIComponent(pdfTitle)}" download="${esc(pdfTitle)}.pdf" ${pdfUrl ? '' : 'style="pointer-events:none;opacity:.5"'}>⬇ Download</a>
-            </div>
-          </div>
-        `;
-      }
-      const spUrl = `https://streampw.studypanda.live/watch?${new URLSearchParams({
-        batchId: state.activeBatchId,
-        SubjectId: state.activeSubjectId,
-        ChildId: it.scheduleId,
-        Type: it.urlType || 'penpencilvdo',
-        VideoUrl: '',
-        isLocked: 'true',
-        topicId: state.activeChapterId
-      }).toString()}`;
-      return `
-        <div class="card" data-lec-idx="${idx}">
-          <div>
-            <div class="card-top">
-              <span class="badge Available">${state.contentType === 'DPP_VIDEOS' ? 'DPP VIDEO' : 'LECTURE'}</span>
-              <span class="card-meta">${esc([it.date, it.duration].filter(Boolean).join(' · '))}</span>
-            </div>
-            <div class="card-title">${esc(it.title)}</div>
-          </div>
-          <div class="card-actions" style="grid-template-columns:${att ? 'repeat(4,minmax(0,1fr))' : 'repeat(2,minmax(0,1fr))'}">
-            <button type="button" class="btn accent" data-lec-watch="${esc(it.scheduleId)}">▶ Watch</button>
-            <a class="btn blue" href="${esc(spUrl)}" target="_blank" rel="noopener">↗ StudyPanda</a>
-            ${att ? `<button type="button" class="btn gold" data-pdf-act="view" data-pdf-url="${esc(att.url)}" data-pdf-title="${esc(att.title)}">👁 Notes</button>
-            <a class="btn green" href="/api/all-tests?action=pdfProxy&url=${encodeURIComponent(att.url)}&download=1&filename=${encodeURIComponent(att.title)}" download="${esc(att.title)}.pdf">⬇ PDF</a>` : ''}
-          </div>
-          <div class="lec-vid-mount"></div>
-        </div>
-      `;
-    }).join('');
+    $('subTabs').classList.remove('show');
+    $('subTabs').innerHTML = '';
   }
 
   function updatePager() {
@@ -319,9 +245,229 @@
     $('batchClearBtn').style.display = state.batchQuery ? 'inline-flex' : 'none';
   }
 
+  function renderView() {
+    renderHeaderAndCrumbs();
+    renderSubTabs();
+    const q = state.filterText.trim().toLowerCase();
+
+    if (state.view === 'batches') {
+      $('statusText').textContent = state.batchQuery
+        ? `Showing ${state.batches.length} batches for "${state.batchQuery}" (Page ${state.batchPage})`
+        : `Showing ${state.batches.length} batches · Page ${state.batchPage} of ${state.totalPages}`;
+      if (!state.batches.length) {
+        $('cardsGrid').innerHTML = `<div class="card"><b>No batches found.</b><div class="card-meta">Try a different search keyword.</div></div>`;
+        return;
+      }
+      $('cardsGrid').innerHTML = state.batches.map((b, i) => `
+        <div class="card clickable" data-open-batch="${i}">
+          <div>
+            ${b.batchImage ? `<img class="batch-thumb" src="${esc(b.batchImage)}" alt="${esc(b.name)}" loading="lazy">` : ''}
+            <div class="card-top" style="margin-top:8px">
+              <span class="badge ${b.batchType === 'FREE' ? 'Attempted' : 'Available'}">${esc(b.batchType || 'BATCH')}</span>
+              <span class="card-meta">${esc(b.language || '')}</span>
+            </div>
+            <div class="card-title">${esc(b.name)}</div>
+            ${b.byName ? `<div class="card-meta">${esc(b.byName)}</div>` : ''}
+          </div>
+          <div class="card-actions one">
+            <button type="button" class="btn gold">Open Batch →</button>
+          </div>
+        </div>
+      `).join('');
+      return;
+    }
+
+    if (state.view === 'batch') {
+      if (state.batchTab === 'SUBJECTS') {
+        const list = state.subjects.filter(s => !q || s.name.toLowerCase().includes(q));
+        $('statusText').textContent = `${list.length} of ${state.subjects.length} subjects`;
+        if (!list.length) {
+          $('cardsGrid').innerHTML = `<div class="card"><b>No subjects found.</b></div>`;
+          return;
+        }
+        $('cardsGrid').innerHTML = list.map((s, i) => `
+          <div class="card clickable" data-open-subj="${esc(s.batchSubjectId)}">
+            <div>
+              <div class="card-top">
+                <span class="badge Available">SUBJECT</span>
+                <span class="card-meta">${s.lectureCount ? `${s.lectureCount} Lectures` : ''}</span>
+              </div>
+              <div class="card-title">${esc(s.name)}</div>
+            </div>
+            <div class="card-actions one">
+              <button type="button" class="btn gold">Open Chapters →</button>
+            </div>
+          </div>
+        `).join('');
+        return;
+      }
+
+      if (state.batchTab === 'LIVE') {
+        const list = state.todays.filter(it => !q || `${it.title} ${it.subjectName} ${it.tag}`.toLowerCase().includes(q));
+        $('statusText').textContent = `${list.length} of ${state.todays.length} live / today's classes`;
+        if (!list.length) {
+          $('cardsGrid').innerHTML = `<div class="card"><b>No live or today's classes scheduled.</b><div class="card-meta">Open Subjects to browse all recorded chapters.</div></div>`;
+          return;
+        }
+        $('cardsGrid').innerHTML = list.map(it => renderLectureCard(it, it.subjectSlug || '')).join('');
+        return;
+      }
+
+      if (state.batchTab === 'ANNOUNCEMENTS') {
+        const list = state.announcements.filter(a => !q || `${a.title} ${a.text}`.toLowerCase().includes(q));
+        $('statusText').textContent = `${list.length} of ${state.announcements.length} announcements`;
+        if (!list.length) {
+          $('cardsGrid').innerHTML = `<div class="card"><b>No announcements found.</b></div>`;
+          return;
+        }
+        $('cardsGrid').innerHTML = list.map(a => {
+          const att = a.attachments?.[0] || null;
+          return `
+            <div class="card">
+              <div>
+                <div class="card-top">
+                  <span class="badge Available">${esc(a.title || 'ANNOUNCEMENT')}</span>
+                  <span class="card-meta">${esc(a.date)}</span>
+                </div>
+                <div class="card-title" style="font-weight:500;font-size:13px;white-space:pre-wrap">${esc(a.text)}</div>
+              </div>
+              ${att ? `<div class="card-actions">
+                <button type="button" class="btn gold" data-pdf-act="view" data-pdf-url="${esc(att.url)}" data-pdf-title="${esc(att.title)}">👁 View</button>
+                <a class="btn green" href="/api/all-tests?action=pdfProxy&url=${encodeURIComponent(att.url)}&download=1&filename=${encodeURIComponent(att.title)}" download="${esc(att.title)}.pdf">⬇ Download</a>
+              </div>` : ''}
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+    }
+
+    if (state.view === 'chapters') {
+      const list = state.chapters.filter(c => !q || c.name.toLowerCase().includes(q));
+      $('statusText').textContent = `${list.length} of ${state.chapters.length} chapters`;
+      if (!list.length) {
+        $('cardsGrid').innerHTML = `<div class="card"><b>No chapters found.</b></div>`;
+        return;
+      }
+      $('cardsGrid').innerHTML = list.map(c => `
+        <div class="card clickable" data-open-chap="${esc(c.chapterId)}">
+          <div>
+            <div class="card-top">
+              <span class="badge PDF">CHAPTER</span>
+              <span class="card-meta">${c.videos || 0} Videos · ${c.notes || 0} Notes · ${c.exercises || 0} Exercises</span>
+            </div>
+            <div class="card-title">${esc(c.name)}</div>
+          </div>
+          <div class="card-actions one">
+            <button type="button" class="btn gold">Open Content →</button>
+          </div>
+        </div>
+      `).join('');
+      return;
+    }
+
+    if (state.view === 'topic') {
+      if (state.topicTab === 'EXERCISES') {
+        const list = state.exercises.filter(ex => !q || ex.title.toLowerCase().includes(q));
+        $('statusText').textContent = `${list.length} of ${state.exercises.length} exercises`;
+        if (!list.length) {
+          $('cardsGrid').innerHTML = `<div class="card"><b>No exercises found.</b></div>`;
+          return;
+        }
+        $('cardsGrid').innerHTML = list.map(ex => `
+          <div class="card">
+            <div>
+              <div class="card-top">
+                <span class="badge Attempted">EXERCISE</span>
+                <span class="card-meta">${esc(ex.date)}</span>
+              </div>
+              <div class="card-title">${esc(ex.title)}</div>
+              <div class="card-meta">${ex.totalQuestions} Qs · ${ex.totalMarks} Marks · ${ex.maxDuration} Mins</div>
+            </div>
+            <div class="card-actions one">
+              <a class="btn blue" href="https://streampw.studypanda.live/study/batches/${encodeURIComponent(state.activeBatch.batchId)}/subjects/${encodeURIComponent(state.activeSubject.batchSubjectId)}/subject-topics/${encodeURIComponent(state.activeChapter.chapterId)}" target="_blank" rel="noopener">↗ Open on StudyPanda</a>
+            </div>
+          </div>
+        `).join('');
+        return;
+      }
+
+      const list = state.items.filter(it => !q || it.title.toLowerCase().includes(q));
+      $('statusText').textContent = `${list.length} of ${state.items.length} items`;
+      if (!list.length) {
+        $('cardsGrid').innerHTML = `<div class="card"><b>No items found in ${esc(state.topicTab)}.</b></div>`;
+        return;
+      }
+
+      const isPdfOnly = state.topicTab === 'NOTES' || state.topicTab === 'DPP_PDF';
+      if (isPdfOnly) {
+        $('cardsGrid').innerHTML = list.map(it => {
+          const att = it.attachments?.[0] || null;
+          const pdfUrl = att?.url || '';
+          const pdfTitle = att?.title || it.title;
+          return `
+            <div class="card">
+              <div>
+                <div class="card-top">
+                  <span class="badge PDF">${state.topicTab === 'NOTES' ? 'NOTES PDF' : 'DPP PDF'}</span>
+                  <span class="card-meta">${esc(it.date)}</span>
+                </div>
+                <div class="card-title">${esc(it.title)}</div>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn gold" data-pdf-act="view" data-pdf-url="${esc(pdfUrl)}" data-pdf-title="${esc(pdfTitle)}" ${pdfUrl ? '' : 'disabled'}>👁 View PDF</button>
+                <a class="btn green" href="/api/all-tests?action=pdfProxy&url=${encodeURIComponent(pdfUrl)}&download=1&filename=${encodeURIComponent(pdfTitle)}" download="${esc(pdfTitle)}.pdf" ${pdfUrl ? '' : 'style="pointer-events:none;opacity:.5"'}>⬇ Download</a>
+              </div>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      $('cardsGrid').innerHTML = list.map(it => renderLectureCard(it, state.activeSubject?.batchSubjectId || '')).join('');
+    }
+  }
+
+  function renderLectureCard(it, subjSlug) {
+    const att = it.attachments?.[0] || null;
+    const isLive = /live/i.test(it.tag || '');
+    const badgeText = it.tag || (state.topicTab === 'DPP_VIDEOS' ? 'DPP VIDEO' : 'LECTURE');
+    const spUrl = `https://streampw.studypanda.live/watch?${new URLSearchParams({
+      batchId: state.activeBatch?.batchId || '',
+      SubjectId: subjSlug,
+      ChildId: it.scheduleId,
+      Type: it.urlType || 'penpencilvdo',
+      VideoUrl: '',
+      isLocked: 'true',
+      topicId: state.activeChapter?.chapterId || ''
+    }).toString()}`;
+    return `
+      <div class="card">
+        <div>
+          <div class="card-top">
+            <span class="badge ${isLive ? 'Live' : 'Available'}">${esc(badgeText)}</span>
+            <span class="card-meta">${esc([it.subjectName, it.time, it.date, it.duration].filter(Boolean).join(' · '))}</span>
+          </div>
+          <div class="card-title">${esc(it.title)}</div>
+        </div>
+        <div class="card-actions" style="grid-template-columns:${att ? 'repeat(4,minmax(0,1fr))' : 'repeat(2,minmax(0,1fr))'}">
+          <button type="button" class="btn accent" data-lec-watch="${esc(it.scheduleId)}" data-lec-subj="${esc(subjSlug)}">▶ Watch</button>
+          <a class="btn blue" href="${esc(spUrl)}" target="_blank" rel="noopener">↗ StudyPanda</a>
+          ${att ? `<button type="button" class="btn gold" data-pdf-act="view" data-pdf-url="${esc(att.url)}" data-pdf-title="${esc(att.title)}">👁 Notes</button>
+          <a class="btn green" href="/api/all-tests?action=pdfProxy&url=${encodeURIComponent(att.url)}&download=1&filename=${encodeURIComponent(att.title)}" download="${esc(att.title)}.pdf">⬇ PDF</a>` : ''}
+        </div>
+        <div class="lec-vid-mount"></div>
+      </div>
+    `;
+  }
+
   async function loadBatches(page = 1) {
     $('errBox').classList.remove('show');
+    state.view = 'batches';
     state.batchPage = Math.max(1, page);
+    state.activeBatch = state.activeSubject = state.activeChapter = null;
+    renderHeaderAndCrumbs();
+    renderSubTabs();
     $('statusText').textContent = state.batchQuery ? `Searching batches for "${state.batchQuery}"…` : `Loading all batches (page ${state.batchPage})…`;
     try {
       const res = state.batchQuery
@@ -331,97 +477,88 @@
       state.totalPages = Number(res.totalPages || 1);
       state.totalItems = Number(res.totalItems || state.batches.length);
       updatePager();
-      $('batchSelect').innerHTML = state.batches.length
-        ? state.batches.map(b => `<option value="${esc(b.batchId)}">${esc(b.name)}${b.language ? ` · ${esc(b.language)}` : ''}</option>`).join('')
-        : '<option value="">No batches found</option>';
-      state.activeBatchId = state.batches[0]?.batchId || '';
-      if (state.activeBatchId) await loadBatchDetails();
-      else {
-        state.batchSubjects = [];
-        state.batchTopics = [];
-        state.items = [];
-        renderTabs();
-        $('chapterSelect').innerHTML = '';
-        renderCards();
-      }
+      $('syncTime').textContent = `Updated: ${new Date().toLocaleTimeString()}`;
+      renderView();
     } catch (err) {
       $('errBox').textContent = err.message;
       $('errBox').classList.add('show');
     }
   }
 
-  async function loadBatchDetails() {
+  async function openBatch(batch, initialTab = 'SUBJECTS') {
     $('errBox').classList.remove('show');
-    if (!state.activeBatchId) return;
-    $('statusText').textContent = 'Loading batch subjects…';
+    state.view = 'batch';
+    state.activeBatch = batch;
+    state.activeSubject = state.activeChapter = null;
+    state.batchTab = initialTab;
+    state.filterText = '';
+    renderHeaderAndCrumbs();
+    renderSubTabs();
+    $('statusText').textContent = `Loading ${batch.name}…`;
     try {
-      const res = await spPost('batchDetails', { batchId: state.activeBatchId });
-      state.batchSubjects = Array.isArray(res.subjects) ? res.subjects : [];
-      state.activeSubjectId = state.batchSubjects[0]?.batchSubjectId || '';
-      renderTabs();
-      renderContentTabs();
-      if (state.contentType === 'ANNOUNCEMENTS') {
-        await loadContentItems();
-      } else if (state.activeSubjectId) {
-        await loadTopics();
-      } else {
-        state.batchTopics = [];
-        state.items = [];
-        $('chapterSelect').innerHTML = '';
-        renderCards();
-      }
-    } catch (err) {
-      $('errBox').textContent = err.message;
-      $('errBox').classList.add('show');
-    }
-  }
-
-  async function loadTopics() {
-    $('errBox').classList.remove('show');
-    if (!state.activeBatchId || !state.activeSubjectId) return;
-    $('statusText').textContent = 'Loading chapters…';
-    try {
-      const res = await spPost('topics', { batchId: state.activeBatchId, batchSubjectId: state.activeSubjectId, page: 1 });
-      state.batchTopics = Array.isArray(res.topics) ? res.topics : [];
-      state.activeChapterId = state.batchTopics[0]?.chapterId || '';
-      $('chapterSelect').innerHTML = state.batchTopics.length
-        ? state.batchTopics.map(t => `<option value="${esc(t.chapterId)}" ${t.chapterId === state.activeChapterId ? 'selected' : ''}>${esc(t.name)} (${t.videos || 0}V/${t.notes || 0}N)</option>`).join('')
-        : '<option value="">No chapters</option>';
-      renderContentTabs();
-      await loadContentItems();
-    } catch (err) {
-      $('errBox').textContent = err.message;
-      $('errBox').classList.add('show');
-    }
-  }
-
-  async function loadContentItems() {
-    $('errBox').classList.remove('show');
-    if (!state.activeBatchId) return;
-    $('statusText').textContent = `Loading ${state.contentType}…`;
-    try {
-      if (state.contentType === 'ANNOUNCEMENTS') {
-        const res = await spPost('announcements', { batchId: state.activeBatchId, page: 1 });
-        state.announcements = Array.isArray(res.announcements) ? res.announcements : [];
-      } else if (!state.activeSubjectId || !state.activeChapterId) {
-        state.items = [];
-        state.exercises = [];
-      } else {
-        const res = await spPost('contents', {
-          batchId: state.activeBatchId,
-          batchSubjectId: state.activeSubjectId,
-          chapterId: state.activeChapterId,
-          contentType: state.contentType,
-          page: 1
-        });
-        if (state.contentType === 'EXERCISES') {
-          state.exercises = Array.isArray(res.exercises) ? res.exercises : [];
-        } else {
-          state.items = Array.isArray(res.items) ? res.items : [];
-        }
+      const [detRes, liveRes] = await Promise.all([
+        spPost('batchDetails', { batchId: batch.batchId }),
+        spPost('todaysSchedule', { batchId: batch.batchId }).catch(() => ({ items: [] }))
+      ]);
+      state.subjects = Array.isArray(detRes.subjects) ? detRes.subjects : [];
+      state.todays = Array.isArray(liveRes.items) ? liveRes.items : [];
+      if (state.batchTab === 'ANNOUNCEMENTS') {
+        const annRes = await spPost('announcements', { batchId: batch.batchId, page: 1 });
+        state.announcements = Array.isArray(annRes.announcements) ? annRes.announcements : [];
       }
       $('syncTime').textContent = `Updated: ${new Date().toLocaleTimeString()}`;
-      renderCards();
+      renderView();
+    } catch (err) {
+      $('errBox').textContent = err.message;
+      $('errBox').classList.add('show');
+    }
+  }
+
+  async function openSubject(subj) {
+    $('errBox').classList.remove('show');
+    state.view = 'chapters';
+    state.activeSubject = subj;
+    state.activeChapter = null;
+    state.filterText = '';
+    renderHeaderAndCrumbs();
+    renderSubTabs();
+    $('statusText').textContent = `Loading all chapters for ${subj.name}…`;
+    try {
+      const res = await spPost('topics', { batchId: state.activeBatch.batchId, batchSubjectId: subj.batchSubjectId });
+      state.chapters = Array.isArray(res.topics) ? res.topics : [];
+      $('syncTime').textContent = `Updated: ${new Date().toLocaleTimeString()}`;
+      renderView();
+    } catch (err) {
+      $('errBox').textContent = err.message;
+      $('errBox').classList.add('show');
+    }
+  }
+
+  async function openChapter(chap, initialTab = 'LECTURES') {
+    $('errBox').classList.remove('show');
+    state.view = 'topic';
+    state.activeChapter = chap;
+    state.topicTab = initialTab;
+    state.filterText = '';
+    renderHeaderAndCrumbs();
+    renderSubTabs();
+    await loadTopicContent();
+  }
+
+  async function loadTopicContent() {
+    $('errBox').classList.remove('show');
+    $('statusText').textContent = `Loading ${state.topicTab}…`;
+    try {
+      const res = await spPost('contents', {
+        batchId: state.activeBatch.batchId,
+        batchSubjectId: state.activeSubject.batchSubjectId,
+        chapterId: state.activeChapter.chapterId,
+        contentType: state.topicTab
+      });
+      if (state.topicTab === 'EXERCISES') state.exercises = Array.isArray(res.exercises) ? res.exercises : [];
+      else state.items = Array.isArray(res.items) ? res.items : [];
+      $('syncTime').textContent = `Updated: ${new Date().toLocaleTimeString()}`;
+      renderView();
     } catch (err) {
       $('errBox').textContent = err.message;
       $('errBox').classList.add('show');
@@ -484,43 +621,84 @@
   $('batchClearBtn').onclick = () => { $('batchSearchInput').value = ''; state.batchQuery = ''; loadBatches(1); };
   $('prevPageBtn').onclick = () => { if (state.batchPage > 1) loadBatches(state.batchPage - 1); };
   $('nextPageBtn').onclick = () => { if (state.batchPage < state.totalPages) loadBatches(state.batchPage + 1); };
-  $('syncBtn').onclick = () => loadBatches(state.batchPage);
-  $('batchSelect').onchange = e => { state.activeBatchId = e.target.value; loadBatchDetails(); };
-  $('chapterSelect').onchange = e => { state.activeChapterId = e.target.value; loadContentItems(); };
-  $('searchInput').oninput = e => { state.filterText = e.target.value; renderCards(); };
+  $('filterInput').oninput = e => { state.filterText = e.target.value; renderView(); };
 
-  $('catTabs').onclick = e => {
-    const subjBtn = e.target.closest('[data-subj]');
-    if (!subjBtn) return;
-    state.activeSubjectId = subjBtn.dataset.subj || '';
-    renderTabs();
-    loadTopics();
+  $('backBtn').onclick = () => {
+    if (state.view === 'topic') { state.view = 'chapters'; state.activeChapter = null; state.filterText = ''; renderView(); }
+    else if (state.view === 'chapters') { state.view = 'batch'; state.activeSubject = null; state.filterText = ''; renderView(); }
+    else if (state.view === 'batch') { loadBatches(state.batchPage); }
   };
 
-  $('subTabs').onclick = e => {
-    const btypeBtn = e.target.closest('[data-btype]');
-    if (!btypeBtn) return;
-    state.contentType = btypeBtn.dataset.btype || 'LECTURES';
-    renderContentTabs();
-    loadContentItems();
+  $('syncBtn').onclick = () => {
+    if (state.view === 'batches') loadBatches(state.batchPage);
+    else if (state.view === 'batch') openBatch(state.activeBatch, state.batchTab);
+    else if (state.view === 'chapters') openSubject(state.activeSubject);
+    else if (state.view === 'topic') loadTopicContent();
+  };
+
+  $('crumbs').onclick = e => {
+    const nav = e.target.closest('[data-nav]')?.dataset.nav;
+    if (nav === 'batches') loadBatches(state.batchPage);
+    else if (nav === 'batch' && state.activeBatch) openBatch(state.activeBatch, state.batchTab);
+    else if (nav === 'chapters' && state.activeSubject) openSubject(state.activeSubject);
+  };
+
+  $('subTabs').onclick = async e => {
+    const btab = e.target.closest('[data-btab]')?.dataset.btab;
+    if (btab) {
+      state.batchTab = btab;
+      state.filterText = '';
+      if (btab === 'ANNOUNCEMENTS' && !state.announcements.length) {
+        await openBatch(state.activeBatch, 'ANNOUNCEMENTS');
+      } else {
+        renderView();
+      }
+      return;
+    }
+    const ttab = e.target.closest('[data-ttab]')?.dataset.ttab;
+    if (ttab) {
+      state.topicTab = ttab;
+      state.filterText = '';
+      await loadTopicContent();
+    }
   };
 
   $('cardsGrid').onclick = async e => {
+    const bEl = e.target.closest('[data-open-batch]');
+    if (bEl) {
+      const b = state.batches[Number(bEl.dataset.openBatch)];
+      if (b) openBatch(b);
+      return;
+    }
+    const sEl = e.target.closest('[data-open-subj]');
+    if (sEl) {
+      const s = state.subjects.find(x => x.batchSubjectId === sEl.dataset.openSubj);
+      if (s) openSubject(s);
+      return;
+    }
+    const cEl = e.target.closest('[data-open-chap]');
+    if (cEl) {
+      const c = state.chapters.find(x => x.chapterId === cEl.dataset.openChap);
+      if (c) openChapter(c);
+      return;
+    }
     const watchBtn = e.target.closest('[data-lec-watch]');
     if (watchBtn) {
       const sid = watchBtn.dataset.lecWatch;
+      const subjSlug = watchBtn.dataset.lecSubj || state.activeSubject?.batchSubjectId || '';
       const cardEl = watchBtn.closest('.card');
       const mount = cardEl?.querySelector('.lec-vid-mount');
-      const item = state.items.find(x => x.scheduleId === sid);
+      const list = state.view === 'batch' ? state.todays : state.items;
+      const item = list.find(x => x.scheduleId === sid);
       if (!mount || !item) return;
       watchBtn.disabled = true;
       const origTxt = watchBtn.textContent;
       watchBtn.textContent = 'Loading…';
       try {
         const vRes = await spPost('lectureVideo', {
-          batchId: state.activeBatchId,
-          batchSubjectId: state.activeSubjectId,
-          chapterId: state.activeChapterId,
+          batchId: state.activeBatch.batchId,
+          batchSubjectId: subjSlug,
+          chapterId: state.activeChapter?.chapterId || '',
           scheduleId: sid
         });
         const watchUrl = vRes.watchUrl || vRes.url || '';
@@ -553,7 +731,6 @@
     }
   };
 
-  renderContentTabs();
   loadBatches(1);
 })();
 </script>

@@ -67,7 +67,7 @@ function formatDuration(secOrStr) {
 function attachmentUrl(att) {
   if (!att) return "";
   if (att.url && /^https?:\/\//i.test(att.url)) return String(att.url);
-  if (att.baseUrl && att.key) return `${String(att.baseUrl).replace(/\/+$/, "")}/${String(att.key).replace(/^\/+/, "")}`;
+  if (att.baseUrl && att.key && String(att.key).trim()) return `${String(att.baseUrl).replace(/\/+$/, "")}/${String(att.key).replace(/^\/+/, "")}`;
   return "";
 }
 
@@ -89,14 +89,20 @@ function normalizeAttachments(hwList) {
   return out;
 }
 
-async function fetchSp(apiPath, cookie) {
+async function fetchSp(apiPath, cookie, opts = {}) {
   const headers = {
     Accept: "application/json, text/plain, */*",
     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
     Referer: `${SP_BASE}/study/batches`
   };
   if (cookie) headers.Cookie = cookie;
-  const r = await fetch(`${SP_BASE}${apiPath}`, { headers, signal: AbortSignal.timeout(20000) });
+  if (opts.body) headers["Content-Type"] = "application/json";
+  const r = await fetch(`${SP_BASE}${apiPath}`, {
+    method: opts.method || "GET",
+    headers,
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+    signal: AbortSignal.timeout(20000)
+  });
   const text = await r.text();
   let json = null;
   try { json = JSON.parse(text); } catch {}
@@ -198,15 +204,49 @@ export default async function handler(req, res) {
       return res.status(200).json({ success: true, announcements: items });
     }
 
+    if (action === "todaysSchedule") {
+      const batchId = String(body.batchId || "").trim();
+      if (!batchId) return res.status(400).json({ error: "batchId required" });
+      const r = await fetchSp("/api/todays-schedule", cookie, { method: "POST", body: { batchId } });
+      if (!r.ok) return res.status(r.status || 502).json({ error: r.json?.message || `todays-schedule failed (${r.status})` });
+      const raw = Array.isArray(r.json?.data) ? r.json.data : [];
+      const items = raw.map((it) => {
+        const vd = it?.videoDetails || {};
+        const startIso = String(it?.startTime || "");
+        const timeStr = startIso ? new Date(startIso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+        return {
+          scheduleId: String(it?._id || ""),
+          title: String(it?.topic || vd?.name || "Live / Today Class").trim(),
+          subjectName: String(it?.subjectId?.name || "Class"),
+          subjectSlug: String(it?.subjectId?.slug || ""),
+          tag: String(it?.tag || it?.lectureType || "SCHEDULED"),
+          lectureType: String(it?.lectureType || ""),
+          time: timeStr,
+          date: it?.date ? String(it.date).slice(0, 10) : (startIso ? startIso.slice(0, 10) : ""),
+          duration: formatDuration(vd?.duration),
+          urlType: String(it?.urlType || "penpencilvdo"),
+          attachments: normalizeAttachments(it?.homeworkIds)
+        };
+      });
+      return res.status(200).json({ success: true, items });
+    }
+
     if (action === "topics") {
       const batchId = String(body.batchId || "").trim();
       const subjectSlug = String(body.batchSubjectId || body.subjectSlug || "").trim();
-      const page = Math.max(1, Number(body.page || 1));
       if (!batchId || !subjectSlug) return res.status(400).json({ error: "batchId and batchSubjectId required" });
-      const r = await fetchSp(`/api/SubjectInfo?BatchId=${encodeURIComponent(batchId)}&SubjectId=${encodeURIComponent(subjectSlug)}&page=${page}`, cookie);
-      if (!r.ok) return res.status(r.status || 502).json({ error: r.json?.message || `SubjectInfo failed (${r.status})` });
-      const raw = Array.isArray(r.json?.data) ? r.json.data : [];
-      const topics = raw.map((t) => ({
+      const all = [];
+      for (let p = 1; p <= 15; p++) {
+        const r = await fetchSp(`/api/SubjectInfo?BatchId=${encodeURIComponent(batchId)}&SubjectId=${encodeURIComponent(subjectSlug)}&page=${p}`, cookie);
+        if (!r.ok) {
+          if (p === 1) return res.status(r.status || 502).json({ error: r.json?.message || `SubjectInfo failed (${r.status})` });
+          break;
+        }
+        const chunk = Array.isArray(r.json?.data) ? r.json.data : [];
+        all.push(...chunk);
+        if (chunk.length < 20) break;
+      }
+      const topics = all.map((t) => ({
         chapterId: String(t?.slug || t?._id || ""),
         topicId: String(t?._id || ""),
         name: String(t?.name || "Chapter").trim(),
@@ -222,7 +262,6 @@ export default async function handler(req, res) {
       const subjectSlug = String(body.batchSubjectId || body.subjectSlug || "").trim();
       const topicSlug = String(body.chapterId || body.topicSlug || "").trim();
       const contentType = String(body.contentType || "LECTURES").trim();
-      const page = Math.max(1, Number(body.page || 1));
       if (!batchId || !subjectSlug || !topicSlug) return res.status(400).json({ error: "batchId, batchSubjectId, and chapterId required" });
 
       const typeMap = {
@@ -233,9 +272,17 @@ export default async function handler(req, res) {
         EXERCISES: "exercises"
       };
       const spType = typeMap[contentType] || contentType;
-      const r = await fetchSp(`/api/TopicInfo?BatchId=${encodeURIComponent(batchId)}&SubjectId=${encodeURIComponent(subjectSlug)}&TopicId=${encodeURIComponent(topicSlug)}&ContentType=${encodeURIComponent(spType)}&page=${page}`, cookie);
-      if (!r.ok) return res.status(r.status || 502).json({ error: r.json?.message || `TopicInfo failed (${r.status})` });
-      const raw = Array.isArray(r.json?.data) ? r.json.data : [];
+      const raw = [];
+      for (let p = 1; p <= 20; p++) {
+        const r = await fetchSp(`/api/TopicInfo?BatchId=${encodeURIComponent(batchId)}&SubjectId=${encodeURIComponent(subjectSlug)}&TopicId=${encodeURIComponent(topicSlug)}&ContentType=${encodeURIComponent(spType)}&page=${p}`, cookie);
+        if (!r.ok) {
+          if (p === 1) return res.status(r.status || 502).json({ error: r.json?.message || `TopicInfo failed (${r.status})` });
+          break;
+        }
+        const chunk = Array.isArray(r.json?.data) ? r.json.data : [];
+        raw.push(...chunk);
+        if (chunk.length < 20) break;
+      }
 
       if (spType === "exercises") {
         const exercises = [];

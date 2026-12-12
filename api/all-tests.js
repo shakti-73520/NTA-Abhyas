@@ -434,21 +434,25 @@ export default async function handler(req, res) {
   if (action === "downloadMp4File") {
     const jobId = String(req.query.jobId || "").trim();
     const job = mp4Jobs.get(jobId);
-    if (!job || job.status !== "ready") return res.status(404).send("Download not ready");
+    if (!job || (job.status !== "ready" && job.status !== "downloaded")) return res.status(404).send("Download not ready");
     try {
       const stat = await fs.promises.stat(job.tmpOut);
-      res.setHeader("Content-Type", "video/mp4");
-      res.setHeader("Content-Length", String(stat.size));
-      res.setHeader("Content-Disposition", `attachment; filename="${job.safeTitle}.mp4"`);
+      const targetRes = res.raw || res;
+      targetRes.writeHead(200, {
+        "Content-Type": "video/mp4",
+        "Content-Length": String(stat.size),
+        "Content-Disposition": `attachment; filename="${job.safeTitle}.mp4"`,
+        "Cache-Control": "no-store"
+      });
       const rs = fs.createReadStream(job.tmpOut);
-      const cleanup = () => {
-        fs.unlink(job.tmpOut, () => {});
-        fs.unlink(job.tmpMpd, () => {});
+      targetRes.on("finish", () => {
         job.status = "downloaded";
-      };
-      rs.on("close", cleanup);
-      rs.on("error", cleanup);
-      rs.pipe(res);
+      });
+      rs.on("error", () => {
+        if (!targetRes.headersSent) targetRes.writeHead(500);
+        targetRes.end();
+      });
+      rs.pipe(targetRes);
       return;
     } catch {
       return res.status(404).send("File missing");

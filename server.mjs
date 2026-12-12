@@ -23,6 +23,7 @@ const MIME = {
 function createRes(rawRes) {
   let statusCode = 200;
   const api = {
+    raw: rawRes,
     status(code) { statusCode = code; return api; },
     setHeader(k, v) { rawRes.setHeader(k, v); return api; },
     json(obj) {

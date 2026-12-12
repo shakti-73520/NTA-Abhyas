@@ -6,7 +6,7 @@ This document explains in full technical detail how PhysicsWallah (PW) native en
 
 ## 1. High-Level Architecture
 
-All PW native video playback across `pw.html` (Classes & Batches), `all-tests.html`, `kit.html`, `infinite.html`, `index.html`, `aiguru.html`, `pwx.html`, and `favorites.html` goes through two shared files plus the WASM crypto helper:
+All PW native video playback across `pw.html` (Classes & Batches), `all-tests.html`, `pitara.html`, `kit.html`, `infinite.html`, `index.html`, `aiguru.html`, `pwx.html`, and `favorites.html` goes through two shared files plus the WASM crypto helper:
 
 1. **Frontend Player**: `public/video-player.js` (`window.openInlineVideoPlayer`)
 2. **Backend Signing & Proxy**: `api/all-tests.js` (`action=signDash`, `action=dashProxy`, `action=getOtp`)
@@ -125,7 +125,39 @@ GET https://api.penpencil.co/v1/videos/video-url-details
 
 ---
 
-## 5. Proxy & Player Fixes (`api/all-tests.js` & `public/video-player.js`)
+## 5. Pitara `VIDEO` Nuggets Fix (`type=PITARA` & `batchId` as `parentId`)
+
+### Root Cause of Pitara Video Failures
+1. **Missing Shared Player**: `public/pitara.html` previously rendered a raw `<video id="pitaraVideo">` using basic `hls.js` / `src` instead of loading `/video-player.js` (`window.openInlineVideoPlayer`). Because Pitara returns encrypted CloudFront DASH manifests (`master.mpd`, even when `videoDetails.drmProtected === false`), raw `<video>` playback failed immediately.
+2. **Wrong `vType` (`400 "Video not found"`)**: Passing the raw `.mpd` URL without a Pitara-specific `vType` caused `signDash` to default to `TEST_SERIES_QUESTION`, returning `HTTP 400 "Video not found"` from PW's Media API.
+3. **Wrong `parentId` (`403 "Unauthorized"`)**: Inspecting the decoded Android KMM Pitara module (`pw-pitara-inspection/smali/smali_classes15/com/kmmpwpitara/ui/mainviewmodel/K8MainViewModel$playVideoWithUrl$awsCookie$1.smali` and `pw-pitara-inspection/smali/smali/com/kmmpwpitara/feature/videoPlayer/VideoPlayerDataSourceImpl.smali`) revealed the exact parameters Pitara sends:
+   ```text
+   GET https://api.penpencil.co/v1/videos/video-url-details
+     ?type=PITARA
+     &reqType=cookie          (or reqType=query in web/signDash)
+     &videoUrl=<encoded master.mpd>
+     &childId=<nuggetId>
+     &parentId=<batchId>      <-- MUST be the purchased batchId, NOT pitaraProgramId!
+   ```
+   When `pitaraProgramId` (e.g. `65409470e66ab5001863bbd8`) was sent as `parentId`, PW returned `HTTP 403 "Unauthorized"` because Pitara video authorization checks batch ownership via `batchId`.
+
+### Exact Fixes Implemented
+1. **`api/pitara.js` (`action=programs`)**:
+   - Updated `collect(...)` to record the owning `batchId` (`value.batchId || value._id` / `prioritizedBatches[index][0]`) on every returned Pitara program item (`{ id, name, batchId, source }`).
+2. **`public/pitara.html`**:
+   - Loaded `<script src="/video-player.js"></script>` in `<head>`.
+   - Stored `state.batchId` (`localStorage` key `pwPitaraBatchIdV1`) when selecting/discovering a program; if `state.batchId` is missing for a cached `programId`, lazily calls `api('programs')` to resolve it.
+   - Replaced the raw `<video id="pitaraVideo">` block with `#pitaraVideoWrap` and `window.openInlineVideoPlayer(videoWrap, playUrl, title)`, constructing a watch URL for CloudFront `.mpd`/`.m3u8` streams:
+     `https://www.pw.live/watch/?type=penpencilvdo&vType=PITARA&parentId=<batchId>&childId=<nuggetId>&videoId=<videoDetails._id>&src=<video>`
+   - Added fallback extraction for `videoDetails.embedCode` / `videoType` (YouTube/Vimeo IDs or full URLs) and `videoDetails.image` / `videoDetails.thumbnail_url` posters.
+3. **`api/all-tests.js` (`action=signDash`)**:
+   - Added a `GET /v1/videos/video-url-details?type=...&reqType=cookie&videoUrl=...&childId=...&parentId=...` fallback (with `MOBILE` headers, matching `VideoPlayerDataSourceImpl.getAWSCookies`) when `reqType=query` fails.
+   - Added `"PITARA"` (alongside `"LIBRARY"`, `"RECORDED"`, `"OTT"`) to `dashTypeCands`.
+   - Normalized `d.cookies` when returned as a key-value object instead of a semicolon-delimited string.
+
+---
+
+## 6. Proxy & Player Fixes (`api/all-tests.js` & `public/video-player.js`)
 
 1. **`BATCHES` HLS fallback enabled**: Removed `&& vType !== "BATCHES"` in `signDash` so `BATCHES` streams can also fall back to HLS if ClearKey isn't returned.
 2. **Encrypted HLS (`EXT-X-KEY`) allowed**: Removed `!m3u8Text.includes("EXT-X-KEY")` rejection; `dashProxy` rewrites `URI="..."` in `.m3u8` playlists and forwards `x-pw-auth` to `api.penpencil.co/v1/videos/get-hls-key`.
@@ -135,7 +167,7 @@ GET https://api.penpencil.co/v1/videos/video-url-details
 
 ---
 
-## 6. Verification Status & Proven Workflow for Remaining Modules
+## 7. Verification Status & Proven Workflow for Remaining Modules
 
 ### Verified Working
 - **PW Batches Video Lectures (`public/pw.html` + `api/pw-batches.js`)**:
@@ -149,6 +181,10 @@ GET https://api.penpencil.co/v1/videos/video-url-details
   - Tested `[Paid] Yakeen 2.0 2027` → `AITS 2027` → `AITS-3` → Q01 (`966a1877-ba2c-4ec9-a1f7-fb3a43c75d07/master.mpd`).
   - `POST /api/all-tests?action=signDash` returned `200 OK` with `clearKeys` populated (`{"6Kdu8YDO7sVEEC0N1eSS7w":"l7Ae457lA1i93PqgwDK3sg"}`), `dashProxy` segments `200 OK`, playing live decrypted video with zero errors.
 - **YouTube embeds** (`Last 7 Years PYQ` NEET 2021 Q01, `NCERT Back Exercises` Q01): Working.
+- **PW Pitara `VIDEO` Nuggets (`public/pitara.html` + `api/pitara.js` + `api/all-tests.js`)**:
+  - Tested `Biology` → `Class 11th` → `How to use NCERT Pitara?` (`ca5a5c13-0414-418f-a68e-64f0bde0ec7d/master.mpd`, `videoDetails.drmProtected: false`).
+  - `POST /api/all-tests?action=signDash` returned `200 OK` (`video-url-details` status `200`, signed `master.mpd` + `clearKeys: {"gvZmvHHPlXQ4_Lg_ac-wGQ":"on3mmHl6N97HnFmD7dcDGg"}`).
+  - `#pitaraVideoWrap` mounted `<video>` (`1120×630`, `blob:` MSE stream), autoplayed, and progressed through video frames with all `dashProxy` segment requests returning `200 OK` and zero console errors.
 
 ### Proven Workflow to Fix Any Remaining PW Video Module (Kit, Infinite, etc.)
 Whenever any PW native video module (such as **Kit**, **Infinite**, or another PW Hub series) fails in `signDash`:
@@ -159,7 +195,7 @@ Whenever any PW native video module (such as **Kit**, **Infinite**, or another P
 
 ---
 
-## 7. Future Troubleshooting Checklist
+## 8. Future Troubleshooting Checklist
 
 1. **If `playback/start` fails with `wasm_crypto_failed` or envelope schema errors**:
    - Check `https://www.pw.live/watch/raze/pw_raze.manifest.json` and re-download `https://www.pw.live/watch/raze/pw_raze.wasm` into `lib/pw_raze.wasm`.

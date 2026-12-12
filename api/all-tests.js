@@ -390,6 +390,34 @@ export default async function handler(req, res) {
     return (Number(m[1] || 0) * 3600) + (Number(m[2] || 0) * 60) + Number(m[3] || 0);
   };
 
+  if (action === "downloadMp4List") {
+    const jobs = [...mp4Jobs.values()]
+      .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+      .slice(0, 50)
+      .map((j) => ({
+        jobId: j.jobId,
+        title: j.title || j.safeTitle,
+        filename: `${j.safeTitle}.mp4`,
+        status: j.status,
+        percent: j.percent,
+        sizeBytes: j.sizeBytes,
+        error: j.error || null,
+        createdAt: j.createdAt || Date.now()
+      }));
+    return res.status(200).json({ jobs });
+  }
+
+  if (action === "cancelDownloadMp4") {
+    const jobId = String(req.query.jobId || parseBody(req).jobId || "").trim();
+    const job = mp4Jobs.get(jobId);
+    if (!job) return res.status(404).json({ error: "Download job not found" });
+    try { job.proc?.kill("SIGKILL"); } catch {}
+    job.status = "cancelled";
+    fs.unlink(job.tmpOut, () => {});
+    fs.unlink(job.tmpMpd, () => {});
+    return res.status(200).json({ ok: true });
+  }
+
   if (action === "downloadMp4Status") {
     const jobId = String(req.query.jobId || "").trim();
     const job = mp4Jobs.get(jobId);
@@ -416,7 +444,7 @@ export default async function handler(req, res) {
       const cleanup = () => {
         fs.unlink(job.tmpOut, () => {});
         fs.unlink(job.tmpMpd, () => {});
-        mp4Jobs.delete(jobId);
+        job.status = "downloaded";
       };
       rs.on("close", cleanup);
       rs.on("error", cleanup);
@@ -496,13 +524,24 @@ export default async function handler(req, res) {
       if (kind === "hls") args.push("-bsf:a", "aac_adtstoasc");
       args.push("-movflags", "+faststart", tmpOut);
 
-      const job = { jobId, status: "running", percent: 0, sizeBytes: 0, error: null, safeTitle, tmpOut, tmpMpd };
+      // Prune stale pw_dl_* temp files not belonging to any active job
+      fs.promises.readdir(os.tmpdir()).then((files) => {
+        const activeFiles = new Set([...mp4Jobs.values()].flatMap((j) => [path.basename(j.tmpOut), path.basename(j.tmpMpd)]));
+        for (const f of files) {
+          if (f.startsWith("pw_dl_") && !activeFiles.has(f)) {
+            fs.unlink(path.join(os.tmpdir(), f), () => {});
+          }
+        }
+      }).catch(() => {});
+
+      const job = { jobId, title: String(body.title || safeTitle), status: "running", percent: 0, sizeBytes: 0, error: null, safeTitle, tmpOut, tmpMpd, proc: null, createdAt: Date.now() };
       mp4Jobs.set(jobId, job);
 
       const donePromise = new Promise((resolve, reject) => {
         let stderr = "";
         let progBuf = "";
         const proc = spawn("ffmpeg", args, { stdio: ["ignore", "pipe", "pipe"] });
+        job.proc = proc;
         proc.stdout.on("data", (d) => {
           progBuf += d.toString();
           const lines = progBuf.split(/\r?\n/);
@@ -521,6 +560,8 @@ export default async function handler(req, res) {
         proc.stderr.on("data", (d) => { if (stderr.length < 4000) stderr += d.toString(); });
         proc.on("error", (err) => reject(err));
         proc.on("close", (code) => {
+          job.proc = null;
+          if (job.status === "cancelled") return reject(new Error("Cancelled"));
           if (code === 0) {
             job.status = "ready";
             job.percent = 100;
@@ -529,6 +570,8 @@ export default async function handler(req, res) {
             const msg = stderr.trim() || `ffmpeg exited with code ${code}`;
             job.status = "error";
             job.error = msg;
+            fs.unlink(tmpOut, () => {});
+            fs.unlink(tmpMpd, () => {});
             reject(new Error(msg));
           }
         });

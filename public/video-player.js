@@ -19,6 +19,29 @@
       .vp-box.vp-clean .vp-btn{background:rgba(14,16,23,.72);backdrop-filter:blur(4px)}
       .vp-box.vp-hide-yt .vp-stage iframe{pointer-events:none}
       .vp-stage iframe,.vp-stage video{position:absolute;inset:0;width:100%;height:100%;border:0}
+      #pwDlFab{position:fixed;right:18px;bottom:18px;z-index:99990;width:52px;height:52px;border-radius:12px;border:3px solid #1e1a17;background:#d99a26;color:#1e1a17;box-shadow:4px 4px 0 #1e1a17;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:0;transition:transform .08s}
+      #pwDlFab:active{cursor:grabbing;transform:translate(1px,1px)}
+      #pwDlFab svg{width:26px;height:26px;pointer-events:none}
+      #pwDlFabBadge{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;border:2px solid #1e1a17;background:#2e8b4a;color:#fff;font:700 10px/16px 'JetBrains Mono',monospace;text-align:center;display:none}
+      #pwDlFabBadge.show{display:block}
+      #pwDlFabBadge.active{background:#c65424}
+      #pwDlModal{position:fixed;inset:0;z-index:99995;background:rgba(16,13,10,.65);display:none;align-items:center;justify-content:center;padding:14px}
+      #pwDlModal.open{display:flex}
+      .pw-dl-card{width:min(540px,100%);max-height:82vh;display:flex;flex-direction:column;background:#fffaf0;color:#1e1a17;border:3px solid #1e1a17;box-shadow:6px 6px 0 #1e1a17;border-radius:10px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+      .pw-dl-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:#1e1a17;color:#d99a26;border-bottom:3px solid #1e1a17;font:700 15px 'Pixelify Sans',monospace}
+      .pw-dl-hd-actions{display:flex;gap:6px;align-items:center}
+      .pw-dl-btn{appearance:none;border:2px solid #1e1a17;background:#fffaf0;color:#1e1a17;padding:4px 8px;border-radius:6px;font:700 11px 'JetBrains Mono',monospace;cursor:pointer;box-shadow:2px 2px 0 #1e1a17;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+      .pw-dl-btn:hover{background:#f5ebd7}
+      .pw-dl-btn.green{background:#2e8b4a;color:#fff}
+      .pw-dl-btn.red{background:#c65424;color:#fff}
+      .pw-dl-list{padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+      .pw-dl-item{border:2px solid #1e1a17;background:#fff;border-radius:8px;padding:10px;box-shadow:2px 2px 0 #1e1a17;display:flex;flex-direction:column;gap:6px}
+      .pw-dl-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+      .pw-dl-name{font:700 13px/1.3 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;word-break:break-word;flex:1}
+      .pw-dl-meta{font:600 11px 'JetBrains Mono',monospace;color:#6f6458;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+      .pw-dl-bar{height:8px;background:#efe4ce;border:1.5px solid #1e1a17;border-radius:999px;overflow:hidden}
+      .pw-dl-bar>span{display:block;height:100%;background:#2e8b4a;transition:width .25s}
+      .pw-dl-empty{padding:24px 12px;text-align:center;color:#6f6458;font:600 13px 'JetBrains Mono',monospace}
     `;
     document.head.appendChild(st);
   }
@@ -221,25 +244,21 @@
           });
           if (mp4Res.ok) {
             const { jobId } = await mp4Res.json();
-            while (true) {
-              await new Promise((r) => setTimeout(r, 800));
-              const sr = await fetch(`/api/all-tests?action=downloadMp4Status&jobId=${encodeURIComponent(jobId)}`);
-              const sj = await sr.json().catch(() => null);
-              if (!sr.ok || !sj) throw new Error(sj?.error || `Status HTTP ${sr.status}`);
-              if (sj.status === 'error') throw new Error(sj.error || 'MP4 download failed');
-              if (sj.status === 'ready') {
-                dlBtn.textContent = '⬇ 100%';
-                const a = document.createElement('a');
-                a.href = `/api/all-tests?action=downloadMp4File&jobId=${encodeURIComponent(jobId)}`;
-                a.download = sj.filename || `${(title || 'pw_video').replace(/[^A-Za-z0-9._-]+/g, '_')}.mp4`;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                return;
-              }
-              const mb = sj.sizeBytes ? ` (${Math.round(sj.sizeBytes / 1048576)}MB)` : '';
-              dlBtn.textContent = sj.percent > 0 ? `⬇ ${sj.percent}%${mb}` : `⬇ …${mb}`;
+            const safeName = `${(title || 'pw_video').replace(/[^A-Za-z0-9._-]+/g, '_')}.mp4`;
+            if (window.__pwDlManager) {
+              window.__pwDlManager.addJob({
+                jobId,
+                title: title || 'PW Video',
+                filename: safeName,
+                status: 'running',
+                percent: 0,
+                sizeBytes: 0,
+                createdAt: Date.now(),
+                autoSaved: false
+              }, dlBtn);
             }
+            dlBtn.textContent = '⬇ 0%';
+            return;
           }
           if (mp4Res.status !== 501) {
             const errJson = await mp4Res.json().catch(() => null);
@@ -447,4 +466,323 @@
     box.append(bar, stage);
     container.appendChild(box);
   };
+
+  // Persistent background MP4 download manager + floating draggable history icon
+  (function initDownloadManager() {
+    const STORAGE_KEY = 'pwVideoDownloadsV1';
+    const FAB_POS_KEY = 'pwDlFabPosV1';
+    const isTop = window.top === window;
+    const activeBtns = new Map();
+    let pollTimer = null;
+
+    const readJobs = () => {
+      try {
+        const arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        return Array.isArray(arr) ? arr.slice(0, 40) : [];
+      } catch { return []; }
+    };
+
+    const writeJobs = (jobs) => {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs.slice(0, 40))); } catch {}
+      try {
+        if (!isTop) window.top.postMessage({ type: 'PW_DL_SYNC' }, location.origin);
+      } catch {}
+    };
+
+    const triggerFileSave = (job) => {
+      if (!job || job.autoSaved) return;
+      job.autoSaved = true;
+      const a = document.createElement('a');
+      a.href = `/api/all-tests?action=downloadMp4File&jobId=${encodeURIComponent(job.jobId)}`;
+      a.download = job.filename || 'pw_video.mp4';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    };
+
+    const escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    const updateUi = () => {
+      const jobs = readJobs();
+      for (const [jobId, btn] of activeBtns.entries()) {
+        if (!document.body.contains(btn)) { activeBtns.delete(jobId); continue; }
+        const j = jobs.find(x => x.jobId === jobId);
+        if (!j) continue;
+        if (j.status === 'running') {
+          const mb = j.sizeBytes ? ` (${Math.round(j.sizeBytes / 1048576)}MB)` : '';
+          btn.disabled = true;
+          btn.textContent = j.percent > 0 ? `⬇ ${j.percent}%${mb}` : `⬇ …${mb}`;
+        } else {
+          btn.disabled = false;
+          btn.textContent = '⬇';
+          activeBtns.delete(jobId);
+        }
+      }
+      if (!isTop) return;
+      const badge = document.getElementById('pwDlFabBadge');
+      if (badge) {
+        const running = jobs.filter(j => j.status === 'running');
+        if (running.length) {
+          badge.textContent = running.length === 1 && running[0].percent > 0 ? `${running[0].percent}%` : String(running.length);
+          badge.className = 'show active';
+        } else if (jobs.length) {
+          badge.textContent = String(jobs.length);
+          badge.className = 'show';
+        } else {
+          badge.className = '';
+        }
+      }
+      const listEl = document.getElementById('pwDlList');
+      if (listEl && document.getElementById('pwDlModal')?.classList.contains('open')) {
+        renderHistoryList(listEl, jobs);
+      }
+    };
+
+    const pollOnce = async () => {
+      const jobs = readJobs();
+      const running = jobs.filter(j => j.status === 'running');
+      if (!running.length) {
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+        updateUi();
+        return;
+      }
+      let changed = false;
+      await Promise.all(running.map(async (j) => {
+        try {
+          const r = await fetch(`/api/all-tests?action=downloadMp4Status&jobId=${encodeURIComponent(j.jobId)}`);
+          if (r.status === 404) {
+            j.status = 'error';
+            j.error = 'Job expired or server restarted';
+            changed = true;
+            return;
+          }
+          const sj = await r.json().catch(() => null);
+          if (!sj) return;
+          if (sj.status !== j.status || sj.percent !== j.percent || sj.sizeBytes !== j.sizeBytes || sj.error !== j.error) {
+            j.status = sj.status;
+            j.percent = sj.percent ?? j.percent;
+            j.sizeBytes = sj.sizeBytes ?? j.sizeBytes;
+            j.error = sj.error || null;
+            if (sj.filename) j.filename = sj.filename;
+            changed = true;
+          }
+          if (j.status === 'ready' && !j.autoSaved && isTop) {
+            triggerFileSave(j);
+            j.status = 'downloaded';
+            changed = true;
+          }
+        } catch {}
+      }));
+      if (changed) writeJobs(jobs);
+      updateUi();
+    };
+
+    const ensurePolling = () => {
+      if (!pollTimer) pollTimer = setInterval(pollOnce, 1000);
+      pollOnce();
+    };
+
+    const addJob = (job, btn) => {
+      const jobs = readJobs().filter(j => j.jobId !== job.jobId);
+      jobs.unshift(job);
+      writeJobs(jobs);
+      if (btn) activeBtns.set(job.jobId, btn);
+      ensurePolling();
+      updateUi();
+    };
+
+    const cancelJob = async (jobId) => {
+      await fetch(`/api/all-tests?action=cancelDownloadMp4&jobId=${encodeURIComponent(jobId)}`, { method: 'POST' }).catch(() => {});
+      const jobs = readJobs();
+      const j = jobs.find(x => x.jobId === jobId);
+      if (j) j.status = 'cancelled';
+      writeJobs(jobs);
+      updateUi();
+    };
+
+    const removeJob = (jobId) => {
+      const jobs = readJobs().filter(j => j.jobId !== jobId);
+      writeJobs(jobs);
+      updateUi();
+    };
+
+    const clearFinished = () => {
+      const jobs = readJobs().filter(j => j.status === 'running');
+      writeJobs(jobs);
+      updateUi();
+    };
+
+    const renderHistoryList = (listEl, jobs) => {
+      if (!jobs.length) {
+        listEl.innerHTML = '<div class="pw-dl-empty">No video downloads yet. Tap ⬇ on any lecture to download as .mp4.</div>';
+        return;
+      }
+      listEl.innerHTML = jobs.map(j => {
+        const mb = j.sizeBytes ? `${(j.sizeBytes / 1048576).toFixed(1)} MB` : '0 MB';
+        const timeStr = j.createdAt ? new Date(j.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+        const statusLabel = j.status === 'running'
+          ? `Downloading ${j.percent || 0}% · ${mb}`
+          : j.status === 'ready'
+            ? `Ready · ${mb}`
+            : j.status === 'downloaded'
+              ? `Saved .mp4 · ${mb}`
+              : j.status === 'cancelled'
+                ? 'Cancelled'
+                : `Failed: ${j.error || 'Error'}`;
+        const actions = j.status === 'running'
+          ? `<button type="button" class="pw-dl-btn red" data-dl-cancel="${escHtml(j.jobId)}">✕ Cancel</button>`
+          : j.status === 'ready'
+            ? `<a class="pw-dl-btn green" href="/api/all-tests?action=downloadMp4File&jobId=${encodeURIComponent(j.jobId)}" download="${escHtml(j.filename || 'pw_video.mp4')}">⬇ Save .mp4</a><button type="button" class="pw-dl-btn" data-dl-remove="${escHtml(j.jobId)}">✕</button>`
+            : `<button type="button" class="pw-dl-btn" data-dl-remove="${escHtml(j.jobId)}">✕ Remove</button>`;
+        return `<div class="pw-dl-item">
+          <div class="pw-dl-row">
+            <div class="pw-dl-name">${escHtml(j.title || j.filename || 'PW Video')}</div>
+            <div>${actions}</div>
+          </div>
+          ${j.status === 'running' ? `<div class="pw-dl-bar"><span style="width:${Math.max(3, j.percent || 0)}%"></span></div>` : ''}
+          <div class="pw-dl-meta"><span>${escHtml(statusLabel)}</span>${timeStr ? `<span>· ${escHtml(timeStr)}</span>` : ''}</div>
+        </div>`;
+      }).join('');
+      listEl.querySelectorAll('[data-dl-cancel]').forEach(b => b.onclick = () => cancelJob(b.dataset.dlCancel));
+      listEl.querySelectorAll('[data-dl-remove]').forEach(b => b.onclick = () => removeJob(b.dataset.dlRemove));
+    };
+
+    window.__pwDlManager = { addJob, cancelJob, removeJob, clearFinished, ensurePolling };
+
+    if (isTop) {
+      const mountUi = () => {
+        if (document.getElementById('pwDlFab')) return;
+        const fab = document.createElement('button');
+        fab.id = 'pwDlFab';
+        fab.type = 'button';
+        fab.title = 'Video Downloads History (drag to move, tap to open)';
+        fab.setAttribute('aria-label', 'Video Downloads History');
+        fab.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter"><path d="M12 3v11"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4 17v3h16v-3"/></svg><span id="pwDlFabBadge"></span>`;
+
+        const modal = document.createElement('div');
+        modal.id = 'pwDlModal';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.innerHTML = `<div class="pw-dl-card">
+          <div class="pw-dl-hd">
+            <span>⬇ Video Downloads</span>
+            <div class="pw-dl-hd-actions">
+              <button type="button" class="pw-dl-btn" id="pwDlClearBtn">Clear Finished</button>
+              <button type="button" class="pw-dl-btn red" id="pwDlCloseBtn">✕</button>
+            </div>
+          </div>
+          <div id="pwDlList" class="pw-dl-list"></div>
+        </div>`;
+
+        document.body.append(fab, modal);
+
+        const clampPos = (left, top) => {
+          const maxL = Math.max(8, window.innerWidth - fab.offsetWidth - 8);
+          const maxT = Math.max(8, window.innerHeight - fab.offsetHeight - 8);
+          return { left: Math.min(maxL, Math.max(8, left)), top: Math.min(maxT, Math.max(8, top)) };
+        };
+
+        try {
+          const saved = JSON.parse(localStorage.getItem(FAB_POS_KEY) || 'null');
+          if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
+            const p = clampPos(saved.left, saved.top);
+            fab.style.left = `${p.left}px`;
+            fab.style.top = `${p.top}px`;
+            fab.style.right = 'auto';
+            fab.style.bottom = 'auto';
+          }
+        } catch {}
+
+        window.addEventListener('resize', () => {
+          if (fab.style.left) {
+            const p = clampPos(parseFloat(fab.style.left), parseFloat(fab.style.top));
+            fab.style.left = `${p.left}px`;
+            fab.style.top = `${p.top}px`;
+          }
+        });
+
+        let dragging = false, moved = false, startX = 0, startY = 0, origL = 0, origT = 0;
+        fab.addEventListener('pointerdown', (e) => {
+          dragging = true;
+          moved = false;
+          startX = e.clientX;
+          startY = e.clientY;
+          const rect = fab.getBoundingClientRect();
+          origL = rect.left;
+          origT = rect.top;
+          fab.setPointerCapture?.(e.pointerId);
+        });
+        fab.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          if (!moved && Math.hypot(dx, dy) < 6) return;
+          moved = true;
+          const p = clampPos(origL + dx, origT + dy);
+          fab.style.left = `${p.left}px`;
+          fab.style.top = `${p.top}px`;
+          fab.style.right = 'auto';
+          fab.style.bottom = 'auto';
+        });
+        const finishDrag = (e) => {
+          if (!dragging) return;
+          dragging = false;
+          fab.releasePointerCapture?.(e.pointerId);
+          if (moved) {
+            try { localStorage.setItem(FAB_POS_KEY, JSON.stringify({ left: parseFloat(fab.style.left), top: parseFloat(fab.style.top) })); } catch {}
+          } else {
+            modal.classList.add('open');
+            renderHistoryList(document.getElementById('pwDlList'), readJobs());
+            ensurePolling();
+          }
+        };
+        fab.addEventListener('pointerup', finishDrag);
+        fab.addEventListener('pointercancel', () => { dragging = false; });
+
+        document.getElementById('pwDlCloseBtn').onclick = () => modal.classList.remove('open');
+        document.getElementById('pwDlClearBtn').onclick = clearFinished;
+        modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
+
+        window.addEventListener('message', (ev) => {
+          if (ev.origin === location.origin && ev.data?.type === 'PW_DL_SYNC') {
+            ensurePolling();
+            updateUi();
+          }
+        });
+        window.addEventListener('storage', (ev) => {
+          if (ev.key === STORAGE_KEY) { ensurePolling(); updateUi(); }
+        });
+
+        // Reconcile any active server-side jobs on load
+        fetch('/api/all-tests?action=downloadMp4List')
+          .then(r => r.ok ? r.json() : null)
+          .then(d => {
+            if (!Array.isArray(d?.jobs) || !d.jobs.length) { updateUi(); return; }
+            const local = readJobs();
+            let changed = false;
+            for (const sj of d.jobs) {
+              const existing = local.find(x => x.jobId === sj.jobId);
+              if (existing) {
+                if (sj.status !== existing.status || sj.percent !== existing.percent || sj.sizeBytes !== existing.sizeBytes) {
+                  existing.status = sj.status;
+                  existing.percent = sj.percent;
+                  existing.sizeBytes = sj.sizeBytes;
+                  existing.error = sj.error;
+                  changed = true;
+                }
+              } else if (sj.status === 'running' || sj.status === 'ready') {
+                local.unshift({ ...sj, autoSaved: false });
+                changed = true;
+              }
+            }
+            if (changed) writeJobs(local);
+            ensurePolling();
+            updateUi();
+          })
+          .catch(() => updateUi());
+      };
+      if (document.body) mountUi();
+      else document.addEventListener('DOMContentLoaded', mountUi);
+    }
+  })();
 })();

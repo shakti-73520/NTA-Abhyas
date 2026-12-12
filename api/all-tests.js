@@ -407,7 +407,8 @@ export default async function handler(req, res) {
       }
     }
     const tmpOut = path.join(os.tmpdir(), `pw_dl_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.mp4`);
-    const cleanup = () => { fs.unlink(tmpOut, () => {}); };
+    const tmpMpd = path.join(os.tmpdir(), `pw_dl_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.mpd`);
+    const cleanup = () => { fs.unlink(tmpOut, () => {}); fs.unlink(tmpMpd, () => {}); };
     try {
       const args = ["-y", "-loglevel", "error"];
       let inputUrl = streamUrl;
@@ -417,6 +418,29 @@ export default async function handler(req, res) {
         inputUrl = `http://127.0.0.1:${port}/api/all-tests?action=dashProxy&url=${encodeURIComponent(streamUrl)}${ckParam}`;
         if (auth) args.push("-headers", `x-pw-auth: ${auth}\r\n`);
       } else {
+        if (parsed.search) {
+          const mpdHeaders = { "User-Agent": "Mozilla/5.0", ...(cookies ? { Cookie: cookies } : {}) };
+          const rMpd = await fetch(streamUrl, { headers: mpdHeaders, signal: AbortSignal.timeout(15000) });
+          if (!rMpd.ok) throw new Error(`Manifest HTTP ${rMpd.status}`);
+          let mpdText = await rMpd.text();
+          const baseDir = new URL(".", parsed).toString().split("?")[0];
+          const addSign = (rawAttr) => {
+            const unesc = rawAttr.replace(/&amp;/g, "&");
+            const abs = new URL(unesc, baseDir);
+            if (!abs.search && parsed.search) abs.search = parsed.search;
+            return abs.toString().replace(/&/g, "&amp;");
+          };
+          mpdText = mpdText
+            .replace(/<BaseURL>([^<]+)<\/BaseURL>/gi, (_, u) => {
+              const trimmed = u.trim();
+              if (trimmed.endsWith("/")) return `<BaseURL>${new URL(trimmed, baseDir).toString().replace(/&/g, "&amp;")}</BaseURL>`;
+              return `<BaseURL>${addSign(trimmed)}</BaseURL>`;
+            })
+            .replace(/\b(initialization|media)="([^"]+)"/gi, (_, attr, val) => `${attr}="${addSign(val)}"`);
+          await fs.promises.writeFile(tmpMpd, mpdText, "utf8");
+          inputUrl = tmpMpd;
+          args.push("-protocol_whitelist", "file,http,https,tcp,tls,crypto");
+        }
         if (cookies) args.push("-headers", `Cookie: ${cookies}\r\n`);
         if (/^[0-9a-f]{32}$/i.test(keyHex)) args.push("-cenc_decryption_key", keyHex);
       }

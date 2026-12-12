@@ -440,24 +440,31 @@ export default async function handler(req, res) {
       let d = r.json?.data || {};
       const debug = [{ step: "video-url-details", status: r.status, err: r.json?.error || null }];
       if (!r.ok || (!d.signedUrl && !d.signedUrlParams && !d.cookies)) {
-        const startBody = {
-          type: vType,
-          videoContainerType: containerType,
-          reqType: "query",
-          videoUrl,
-          offline: false,
-          clientVersion: "201",
-          timestamp: Date.now()
-        };
-        if (childId) startBody.childId = childId;
-        if (parentId) startBody.parentId = parentId;
-        if (secondaryChildId) startBody.secondaryChildId = secondaryChildId;
-        if (secondaryParentId && secondaryParentId !== "undefined") startBody.secondaryParentId = secondaryParentId;
-        const rStart = await callEncryptedPlaybackStart(reqHeaders, startBody);
-        debug.push({ step: "playback/start", status: rStart?.status, err: rStart?.json?.error || rStart?.text?.slice(0, 120) || null });
-        if (rStart?.ok && rStart.data) {
-          r = rStart;
-          d = rStart.data;
+        const dashTypeCands = rawType
+          ? [...new Set([rawType, "SAHAYAK", "AI_PERSONALISATION", "TEST_SERIES_QUESTION", "BATCH_TEST_SERIES_QUESTION", "BATCH_QUIZ_QUESTION"])]
+          : ["TEST_SERIES_QUESTION", "AI_PERSONALISATION", "SAHAYAK", "BATCHES"];
+        for (const tryType of dashTypeCands) {
+          const startBody = {
+            type: tryType,
+            videoContainerType: containerType,
+            reqType: "query",
+            videoUrl,
+            offline: false,
+            clientVersion: "201",
+            timestamp: Date.now()
+          };
+          if (childId) startBody.childId = childId;
+          if (parentId) startBody.parentId = parentId;
+          if (secondaryChildId) startBody.secondaryChildId = secondaryChildId;
+          if (secondaryParentId && secondaryParentId !== "undefined") startBody.secondaryParentId = secondaryParentId;
+          const rStart = await callEncryptedPlaybackStart(reqHeaders, startBody);
+          debug.push({ step: `playback/start(${tryType})`, status: rStart?.status, err: rStart?.json?.error || rStart?.text?.slice(0, 120) || null });
+          if (rStart?.ok && rStart.data) {
+            r = rStart;
+            d = rStart.data;
+            break;
+          }
+          if (rStart?.status === 429) break;
         }
       }
       const base = String(d.url || videoUrl).trim();

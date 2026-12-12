@@ -219,7 +219,10 @@
   function extractSol(q) {
     const solObj = Array.isArray(q.solutions) && typeof q.solutions[0] === 'object' ? q.solutions[0] : null;
     const solTxt = (solObj?.text && solObj.text.trim()) || (solObj?.otherSolution && !solObj.otherSolution.includes('--Not Available--') ? solObj.otherSolution : '') || q.solution || '';
-    const vidUrl = solObj?.videoSolution?.url || '';
+    const rawVidUrl = solObj?.videoSolution?.url || '';
+    const vidUrl = (rawVidUrl && /\.(mpd|m3u8)(\?|$)/i.test(rawVidUrl) && /cloudfront\.net|pw\.live/i.test(rawVidUrl))
+      ? `https://www.pw.live/watch/?${new URLSearchParams({ type: 'penpencilvdo', vType: 'TEST_SERIES_QUESTION', parentId: state.batchId || '698ec4d979fb4aa23c1fd2c3', childId: state.testId || '', secondaryChildId: String(q?._id || q?.questionId || q?.qbgQuestionId || ''), src: rawVidUrl }).toString()}`
+      : rawVidUrl;
     return { solTxt, vidUrl };
   }
 

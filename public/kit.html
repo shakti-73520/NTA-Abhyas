@@ -365,7 +365,10 @@
           const reveal = !state.ansAtLast || chosen !== undefined;
           const opts = Array.isArray(q.options) ? q.options : [];
           const solTxt = q.solution || q.solutions?.[0]?.text || q.solutions?.[0]?.otherSolution || '';
-          const vidUrl = q.videoUrl || q.solutions?.[0]?.videoSolution?.url || '';
+          const rawVidUrl = q.videoUrl || q.solutions?.[0]?.videoSolution?.url || '';
+          const vidUrl = (rawVidUrl && /\.(mpd|m3u8)(\?|$)/i.test(rawVidUrl) && /cloudfront\.net|pw\.live/i.test(rawVidUrl))
+            ? `https://www.pw.live/watch/?${new URLSearchParams({ type: 'penpencilvdo', vType: 'AI_PERSONALISATION', parentId: state.batchId || '698ec4d979fb4aa23c1fd2c3', childId: state.activeMappingId || '', secondaryChildId: qid || '', src: rawVidUrl }).toString()}`
+            : rawVidUrl;
           const isFav = window.NtaDirectStore?.isFavorited(`kit:${qid}`, qid);
           return `<article class="q">
             <header class="qhead">
@@ -439,7 +442,10 @@
           const fk = `kit:${qid}`;
           const subjName = SUBJECTS.find(s => s.id === state.activeChapter?.subjectId)?.name || 'NEET';
           const solTxt = q.solution || q.solutions?.[0]?.text || '';
-          const vidUrl = q.videoUrl || q.solutions?.[0]?.videoSolution?.url || '';
+          const rawVidUrl = q.videoUrl || q.solutions?.[0]?.videoSolution?.url || '';
+          const vidUrl = (rawVidUrl && /\.(mpd|m3u8)(\?|$)/i.test(rawVidUrl) && /cloudfront\.net|pw\.live/i.test(rawVidUrl))
+            ? `https://www.pw.live/watch/?${new URLSearchParams({ type: 'penpencilvdo', vType: 'AI_PERSONALISATION', parentId: state.batchId || '698ec4d979fb4aa23c1fd2c3', childId: state.activeMappingId || '', secondaryChildId: qid || '', src: rawVidUrl }).toString()}`
+            : rawVidUrl;
           const res = window.NtaDirectStore.toggleFavoriteRecord({
             key: fk,
             question_code: qid,

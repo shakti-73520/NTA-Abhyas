@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terminal Velocity — Skydive V-T Graph</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;background:var(--bg);color:var(--text);transition:background .3s,color .3s;min-height:100vh;display:flex;justify-content:center;padding:16px}
+/* === CSS Variables: Dark (default) === */
+:root{--bg:#0f172a;--card:#1e293b;--border:#334155;--text:#e2e8f0;--text-dim:#94a3b8;--accent:#38bdf8;--line-v:#60a5fa;--green:#4ade80;--rose:#fb7185;--amber:#fbbf24;--blue:#60a5fa;--orange:#fb923c;--shade1:rgba(56,189,248,0.08);--shade2:rgba(56,189,248,0.15);--phase1:rgba(0,212,255,0.12);--phase2:rgba(255,179,71,0.12);--katex-color:#e2e8f0}
+.theme-vintage{--bg:#1a1410;--card:#2a221c;--border:#3d322b;--text:#d4c5a9;--text-dim:#9b8a74;--accent:#d4a853;--line-v:#c9a04f;--green:#8bc34a;--rose:#e57373;--amber:#ffd54f;--blue:#64b5f6;--orange:#ffb74d;--shade1:rgba(212,168,83,0.08);--shade2:rgba(212,168,83,0.15);--phase1:rgba(200,180,120,0.12);--phase2:rgba(212,168,83,0.12);--katex-color:#d4c5a9}
+.theme-neon{--bg:#0d0221;--card:#1a0a30;--border:#3a1a6a;--text:#e0d0ff;--text-dim:#a080d0;--accent:#00f5d4;--line-v:#ff00ff;--green:#39ff14;--rose:#ff0040;--amber:#ffdd00;--blue:#00d4ff;--orange:#ff6600;--shade1:rgba(0,245,212,0.08);--shade2:rgba(255,0,255,0.15);--phase1:rgba(0,212,255,0.10);--phase2:rgba(255,221,0,0.10);--katex-color:#e0d0ff}
+.theme-cosmic{--bg:#0b0812;--card:#1c1530;--border:#2f2450;--text:#c8b8e8;--text-dim:#8a7aaa;--accent:#a78bfa;--line-v:#7c3aed;--green:#6ee7b7;--rose:#f472b6;--amber:#fcd34d;--blue:#818cf8;--orange:#fb923c;--shade1:rgba(167,139,250,0.08);--shade2:rgba(167,139,250,0.15);--phase1:rgba(129,140,248,0.12);--phase2:rgba(252,211,77,0.12);--katex-color:#c8b8e8}
+.theme-onedark{--bg:#282c34;--card:#2c323c;--border:#3e4451;--text:#abb2bf;--text-dim:#5c6370;--accent:#61afef;--line-v:#56b6c2;--green:#98c379;--rose:#e06c75;--amber:#e5c07b;--blue:#61afef;--orange:#d19a66;--shade1:rgba(97,175,239,0.1);--shade2:rgba(97,175,239,0.18);--phase1:rgba(86,182,194,0.12);--phase2:rgba(229,192,123,0.12);--katex-color:#abb2bf}
+.theme-light{--bg:#f8f6f0;--card:#ffffff;--border:#ddd6cc;--text:#2d2a24;--text-dim:#8a8278;--accent:#2563eb;--line-v:#3b82f6;--green:#16a34a;--rose:#e11d48;--amber:#d97706;--blue:#2563eb;--orange:#ea580c;--shade1:rgba(37,99,235,0.06);--shade2:rgba(37,99,235,0.12);--phase1:rgba(0,100,200,0.08);--phase2:rgba(217,119,6,0.08);--katex-color:#2d2a24}
+.theme-clay{--bg:#e8ddd0;--card:#f5ede2;--border:#d4c8b8;--text:#3d3228;--text-dim:#8a7a68;--accent:#b85c38;--line-v:#c97b4a;--green:#5a8f4a;--rose:#c44a5a;--amber:#c4943a;--blue:#4a7ab8;--orange:#c46838;--shade1:rgba(184,92,56,0.06);--shade2:rgba(184,92,56,0.12);--phase1:rgba(74,122,184,0.08);--phase2:rgba(196,148,58,0.08);--katex-color:#3d3228}
+.theme-warm{--bg:#f0ebe0;--card:#faf5ec;--border:#e0d8ca;--text:#3a3530;--text-dim:#8a8270;--accent:#c97b4a;--line-v:#b87a3a;--green:#5a8f4a;--rose:#c44a5a;--amber:#c4943a;--blue:#4a7ab8;--orange:#c46838;--shade1:rgba(201,123,74,0.06);--shade2:rgba(201,123,74,0.12);--phase1:rgba(74,122,184,0.08);--phase2:rgba(196,148,58,0.08);--katex-color:#3a3530}
+.theme-sage{--bg:#e8ece0;--card:#f4f7ef;--border:#d2dac8;--text:#2d3828;--text-dim:#7a8a6a;--accent:#4a7a5a;--line-v:#6a9a7a;--green:#4a8a5a;--rose:#b85a6a;--amber:#b89a4a;--blue:#4a7ab8;--orange:#b87a4a;--shade1:rgba(74,122,90,0.06);--shade2:rgba(74,122,90,0.12);--phase1:rgba(74,122,184,0.08);--phase2:rgba(184,154,74,0.08);--katex-color:#2d3828}
+.theme-mist{--bg:#e8edf0;--card:#f4f7fa;--border:#ccd4dc;--text:#2a3038;--text-dim:#6a7a8a;--accent:#4a7a9a;--line-v:#5a8aaa;--green:#4a8a6a;--rose:#a85a6a;--amber:#a88a4a;--blue:#4a7ab8;--orange:#a87a4a;--shade1:rgba(74,122,154,0.06);--shade2:rgba(74,122,154,0.12);--phase1:rgba(74,122,184,0.08);--phase2:rgba(168,138,74,0.08);--katex-color:#2a3038}
+.theme-haus{--bg:#F4EEE0;--card:#FFFFFF;--border:#E4DAC4;--text:#1A1712;--text-dim:#5B5344;--accent:#A9820F;--line-v:#2A6F5E;--green:#4E7A3F;--rose:#B5502E;--amber:#A9820F;--blue:#4A7AB8;--orange:#A87A4A;--shade1:rgba(169,130,15,0.08);--shade2:rgba(169,130,15,0.12);--phase1:rgba(74,122,184,0.08);--phase2:rgba(169,130,15,0.08);--katex-color:#1A1712}
+.theme-hausnight{--bg:#1a1c20;--card:#26282d;--border:#3a3c42;--text:#FFFFFF;--text-dim:#e0e2e8;--accent:#F4C01E;--line-v:#5FB0C4;--green:#A6B36A;--rose:#D68B57;--amber:#F4C01E;--blue:#5FB0C4;--orange:#D68B57;--shade1:rgba(244,192,30,0.08);--shade2:rgba(244,192,30,0.12);--phase1:rgba(86,182,194,0.12);--phase2:rgba(244,192,30,0.08);--katex-color:#e0e2e8}
+.theme-haus .title-bar h1,.theme-haus .title-bar h1 span{color:#1A1712;}
+.theme-haus .badge-top,.theme-haus .ctrl-btn.primary{background:#F4C01E;color:#1A1712;border-color:#1A1712;}
+.theme-hausnight .top-bar h1,.theme-hausnight .top-bar h1 span{color:#FFFFFF;}
+
+.layout{max-width:1060px;width:100%;display:flex;flex-direction:column;gap:12px}
+/* Title Bar */
+.title-bar{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:var(--card);border:1px solid var(--border);border-radius:10px}
+.title-bar h1{font-size:1.1rem;font-weight:600;color:var(--accent)}
+.title-bar h1 span{font-weight:400;color:var(--text-dim);font-size:.85rem}
+.theme-select{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:.8rem;cursor:pointer;font-family:Inter,sans-serif;outline:none}
+.theme-select:focus{border-color:var(--accent)}
+
+/* Graph Section */
+.graph-section{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px}
+.graph-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.graph-header .g-title{font-size:.85rem;font-weight:600;color:var(--accent)}
+.graph-header .g-sub{font-size:.75rem;color:var(--text-dim)}
+.graph-section canvas{display:block;width:100%;height:auto;background:var(--bg);border-radius:6px;border:1px solid var(--border)}
+
+/* Bottom Layout */
+.bottom-layout{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:0}
+
+/* Animation Section  ด้านหน้า/ล่าง */
+.anim-section{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px;display:flex;flex-direction:column;min-height:0}
+.anim-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.anim-header .a-title{font-size:.8rem;font-weight:600}
+.anim-header .a-phase{font-size:.7rem;padding:2px 8px;border-radius:10px;font-weight:500;transition:.3s;background:var(--accent);color:var(--bg)}
+.anim-header .a-phase.phase2{background:var(--amber);color:#000}
+.anim-section canvas{display:block;width:100%;height:auto;background:var(--bg);border-radius:6px;border:1px solid var(--border);flex:1;min-height:300px}
+
+/* Controls  ด้านหลัง/ล่าง */
+.controls-section{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ctrl-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.ctrl-card .c-title{font-size:.75rem;font-weight:600;color:var(--accent);margin-bottom:6px;text-transform:uppercase;letter-spacing:.03em}
+.ctrl-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ctrl-row + .ctrl-row{margin-top:6px}
+.ctrl-row label{font-size:.75rem;color:var(--text-dim);font-weight:500;white-space:nowrap}
+.ctrl-row input[type=range]{flex:1;min-width:60px;accent-color:var(--accent);height:4px;cursor:pointer}
+.ctrl-row .s-val{font-size:.8rem;font-weight:600;color:var(--text);min-width:30px;font-family:'JetBrains Mono',monospace}
+.ctrl-row .s-unit{font-size:.7rem;color:var(--text-dim)}
+.ctrl-row .s-label{font-size:.7rem;font-weight:500;color:var(--text-dim);min-width:50px}
+
+.ctrl-btn{padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.75rem;font-weight:500;cursor:pointer;font-family:Inter,sans-serif;transition:all .15s}
+.ctrl-btn:hover{border-color:var(--accent);color:var(--accent)}
+.ctrl-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.theme-warm .ctrl-btn.primary,.theme-sage .ctrl-btn.primary,.theme-light .ctrl-btn.primary,.theme-mist .ctrl-btn.primary,.theme-clay .ctrl-btn.primary{color:#fff}
+.ctrl-btn.primary:hover{filter:brightness(1.1)}
+.ctrl-btn.small{padding:3px 8px;font-size:.7rem}
+.ctrl-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;filter:brightness(1.1)}
+.ctrl-btn.danger{background:var(--rose);border-color:var(--rose);color:#fff}
+
+/* Value Grid */
+.val-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.val-item{background:var(--bg);border-radius:6px;padding:6px 10px;display:flex;flex-direction:column}
+.val-item .v-label{font-size:.6rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em}
+.val-item .v-value{font-size:.9rem;font-weight:600;font-family:'JetBrains Mono',monospace;color:var(--accent)}
+.val-item .v-value.phase2-color{color:var(--amber)}
+.val-item .v-unit{font-size:.65rem;color:var(--text-dim);font-weight:400;font-family:Inter,sans-serif}
+
+/* Preset Buttons */
+.preset-row{display:flex;gap:4px;flex-wrap:wrap}
+.preset-btn{padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:.7rem;font-weight:500;cursor:pointer;font-family:Inter,sans-serif;transition:all .1s}
+.preset-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--bg)}
+.preset-btn.selected{border-color:var(--accent);background:var(--accent);color:var(--bg)!important}
+
+/* KPI Strip */
+.kpi-strip{display:flex;gap:6px}
+.kpi-item{flex:1;background:var(--bg);border-radius:6px;padding:4px 5px;text-align:center}
+.kpi-item .k-label{font-size:.55rem;text-transform:uppercase;letter-spacing:.03em;color:var(--text-dim)}
+.kpi-item .k-value{font-size:.85rem;font-weight:700;font-family:'JetBrains Mono',monospace}
+.kpi-item .k-value.good{color:var(--green)}
+.kpi-item .k-value.warn{color:var(--amber)}
+.kpi-item .k-value.bad{color:var(--rose)}
+
+/* Phase Legend */
+.legend-row{display:flex;gap:4px;margin:4px 0}
+.legend-item{display:flex;align-items:center;gap:4px;font-size:.65rem;color:var(--text-dim)}
+.legend-swatch{width:12px;height:3px;border-radius:2px;display:inline-block}
+
+@media(max-width:780px){
+  .bottom-layout{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+  <!-- Title Bar -->
+  <div class="title-bar">
+    <h1>🪂 Terminal Velocity <span>Skydive V–T Graph</span></h1>
+    <select class="theme-select" onchange="setTheme(this.value)">
+      <option value="dark">🌙 Classic Dark</option>
+      <option value="hausnight">⌂ HAUS Night</option>
+      <option value="vintage">📜 Vintage Dark</option>
+      <option value="neon">🌃 Cyberpunk Neon</option>
+      <option value="cosmic">🌌 Cosmic Void</option>
+      <option value="light">☀️ Classic Light</option>
+      <option value="haus">⌂ HAUS Day</option>
+      <option value="clay">🏺 Warm Clay</option>
+      <option value="sage">🌿 Soft Sage</option>
+      <option value="mist">🌫️ Mist Blue</option>
+    </select>
+  </div>
+
+  <!-- Graph Section (บน) -->
+  <div class="graph-section">
+    <div class="graph-header">
+      <div><span class="g-title">📈 Velocity–Time Graph</span></div>
+      <div class="g-sub" id="graphSubLabel">🪂 Skydive Simulation</div>
+    </div>
+    <canvas id="graphCanvas" width="920" height="360"></canvas>
+    <div class="legend-row" style="margin-top:4px">
+      <span class="legend-item"><span class="legend-swatch" style="background:#00d4ff"></span> Phase 1 — Freefall</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#ffb347"></span> Phase 2 — Parachute</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:var(--text-dim);border-top:1px dashed var(--text-dim);"></span> V<sub>t</sub> Terminal Velocity</span>
+    </div>
+  </div>
+
+  <!-- Bottom: Animation + Controls -->
+  <div class="bottom-layout">
+    <!-- Animation (ด้านหน้า) -->
+    <div class="anim-section">
+      <div class="anim-header">
+        <span class="a-title">🪂 Skydiver</span>
+        <span class="a-phase phase1" id="phaseBadge">🔴 FREEFALL</span>
+      </div>
+      <canvas id="animCanvas" width="400" height="400"></canvas>
+      <div class="legend-row" style="margin-top:4px">
+        <span class="legend-item"><span class="legend-swatch" style="background:#00d4ff"></span> Height: <span id="heightDisplayAnim">—</span> m</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:var(--amber)"></span> v = <span id="speedDisplayAnim" style="font-family:'JetBrains Mono',monospace">0</span> m/s = <span id="speedDisplayKMH" style="font-family:'JetBrains Mono',monospace">0</span> km/h</span>
+      </div>
+    </div>
+
+    <!-- Controls (ด้านหลัง) -->
+    <div class="controls-section">
+      <!-- KPI Strip -->
+      <div class="ctrl-card" style="padding:6px 10px">
+        <div class="kpi-strip">
+          <div class="kpi-item"><div class="k-label">⏱ Time</div><div class="k-value" id="kpTime">0.0 s</div></div>
+          <div class="kpi-item"><div class="k-label">🚀 Velocity</div><div class="k-value good" id="kpVel">0 m/s</div></div>
+          <div class="kpi-item"><div class="k-label">⚡ Acceleration</div><div class="k-value warn" id="kpAccel">9.81 m/s²</div></div>
+          <div class="kpi-item"><div class="k-label">📏 Distance</div><div class="k-value" id="kpDist">0 m</div></div>
+        </div>
+      </div>
+
+      <!-- Sliders -->
+      <div class="ctrl-card">
+        <div class="c-title">🎛️ Parameters</div>
+        <div class="ctrl-row">
+          <label>Terminal V₁ (Freefall)</label>
+          <input type="range" id="vt1Slider" min="30" max="70" value="50" step="1">
+          <span class="s-val" id="vt1Val">50</span>
+          <span class="s-unit">m/s</span>
+        </div>
+        <div class="ctrl-row">
+          <label>⏰ Deploy Time</label>
+          <input type="range" id="deploySlider" min="4" max="25" value="12" step="0.5">
+          <span class="s-val" id="deployVal">12.0</span>
+          <span class="s-unit">s</span>
+        </div>
+        <div class="ctrl-row">
+          <label>Terminal V₂ (Parachute)</label>
+          <input type="range" id="vt2Slider" min="3" max="15" value="5" step="0.5">
+          <span class="s-val" id="vt2Val">5.0</span>
+          <span class="s-unit">m/s</span>
+        </div>
+        <div class="ctrl-row">
+          <label>🪂 Area Factor (Chute)</label>
+          <input type="range" id="areaSlider" min="0.1" max="1.2" value="0.3" step="0.05">
+          <span class="s-val" id="areaVal">0.3</span>
+          <span class="s-unit">×</span>
+        </div>
+        <div class="ctrl-row">
+          <label>⚡ Animation Speed</label>
+          <input type="range" id="speedSlider" min="0.1" max="5" value="1" step="0.1">
+          <span class="s-val" id="speedVal">1.0</span>
+          <span class="s-unit">×</span>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="ctrl-card">
+        <div class="c-title">🎮 Controls</div>
+        <div class="ctrl-row">
+          <button class="ctrl-btn primary" id="playBtn" onclick="togglePlay()">▶ Play</button>
+          <button class="ctrl-btn" onclick="resetSim()">🔄 Reset</button>
+          <button class="ctrl-btn small" onclick="stepBack()">◀ Step</button>
+          <button class="ctrl-btn small" onclick="stepForward()">Step ▶</button>
+        </div>
+      </div>
+
+      <!-- Presets -->
+      <div class="ctrl-card">
+        <div class="c-title">🎯 Presets</div>
+        <div class="preset-row">
+          <button class="preset-btn selected" onclick="setPreset('normal')">🪂 Normal</button>
+          <button class="preset-btn" onclick="setPreset('fastDeploy')">⚡ Fast Deploy</button>
+          <button class="preset-btn" onclick="setPreset('raceChute')">🏎️ Racing Chute</button>
+          <button class="preset-btn" onclick="setPreset('lowAlt')">⬇️ Low Altitude</button>
+        </div>
+      </div>
+
+      <!-- Details -->
+      <div class="ctrl-card" id="detailCard" style="flex:1;min-height:50px">
+        <div class="c-title">📋 Details</div>
+        <div id="detailContent" style="font-size:.72rem;color:var(--text-dim);line-height:1.5">
+          Click ▶ Play to start the simulation.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+const G = 9.81;
+const state = {
+  theme: 'dark',
+  playing: false,
+  time: 0,
+  // params
+  vt1: 50,
+  tDeploy: 12,
+  vt2: 5,
+  area: 0.3,
+  speedMult: 1,
+  // animation
+  lastTs: 0,
+  rafId: null,
+  phase: 1, // 1=freefall, 2=parachute
+  // Background objects
+  clouds: [],
+  planeX: -80,
+  cloudInit: false,
+};
+
+// ===== THEME =====
+function setTheme(name){
+  const tc = ['theme-neon','theme-vintage','theme-cosmic','theme-onedark','theme-light','theme-warm','theme-sage','theme-mist','theme-clay','theme-haus','theme-hausnight'];
+  document.body.classList.remove(...tc);
+  if(name !== 'dark') document.body.classList.add('theme-' + name);
+  state.theme = name;
+  drawGraph();
+  drawAnim();
+}
+function isDark(){
+  return state.theme === 'dark' || state.theme === 'neon' || state.theme === 'vintage' || state.theme === 'cosmic' || state.theme === 'onedark' || state.theme === 'hausnight';
+}
+
+// ===== PHYSICS =====
+function getTau1(){ return state.vt1 / G; }
+function getTau2(){ return state.vt2 / G; }
+
+/** Velocity at time t */
+function vAt(t){
+  const td = state.tDeploy;
+  if(t <= td){
+    // Phase 1: tanh model (quadratic drag)
+    const tau1 = getTau1();
+    return state.vt1 * Math.tanh(G * t / state.vt1);
+    // alt: return state.vt1 * (1 - Math.exp(-t/tau1));
+  } else {
+    // Phase 2: exponential decay from v_deploy towards vt2
+    const vDeploy = vAt(td);
+    const tau2 = getTau2Eff();
+    return state.vt2 + (vDeploy - state.vt2) * Math.exp(-(t - td) / tau2);
+  }
+}
+
+/** Time constant for Phase 2 — parachute creates ~3× drag area vs freefall */
+function getTau2Eff(){
+  // Parachute drag multiplier: Vt ratio + Cross-sectional area slider
+  const dragRatio = Math.max(1.5, state.vt1 / state.vt2 * 0.3) * state.area;
+  return state.vt2 / (G * dragRatio);
+}
+
+/** Acceleration at time t */
+function aAt(t){
+  const td = state.tDeploy;
+  if(t <= td){
+    // a = g * sech²(gt/Vt1)
+    const sech = 1 / Math.cosh(G * t / state.vt1);
+    return G * sech * sech;
+  } else {
+    const vDeploy = vAt(td);
+    const tau2 = getTau2Eff();
+    return -(vDeploy - state.vt2) / tau2 * Math.exp(-(t - td) / tau2);
+  }
+}
+
+/** Distance fallen at time t (exact integral) */
+function sAt(t){
+  const td = state.tDeploy;
+  if(t <= td){
+    // ∫Vt·tanh(g·t/Vt) dt = (Vt²/g)·ln(cosh(g·t/Vt))
+    return (state.vt1 * state.vt1 / G) * Math.log(Math.cosh(G * t / state.vt1));
+  } else {
+    const sDeploy = sAt(td);
+    const vDeploy = vAt(td);
+    const tau2 = getTau2Eff();
+    const dt = t - td;
+    return sDeploy + state.vt2 * dt + (vDeploy - state.vt2) * tau2 * (1 - Math.exp(-dt / tau2));
+  }
+}
+
+function getTMax(){
+  const tDeploy = state.tDeploy;
+  const tau2 = getTau2Eff();
+  // Enough time for Phase 2 to reach Vt2 (5·τ₂) + buffer
+  return Math.max(tDeploy + Math.max(8, 5 * tau2 + 2), 25);
+}
+
+// ===== NICE STEP =====
+function niceStep(range, targetTicks){
+  if(range <= 0) return 1;
+  const rough = range / targetTicks;
+  const magnitude = Math.pow(10, Math.floor(Math.log10(rough)));
+  const norm = rough / magnitude;
+  let nice;
+  if(norm < 1.5) nice = 1;
+  else if(norm < 3.5) nice = 2;
+  else if(norm < 7.5) nice = 5;
+  else nice = 10;
+  return nice * magnitude;
+}
+
+// ===== GRAPH DRAWING =====
+function drawGraph(){
+  const c = document.getElementById('graphCanvas');
+  const ctx = c.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const cssW = c.clientWidth || 920;
+  const cssH = Math.round(cssW * (360 / 920));
+  if (c.width !== Math.round(cssW * dpr) || c.height !== Math.round(cssH * dpr)) {
+    c.width = Math.round(cssW * dpr);
+    c.height = Math.round(cssH * dpr);
+  }
+  c.style.height = cssH + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const W = cssW, H2 = cssH;
+  const isD = isDark();
+  const cs = getComputedStyle(document.body);
+  const bg = cs.getPropertyValue('--graph-bg').trim() || (isD ? '#0a0f1a' : '#e8e2d7');
+  const gridC = cs.getPropertyValue('--grid').trim() || (isD ? '#1e293b' : '#c9c2b5');
+  const axisC = cs.getPropertyValue('--text-muted').trim() || (isD ? '#475569' : '#8c8578');
+  const tickC = cs.getPropertyValue('--text-dim').trim() || (isD ? '#94a3b8' : '#635d52');
+  const labelC = cs.getPropertyValue('--text').trim() || (isD ? '#cbd5e1' : '#2d2a24');
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H2);
+
+  const tMax = getTMax();
+  const vMax = state.vt1 * 1.12;
+
+  // NiceStep
+  const xStep = niceStep(tMax, 8);
+  const yStep = niceStep(vMax, 6);
+  const xMax = Math.ceil(tMax / xStep) * xStep;
+  const yMax = Math.ceil(vMax / yStep) * yStep;
+
+  const pad = {top: 18, right: 16, bottom: 32, left: 38};
+  const gW = W - pad.left - pad.right;
+  const gH = H2 - pad.top - pad.bottom;
+  const xScale = gW / xMax;
+  const yScale = gH / yMax;
+
+  function toX(t){ return pad.left + t * xScale; }
+  function toY(v){ return pad.top + (yMax - v) * yScale; }
+
+  // Grid
+  ctx.strokeStyle = gridC;
+  ctx.lineWidth = 0.4;
+  for(let x = xStep; x < xMax; x += xStep){
+    ctx.beginPath(); ctx.moveTo(toX(x), pad.top); ctx.lineTo(toX(x), pad.top + gH); ctx.stroke();
+  }
+  for(let y = yStep; y < yMax; y += yStep){
+    ctx.beginPath(); ctx.moveTo(pad.left, toY(y)); ctx.lineTo(pad.left + gW, toY(y)); ctx.stroke();
+  }
+
+  // Axis lines
+  ctx.strokeStyle = axisC;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(pad.left, pad.top); ctx.lineTo(pad.left, pad.top + gH);
+  ctx.lineTo(pad.left + gW, pad.top + gH);
+  ctx.stroke();
+
+  // Axis labels — nice step ticks
+  const ntX = Math.round(xMax / xStep);
+  const ntY = Math.round(yMax / yStep);
+  ctx.fillStyle = tickC;
+  ctx.font = '8px Inter, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for(let i = 0; i <= ntX; i++){
+    const xv = i * xStep;
+    if(xv > xMax) break;
+    ctx.fillText(xv.toFixed(xv % 1 === 0 ? 0 : 1), toX(xv), pad.top + gH + 5);
+  }
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for(let i = 0; i <= ntY; i++){
+    const yv = i * yStep;
+    const y = toY(yv);
+    if(y >= pad.top - 3 && y <= pad.top + gH + 3) ctx.fillText(yv.toFixed(yv % 1 === 0 ? 0 : 1), pad.left - 4, y);
+  }
+  // Axis titles
+  ctx.fillStyle = labelC;
+  ctx.font = '11px Inter, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('Time (s)', pad.left + gW / 2, H2 - 9);
+  ctx.save();
+  ctx.translate(14, pad.top + gH / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  ctx.fillText('Velocity (m/s)', 0, 0);
+  ctx.restore();
+
+  const td = state.tDeploy;
+  const currentT = state.time;
+
+  // ----- PHASE 1 CURVE (Freefall) -----
+  ctx.beginPath();
+  const samples = 200;
+  for(let i = 0; i <= samples; i++){
+    const t = (td / samples) * i;
+    const v = vAt(t);
+    const method = i === 0 ? 'moveTo' : 'lineTo';
+    ctx[method](toX(t), toY(v));
+  }
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // Phase 1 fill
+  ctx.beginPath();
+  ctx.moveTo(toX(0), toY(0));
+  for(let i = 0; i <= samples; i++){
+    const t = (td / samples) * i;
+    ctx.lineTo(toX(t), toY(vAt(t)));
+  }
+  ctx.lineTo(toX(td), toY(0));
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(0,212,255,0.08)';
+  ctx.fill();
+
+  // ----- PHASE 2 CURVE (Parachute) -----
+  ctx.beginPath();
+  const p2Samples = 200;
+  for(let i = 0; i <= p2Samples; i++){
+    const t = td + ((tMax - td) / p2Samples) * i;
+    const v = vAt(t);
+    const method = i === 0 ? 'moveTo' : 'lineTo';
+    ctx[method](toX(t), toY(v));
+  }
+  ctx.strokeStyle = '#ffb347';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  // Phase 2 fill
+  ctx.beginPath();
+  ctx.moveTo(toX(td), toY(0));
+  for(let i = 0; i <= p2Samples; i++){
+    const t = td + ((tMax - td) / p2Samples) * i;
+    ctx.lineTo(toX(t), toY(vAt(t)));
+  }
+  ctx.lineTo(toX(tMax), toY(0));
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(255,179,71,0.08)';
+  ctx.fill();
+
+  // ----- Vt1 DASHED LINE -----
+  ctx.setLineDash([6,4]);
+  ctx.strokeStyle = 'rgba(0,212,255,0.5)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(pad.left, toY(state.vt1));
+  ctx.lineTo(pad.left + gW, toY(state.vt1));
+  ctx.stroke();
+
+  // Vt1 label
+  ctx.fillStyle = 'rgba(0,212,255,0.6)';
+  ctx.font = '10px Inter';
+  ctx.textAlign = 'left';
+  ctx.fillText('Terminal V₁ = ' + state.vt1 + ' m/s', pad.left + 4, toY(state.vt1) - 3);
+  ctx.setLineDash([]);
+
+  // ----- Vt2 DASHED LINE -----
+  ctx.setLineDash([6,4]);
+  ctx.strokeStyle = 'rgba(255,179,71,0.5)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(pad.left, toY(state.vt2));
+  ctx.lineTo(pad.left + gW, toY(state.vt2));
+  ctx.stroke();
+
+  ctx.fillStyle = 'rgba(255,179,71,0.6)';
+  ctx.font = '10px Inter';
+  ctx.textAlign = 'left';
+  ctx.fillText('Terminal V₂ = ' + state.vt2 + ' m/s', pad.left + 4, toY(state.vt2) - 3);
+  ctx.setLineDash([]);
+
+  // ----- DEPLOY MARKER -----
+  if(td > 0 && td < tMax){
+    ctx.setLineDash([4,4]);
+    ctx.strokeStyle = isDark() ? '#fbbf24' : '#d97706';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(toX(td), pad.top);
+    ctx.lineTo(toX(td), pad.top + gH);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Deploy label
+    ctx.fillStyle = isDark() ? '#fbbf24' : '#d97706';
+    ctx.font = '10px Inter';
+    ctx.textAlign = 'center';
+    ctx.fillText('🪂 Deploy', toX(td), pad.top - 4);
+  }
+
+  // ----- KEY POINT LABELS -----
+  ctx.font = '9px Inter';
+  ctx.textAlign = 'center';
+
+  // "Jump" at origin
+  ctx.fillStyle = isDark() ? '#94a3b8' : '#8a8278';
+  ctx.fillText('Jump ⬇', pad.left, toY(0) + 14);
+
+  // At t_deploy — label the v value
+  ctx.fillStyle = isDark() ? '#fbbf24' : '#d97706';
+  const vDep = vAt(td);
+  ctx.fillText('v=' + vDep.toFixed(1) + ' m/s', toX(td), toY(vDep) - 6);
+
+  // Near end: Vt₂ as asymptotic label
+  const endV = vAt(tMax);
+  ctx.fillStyle = 'rgba(255,179,71,0.5)';
+  ctx.textAlign = 'right';
+  ctx.fillText('→ ' + endV.toFixed(1) + ' m/s', pad.left + gW - 2, toY(endV) + 3);
+
+  // ----- TRACER (current position) -----
+  if(currentT >= 0 && currentT <= tMax){
+    const curV = vAt(currentT);
+    const cx = toX(currentT), cy = toY(curV);
+    const tPhase = currentT <= td ? 1 : 2;
+
+    // Glow
+    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 18);
+    grad.addColorStop(0, tPhase === 1 ? 'rgba(0,212,255,0.4)' : 'rgba(255,179,71,0.4)');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI * 2); ctx.fill();
+
+    // Dot
+    ctx.fillStyle = tPhase === 1 ? '#00d4ff' : '#ffb347';
+    ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Tracer crosshair lines
+    ctx.setLineDash([3,4]);
+    ctx.strokeStyle = isDark() ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.15)';
+    ctx.lineWidth = 0.8;
+    // horizontal line
+    ctx.beginPath(); ctx.moveTo(pad.left, cy); ctx.lineTo(pad.left + gW, cy); ctx.stroke();
+    // vertical line
+    ctx.beginPath(); ctx.moveTo(cx, pad.top); ctx.lineTo(cx, pad.top + gH); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Phase label on graph
+  ctx.font = '9px Inter';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#00d4ff';
+  const labelMid1 = td / 2;
+  ctx.fillText('Phase 1: Freefall', toX(labelMid1) - 30, pad.top + 14);
+  if(td < tMax){
+    ctx.fillStyle = '#ffb347';
+    const labelMid2 = td + (tMax - td) * 0.35;
+    ctx.fillText('Phase 2: Parachute', toX(labelMid2) - 40, pad.top + 30);
+  }
+}
+
+// ===== ANIMATION DRAWING =====
+let aCW = 400, aCH = 400;
+
+function getACtx(){
+  const c = document.getElementById('animCanvas');
+  const rect = c.getBoundingClientRect();
+  c.width = aCW = Math.max(rect.width, 300);
+  c.height = aCH = Math.max(rect.height, 300);
+  return c.getContext('2d');
+}
+
+function drawAnim(){
+  const ctx = getACtx();
+  const W = aCW, H = aCH;
+  const currentT = Math.min(state.time, getTMax());
+  const td = state.tDeploy;
+
+  // Compute height
+  const totalDist = sAt(currentT);
+  // Max reasonable height for the scene
+  const maxDist = Math.max(600, sAt(getTMax()));
+
+  // Phase & speed state (needed by clouds and airplane)
+  const isPhase2 = currentT > td && td > 0;
+  const currentV = vAt(currentT);
+  const speedRatio = currentV / state.vt1;
+  let suitColor = '#3b82f6'; // Blue jumpsuit
+
+  // Clear
+  ctx.clearRect(0, 0, W, H);
+
+  // Sky gradient
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+  if(isDark()){
+    skyGrad.addColorStop(0, '#1a2840');
+    skyGrad.addColorStop(0.6, '#2a3850');
+    skyGrad.addColorStop(1, '#3a4850');
+  } else {
+    skyGrad.addColorStop(0, '#7ec8e3');
+    skyGrad.addColorStop(0.5, '#a8d8ea');
+    skyGrad.addColorStop(1, '#c8d8c8');
+  }
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Move clouds
+  if(!state.cloudInit){
+    state.clouds = [
+      {x: 30, y: 35, s: 1.0, spd:0.15},
+      {x: 130, y: 75, s: 0.7, spd:0.12},
+      {x: 250, y: 28, s: 0.9, spd:0.18},
+      {x: 360, y: 65, s: 0.6, spd:0.10},
+      {x: 460, y: 45, s: 0.8, spd:0.14},
+    ];
+    state.cloudInit = true;
+    state.planeX = -80;
+  }
+
+  // Cloud speed: faster with speedRatio, slower in Phase 2 after deploy
+  const cloudSpdMult = (0.3 + speedRatio * 0.4) * (isPhase2 && currentT > td + 3 ? 0.3 : 1);
+  for(const cl of state.clouds){
+    cl.x -= cl.spd * cloudSpdMult;
+    if(cl.x + 40 < 0) cl.x = W + 20 + Math.random() * 80;
+  }
+
+  // Draw clouds
+  const cloudAlpha = currentT < td + 3 ? 0.5 : 0.15;
+  ctx.fillStyle = `rgba(255,255,255,${cloudAlpha})`;
+  for(const cl of state.clouds){
+    drawCloud(ctx, cl.x, cl.y, cl.s, cl.x * 0.1);
+  }
+
+  // --- AIRPLANE (moves right, opposite to clouds) ---
+  state.planeX += 0.08 + speedRatio * 0.05;
+  if(state.planeX > W + 100) state.planeX = -120;
+  const px = state.planeX, py = 30 + Math.sin(state.planeX * 0.008) * 6;
+  ctx.save();
+  ctx.translate(px, py);
+  ctx.scale(0.45, 0.45);
+
+  // Fuselage body
+  ctx.fillStyle = isDark() ? '#94a3b8' : '#6b8cae';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 34, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = isDark() ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.12)';
+  ctx.lineWidth = 0.5;
+  ctx.stroke();
+
+  // Cockpit windows (blue)
+  ctx.fillStyle = isDark() ? '#60a5fa' : '#3b82f6';
+  ctx.beginPath();
+  ctx.ellipse(22, -1, 7, 4, -0.1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = isDark() ? 'rgba(255,255,255,0.15)' : 'rgba(255,255,255,0.3)';
+  ctx.beginPath();
+  ctx.ellipse(23, -2, 3, 2, -0.1, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Passenger windows
+  ctx.fillStyle = isDark() ? 'rgba(148,163,184,0.4)' : 'rgba(100,130,160,0.4)';
+  for(let i = 0; i < 4; i++){
+    ctx.fillRect(4 + i * 7, -3, 3, 3);
+  }
+
+  // Main wings (top view — dark gray)
+  ctx.fillStyle = isDark() ? '#64748b' : '#4a6a8a';
+  ctx.beginPath();
+  ctx.moveTo(-2, -22); ctx.lineTo(8, -22);
+  ctx.lineTo(20, 0); ctx.lineTo(8, 22);
+  ctx.lineTo(-2, 22); ctx.lineTo(-14, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = isDark() ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)';
+  ctx.lineWidth = 0.5;
+  ctx.stroke();
+
+  // Wing stripes (colored accents)
+  ctx.fillStyle = '#e74c3c';
+  ctx.fillRect(0, -18, 4, 36);
+
+  // Horizontal stabilizer (tail wings)
+  ctx.fillStyle = isDark() ? '#64748b' : '#4a6a8a';
+  ctx.beginPath();
+  ctx.moveTo(-32, -10); ctx.lineTo(-24, -10);
+  ctx.lineTo(-24, 10); ctx.lineTo(-32, 10);
+  ctx.closePath();
+  ctx.fill();
+
+  // Vertical stabilizer (tail fin)
+  ctx.fillStyle = isDark() ? '#475569' : '#3a5a7a';
+  ctx.beginPath();
+  ctx.moveTo(-30, -14); ctx.lineTo(-24, -14);
+  ctx.lineTo(-22, 0); ctx.lineTo(-30, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  // Red tail stripe
+  ctx.fillStyle = '#e74c3c';
+  ctx.fillRect(-31, -2, 8, 4);
+
+  // Engine (small detail)
+  ctx.fillStyle = isDark() ? '#475569' : '#3a5a7a';
+  ctx.beginPath();
+  ctx.ellipse(32, 0, 4, 3, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Contrails / exhaust
+  ctx.strokeStyle = isDark() ? 'rgba(255,255,255,0.08)' : 'rgba(200,200,255,0.06)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([4,6]);
+  ctx.beginPath();
+  ctx.moveTo(-35, 1);
+  ctx.lineTo(-55, 1);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.restore();
+
+  // Ground
+  const groundY = H - 18;
+  // Ground strip
+  const grdGrad = ctx.createLinearGradient(0, groundY, 0, H);
+  if(isDark()){
+    grdGrad.addColorStop(0, '#2d5a2d');
+    grdGrad.addColorStop(1, '#1a3a1a');
+  } else {
+    grdGrad.addColorStop(0, '#5a9a4a');
+    grdGrad.addColorStop(1, '#3a7a2a');
+  }
+  ctx.fillStyle = grdGrad;
+  ctx.fillRect(0, groundY, W, H - groundY);
+
+  // Grass detail
+  ctx.strokeStyle = isDark() ? '#3a7a3a' : '#6aaa5a';
+  ctx.lineWidth = 1;
+  for(let i = 0; i < 30; i++){
+    const gx = 10 + (i / 30) * (W - 20);
+    ctx.beginPath();
+    ctx.moveTo(gx, groundY);
+    ctx.lineTo(gx + 2, groundY - 4 - Math.random() * 3);
+    ctx.stroke();
+  }
+
+  // Height scale on left
+  ctx.fillStyle = isDark() ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.3)';
+  ctx.font = '9px Inter';
+  ctx.textAlign = 'right';
+  const scaleSteps = 5;
+  for(let i = 0; i <= scaleSteps; i++){
+    const frac = i / scaleSteps;
+    const sy = groundY - (groundY - 20) * frac;
+    const hVal = ((maxDist) * (1 - frac)).toFixed(0);
+    ctx.fillText(hVal + 'm', 28, sy + 3);
+    ctx.fillRect(30, sy, 4, 1);
+  }
+
+  // ===== SKYDIVER (Cute + Realistic Style) =====
+  // Scale factor: 0.7× smaller
+  const S = 0.7;
+  const fracH = Math.min(totalDist / maxDist, 1);
+  const diverY = 20 + (groundY - 35) * fracH;
+  const diverX = W / 2 + 20;
+
+  // --- PARACHUTE (redesigned — realistic dome with ribs) ---
+  if(isPhase2){
+    const openRatio = Math.min((currentT - td) / 1.0, 1);
+    const chuteW = 58 * (0.6 + 0.4 * openRatio);
+    const chuteH = 28 * openRatio;
+    const chuteTop = diverY - 42 * S - chuteH;
+    const chuteBot = chuteTop + chuteH;
+
+    // Pilot chute
+    const pilotOpen = Math.max(0, Math.min((currentT - td - 0.15) / 0.35, 1));
+    if(pilotOpen > 0){
+      const py = chuteTop - 14 * pilotOpen;
+      ctx.fillStyle = '#e74c3c';
+      ctx.beginPath();
+      ctx.arc(diverX, py, 6 * pilotOpen, Math.PI, 0);
+      ctx.fill();
+      ctx.strokeStyle = isDark() ? '#94a3b8' : '#777';
+      ctx.lineWidth = 0.5;
+      ctx.beginPath();
+      ctx.moveTo(diverX, py + 1);
+      ctx.lineTo(diverX, chuteTop);
+      ctx.stroke();
+    }
+
+    // === Shroud lines (10 lines from canopy to harness) ===
+    ctx.strokeStyle = isDark() ? 'rgba(255,255,255,0.2)' : 'rgba(80,70,60,0.25)';
+    ctx.lineWidth = 0.6;
+    for(let i = 0; i < 10; i++){
+      const frac = (i / 9) * 2 - 1;
+      const ex = diverX + frac * chuteW * 0.92;
+      const ey = chuteBot;
+      const sx = diverX + frac * 12 * S;
+      const sy = diverY - 12 * S;
+      ctx.beginPath();
+      ctx.moveTo(ex, ey);
+      // Slight curve for realism
+      ctx.quadraticCurveTo((ex + sx) / 2 + frac * 5, (ey + sy) / 2, sx, sy);
+      ctx.stroke();
+    }
+
+    // === Canopy dome — realistic scalloped parachute ===
+    // Draw the dome body
+    ctx.beginPath();
+    // Left edge
+    ctx.moveTo(diverX - chuteW, chuteBot);
+    // Dome arc (slightly flattened top)
+    ctx.quadraticCurveTo(diverX - chuteW * 0.7, chuteTop - 4,
+                         diverX, chuteTop - 2);
+    ctx.quadraticCurveTo(diverX + chuteW * 0.7, chuteTop - 4,
+                         diverX + chuteW, chuteBot);
+    ctx.closePath();
+
+    // Dome fill — gradient from center
+    const domeGrad = ctx.createRadialGradient(diverX, chuteTop - 5, 0, diverX, chuteTop + 5, chuteW);
+    domeGrad.addColorStop(0, '#ff6b6b');
+    domeGrad.addColorStop(0.3, '#e74c3c');
+    domeGrad.addColorStop(0.6, '#c0392b');
+    domeGrad.addColorStop(1, '#922b21');
+    ctx.fillStyle = domeGrad;
+    ctx.fill();
+
+    // Dome outline
+    ctx.strokeStyle = isDark() ? 'rgba(255,255,255,0.3)' : 'rgba(60,40,30,0.3)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // === Rib lines (parachute structural seams) ===
+    ctx.strokeStyle = isDark() ? 'rgba(255,255,255,0.2)' : 'rgba(60,40,30,0.18)';
+    ctx.lineWidth = 0.8;
+    const numRibs = 9;
+    for(let i = 1; i < numRibs; i++){
+      const frac = (i / (numRibs - 1)) * 2 - 1;
+      const bx = diverX + frac * chuteW * 0.88;
+      const by = chuteBot;
+      // Mid point (parabolic arc)
+      const midX = diverX + frac * chuteW * 0.55;
+      const midY = chuteTop + 4 + (1 - Math.abs(frac)) * (chuteH * 0.15);
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.quadraticCurveTo(midX, midY, diverX, chuteTop - 2);
+      ctx.stroke();
+    }
+
+    // === Bottom skirt (opening hem) ===
+    ctx.beginPath();
+    // Skirt — slightly curved (concave up) for realistic parachute opening
+    ctx.moveTo(diverX - chuteW, chuteBot);
+    ctx.quadraticCurveTo(diverX, chuteBot + 5, diverX + chuteW, chuteBot);
+    ctx.strokeStyle = isDark() ? 'rgba(255,255,255,0.25)' : 'rgba(60,40,30,0.2)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // === Reinforcement tape on ribs (visible white strips at top) ===
+    for(let i = 0; i < 5; i++){
+      const frac = (i / 4) * 2 - 1;
+      const tx = diverX + frac * chuteW * 0.4;
+      const ty = chuteTop + 6;
+      ctx.fillStyle = isDark() ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.15)';
+      ctx.fillRect(tx - 1, ty - 0.5, 2, 3);
+    }
+
+    // Small vent hole at top center
+    ctx.fillStyle = isDark() ? 'rgba(0,0,0,0.2)' : 'rgba(60,40,30,0.15)';
+    ctx.beginPath();
+    ctx.arc(diverX, chuteTop + 2, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // === FORCE ARROWS (Weight ↓ & Air Resistance ↑) ===
+  const arrowX = diverX - 110 * S;
+  const arrowBaseY = diverY;
+  const wLen = 32 * S; // Weight arrow length (constant, bigger)
+
+  // Effective Vt transitions smoothly during deployment
+  const deployFrac = isPhase2 ? Math.min((currentT - td) / 1.0, 1) : 0;
+  const vtEff = isPhase2 ? state.vt1 - deployFrac * (state.vt1 - state.vt2) : state.vt1;
+  // Drag = (v / Vt_eff)² → at terminal: D=W=1
+  let dragRatio = (currentV / vtEff) * (currentV / vtEff);
+  // Cap visual drag at 3× weight for dramatic deployment
+  if(dragRatio > 3) dragRatio = 3;
+
+  const dLen = wLen * Math.max(0.05, dragRatio);
+
+  // --- Weight arrow (↓) — Pastel Orange ---
+  ctx.fillStyle = '#fbb88c';
+  ctx.strokeStyle = '#fbb88c';
+  ctx.lineWidth = 3;
+  // Arrow shaft
+  ctx.beginPath();
+  ctx.moveTo(arrowX, arrowBaseY);
+  ctx.lineTo(arrowX, arrowBaseY + wLen);
+  ctx.stroke();
+  // Arrowhead (down)
+  ctx.beginPath();
+  ctx.moveTo(arrowX - 6, arrowBaseY + wLen - 7);
+  ctx.lineTo(arrowX, arrowBaseY + wLen);
+  ctx.lineTo(arrowX + 6, arrowBaseY + wLen - 7);
+  ctx.fill();
+  // Label
+  ctx.fillStyle = '#fbb88c';
+  ctx.font = 'bold 12px Inter';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.fillText('Weight (mg)', arrowX, arrowBaseY + wLen + 3);
+
+  // --- Drag arrow (↑) — Light Blue ---
+  ctx.fillStyle = '#87cefa';
+  ctx.strokeStyle = '#87cefa';
+  ctx.lineWidth = 3;
+  // Arrow shaft
+  ctx.beginPath();
+  ctx.moveTo(arrowX, arrowBaseY);
+  ctx.lineTo(arrowX, arrowBaseY - dLen);
+  ctx.stroke();
+  // Arrowhead (up)
+  ctx.beginPath();
+  ctx.moveTo(arrowX - 6, arrowBaseY - dLen + 7);
+  ctx.lineTo(arrowX, arrowBaseY - dLen);
+  ctx.lineTo(arrowX + 6, arrowBaseY - dLen + 7);
+  ctx.fill();
+  // Label
+  ctx.fillStyle = '#87cefa';
+  ctx.font = 'bold 11px Inter';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText('Air Resistance (D)', arrowX, arrowBaseY - dLen - 2);
+
+  // Force balance text
+  if(Math.abs(dragRatio - 1) < 0.08 && currentT > 0.5){
+    ctx.fillStyle = isDark() ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.3)';
+    ctx.font = 'bold 9px Inter';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText('ΣF = 0  (Balanced)', arrowX, arrowBaseY + wLen + 24);
+  }
+
+  // --- SKYDIVER BODY (scaled 0.7×) ---
+
+  // Speed effect: wind lines when fast
+  if(speedRatio > 0.4){
+    ctx.strokeStyle = isDark() ? 'rgba(255,255,255,0.12)' : 'rgba(100,100,255,0.1)';
+    ctx.lineWidth = 1;
+    for(let i = 0; i < 3; i++){
+      const wy = diverY - 14 * S + i * 6 * S + (Math.sin(currentT * 5 + i) * 2);
+      ctx.beginPath();
+      ctx.moveTo(diverX - 20 * S - speedRatio * 7 * S + i * 4 * S, wy);
+      ctx.lineTo(diverX - 7 * S - speedRatio * 3 * S + i * 2 * S, wy);
+      ctx.stroke();
+    }
+  }
+
+  // === LEGS ===
+  if(isPhase2){
+    ctx.strokeStyle = suitColor;
+    ctx.lineWidth = 2.5 * S;
+    ctx.beginPath();
+    ctx.moveTo(diverX - 4 * S, diverY + 6 * S);
+    ctx.quadraticCurveTo(diverX - 7 * S, diverY + 14 * S, diverX - 9 * S, diverY + 22 * S);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(diverX + 4 * S, diverY + 6 * S);
+    ctx.quadraticCurveTo(diverX + 7 * S, diverY + 14 * S, diverX + 9 * S, diverY + 22 * S);
+    ctx.stroke();
+    // Boots
+    ctx.fillStyle = '#8B4513';
+    ctx.beginPath();
+    ctx.arc(diverX - 9 * S, diverY + 23 * S, 3 * S, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(diverX + 9 * S, diverY + 23 * S, 3 * S, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    ctx.strokeStyle = suitColor;
+    ctx.lineWidth = 2.5 * S;
+    ctx.beginPath();
+    ctx.moveTo(diverX - 2 * S, diverY + 6 * S);
+    ctx.quadraticCurveTo(diverX - 9 * S, diverY + 12 * S, diverX - 10 * S, diverY + 21 * S);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(diverX + 2 * S, diverY + 6 * S);
+    ctx.quadraticCurveTo(diverX + 9 * S, diverY + 12 * S, diverX + 10 * S, diverY + 21 * S);
+    ctx.stroke();
+    ctx.fillStyle = '#8B4513';
+    ctx.beginPath();
+    ctx.arc(diverX - 10 * S, diverY + 22 * S, 2.5 * S, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(diverX + 10 * S, diverY + 22 * S, 2.5 * S, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // === TORSO ===
+  ctx.fillStyle = suitColor;
+  ctx.beginPath();
+  ctx.moveTo(diverX - 6 * S, diverY - 7 * S);
+  ctx.lineTo(diverX + 6 * S, diverY - 7 * S);
+  ctx.lineTo(diverX + 5 * S, diverY + 6 * S);
+  ctx.lineTo(diverX - 5 * S, diverY + 6 * S);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = isDark() ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)';
+  ctx.lineWidth = 0.5;
+  ctx.stroke();
+  // Jumpsuit zipper
+  ctx.strokeStyle = isDark() ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)';
+  ctx.lineWidth = 0.6;
+  ctx.setLineDash([2,3]);
+  ctx.beginPath();
+  ctx.moveTo(diverX, diverY - 7 * S);
+  ctx.lineTo(diverX, diverY + 6 * S);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // === ARMS ===
+  if(isPhase2){
+    ctx.strokeStyle = suitColor;
+    ctx.lineWidth = 2.2 * S;
+    ctx.beginPath();
+    ctx.moveTo(diverX - 4 * S, diverY - 4 * S);
+    ctx.quadraticCurveTo(diverX - 10 * S, diverY - 14 * S, diverX - 7 * S, diverY - 22 * S);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(diverX + 4 * S, diverY - 4 * S);
+    ctx.quadraticCurveTo(diverX + 10 * S, diverY - 14 * S, diverX + 7 * S, diverY - 22 * S);
+    ctx.stroke();
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath();
+    ctx.arc(diverX - 7 * S, diverY - 23 * S, 2.2 * S, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(diverX + 7 * S, diverY - 23 * S, 2.2 * S, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    ctx.strokeStyle = suitColor;
+    ctx.lineWidth = 2.2 * S;
+    ctx.beginPath();
+    ctx.moveTo(diverX - 5 * S, diverY - 3 * S);
+    ctx.quadraticCurveTo(diverX - 13 * S, diverY - 9 * S, diverX - 18 * S, diverY - 3 * S);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(diverX + 5 * S, diverY - 3 * S);
+    ctx.quadraticCurveTo(diverX + 13 * S, diverY - 9 * S, diverX + 18 * S, diverY - 3 * S);
+    ctx.stroke();
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath();
+    ctx.arc(diverX - 18 * S, diverY - 3 * S, 2.2 * S, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(diverX + 18 * S, diverY - 3 * S, 2.2 * S, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // === HARNESS STRAPS ===
+  if(isPhase2){
+    ctx.strokeStyle = isDark() ? '#94a3b8' : '#555';
+    ctx.lineWidth = 0.9 * S;
+    ctx.beginPath();
+    ctx.moveTo(diverX - 5 * S, diverY - 3 * S);
+    ctx.quadraticCurveTo(diverX, diverY - 6 * S, diverX + 5 * S, diverY - 3 * S);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(diverX - 4 * S, diverY + 3 * S);
+    ctx.lineTo(diverX - 5 * S, diverY + 9 * S);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(diverX + 4 * S, diverY + 3 * S);
+    ctx.lineTo(diverX + 5 * S, diverY + 9 * S);
+    ctx.stroke();
+  }
+
+  // === HEAD / HELMET ===
+  const headY = diverY - 17 * S;
+
+  ctx.fillStyle = '#e2e8f0';
+  ctx.beginPath();
+  ctx.arc(diverX, headY, 8 * S, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = isDark() ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.12)';
+  ctx.lineWidth = 0.8;
+  ctx.stroke();
+
+  // Helmet stripe
+  ctx.fillStyle = suitColor;
+  ctx.beginPath();
+  ctx.arc(diverX, headY - 2 * S, 8 * S, Math.PI * 1.1, Math.PI * 1.9, false);
+  ctx.lineWidth = 1.8 * S;
+  ctx.stroke();
+
+  // === GOGGLES ===
+  ctx.strokeStyle = '#444';
+  ctx.lineWidth = 0.9 * S;
+  ctx.beginPath();
+  ctx.moveTo(diverX - 9 * S, headY - 1 * S);
+  ctx.lineTo(diverX + 9 * S, headY - 1 * S);
+  ctx.stroke();
+
+  ctx.fillStyle = isDark() ? '#0f172a' : '#1e293b';
+  ctx.beginPath();
+  ctx.ellipse(diverX - 3.5 * S, headY, 3.2 * S, 2.5 * S, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#888';
+  ctx.lineWidth = 0.6;
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.beginPath();
+  ctx.ellipse(diverX - 4.2 * S, headY - 1.4 * S, 1 * S, 0.7 * S, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = isDark() ? '#0f172a' : '#1e293b';
+  ctx.beginPath();
+  ctx.ellipse(diverX + 3.5 * S, headY, 3.2 * S, 2.5 * S, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#888';
+  ctx.lineWidth = 0.6;
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.beginPath();
+  ctx.ellipse(diverX + 2.8 * S, headY - 1.4 * S, 1 * S, 0.7 * S, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // === SMILE ===
+  ctx.strokeStyle = isDark() ? '#c0847a' : '#a06050';
+  ctx.lineWidth = 0.9 * S;
+  ctx.beginPath();
+  ctx.arc(diverX, headY + 3.5 * S, 2.2 * S, 0.15, Math.PI - 0.15);
+  ctx.stroke();
+
+  // Cheek blush
+  ctx.fillStyle = isDark() ? 'rgba(251,113,133,0.2)' : 'rgba(251,113,133,0.15)';
+  ctx.beginPath();
+  ctx.ellipse(diverX - 5 * S, headY + 2 * S, 2.2 * S, 1.5 * S, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(diverX + 5 * S, headY + 2 * S, 2.2 * S, 1.5 * S, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // === ALTIMETER ===
+  ctx.fillStyle = isDark() ? '#94a3b8' : '#64748b';
+  ctx.fillRect(diverX + 10 * S, diverY - 7 * S, 3 * S, 3.5 * S);
+  ctx.fillStyle = isDark() ? '#38bdf8' : '#2563eb';
+  ctx.fillRect(diverX + 10.5 * S, diverY - 6.5 * S, 2 * S, 2 * S);
+
+  // === SPEED TRAIL ===
+  if(speedRatio > 0.3){
+    ctx.strokeStyle = isDark() ? `rgba(255,255,255,${0.08 + speedRatio * 0.08})` : `rgba(100,100,255,${0.06 + speedRatio * 0.06})`;
+    ctx.lineWidth = 0.8;
+    for(let i = 0; i < 3 + Math.floor(speedRatio * 2); i++){
+      const ly = diverY + 4 * S + i * 5 * S - speedRatio * 3 * S;
+      const lxOffset = (i % 2 === 0 ? 6 : -6) * S + Math.sin(currentT * 3 + i) * 3 * S;
+      ctx.beginPath();
+      ctx.moveTo(diverX + lxOffset, ly);
+      ctx.lineTo(diverX + lxOffset + (isPhase2 ? 4 : 7 - speedRatio * 2) * S, ly - 3 * S);
+      ctx.stroke();
+    }
+  }
+
+  // === SPEED INDICATOR RING ===
+  const ringR = (12 + speedRatio * 8) * S;
+  ctx.beginPath();
+  ctx.arc(diverX + 38 * S, diverY, ringR, 0, Math.PI * 2);
+  ctx.strokeStyle = `rgba(${isPhase2 ? '255,179,71' : '0,212,255'},0.12)`;
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3,4]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // === SPEED TEXT (right side, at body center level) ===
+  ctx.fillStyle = isDark() ? '#e2e8f0' : '#334155';
+  ctx.font = 'bold 13px JetBrains Mono';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  const textX = diverX + 48 * S;
+  const textY = diverY;
+  ctx.fillText(currentV.toFixed(1) + ' m/s', textX, textY);
+
+  // === PHASE INDICATOR ===
+  ctx.font = '9px Inter';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'bottom';
+  if(!isPhase2){
+    ctx.fillStyle = '#00d4ff';
+    ctx.fillText('🔴 Freefall', 6, H - 2);
+  } else {
+    ctx.fillStyle = '#ffb347';
+    ctx.fillText('🟠 Parachute Deployed', 6, H - 2);
+  }
+
+  // Update DOM
+  document.getElementById('heightDisplayAnim').textContent = totalDist.toFixed(0);
+  document.getElementById('speedDisplayAnim').textContent = currentV.toFixed(1);
+  document.getElementById('speedDisplayKMH').textContent = (currentV * 3.6).toFixed(0);
+}
+
+function drawCloud(ctx, cx, cy, scale, seed){
+  const s = scale;
+  const wiggle = seed !== undefined ? Math.sin(seed) * 2 : 0;
+  ctx.beginPath();
+  ctx.arc(cx + wiggle, cy, 14 * s, 0, Math.PI * 2);
+  ctx.arc(cx + 18 * s + wiggle, cy - 5 * s, 12 * s, 0, Math.PI * 2);
+  ctx.arc(cx + 34 * s + wiggle, cy + 1 * s, 10 * s, 0, Math.PI * 2);
+  ctx.arc(cx + 14 * s + wiggle, cy + 5 * s, 11 * s, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// ===== UI UPDATE =====
+function updateDisplay(){
+  const t = Math.min(state.time, getTMax());
+  const v = vAt(t);
+  const a = aAt(t);
+  const s = sAt(t);
+  const td = state.tDeploy;
+
+  // Phase
+  const phase = t <= td ? 1 : 2;
+  state.phase = phase;
+  const badge = document.getElementById('phaseBadge');
+  badge.textContent = phase === 1 ? '🔴 FREEFALL' : '🟠 PARACHUTE';
+  badge.className = 'a-phase ' + (phase === 1 ? 'phase1' : 'phase2');
+
+  // KPI
+  document.getElementById('kpTime').textContent = t.toFixed(1) + ' s';
+  document.getElementById('kpVel').textContent = v.toFixed(1) + ' m/s';
+  document.getElementById('kpVel').className = 'k-value ' + (v > state.vt1 * 0.9 ? 'good' : '');
+  const aDisplay = Math.abs(a) < 0.005 ? '0.00' : a.toFixed(2);
+  document.getElementById('kpAccel').textContent = aDisplay + ' m/s²';
+  if(Math.abs(a) < 0.5) document.getElementById('kpAccel').className = 'k-value';
+  else if(a < 0) document.getElementById('kpAccel').className = 'k-value bad';
+  else document.getElementById('kpAccel').className = 'k-value warn';
+  document.getElementById('kpDist').textContent = s.toFixed(0) + ' m';
+
+  // Details
+  const det = document.getElementById('detailContent');
+  if(t === 0){
+    det.innerHTML = '▶ Press <b>Play</b> to start the skydive simulation.<br>'
+      + 'Watch how velocity increases with air resistance until <b>Terminal Velocity</b> is reached.';
+  } else if(t <= td){
+    const aG = (a / G * 100).toFixed(0);
+    det.innerHTML = `<b>Phase 1: Freefall</b><br>`
+      + `Acceleration = ${a.toFixed(2)} m/s² (${aG}% of g)<br>`
+      + (a > 1 ? 'Air resistance increasing...' : 'Approaching Terminal V₁');
+  } else {
+    det.innerHTML = `<b>Phase 2: Parachute Deployed</b><br>`
+      + `Decelerating from ${vAt(td).toFixed(1)} → ${state.vt2} m/s<br>`
+      + `Cross-sectional area increased → drag increased → slowing down`;
+    if(Math.abs(a) < 0.3){
+      det.innerHTML += `<br>✅ Reached new Terminal Velocity V₂ = ${state.vt2} m/s`;
+    }
+  }
+
+  // Graph sub-label
+  if(t <= td){
+    document.getElementById('graphSubLabel').textContent = '🪂 Freefall Phase (a = ' + a.toFixed(2) + ' m/s² → Terminal V₁)';
+  } else {
+    document.getElementById('graphSubLabel').textContent = '🪂 Parachute Phase (decelerating → Terminal V₂ = ' + state.vt2 + ' m/s)';
+  }
+
+  drawGraph();
+  drawAnim();
+}
+
+// ===== PLAYBACK =====
+function togglePlay(){
+  state.playing = !state.playing;
+  document.getElementById('playBtn').textContent = state.playing ? '⏸ Pause' : '▶ Play';
+  if(state.playing){
+    state._lastTs = performance.now();
+    state.rafId = requestAnimationFrame(loop);
+  } else if(state.rafId){
+    cancelAnimationFrame(state.rafId);
+    state.rafId = null;
+  }
+}
+
+function loop(){
+  if(!state.playing) return;
+  const now = performance.now();
+  if(!state._lastTs) state._lastTs = now;
+  const dt = (now - state._lastTs) / 1000 * state.speedMult;
+  state._lastTs = now;
+  state.time += dt;
+
+  const tMax = getTMax();
+  if(state.time >= tMax){
+    state.time = tMax;
+    state.playing = false;
+    document.getElementById('playBtn').textContent = '▶ Play';
+    updateDisplay();
+    return;
+  }
+  updateDisplay();
+  state.rafId = requestAnimationFrame(loop);
+}
+
+function resetSim(){
+  state.playing = false;
+  if(state.rafId){ cancelAnimationFrame(state.rafId); state.rafId = null; }
+  state.time = 0;
+  state._lastTs = 0;
+  state.cloudInit = false;
+  state.planeX = -80;
+  document.getElementById('playBtn').textContent = '▶ Play';
+  updateDisplay();
+}
+
+function stepForward(){
+  if(state.playing) togglePlay();
+  const tMax = getTMax();
+  state.time = Math.min(state.time + 0.5, tMax);
+  updateDisplay();
+}
+
+function stepBack(){
+  if(state.playing) togglePlay();
+  state.time = Math.max(state.time - 0.5, 0);
+  updateDisplay();
+}
+
+// ===== SLIDERS =====
+function onSliderChange(){
+  state.vt1 = parseFloat(document.getElementById('vt1Slider').value);
+  state.tDeploy = parseFloat(document.getElementById('deploySlider').value);
+  state.vt2 = parseFloat(document.getElementById('vt2Slider').value);
+  state.area = parseFloat(document.getElementById('areaSlider').value);
+  state.speedMult = parseFloat(document.getElementById('speedSlider').value);
+
+  document.getElementById('vt1Val').textContent = state.vt1;
+  document.getElementById('deployVal').textContent = state.tDeploy.toFixed(1);
+  document.getElementById('vt2Val').textContent = state.vt2.toFixed(1);
+  document.getElementById('areaVal').textContent = state.area.toFixed(1);
+  document.getElementById('speedVal').textContent = state.speedMult.toFixed(1);
+
+  // Clamp time
+  const tMax = getTMax();
+  if(state.time > tMax) state.time = tMax;
+
+  updateDisplay();
+  // Update preset selection
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('selected'));
+}
+
+document.getElementById('vt1Slider').addEventListener('input', onSliderChange);
+document.getElementById('deploySlider').addEventListener('input', onSliderChange);
+document.getElementById('vt2Slider').addEventListener('input', onSliderChange);
+document.getElementById('areaSlider').addEventListener('input', onSliderChange);
+document.getElementById('speedSlider').addEventListener('input', onSliderChange);
+
+// ===== PRESETS =====
+const PRESETS = {
+  normal: { vt1: 50, tDeploy: 12, vt2: 5, name: '🪂 Normal' },
+  fastDeploy: { vt1: 55, tDeploy: 6, vt2: 5.5, name: '⚡ Fast Deploy' },
+  raceChute: { vt1: 60, tDeploy: 18, vt2: 8, name: '🏎️ Racing Chute' },
+  lowAlt: { vt1: 40, tDeploy: 8, vt2: 4, name: '⬇️ Low Altitude' },
+};
+
+function setPreset(name){
+  const p = PRESETS[name];
+  if(!p) return;
+
+  state.playing = false;
+  if(state.rafId){ cancelAnimationFrame(state.rafId); state.rafId = null; }
+  document.getElementById('playBtn').textContent = '▶ Play';
+  state.time = 0;
+
+  document.getElementById('vt1Slider').value = p.vt1;
+  document.getElementById('deploySlider').value = p.tDeploy;
+  document.getElementById('vt2Slider').value = p.vt2;
+
+  // Trigger input event to update state
+  document.getElementById('vt1Slider').dispatchEvent(new Event('input'));
+
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('selected'));
+  const btns = document.querySelectorAll('.preset-btn');
+  const idx = ['normal','fastDeploy','raceChute','lowAlt'].indexOf(name);
+  if(btns[idx]) btns[idx].classList.add('selected');
+
+  onSliderChange();
+}
+
+// ===== INIT =====
+function init(){
+  // Fix canvas sizes
+  const gc = document.getElementById('graphCanvas');
+  gc.width = gc.clientWidth || 920;
+  gc.height = 360;
+  const ac = document.getElementById('animCanvas');
+  ac.width = Math.max(ac.clientWidth, 300);
+  ac.height = Math.max(ac.clientHeight, 300);
+
+  updateDisplay();
+  // Auto-highlight Normal preset
+  document.querySelectorAll('.preset-btn')[0].classList.add('selected');
+}
+
+// Resize
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { drawGraph(); drawAnim(); }, 150);
+});
+
+window.addEventListener('load', init);
+document.addEventListener('keydown', function(e){
+  if(e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT'){
+    e.preventDefault();
+    togglePlay();
+  }
+});
+</script>
+</body>
+</html>

@@ -201,11 +201,11 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 #pyqFrame{width:100%;height:100%;border:0;background:#f5ebd7}
 #neetprepPanel{display:none;height:calc(100vh - 70px);min-height:500px}
 #neetprepPanel.active{display:block}
-#pyqPanel.maximized,#neetprepPanel.maximized,#pwxPanel.maximized,#aiguruPanel.maximized,#infinitePanel.maximized,#kitPanel.maximized,#batchTestsPanel.maximized,#allTestsPanel.maximized,#pwPanel.maximized,#qbankPanel.maximized,#favoritesPanel.maximized{position:fixed;inset:0;width:100vw;height:100dvh!important;z-index:1600}
+#pyqPanel.maximized,#neetprepPanel.maximized,#pwxPanel.maximized,#aiguruPanel.maximized,#infinitePanel.maximized,#kitPanel.maximized,#batchTestsPanel.maximized,#allTestsPanel.maximized,#pwPanel.maximized,#simulationsPanel.maximized,#qbankPanel.maximized,#favoritesPanel.maximized{position:fixed;inset:0;width:100vw;height:100dvh!important;z-index:1600}
 #neetprepFrame{width:100%;height:100%;border:0;background:#0a0d16}
-#pwxPanel,#aiguruPanel,#infinitePanel,#kitPanel,#batchTestsPanel,#allTestsPanel,#pwPanel,#qbankPanel,#cbtPanel,#favoritesPanel{display:none;height:calc(100vh - 70px);min-height:500px}
-#pwxPanel.active,#aiguruPanel.active,#infinitePanel.active,#kitPanel.active,#batchTestsPanel.active,#allTestsPanel.active,#pwPanel.active,#qbankPanel.active,#cbtPanel.active,#favoritesPanel.active{display:block}
-#pwxFrame,#aiguruFrame,#infiniteFrame,#kitFrame,#batchTestsFrame,#allTestsFrame,#pwFrame{width:100%;height:100%;border:0;background:#f5ebd7}
+#pwxPanel,#aiguruPanel,#infinitePanel,#kitPanel,#batchTestsPanel,#allTestsPanel,#pwPanel,#simulationsPanel,#qbankPanel,#cbtPanel,#favoritesPanel{display:none;height:calc(100vh - 70px);min-height:500px}
+#pwxPanel.active,#aiguruPanel.active,#infinitePanel.active,#kitPanel.active,#batchTestsPanel.active,#allTestsPanel.active,#pwPanel.active,#simulationsPanel.active,#qbankPanel.active,#cbtPanel.active,#favoritesPanel.active{display:block}
+#pwxFrame,#aiguruFrame,#infiniteFrame,#kitFrame,#batchTestsFrame,#allTestsFrame,#pwFrame,#simulationsFrame{width:100%;height:100%;border:0;background:#f5ebd7}
 #qbankFrame,#cbtFrame,#favoritesFrame{width:100%;height:100%;border:0;background:#0b1220}
 .fav-q-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 7px;border:1px solid #f472b688;background:#f472b61a;color:#fda4af;font:700 11px "Space Mono","Courier New",monospace;cursor:pointer;line-height:1;flex:none}
 .fav-q-btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.1}
@@ -517,6 +517,7 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
     <button class="module-tab" type="button" data-module="batch-tests">📝 Batch Tests</button>
     <button class="module-tab" type="button" data-module="all-tests">🏆 ALL TEST</button>
     <button class="module-tab" type="button" data-module="pw">⚡ PW</button>
+    <button class="module-tab" type="button" data-module="simulations">⚛️ Simulations</button>
     <button class="module-tab" type="button" data-module="qbank">Question Bank</button>
     <button class="module-tab" type="button" data-module="cbt">CBT Builder</button>
     <button class="module-tab" type="button" data-module="favorites">♥ Favorites</button>
@@ -537,13 +538,14 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
 <div id="batchTestsPanel"><iframe id="batchTestsFrame" title="PW Batch Test Papers" src="/batch-tests.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="allTestsPanel"><iframe id="allTestsFrame" title="PW All Tests" src="/all-tests.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="pwPanel"><iframe id="pwFrame" title="PW Hub" src="/pw.html" allow="fullscreen" allowfullscreen></iframe></div>
+<div id="simulationsPanel"><iframe id="simulationsFrame" title="Physics Simulations" src="/simulations.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="qbankPanel"><iframe id="qbankFrame" title="Abhyas Question Bank" src="/bank.html"></iframe></div>
 <div id="cbtPanel"><iframe id="cbtFrame" title="Custom CBT Builder" src="/cbt.html"></iframe></div>
 <div id="favoritesPanel"><iframe id="favoritesFrame" title="Saved Favorite Questions" src="/favorites.html"></iframe></div>
 
 <script>
 const state={catalog:[],tab:"full",subject:null,test:null,cbt:null,filter:"all",search:"",module:"abhyas",restoringRoute:false,pdfSettings:{paper:"letter",theme:"retro",fontSize:"medium",showExp:true,showImages:true,showMeta:true,showCode:true,watermark:false,pageNumbers:true,marginNotes:false,order:"end"}};
-const lastModuleRoutes={abhyas:"/abhyas",pyq:"/pyq",neetprep:"/neetprep",pwx:"/pwx",aiguru:"/aiguru",infinite:"/infinite",kit:"/kit","batch-tests":"/batch-tests","all-tests":"/all-tests",pw:"/pw",qbank:"/bank",cbt:"/cbt",favorites:"/favorites"};
+const lastModuleRoutes={abhyas:"/abhyas",pyq:"/pyq",neetprep:"/neetprep",pwx:"/pwx",aiguru:"/aiguru",infinite:"/infinite",kit:"/kit","batch-tests":"/batch-tests","all-tests":"/all-tests",pw:"/pw",simulations:"/simulations",qbank:"/bank",cbt:"/cbt",favorites:"/favorites"};
 function setAppRoute(url,{replace=false}={}){
   if(!url||state.restoringRoute)return;
   const normalized=url.startsWith("/")?url:"/"+url;
@@ -3341,6 +3343,10 @@ async function applyRouteFromUrl(){
       lastModuleRoutes["all-tests"]=pathname+search;
       selectModule("all-tests",{syncUrl:false});
       return;
+    }else if(pathname.startsWith("/simulations")){
+      lastModuleRoutes.simulations=pathname+search;
+      selectModule("simulations",{syncUrl:false});
+      return;
     }else if(pathname.startsWith("/pw")){
       lastModuleRoutes.pw=pathname+search;
       selectModule("pw",{syncUrl:false});
@@ -3426,6 +3432,11 @@ async function bootApp(){
     selectModule("all-tests",{syncUrl:false});
     if(st.allReady)loadCatalog({render:false});
     return;
+  }else if(pathname.startsWith("/simulations")){
+    lastModuleRoutes.simulations=pathname+search;
+    selectModule("simulations",{syncUrl:false});
+    if(st.allReady)loadCatalog({render:false});
+    return;
   }else if(pathname.startsWith("/pw")){
     lastModuleRoutes.pw=pathname+search;
     selectModule("pw",{syncUrl:false});
@@ -3483,11 +3494,12 @@ function selectModule(module,{syncUrl=true}={}){
   $("#batchTestsPanel").classList.toggle("active",module==="batch-tests");
   $("#allTestsPanel").classList.toggle("active",module==="all-tests");
   $("#pwPanel").classList.toggle("active",module==="pw");
+  $("#simulationsPanel").classList.toggle("active",module==="simulations");
   $("#qbankPanel").classList.toggle("active",module==="qbank");
   $("#cbtPanel").classList.toggle("active",module==="cbt");
   $("#favoritesPanel").classList.toggle("active",module==="favorites");
   $(".searchbar").style.display=module==="abhyas"?"":"none";
-  if(module==="pyq"||module==="neetprep"||module==="pwx"||module==="aiguru"||module==="infinite"||module==="kit"||module==="batch-tests"||module==="all-tests"||module==="pw"||module==="qbank"||module==="cbt"||module==="favorites")fitPyqPanel();
+  if(module==="pyq"||module==="neetprep"||module==="pwx"||module==="aiguru"||module==="infinite"||module==="kit"||module==="batch-tests"||module==="all-tests"||module==="pw"||module==="simulations"||module==="qbank"||module==="cbt"||module==="favorites")fitPyqPanel();
   if(module==="favorites"){
     try{$("#favoritesFrame")?.contentWindow?.postMessage({type:"FAVORITES_UPDATED"},location.origin);}catch{}
   }
@@ -3505,6 +3517,7 @@ function fitPyqPanel(){
   $("#batchTestsPanel").style.height=h;
   $("#allTestsPanel").style.height=h;
   $("#pwPanel").style.height=h;
+  $("#simulationsPanel").style.height=h;
   $("#qbankPanel").style.height=h;
   $("#cbtPanel").style.height=h;
   $("#favoritesPanel").style.height=h;

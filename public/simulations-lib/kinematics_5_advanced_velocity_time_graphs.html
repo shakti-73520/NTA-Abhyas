@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Advanced Velocity–Time Graph — SUVAT + Calculus</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous">
+<style>
+/* ── Dark (default) ── */
+:root {
+  --bg: #0f172a; --card: #1e293b; --border: #334155;
+  --text: #e2e8f0; --text-dim: #94a3b8; --text-muted: #64748b;
+  --accent: #22d3ee; --accent-glow: rgba(34,211,238,0.12);
+  --grid: #1e293b; --graph-bg: #0a0f1a;
+  --line-v: #22d3ee;
+  --green: #34d399; --rose: #fb7185; --violet: #a78bfa;
+  --amber: #fbbf24; --blue: #38bdf8; --orange: #fb923c;
+  --shade-rect: rgba(52,211,153,0.12);
+  --shade-tri: rgba(251,114,133,0.12);
+  --shade-amber: rgba(251,191,36,0.12);
+  --shade-trap: rgba(52,211,153,0.10);
+  --katex-color: #e2e8f0;
+}
+
+/* ── Light Theme 1: Warm Taupe (🌅 warm beige) ── */
+.theme-warm {
+  --bg: #cdc7bc; --card: #ddd7cc; --border: #bdb5a8;
+  --text: #2d2a24; --text-dim: #635d52; --text-muted: #8c8578;
+  --accent: #0f766e; --accent-glow: rgba(15,118,110,0.1);
+  --grid: #c9c2b5; --graph-bg: #e8e2d7;
+  --line-v: #0f766e;
+  --green: #047857; --rose: #be123c; --violet: #6d28d9;
+  --amber: #b45309; --blue: #0369a1; --orange: #c2410c;
+  --shade-rect: rgba(4,120,87,0.10);
+  --shade-tri: rgba(190,18,60,0.10);
+  --shade-amber: rgba(180,83,9,0.10);
+  --shade-trap: rgba(4,120,87,0.08);
+  --katex-color: #2d2a24;
+}
+
+/* ── Light Theme 2: Soft Sage (🌿 green-tinted calm) ── */
+.theme-sage {
+  --bg: #d4d9cc; --card: #e3e7db; --border: #c2c9b5;
+  --text: #2d2a24; --text-dim: #5d6b52; --text-muted: #8a9a78;
+  --accent: #3d7a5a; --accent-glow: rgba(61,122,90,0.1);
+  --grid: #c9d0bd; --graph-bg: #eef2e7;
+  --line-v: #3d7a5a;
+  --green: #2d6a4f; --rose: #9d4e3c; --violet: #6b4d8a;
+  --amber: #9a7b3d; --blue: #3a6b8a; --orange: #b0692d;
+  --shade-rect: rgba(45,106,79,0.10);
+  --shade-tri: rgba(157,78,60,0.10);
+  --shade-amber: rgba(154,123,61,0.10);
+  --shade-trap: rgba(45,106,79,0.08);
+  --katex-color: #2d2a24;
+}
+
+/* ── Light Theme 3: Classic Light (☀️ clean white-blue) ── */
+.theme-light {
+  --bg: #ffffff; --card: #f3f4f6; --border: #d1d5db;
+  --text: #111827; --text-dim: #4b5563; --text-muted: #9ca3af;
+  --accent: #2563eb; --accent-glow: rgba(37,99,235,0.1);
+  --grid: #e5e7eb; --graph-bg: #f9fafb;
+  --line-v: #2563eb;
+  --green: #059669; --rose: #dc2626; --violet: #7c3aed;
+  --amber: #d97706; --blue: #2563eb; --orange: #ea580c;
+  --shade-rect: rgba(5,150,105,0.10);
+  --shade-tri: rgba(220,38,38,0.10);
+  --shade-amber: rgba(217,119,6,0.10);
+  --shade-trap: rgba(5,150,105,0.08);
+  --katex-color: #111827;
+}
+
+/* ── Light Theme 4: Mist Blue (🌫️ cool soft blue) ── */
+.theme-mist {
+  --bg: #c8ced6; --card: #dadfe8; --border: #b5bcc9;
+  --text: #22262d; --text-dim: #4d5663; --text-muted: #7a8492;
+  --accent: #3a6a8a; --accent-glow: rgba(58,106,138,0.1);
+  --grid: #c2c8d2; --graph-bg: #e6eaf0;
+  --line-v: #3a6a8a;
+  --green: #3a7a5a; --rose: #8a4a5a; --violet: #5a4d8a;
+  --amber: #8a7a3a; --blue: #2a5a7a; --orange: #9a5a2a;
+  --shade-rect: rgba(58,122,90,0.10);
+  --shade-tri: rgba(138,74,90,0.10);
+  --shade-amber: rgba(138,122,58,0.10);
+  --shade-trap: rgba(58,122,90,0.08);
+  --katex-color: #22262d;
+}
+
+/* ── Light Theme 5: Warm Clay (🏺 terracotta earthy) ── */
+.theme-clay {
+  --bg: #d4c8be; --card: #e5d9d0; --border: #c2b5aa;
+  --text: #2d2622; --text-dim: #6a5a4d; --text-muted: #928078;
+  --accent: #a55a3a; --accent-glow: rgba(165,90,58,0.1);
+  --grid: #ccbfb5; --graph-bg: #eee6de;
+  --line-v: #a55a3a;
+  --green: #5a7a4a; --rose: #a03a3a; --violet: #6a4d7a;
+  --amber: #b07a2a; --blue: #3a5a7a; --orange: #b05a2a;
+  --shade-rect: rgba(90,122,74,0.10);
+  --shade-tri: rgba(160,58,58,0.10);
+  --shade-amber: rgba(176,122,42,0.10);
+  --shade-trap: rgba(90,122,74,0.08);
+  --katex-color: #2d2622;
+}
+
+/* ── Dark Theme 1: Cyberpunk Neon (🌃 deep purple-neon) ── */
+.theme-neon {
+  --bg: #0d0f1a; --card: #1a1c2e; --border: #2a2d4a;
+  --text: #e0e0f0; --text-dim: #8888b8; --text-muted: #5a5a8a;
+  --accent: #00ffc8; --accent-glow: rgba(0,255,200,0.1);
+  --grid: #1a1c2e; --graph-bg: #080a14;
+  --line-v: #00ffc8;
+  --green: #00ff88; --rose: #ff4499; --violet: #8844ff;
+  --amber: #ffcc00; --blue: #4488ff; --orange: #ff6633;
+  --shade-rect: rgba(0,255,136,0.10);
+  --shade-tri: rgba(255,68,153,0.10);
+  --shade-amber: rgba(255,204,0,0.10);
+  --shade-trap: rgba(0,255,136,0.08);
+  --katex-color: #e0e0f0;
+}
+
+/* ── Dark Theme 2: Vintage Dark (📜 sepia ink at night) ── */
+.theme-vintage {
+  --bg: #141210; --card: #22201c; --border: #3a3530;
+  --text: #d4cfc4; --text-dim: #8a8578; --text-muted: #6a655a;
+  --accent: #c49a5a; --accent-glow: rgba(196,154,90,0.1);
+  --grid: #22201c; --graph-bg: #0e0c0a;
+  --line-v: #c49a5a;
+  --green: #6a9a5a; --rose: #aa5555; --violet: #7a5a8a;
+  --amber: #c4a040; --blue: #4a6a8a; --orange: #b07a3a;
+  --shade-rect: rgba(106,154,90,0.10);
+  --shade-tri: rgba(170,85,85,0.10);
+  --shade-amber: rgba(196,160,64,0.10);
+  --shade-trap: rgba(106,154,90,0.08);
+  --katex-color: #d4cfc4;
+}
+
+/* ── Dark Theme 3: Cosmic Void (🌌 deep space purple) ── */
+.theme-cosmic {
+  --bg: #070b14; --card: #111827; --border: #1e293b;
+  --text: #c8d0e0; --text-dim: #7a84a0; --text-muted: #4a5470;
+  --accent: #a78bfa; --accent-glow: rgba(167,139,250,0.1);
+  --grid: #111827; --graph-bg: #040810;
+  --line-v: #a78bfa;
+  --green: #34d399; --rose: #fb7185; --violet: #c084fc;
+  --amber: #fbbf24; --blue: #60a5fa; --orange: #fb923c;
+  --shade-rect: rgba(52,211,153,0.10);
+  --shade-tri: rgba(251,113,133,0.10);
+  --shade-amber: rgba(251,191,36,0.10);
+  --shade-trap: rgba(52,211,153,0.08);
+  --katex-color: #c8d0e0;
+}
+
+/* ── Dark Theme 4: One Dark (💎 Atom's iconic dark) ── */
+.theme-onedark {
+  --bg: #282c34; --card: #353b45; --border: #4b5263;
+  --text: #abb2bf; --text-dim: #7a8294; --text-muted: #5c6370;
+  --accent: #61afef; --accent-glow: rgba(97,175,239,0.1);
+  --grid: #353b45; --graph-bg: #21252b;
+  --line-v: #61afef;
+  --green: #98c379; --rose: #e06c75; --violet: #c678dd;
+  --amber: #e5c07b; --blue: #61afef; --orange: #d19a66;
+  --shade-rect: rgba(152,195,121,0.10);
+  --shade-tri: rgba(224,108,117,0.10);
+  --shade-amber: rgba(229,192,123,0.10);
+  --shade-trap: rgba(152,195,121,0.08);
+  --katex-color: #abb2bf;
+}
+/* ── HAUS Academy (light: cream + gold + ink) ── */
+.theme-haus {
+  --bg: #F4EEE0; --card: #FFFFFF; --border: #E4DAC4;
+  --text: #1A1712; --text-dim: #5B5344; --text-muted: #948A74;
+  --accent: #A9820F; --accent-glow: rgba(169,130,15,0.12);
+  --grid: #EBE3D0; --graph-bg: #FCFAF2;
+  --line-v: #2A6F5E;
+  --green: #4E7A3F; --rose: #B5502E; --violet: #8A6D3B;
+  --amber: #A9820F; --blue: #4A7AB8; --orange: #A87A4A;
+  --shade-rect: rgba(78,122,63,0.10);
+  --shade-tri: rgba(181,80,46,0.10);
+  --shade-amber: rgba(169,130,15,0.10);
+  --shade-trap: rgba(78,122,63,0.08);
+  --katex-color: #1A1712;
+}
+/* ── HAUS Night (dark: charcoal + brand gold + white) ── */
+.theme-hausnight {
+  --bg: #1a1c20; --card: #26282d; --border: #3a3c42;
+  --text: #FFFFFF; --text-dim: #e0e2e8; --text-muted: #a8aab2;
+  --accent: #F4C01E; --accent-glow: rgba(244,192,30,0.10);
+  --grid: #2a2c32; --graph-bg: #121418;
+  --line-v: #5FB0C4;
+  --green: #A6B36A; --rose: #D68B57; --violet: #CBAA6A;
+  --amber: #F4C01E; --blue: #5FB0C4; --orange: #D68B57;
+  --shade-rect: rgba(166,179,106,0.10);
+  --shade-tri: rgba(214,139,87,0.10);
+  --shade-amber: rgba(244,192,30,0.10);
+  --shade-trap: rgba(166,179,106,0.08);
+  --katex-color: #e0e2e8;
+}
+.theme-haus .top-bar h1,.theme-haus .top-bar h1 span{color:#1A1712;}
+.theme-haus .badge-top,.theme-haus .ctrl-btn.primary{background:#F4C01E;color:#1A1712;border-color:#1A1712;}
+.theme-hausnight .top-bar h1,.theme-hausnight .top-bar h1 span{color:#FFFFFF;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  background: var(--bg); color: var(--text);
+  font-family: 'Inter', sans-serif; transition: background 0.3s, color 0.3s;
+  min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+  padding: 12px;
+}
+.container{max-width: 1400px; width: 100%;}
+
+/* Top Bar */
+.top-bar{
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px; flex-wrap: wrap; gap: 8px;
+}
+.top-bar h1{font-size: 1.3rem; font-weight: 700; display: flex; align-items: center; gap: 8px;}
+.top-bar h1 span{color: var(--accent);}
+.badge-top{
+  font-family: 'JetBrains Mono', monospace; font-size: 0.55rem;
+  padding: 2px 8px; border-radius: 12px;
+  background: var(--accent-glow); color: var(--accent);
+  border: 1px solid var(--accent);
+}
+.mode-tabs{display: flex; gap: 4px; background: var(--card); border-radius: 8px; padding: 3px; border: 1px solid var(--border);}
+.mode-tab{
+  padding: 5px 14px; border-radius: 6px; border: none;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
+  cursor: pointer; transition: all 0.2s;
+  background: transparent; color: var(--text-dim);
+}
+.mode-tab:hover{color: var(--text);}
+.mode-tab.active{background: var(--accent-glow); color: var(--accent); border-color: var(--accent);}
+.theme-btn{
+  background: var(--card); border: 1px solid var(--border); color: var(--text-dim);
+  padding: 5px 12px; border-radius: 8px; cursor: pointer; font-size: 0.7rem;
+  font-family: 'JetBrains Mono', monospace; transition: all 0.2s;
+}
+.theme-btn:hover{border-color: var(--accent); color: var(--accent);}
+.theme-select{
+  background: var(--card); border: 1px solid var(--border); color: var(--text);
+  padding: 4px 10px; border-radius: 8px; cursor: pointer; font-size: 0.7rem;
+  font-family: 'JetBrains Mono', monospace; transition: all 0.2s;
+  outline: none; min-width: 110px;
+}
+.theme-select:hover{border-color: var(--accent);}
+
+/* Main Layout */
+.main-grid{display: grid; grid-template-columns: 3fr 1fr; gap: 12px; align-items: start; min-width: 0;}
+@media(max-width: 1000px){.main-grid{grid-template-columns: 1fr;}}
+
+/* Graph */
+.graph-col{display: flex; flex-direction: column; gap: 10px; min-width: 0;}
+.graph-card{
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px;
+  position: relative;
+}
+.graph-card .g-title{
+  font-size: 0.68rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 6px;
+  display: flex; align-items: center; gap: 6px; justify-content: space-between;
+}
+.graph-card .g-title .g-sub{font-weight: 400; text-transform: none; font-size: 0.62rem; color: var(--text-dim);}
+.graph-card canvas{width: 100%; height: auto; display: block; border-radius: 6px; max-width: 100%;}
+
+/* Value hover readout */
+.hover-readout{
+  position: absolute; bottom: 12px; right: 14px;
+  font-family: 'JetBrains Mono', monospace; font-size: 0.6rem;
+  color: var(--text-dim); pointer-events: none; text-align: right;
+  line-height: 1.5; opacity: 0; transition: opacity 0.2s;
+}
+.hover-readout.show{opacity: 1;}
+
+/* Legend */
+.legend{
+  display: flex; gap: 16px; flex-wrap: wrap; margin-top: 5px;
+}
+.legend-item{
+  display: flex; align-items: center; gap: 6px;
+  font-size: 0.7rem; font-family: 'JetBrains Mono', monospace; color: var(--text-dim);
+}
+.legend-dot{
+  width: 12px; height: 4px; border-radius: 2px; display: inline-block;
+}
+
+/* Right Panel */
+.right-panel{display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow: hidden;}
+.info-card{
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px;
+}
+.info-card .i-title{
+  font-size: 0.65rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 7px;
+}
+
+/* Value display grid */
+.val-grid{
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+}
+.val-item{
+  background: var(--bg); border-radius: 5px; padding: 5px 8px;
+  border: 1px solid var(--border);
+  display: flex; flex-direction: column;
+}
+.val-item .v-label{
+  font-size: 0.55rem; text-transform: uppercase; color: var(--text-muted);
+  font-family: 'JetBrains Mono', monospace; letter-spacing: 0.04em;
+}
+.val-item .v-value{
+  font-size: 0.8rem; font-weight: 700; font-family: 'JetBrains Mono', monospace;
+  color: var(--accent);
+}
+
+/* Equation display */
+.eq-box{
+  background: var(--graph-bg); border-radius: 6px; padding: 10px 10px;
+  border: 1px solid var(--border); min-height: 72px;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; max-width: 100%;
+}
+.eq-box .katex{font-size: 1.15rem;}
+.eq-box-sm .katex{font-size: 0.85rem;}
+.eq-box .katex .mathcolor-blue{color: var(--blue);}
+.eq-box .katex .mathcolor-orange{color: var(--orange);}
+.eq-box .katex .mathcolor-green{color: var(--green);}
+.eq-box .katex .mathcolor-accent{color: var(--accent);}
+
+/* Equation proof buttons */
+.proof-tabs{
+  display: flex; flex-direction: column; gap: 3px; margin-top: 6px;
+}
+.proof-btn{
+  padding: 5px 12px; border-radius: 5px; border: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.6rem;
+  background: transparent; color: var(--text-dim); cursor: pointer;
+  transition: all 0.15s;
+}
+.proof-btn:hover{border-color: var(--accent); color: var(--accent);}
+.proof-btn.active{
+  background: var(--accent-glow); border-color: var(--accent); color: var(--accent);
+}
+
+/* Area breakdown */
+.area-breakdown{
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 6px;
+}
+.area-item{
+  padding: 5px 10px; border-radius: 4px; border: 1px solid var(--border);
+  display: flex; align-items: center; gap: 7px;
+  font-size: 0.58rem; font-family: 'JetBrains Mono', monospace;
+  background: var(--bg);
+}
+.area-item .a-swatch{
+  width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0;
+}
+.area-item .a-label{color: var(--text-dim);}
+.area-item .a-value{color: var(--accent); font-weight: 600; margin-left: auto;}
+
+/* Controls */
+.ctrl-card{
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px;
+}
+.ctrl-card .c-title{
+  font-size: 0.65rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 7px;
+}
+.ctrl-row{display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 4px;}
+.ctrl-row:last-child{margin-bottom: 0;}
+.slider-group{
+  display: flex; align-items: center; gap: 4px;
+  padding: 3px 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+}
+.slider-group label{
+  font-size: 0.62rem; color: var(--text-dim);
+  font-family: 'JetBrains Mono', monospace; white-space: nowrap;
+}
+.slider-group input[type="range"]{width: 60px; accent-color: var(--accent); height: 14px;}
+.slider-group .slider-val{
+  font-size: 0.62rem; color: var(--accent);
+  font-family: 'JetBrains Mono', monospace; font-weight: 600; min-width: 28px; text-align: right;
+}
+.ctrl-btn{
+  padding: 6px 14px; border: 1px solid var(--border); border-radius: 6px;
+  background: var(--card); color: var(--text);
+  font-family: 'Inter', sans-serif; font-size: 0.7rem; font-weight: 500;
+  cursor: pointer; transition: all 0.2s;
+}
+.ctrl-btn:hover{border-color: var(--accent); color: var(--accent);}
+.ctrl-btn.primary{
+  background: var(--accent); color: #0f172a; border-color: var(--accent); font-weight: 600;
+}
+.theme-warm .ctrl-btn.primary,
+.theme-sage .ctrl-btn.primary,
+.theme-light .ctrl-btn.primary,
+.theme-mist .ctrl-btn.primary,
+.theme-clay .ctrl-btn.primary{color: #fff;}
+.ctrl-btn.random{background: rgba(167,139,250,0.12); border-color: var(--violet); color: var(--violet);}
+
+/* Scenario & Analysis buttons */
+.scenario-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px;}
+.scenario-btn{
+  padding:5px 10px;border-radius:6px;border:1px solid var(--border);
+  font-family:'JetBrains Mono',monospace;font-size:0.58rem;
+  background:transparent;color:var(--text-dim);cursor:pointer;
+  transition:all 0.15s;
+}
+.scenario-btn:hover{border-color:var(--accent);color:var(--accent);}
+.scenario-btn.active{background:var(--accent-glow);border-color:var(--accent);color:var(--accent);}
+
+/* Description */
+.desc-box{
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 12px;
+}
+.desc-box .d-title{
+  font-size: 0.7rem; font-weight: 600; color: var(--accent); margin-bottom: 4px;
+}
+.desc-box p{font-size: 0.78rem; color: var(--text-dim); line-height: 1.55;}
+.desc-box .formula{
+  font-family: 'JetBrains Mono', monospace; color: var(--accent);
+  background: var(--accent-glow); padding: 1px 6px; border-radius: 3px; font-size: 0.7rem;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div class="top-bar">
+  <h1>
+    📈 <span>Advanced Velocity–Time Graph</span>
+    <span class="badge-top">v1.0.0</span>
+  </h1>
+  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-mode="uniform" onclick="switchMode('uniform')">Uniform</button>
+      <button class="mode-tab" data-mode="nonuniform" onclick="switchMode('nonuniform')">Non-uniform</button>
+    </div>
+    <select class="theme-select" onchange="setTheme(this.value)">
+      <option value="dark">🌙 Classic Dark</option>
+      <option value="hausnight">⌂ HAUS Night</option>
+      <option value="vintage">📜 Vintage Dark</option>
+      <option value="neon">🌃 Cyberpunk Neon</option>
+      <option value="cosmic">🌌 Cosmic Void</option>
+      <option value="light">☀️ Classic Light</option>
+      <option value="haus">⌂ HAUS Day</option>
+      <option value="clay">🏺 Warm Clay</option>
+      <option value="sage">🌿 Soft Sage</option>
+      <option value="mist">🌫️ Mist Blue</option>
+    </select>
+  </div>
+</div>
+
+<div class="main-grid">
+
+  <!-- LEFT: Graph + Motion Scenario + Key Concept -->
+  <div class="graph-col">
+    <div class="graph-card">
+      <div class="g-title">
+        <span><span class="g-dot" style="background:var(--line-v);width:8px;height:3px;display:inline-block;border-radius:2px;"></span> Velocity–Time Graph</span>
+        <span class="g-sub" id="graphSubLabel">Uniform Acceleration</span>
+      </div>
+      <canvas id="graphCanvas" width="780" height="400"></canvas>
+      <div class="hover-readout" id="hoverReadout"></div>
+      <div class="legend" id="legendArea">
+        <span class="legend-item"><span class="legend-dot" style="background:var(--line-v);"></span> v(t)</span>
+        <span class="legend-item" id="legendProof" style="display:none;">
+          <span class="legend-dot" style="background:var(--green);"></span> u·t
+          <span class="legend-dot" style="background:var(--rose);"></span> ½at²
+        </span>
+      </div>
+    </div>
+    <!-- Uniform Acceleration Parameters below graph (same width as graph) -->
+    <div class="ctrl-card" id="uniformControls">
+      <div class="c-title">🎛️ Uniform Acceleration Parameters</div>
+      <div class="ctrl-row" style="margin-top:4px;">
+        <button class="ctrl-btn" onclick="setExample('speeding')">🟢 Speeding up</button>
+        <button class="ctrl-btn" onclick="setExample('slowing')">🟡 Slowing down</button>
+        <button class="ctrl-btn" onclick="setExample('constant')">🚙 Constant speed</button>
+        <button class="ctrl-btn" onclick="setExample('stationary')">🔴 Stationary</button>
+        <button class="ctrl-btn" onclick="setExample('direction')">🔄 Change direction</button>
+      </div>
+      <div class="ctrl-row">
+        <div class="slider-group">
+          <label>u (initial velocity)</label>
+          <input type="range" id="uSlider" min="-5" max="25" value="4" step="0.5" oninput="updateUniform()">
+          <span class="slider-val" id="uVal">4.0</span>
+        </div>
+        <div class="slider-group">
+          <label>a (acceleration)</label>
+          <input type="range" id="aSlider" min="-5" max="5" value="2" step="0.1" oninput="updateUniform()">
+          <span class="slider-val" id="aVal">2.0</span>
+        </div>
+        <div class="slider-group">
+          <label>t (time interval)</label>
+          <input type="range" id="tSlider" min="0.5" max="12" value="6" step="0.1" oninput="updateUniform()">
+          <span class="slider-val" id="tVal">6.0</span>
+        </div>
+      </div>
+    </div>
+    <!-- Motion Scenario below graph (same width as graph) -->
+    <div class="ctrl-card" id="nuScenarioCard" style="display:none;">
+      <div class="c-title">🎯 Motion Scenario</div>
+      <div class="scenario-tabs">
+        <button class="scenario-btn active" data-scenario="terminal" onclick="setNuScenario('terminal')">🪂 Skydriver</button>
+        <button class="scenario-btn" data-scenario="rocket" onclick="setNuScenario('rocket')">🚀 Rocket Launch</button>
+        <button class="scenario-btn" data-scenario="shm" onclick="setNuScenario('shm')">🕰️ Simple Pendulum</button>
+        <button class="scenario-btn" data-scenario="jerk" onclick="setNuScenario('jerk')">🏎️ Constant Jerk</button>
+      </div>
+      <div id="nuParamSliders" class="ctrl-row"></div>
+    </div>
+    <!-- Key Concept below Motion Scenario (same width as graph) -->
+    <div class="desc-box" id="descBox">
+      <div class="d-title">💡 Key Concept</div>
+      <p id="descText">
+        The gradient of a velocity–time graph gives the <strong>acceleration</strong>.<br>
+        The area under the graph gives the <strong>displacement</strong>.
+      </p>
+    </div>
+  </div>
+
+  <!-- RIGHT: Values -->
+  <div class="right-panel">
+
+    <!-- Values -->
+    <div class="info-card" id="valuesCard">
+      <div class="i-title">📊 Current Values</div>
+      <div class="val-grid" id="valGridUniform">
+        <div class="val-item"><span class="v-label">u (Initial Velocity)</span><span class="v-value" id="vU">0.0 m/s</span></div>
+        <div class="val-item"><span class="v-label">v (Final Velocity)</span><span class="v-value" id="vV">0.0 m/s</span></div>
+        <div class="val-item"><span class="v-label">a (Acceleration)</span><span class="v-value" id="vA">0.0 m/s²</span></div>
+        <div class="val-item"><span class="v-label">t (Time)</span><span class="v-value" id="vT">0.0 s</span></div>
+        <div class="val-item"><span class="v-label">s (Displacement)</span><span class="v-value" id="vS">0.0 m</span></div>
+        <div class="val-item"><span class="v-label">Gradient</span><span class="v-value" id="vGrad">0.0 m/s²</span></div>
+      </div>
+      <div class="val-grid" id="valGridNonuniform" style="display:none;">
+        <div class="val-item"><span class="v-label">v(t)</span><span class="v-value" id="nvV">0.0 m/s</span></div>
+        <div class="val-item"><span class="v-label">a = dv/dt</span><span class="v-value" id="nvA">0.0 m/s²</span></div>
+        <div class="val-item"><span class="v-label">Displacement</span><span class="v-value" id="nvS">0.0 m</span></div>
+        <div class="val-item"><span class="v-label">Scenario</span><span class="v-value" id="nvScName">—</span></div>
+      </div>
+    </div>
+
+    <!-- Equation (Uniform mode, hidden in non-uniform) -->
+    <div class="info-card" id="eqCard">
+      <div class="i-title">📐 Equation</div>
+      <div class="eq-box" id="eqDisplay">
+        <span style="color:var(--text-dim);font-size:0.65rem;">Adjust sliders to explore</span>
+      </div>
+      <div class="proof-tabs" id="proofTabs">
+        <button class="proof-btn" data-proof="0" onclick="setProof(0)">v = u + a t</button>
+        <button class="proof-btn active" data-proof="1" onclick="setProof(1)">s = u t + ½ a t²</button>
+        <button class="proof-btn" data-proof="2" onclick="setProof(2)">s = v t − ½ a t²</button>
+        <button class="proof-btn" data-proof="3" onclick="setProof(3)">s = ½(u+v) t</button>
+        <button class="proof-btn" data-proof="4" onclick="setProof(4)">v² = u² + 2 a s</button>
+      </div>
+      <div id="areaBreakdownContainer"></div>
+      <div style="margin-top:8px;">
+        <button class="ctrl-btn" onclick="toggleDefine()" id="defineBtn">📖 Define</button>
+      </div>
+      <div id="definePanel" style="display:none;margin-top:6px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px 10px;box-sizing:border-box;font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:var(--text-dim);line-height:1.7;">
+        <b style="color:var(--accent);">s</b> = displacement &nbsp;<span style="color:var(--text-muted);">(SI unit: m)</span><br>
+        <b style="color:var(--accent);">u</b> = initial velocity &nbsp;<span style="color:var(--text-muted);">(SI unit: m/s)</span><br>
+        <b style="color:var(--accent);">v</b> = final velocity &nbsp;<span style="color:var(--text-muted);">(SI unit: m/s)</span><br>
+        <b style="color:var(--accent);">a</b> = acceleration &nbsp;<span style="color:var(--text-muted);">(SI unit: m/s²)</span><br>
+        <b style="color:var(--accent);">t</b> = time &nbsp;<span style="color:var(--text-muted);">(SI unit: s)</span>
+      </div>
+    </div>
+
+    <!-- Equations (Non-uniform mode only) -->
+    <div class="info-card" id="nuEqCard" style="display:none;">
+      <div class="i-title">📐 Scenario Equations</div>
+      <div class="eq-box eq-box-sm" id="nuEqDisplay" style="display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-height:72px;padding:10px 12px;">
+        <span style="color:var(--text-muted);font-size:0.55rem;font-family:'JetBrains Mono',monospace;">Select a scenario</span>
+      </div>
+    </div>
+
+    <!-- Analysis Tool below Scenario Equations (same width as eq card) -->
+    <div class="ctrl-card" id="nuAnalysisCard" style="display:none;">
+      <div class="c-title">🔬 Analysis Tool</div>
+      <div class="ctrl-row">
+        <button class="mode-tab active" data-analysis="gradient" onclick="setNuAnalysis('gradient')">📐 Gradient (a = dv/dt)</button>
+        <button class="mode-tab" data-analysis="area" onclick="setNuAnalysis('area')">📊 Area (Trapezoidal Rule)</button>
+      </div>
+      <div id="nuAnalysisParams" class="ctrl-row" style="margin-top:4px;"></div>
+      <div class="ctrl-row" style="margin-top:4px;">
+        <button class="ctrl-btn primary" id="animTracerBtn" onclick="toggleTracer()">▶ Animate</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+<script>
+// ===== STATE =====
+const state = {
+  mode: 'uniform',       // 'uniform' | 'nonuniform'
+  theme: 'dark',
+  proof: 1,              // 0=overview, 1=ut+½at², 2=vt-½at², 3=½(u+v)t
+
+  // Uniform
+  u: 4, a: 2, t: 6,
+
+  // Non-uniform
+  nuScenario: 'terminal',
+  nuParams: {Vt: 40, tau: 2, vex: 2500, rtau: 3, amp: 15, T: 3, k: 0.5},
+  nuAnalysis: 'gradient',
+  nuGradT: 2,
+  nuStrips: 4,
+
+  // Animation
+  tracerOn: false,
+  tracerT: 0,
+  tracerId: null,
+  tracerDir: 1,
+
+  // Mouse
+  mouseX: null,
+};
+
+const canvas = document.getElementById('graphCanvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+// ===== HELPERS =====
+function isDark() { return state.theme === 'dark' || state.theme === 'neon' || state.theme === 'vintage' || state.theme === 'cosmic' || state.theme === 'onedark' || state.theme === 'hausnight'; }
+
+// Nice step for axis ticks: rounds to 1, 2, 5 × 10^n
+function niceStep(range, targetTicks) {
+  if(range <= 0) return 1;
+  const rough = range / targetTicks;
+  const magnitude = Math.pow(10, Math.floor(Math.log10(rough)));
+  const norm = rough / magnitude;
+  let nice;
+  if(norm < 1.5) nice = 1;
+  else if(norm < 3.5) nice = 2;
+  else if(norm < 7.5) nice = 5;
+  else nice = 10;
+  return nice * magnitude;
+}
+
+// ===== PHYSICS =====
+function getFinalV(u, a, t) { return u + a * t; }
+function getDisplacement(u, a, t) { return u * t + 0.5 * a * t * t; }
+
+// Non-uniform scenario physics
+const NU_SCENARIOS = {
+  terminal: {
+    name:'Skydriver', tMax:8,
+    v:(t,p)=>p.Vt*(1-Math.exp(-t/p.tau)),
+    dv:(t,p)=>(p.Vt/p.tau)*Math.exp(-t/p.tau),
+    integral:(t,p)=>p.Vt*(t+p.tau*(Math.exp(-t/p.tau)-1)),
+    params:[{id:'Vt',label:'V_term',min:5,max:80,def:40,step:1,unit:'m/s'},
+            {id:'tau',label:'τ',min:0.5,max:8,def:2,step:0.1,unit:'s'}]
+  },
+  rocket: {
+    name:'Rocket Launch', tMax:10,
+    v:(t,p)=>p.vex*Math.log(1+t/p.rtau),
+    dv:(t,p)=>p.vex/(p.rtau+t),
+    integral:(t,p)=>p.vex*((p.rtau+t)*Math.log(1+t/p.rtau)-t),
+    params:[{id:'vex',label:'v_ex',min:500,max:5000,def:2500,step:100,unit:'m/s'},
+            {id:'rtau',label:'τ',min:0.5,max:5,def:3,step:0.1,unit:'s'}]
+  },
+  shm: {
+    name:'Simple Pendulum', tMax:6,
+    getOmega: function(p) { return 2*Math.PI/p.T; },
+    v:function(t,p){ const w=2*Math.PI/p.T; return p.amp*w*Math.sin(w*t); },
+    dv:function(t,p){ const w=2*Math.PI/p.T; return p.amp*w*w*Math.cos(w*t); },
+    integral:function(t,p){ const w=2*Math.PI/p.T; return (p.amp/w)*(1-Math.cos(w*t)); },
+    params:[{id:'amp',label:'Amplitude',min:5,max:50,def:15,step:1,unit:'m/s'},
+            {id:'T',label:'T (Period)',min:0.5,max:6,def:3,step:0.1,unit:'s'}]
+  },
+  jerk: {
+    name:'Constant Jerk', tMax:8,
+    v:(t,p)=>0.5*p.k*t*t,
+    dv:(t,p)=>p.k*t,
+    integral:(t,p)=>(1/6)*p.k*t*t*t,
+    params:[{id:'k',label:'Jerk (k)',min:0.1,max:2,def:0.5,step:0.1,unit:'m/s³'}]
+  }
+};
+function getNuSc() { return NU_SCENARIOS[state.nuScenario]; }
+function getNuV(t) { const s=getNuSc(); return s.v(t,state.nuParams); }
+function getNuDV(t) { const s=getNuSc(); return s.dv(t,state.nuParams); }
+function getNuInt(t1,t2,n) {
+  if(t1===t2) return 0; n=n||500;
+  const h=(t2-t1)/n; let sum=getNuV(t1)+getNuV(t2);
+  for(let i=1;i<n;i++){const t=t1+i*h;sum+=(i%2===0?2:4)*getNuV(t);}
+  return (h/3)*sum;
+}
+function getNuTMax() { return getNuSc().tMax; }
+
+// ===== THEME =====
+function setTheme(name) {
+  const themeClasses = ['theme-neon','theme-vintage','theme-cosmic','theme-onedark','theme-warm','theme-sage','theme-light','theme-mist','theme-clay','theme-haus','theme-hausnight'];
+  document.body.classList.remove(...themeClasses);
+  if(name !== 'dark') document.body.classList.add('theme-' + name);
+  state.theme = name;
+  drawAll();
+}
+// ===== MODE SWITCHING =====
+function switchMode(mode) {
+  state.mode = mode;
+  // Stop tracer if running
+  if(state.tracerOn || _tracerActive) {
+    state.tracerOn = false;
+    _tracerActive = false;
+    if(state.tracerId){cancelAnimationFrame(state.tracerId);state.tracerId=null;}
+    document.getElementById('animTracerBtn').textContent = '▶ Animate Tracer';
+  }
+  state.mouseX = null;
+  document.querySelectorAll('.mode-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  document.getElementById('uniformControls').style.display = mode === 'uniform' ? 'block' : 'none';
+  document.getElementById('nuScenarioCard').style.display = mode === 'nonuniform' ? 'block' : 'none';
+  document.getElementById('nuAnalysisCard').style.display = mode === 'nonuniform' ? 'block' : 'none';
+  document.getElementById('valGridUniform').style.display = mode === 'uniform' ? 'grid' : 'none';
+  document.getElementById('valGridNonuniform').style.display = mode === 'nonuniform' ? 'grid' : 'none';
+  document.getElementById('eqCard').style.display = mode === 'uniform' ? 'block' : 'none';
+  document.getElementById('nuEqCard').style.display = mode === 'nonuniform' ? 'block' : 'none';
+  document.getElementById('proofTabs').style.display = mode === 'uniform' ? 'flex' : 'none';
+  document.getElementById('graphSubLabel').textContent = mode === 'uniform' ? 'Uniform Acceleration' : 'Non-uniform Acceleration';
+  document.getElementById('legendProof').style.display = mode === 'uniform' && state.proof > 0 && state.proof < 4 ? 'inline' : 'none';
+  if(mode === 'nonuniform') document.getElementById('legendProof').style.display = 'none';
+  if(mode === 'uniform') { updateUniform(); }
+  else { buildNuSliders(); buildNuAnalysis(); refreshNu(); }
+  updateLegend();
+}
+
+function updateLegend() {
+  const el = document.getElementById('legendProof');
+  if(state.mode === 'uniform' && state.proof > 0 && state.proof < 4) {
+    el.style.display = 'inline';
+    const p = state.proof;
+    if(p === 1) {
+      el.innerHTML = `<span class="legend-dot" style="background:${getCSS('green')};"></span> u·t
+          <span class="legend-dot" style="background:${getCSS('rose')};"></span> ½·a·t²`;
+    } else if(p === 2) {
+      el.innerHTML = `<span class="legend-dot" style="background:${getCSS('blue')};"></span> v·t
+          <span class="legend-dot" style="background:${getCSS('orange')};"></span> −½·a·t²`;
+    } else if(p === 3) {
+      el.innerHTML = `<span class="legend-dot" style="background:${getCSS('amber')};"></span> ½(u+v)·t`;
+    }
+  } else {
+    el.style.display = 'none';
+  }
+}
+
+// ===== PROOF =====
+function setProof(p) {
+  state.proof = p;
+  document.querySelectorAll('.proof-btn').forEach(b => b.classList.toggle('active', parseInt(b.dataset.proof) === p));
+  updateLegend();
+  if(state.mode === 'uniform') updateUniform();
+}
+
+// ===== EXAMPLES =====
+function setExample(name) {
+  const ex = {
+    'speeding':   {u:4,  a:2.0, t:6},
+    'slowing':    {u:15, a:-2.0,t:6},
+    'constant':   {u:8,  a:0,   t:6},
+    'stationary': {u:0,  a:0,   t:6},
+    'direction':  {u:-3, a:2.5, t:6},
+  }[name];
+  if(!ex) return;
+  state.u=ex.u; state.a=ex.a; state.t=ex.t;
+  syncUniformSliders();
+  updateUniform();
+}
+function syncUniformSliders() {
+  document.getElementById('uSlider').value = state.u;
+  document.getElementById('uVal').textContent = state.u.toFixed(1);
+  document.getElementById('aSlider').value = state.a;
+  document.getElementById('aVal').textContent = state.a.toFixed(1);
+  document.getElementById('tSlider').value = state.t;
+  document.getElementById('tVal').textContent = state.t.toFixed(1);
+}
+
+// Toggle SUVAT definitions panel
+function toggleDefine() {
+  const panel = document.getElementById('definePanel');
+  const btn = document.getElementById('defineBtn');
+  const isOpen = panel.style.display !== 'none';
+  panel.style.display = isOpen ? 'none' : 'block';
+  btn.textContent = isOpen ? '📖 Define' : '📕 Define';
+}
+
+// ===== UNIFORM UPDATE =====
+function updateUniform() {
+  state.u = parseFloat(document.getElementById('uSlider').value);
+  state.a = parseFloat(document.getElementById('aSlider').value);
+  state.t = parseFloat(document.getElementById('tSlider').value);
+  document.getElementById('uVal').textContent = state.u.toFixed(1);
+  document.getElementById('aVal').textContent = state.a.toFixed(1);
+  document.getElementById('tVal').textContent = state.t.toFixed(1);
+
+  const {u, a, t} = state;
+  const v = getFinalV(u, a, t);
+  const s = getDisplacement(u, a, t);
+
+  document.getElementById('vU').textContent = u.toFixed(1) + ' m/s';
+  document.getElementById('vV').textContent = v.toFixed(1) + ' m/s';
+  document.getElementById('vA').textContent = a.toFixed(2) + ' m/s²';
+  document.getElementById('vT').textContent = t.toFixed(1) + ' s';
+  document.getElementById('vS').textContent = s.toFixed(2) + ' m';
+  document.getElementById('vGrad').textContent = a.toFixed(2) + ' m/s²';
+
+  drawAll();
+  renderEquations();
+  renderAreaBreakdown();
+  updateDescription();
+}
+
+// ===== NON-UNIFORM =====
+function setNuScenario(s) {
+  state.nuScenario = s;
+  const sc = getNuSc();
+  // Reset params to defaults
+  sc.params.forEach(p => { state.nuParams[p.id] = p.def; });
+  document.querySelectorAll('.scenario-btn').forEach(b => b.classList.toggle('active', b.dataset.scenario === s));
+  buildNuSliders();
+  buildNuAnalysis();
+  refreshNu();
+}
+
+function setNuAnalysis(a) {
+  state.nuAnalysis = a;
+  document.querySelectorAll('[data-analysis]').forEach(b => b.classList.toggle('active', b.dataset.analysis === a));
+  buildNuAnalysis();
+  refreshNu();
+}
+
+function buildNuSliders() {
+  const sc = getNuSc();
+  const el = document.getElementById('nuParamSliders');
+  el.innerHTML = sc.params.map(p =>
+    `<div class="slider-group" style="margin-bottom:2px;">
+      <label>${p.label}</label>
+      <input type="range" id="nuP_${p.id}" min="${p.min}" max="${p.max}" value="${state.nuParams[p.id]}" step="${p.step}" oninput="onNuParamChange('${p.id}',this.value)">
+      <span class="slider-val" id="nuPV_${p.id}">${state.nuParams[p.id]}</span>
+    </div>`
+  ).join('');
+  // Show computed omega for Simple Pendulum
+  if(state.nuScenario === 'shm') {
+    const w = 2 * Math.PI / state.nuParams.T;
+    el.innerHTML += '<div style="font-size:0.55rem;color:var(--text-muted);font-family:JetBrains Mono,monospace;padding:2px 8px;">\u03c9 = ' + w.toFixed(3) + ' rad/s</div>';
+  }
+}
+
+function onNuParamChange(id, v) {
+  state.nuParams[id] = parseFloat(v);
+  document.getElementById('nuPV_' + id).textContent = v;
+  refreshNu();
+}
+
+function buildNuAnalysis() {
+  const el = document.getElementById('nuAnalysisParams');
+  const tMax = getNuTMax();
+  if(state.nuAnalysis === 'gradient') {
+    el.innerHTML = `<div class="slider-group"><label>t =</label>
+      <input type="range" id="nuGradSlider" min="0" max="${tMax}" value="${state.nuGradT}" step="0.1" oninput="onNuGradChange(this.value)">
+      <span class="slider-val" id="nuGradVal">${state.nuGradT.toFixed(1)}</span><label style="margin-left:2px;">s</label></div>
+      <span style="font-size:0.55rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;">Tangent line → a = dv/dt</span>`;
+  } else {
+    el.innerHTML = `<div class="slider-group"><label>Strips</label>
+      <input type="range" id="nuStripSlider" min="1" max="20" value="${state.nuStrips}" step="1" oninput="onNuStripChange(this.value)">
+      <span class="slider-val" id="nuStripVal">${state.nuStrips}</span></div>
+      <span style="font-size:0.55rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;">Trapezoidal rule → estimate area</span>`;
+  }
+}
+
+function onNuGradChange(v) {
+  state.nuGradT = parseFloat(v);
+  document.getElementById('nuGradVal').textContent = v;
+  refreshNu();
+}
+
+function onNuStripChange(v) {
+  state.nuStrips = Math.floor(parseFloat(v));
+  document.getElementById('nuStripVal').textContent = state.nuStrips;
+  refreshNu();
+}
+
+function refreshNu() {
+  const sc = getNuSc();
+  const tMax = getNuTMax();
+  const tPt = state.nuAnalysis === 'gradient' ? state.nuGradT : tMax;
+  const vPt = getNuV(tPt);
+  const aPt = getNuDV(tPt);
+  const totalS = getNuInt(0, tMax);
+  
+  document.getElementById('nvV').textContent = vPt.toFixed(2) + ' m/s';
+  document.getElementById('nvA').textContent = aPt.toFixed(2) + ' m/s²';
+  document.getElementById('nvS').textContent = totalS.toFixed(2) + ' m';
+  document.getElementById('nvScName').textContent = sc.name;
+  
+  if(state.nuAnalysis === 'gradient') {
+    const gradSlider = document.getElementById('nuGradSlider');
+    if(gradSlider) { gradSlider.max = tMax; }
+  }
+  
+  drawAll();
+  renderNuInfo();
+  updateDescription();
+}
+
+function renderNuInfo() {
+  const sc = getNuSc();
+  const el = document.getElementById('nuEqDisplay');
+  const tMax = getNuTMax();
+  const s = state.nuScenario;
+  
+  // Build scenario equations
+  let eqLines = [];
+  if(s === 'terminal') {
+    eqLines.push(`a(t) = \\frac{V_t}{\\tau} e^{-t/\\tau}`);
+    eqLines.push(`v(t) = V_t(1 - e^{-t/\\tau})`);
+    eqLines.push(`s(t) = V_t\\bigl(t + \\tau(e^{-t/\\tau} - 1)\\bigr)`);
+  } else if(s === 'rocket') {
+    eqLines.push(`a(t) = \\frac{v_{ex}}{\\tau + t}`);
+    eqLines.push(`v(t) = v_{ex}\\ln\\bigl(1 + \\frac{t}{\\tau}\\bigr)`);
+    eqLines.push(`s(t) = v_{ex}\\bigl((\\tau+t)\\ln(1+\\frac{t}{\\tau}) - t\\bigr)`);
+  } else if(s === 'shm') {
+    eqLines.push(`x(t) = A\\cos(\\omega t)`);
+    eqLines.push(`v(t) = -A\\omega\\sin(\\omega t)`);
+    eqLines.push(`a(t) = -A\\omega^2\\cos(\\omega t)`);
+  } else if(s === 'jerk') {
+    eqLines.push(`a(t) = k\\,t`);
+    eqLines.push(`v(t) = \\tfrac12 k\\,t^2`);
+    eqLines.push(`s(t) = \\tfrac16 k\\,t^3`);
+  }
+  
+  // Analysis lines
+  let anLines = [];
+  if(state.nuAnalysis === 'gradient') {
+    const tPt = state.nuGradT;
+    const vPt = getNuV(tPt);
+    const aPt = getNuDV(tPt);
+    anLines.push(`v(${tPt.toFixed(1)}) = ${fmtNum(vPt)} \\; \\text{m/s}`);
+    anLines.push(`a = dv/dt = ${fmtNum(aPt)} \\; \\text{m/s}^2`);
+  } else {
+    const n = state.nuStrips;
+    const h = tMax / n;
+    let trapSum = 0;
+    for(let i = 0; i < n; i++) { const t1=i*h,t2=(i+1)*h; trapSum += (getNuV(t1)+getNuV(t2))*h/2; }
+    const exact = getNuInt(0, tMax);
+    const err = exact !== 0 ? Math.abs((trapSum - exact) / exact) * 100 : 0;
+    anLines.push(`\\text{Estimate} = ${fmtNum(trapSum)} \\; \\text{m}`);
+    anLines.push(`\\text{Exact} = ${fmtNum(exact)} \\; \\text{m}`);
+    anLines.push(`\\text{Error} = ${err.toFixed(2)}\\%`);
+  }
+  
+  // Render each equation as individual KaTeX in a compact vertical stack
+  el.innerHTML = '';
+  
+  const c = document.createElement('div');
+  c.style.cssText = 'width:100%;';
+  
+  // Scenario name label
+  const lbl = document.createElement('div');
+  lbl.style.cssText = 'font-size:0.5rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:3px;';
+  lbl.textContent = sc.name;
+  c.appendChild(lbl);
+  
+  // Equations
+  for(const line of eqLines) {
+    const d = document.createElement('div');
+    d.style.cssText = 'line-height:1.5;';
+    try { katex.render(line, d, {displayMode:false, throwOnError:false}); }
+    catch(e) { d.textContent = line; d.style.cssText += 'font-size:0.55rem;color:var(--text-dim);font-family:monospace;'; }
+    c.appendChild(d);
+  }
+  
+  // Separator
+  const sep = document.createElement('div');
+  sep.style.cssText = 'height:1px;background:var(--border);margin:3px 0;';
+  c.appendChild(sep);
+  
+  // Analysis label
+  const albl = document.createElement('div');
+  albl.style.cssText = 'font-size:0.5rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:2px;';
+  albl.textContent = state.nuAnalysis === 'gradient' ? 'Gradient Analysis' : 'Trapezoidal Area';
+  c.appendChild(albl);
+  
+  // Analysis
+  for(const line of anLines) {
+    const d = document.createElement('div');
+    d.style.cssText = 'line-height:1.5;';
+    try { katex.render(line, d, {displayMode:false, throwOnError:false}); }
+    catch(e) { d.textContent = line; d.style.cssText += 'font-size:0.55rem;color:var(--text-dim);font-family:monospace;'; }
+    c.appendChild(d);
+  }
+  
+  el.appendChild(c);
+}
+
+// ===== TRACER =====
+let _tracerActive = false;
+function toggleTracer() {
+  state.tracerOn = !state.tracerOn;
+  _tracerActive = state.tracerOn;
+  document.getElementById('animTracerBtn').textContent = state.tracerOn ? '⏸ Pause' : '▶ Animate';
+  if(state.tracerOn) {
+    if(state.tracerT >= getNuTMax()) state.tracerT = 0;
+    tracerLoop();
+  } else {
+    if(state.tracerId) { cancelAnimationFrame(state.tracerId); state.tracerId = null; }
+  }
+}
+function tracerLoop() {
+  if(!_tracerActive) { state.tracerOn = false; document.getElementById('animTracerBtn').textContent = '▶ Animate'; return; }
+  const tMax = getNuTMax();
+  state.tracerT += 0.02 * state.tracerDir;
+  if(state.tracerT >= tMax) { state.tracerT = tMax; state.tracerDir = -1; }
+  if(state.tracerT <= 0) { state.tracerT = 0; state.tracerDir = 1; }
+  state.mouseX = state.tracerT;
+  if(state.nuAnalysis === 'gradient') {
+    state.nuGradT = state.tracerT;
+    const slider = document.getElementById('nuGradSlider');
+    if(slider) { slider.value = state.tracerT; document.getElementById('nuGradVal').textContent = state.tracerT.toFixed(1); }
+  }
+  refreshNu();
+  state.tracerId = requestAnimationFrame(tracerLoop);
+}
+
+// ===== KATEX EQUATIONS =====
+function getCSS(colorName) {
+  const isD = isDark();
+  const map = {
+    green: isD ? '#34d399' : '#047857',
+    rose:  isD ? '#fb7185' : '#be123c',
+    blue:  isD ? '#38bdf8' : '#0369a1',
+    orange: isD ? '#fb923c' : '#c2410c',
+    amber: isD ? '#fbbf24' : '#b45309',
+  };
+  return map[colorName] || '#38bdf8';
+}
+
+function renderEquations() {
+  const {u, a, t} = state;
+  const v = getFinalV(u, a, t);
+  const s = getDisplacement(u, a, t);
+  const p = state.proof;
+
+  let tex = '';
+  let singleLine = false;
+
+  if(p === 0) {
+    tex = `v = ${fmtNum(u)} + (${fmtNum(a)})(${fmtNum(t)}) = ${fmtNum(v)} \\; \\text{m/s}`;
+    singleLine = true;
+  } else if(p === 1) {
+    // s = ut + ½at² — two lines: formula then numeric
+    tex = `\\begin{aligned}
+      s &= {\\color{${getCSS('green')}} u t} + {\\color{${getCSS('rose')}} \\tfrac12 a t^{2}} \\\\
+        &= {\\color{${getCSS('green')}} ${fmtNum(u*t)}} + {\\color{${getCSS('rose')}} ${fmtNum(0.5*a*t*t)}} = ${fmtNum(s)} \\; \\text{m}
+    \\end{aligned}`;
+  } else if(p === 2) {
+    tex = `\\begin{aligned}
+      s &= {\\color{${getCSS('blue')}} v t} - {\\color{${getCSS('orange')}} \\tfrac12 a t^{2}} \\\\
+        &= {\\color{${getCSS('blue')}} ${fmtNum(v*t)}} - {\\color{${getCSS('orange')}} ${fmtNum(0.5*a*t*t)}} = ${fmtNum(s)} \\; \\text{m}
+    \\end{aligned}`;
+  } else if(p === 3) {
+    tex = `\\begin{aligned}
+      s &= {\\color{${getCSS('amber')}} \\tfrac12(${fmtNum(u)} + ${fmtNum(v)})(${fmtNum(t)})} \\\\
+        &= {\\color{${getCSS('amber')}} ${fmtNum(0.5*(u+v)*t)}} \\; \\text{m}
+    \\end{aligned}`;
+  } else if(p === 4) {
+    // v² = u² + 2as → s = (v² - u²) / (2a)
+    const vSq = v * v;
+    const uSq = u * u;
+    const diff = vSq - uSq;
+    const denom = 2 * a;
+    if(Math.abs(a) > 0.01) {
+      const sCalc = diff / denom;
+      tex = `\\begin{aligned}
+        v^{2} &= u^{2} + 2 a s \\\\
+        s &= \\frac{v^{2} - u^{2}}{2a} \\\\
+        &= \\frac{${fmtNum(vSq)} - ${fmtNum(uSq)}}{2(${fmtNum(a)})} \\\\
+        &= \\frac{${fmtNum(diff)}}{${fmtNum(denom)}} = ${fmtNum(sCalc)} \\; \\text{m}
+      \\end{aligned}`;
+    } else {
+      tex = `\\begin{aligned}
+        v^{2} &= u^{2} + 2 a s \\\\
+        a &= 0 \\;\\Rightarrow\\; v^{2} = u^{2}
+      \\end{aligned}`;
+    }
+  }
+
+  const el = document.getElementById('eqDisplay');
+  try {
+    katex.render(tex, el, {displayMode: !singleLine, throwOnError: false});
+  } catch(e) {
+    el.innerHTML = `<span style="color:var(--text-dim);font-size:0.65rem;">${tex.replace(/\\\\/g,' ')}</span>`;
+  }
+}
+
+function fmtNum(n) {
+  const rounded = Math.round(n * 100) / 100;
+  if (Number.isInteger(rounded)) return rounded.toFixed(0);
+  return rounded.toFixed(2);
+}
+
+// ===== AREA BREAKDOWN =====
+function renderAreaBreakdown() {
+  const {u, a, t} = state;
+  const v = getFinalV(u, a, t);
+  const p = state.proof;
+  const container = document.getElementById('areaBreakdownContainer');
+
+  if(state.mode !== 'uniform' || p === 0) {
+    container.innerHTML = '';
+    return;
+  }
+
+  const rectArea = u * t;
+  const triArea = 0.5 * a * t * t;
+  const bigRectArea = v * t;
+  const trapArea = 0.5 * (u + v) * t;
+  const totalS = getDisplacement(u, a, t);
+
+  let html = '<div class="area-breakdown">';
+
+  if(p === 1) {
+    // s = ut + ½at² — green + rose
+    html += `<div class="area-item"><span class="a-swatch" style="background:${getCSS('green')};"></span><span class="a-label">u·t (rectangle)</span><span class="a-value">${fmtNum(rectArea)} m</span></div>`;
+    if(Math.abs(a) > 0.01) {
+      html += `<div class="area-item"><span class="a-swatch" style="background:${getCSS('rose')};"></span><span class="a-label">½·a·t² (triangle)</span><span class="a-value">${fmtNum(triArea)} m</span></div>`;
+    }
+    html += `<div class="area-item" style="grid-column:1/-1;border-color:var(--accent);"><span class="a-label" style="color:var(--accent);font-weight:600;">Total s = u·t + ½·a·t²</span><span class="a-value" style="font-size:0.65rem;">${fmtNum(totalS)} m</span></div>`;
+  } else if(p === 2) {
+    html += `<div class="area-item"><span class="a-swatch" style="background:${getCSS('blue')};"></span><span class="a-label">v·t (big rectangle)</span><span class="a-value">${fmtNum(bigRectArea)} m</span></div>`;
+    if(Math.abs(a) > 0.01) {
+      html += `<div class="area-item"><span class="a-swatch" style="background:${getCSS('orange')};"></span><span class="a-label">−½·a·t² (triangle)</span><span class="a-value">−${fmtNum(triArea)} m</span></div>`;
+    }
+    html += `<div class="area-item" style="grid-column:1/-1;border-color:var(--accent);"><span class="a-label" style="color:var(--accent);font-weight:600;">Total s = v·t − ½·a·t²</span><span class="a-value" style="font-size:0.65rem;">${fmtNum(totalS)} m</span></div>`;
+  } else if(p === 3) {
+    const avgV = (u + v) / 2;
+    html += `<div class="area-item" style="grid-column:1/-1;"><span class="a-swatch" style="background:${getCSS('amber')};"></span><span class="a-label">Rectangle area (avgVel × t)</span><span class="a-value">${fmtNum(trapArea)} m</span></div>`;
+    html += `<div class="area-item"><span class="a-label">Average velocity ½(u+v)</span><span class="a-value">${fmtNum(avgV)} m/s</span></div>`;
+    html += `<div class="area-item"><span class="a-label" style="color:var(--accent);font-weight:600;">t = ${fmtNum(t)} s</span><span class="a-value"></span></div>`;
+  } else if(p === 4) {
+    // v² = u² + 2as — just show result, no intermediate steps
+    const vSq = v * v, uSq = u * u, diff = vSq - uSq, denom = 2 * a;
+    if(Math.abs(a) > 0.01) {
+      const sCalc = diff / denom;
+      html += `<div class="area-item" style="grid-column:1/-1;border-color:var(--violet);"><span class="a-label" style="color:var(--violet);font-weight:600;">✧ v² = u² + 2 a s</span></div>`;
+      html += `<div class="area-item" style="grid-column:1/-1;border-color:var(--accent);"><span class="a-label" style="color:var(--accent);font-weight:600;">s = (v²−u²)/(2a) = ${fmtNum(sCalc)} m</span></div>`;
+    } else {
+      html += `<div class="area-item" style="grid-column:1/-1;"><span class="a-label" style="color:var(--text-dim);">a = 0 → v² = u² (constant speed)</span></div>`;
+    }
+  }
+
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+// ===== NON-UNIFORM INFO =====
+function renderNonuniformInfo() {
+  if(state.mode !== 'nonuniform') return;
+  const {coeffA, coeffB, coeffC, coeffD} = state;
+  const el = document.getElementById('eqDisplay');
+  const tex = `v(t) = ${fmtCoeff(coeffA)}t^{3} ${fmtCoeff(coeffB)}t^{2} ${fmtCoeff(coeffC)}t ${fmtCoeff(coeffD)}`;
+  try {
+    katex.render(tex, el, {displayMode: true, throwOnError: false});
+  } catch(e) {
+    el.innerHTML = `<span style="color:var(--text-dim);font-size:0.65rem;">${tex}</span>`;
+  }
+}
+function fmtCoeff(c) {
+  if(c === 0) return '';
+  const abs = Math.abs(c);
+  const s = abs === 1 ? '' : (abs === Math.round(abs) ? abs.toFixed(0) : abs.toFixed(1));
+  return (c < 0 ? ' - ' : ' + ') + s;
+}
+
+// ===== DESCRIPTION =====
+function updateDescription() {
+  const el = document.getElementById('descText');
+  if(state.mode === 'uniform') {
+    const {u, a, t} = state;
+    const v = getFinalV(u, a, t);
+    const s = getDisplacement(u, a, t);
+    const p = state.proof;
+
+    let txt = `<strong>Gradient = acceleration:</strong> a = (v − u)/t = (${fmtNum(v)} − ${fmtNum(u)})/${fmtNum(t)} = ${fmtNum(a)} m/s²<br>`;
+    txt += `<strong>Area under graph = displacement:</strong> s = ${fmtNum(s)} m<br>`;
+
+    if(p === 1) {
+      txt += `<br><strong>Visual Proof: s = u·t + ½·a·t²</strong><br>`;
+      txt += `The area is split into a <span style="color:${getCSS('green')};">rectangle</span> (u·t = ${fmtNum(u*t)} m) `;
+      txt += `and a <span style="color:${getCSS('rose')};">triangle</span> (½·a·t² = ${fmtNum(0.5*a*t*t)} m).`;
+      txt += `<br>Together they give the total displacement.`;
+    } else if(p === 2) {
+      txt += `<br><strong>Visual Proof: s = v·t − ½·a·t²</strong><br>`;
+      txt += `The large <span style="color:${getCSS('blue')};">rectangle</span> (v·t = ${fmtNum(v*t)} m) represents the displacement if velocity stayed at v the whole time.<br>`;
+      txt += `The <span style="color:${getCSS('orange')};">triangle</span> above the line (½·a·t² = ${fmtNum(0.5*a*t*t)} m) is the overcounted area we must subtract.<br>`;
+      txt += `s = v·t − ½·a·t² = ${fmtNum(v*t)} − ${fmtNum(0.5*a*t*t)} = ${fmtNum(s)} m.`;
+    } else if(p === 3) {
+      const avgV = (u + v) / 2;
+      txt += `<br><strong>Visual Proof: s = ½·(u+v)·t</strong><br>`;
+      txt += `Think of a <span style="color:${getCSS('amber')};">rectangle</span> whose height is the average velocity: ½(u+v) = ${fmtNum(avgV)} m/s.<br>`;
+      txt += `s = average velocity × time = ${fmtNum(avgV)} × ${fmtNum(t)} = ${fmtNum(s)} m.`;
+    } else if(p === 4) {
+      txt += `<br><strong>Derivation: v² = u² + 2 a s → s = (v² − u²) / (2a)</strong><br>`;
+      if(Math.abs(a) > 0.01) {
+        const vSq = v*v, uSq = u*u, diff = vSq - uSq, denom = 2*a;
+        txt += `s = (${fmtNum(vSq)} − ${fmtNum(uSq)}) / ${fmtNum(denom)} = ${fmtNum(diff)} / ${fmtNum(denom)} = ${fmtNum(s)} m.`;
+        txt += `<br>This is derived by eliminating t from the first two equations.`;
+      } else {
+        txt += `When a = 0 (constant speed), v = u, so v² = u².`;
+      }
+    } else {
+      txt += `<br>Use the proof buttons above to see how the area splits to derive each SUVAT equation.`;
+    }
+    el.innerHTML = txt;
+  } else {
+    // Non-uniform
+    const sc = getNuSc();
+    const tMax = getNuTMax();
+    const totalS = getNuInt(0, tMax);
+    let txt = `<strong>Scenario:</strong> ${sc.name}<br>`;
+
+    if(state.nuAnalysis === 'gradient') {
+      const tPt = state.nuGradT;
+      const vPt = getNuV(tPt);
+      const aPt = getNuDV(tPt);
+      txt += `<strong>Gradient analysis:</strong> at t = ${tPt.toFixed(1)} s<br>`;
+      txt += `v(${tPt.toFixed(1)}) = ${fmtNum(vPt)} m/s<br>`;
+      txt += `a = dv/dt = ${fmtNum(aPt)} m/s² (tangent line gradient)<br>`;
+      txt += `Total displacement: s = ${fmtNum(totalS)} m (0 → ${tMax.toFixed(0)} s)`;
+    } else {
+      const n = state.nuStrips;
+      const h = tMax / n;
+      let trapSum = 0;
+      for(let i = 0; i < n; i++) { const t1=i*h,t2=(i+1)*h; trapSum += (getNuV(t1)+getNuV(t2))*h/2; }
+      const exact = getNuInt(0, tMax);
+      const err = exact !== 0 ? Math.abs((trapSum - exact) / exact) * 100 : 0;
+      txt += `<strong>Trapezoidal rule:</strong> n = ${n} strips<br>`;
+      txt += `Estimated area: ${fmtNum(trapSum)} m<br>`;
+      txt += `Exact area: ${fmtNum(exact)} m<br>`;
+      txt += `<strong>Error: ${err.toFixed(2)}%</strong>`;
+    }
+    el.innerHTML = txt;
+  }
+}
+
+// ===== GRAPH DRAWING =====
+function drawAll() {
+  const dpr = window.devicePixelRatio || 1;
+  const cssW = canvas.clientWidth || 780;
+  const cssH = Math.round(cssW * (400 / 780));
+  if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+  }
+  canvas.style.height = cssH + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const W = cssW, H = cssH;
+  const isD = isDark();
+  const cs = getComputedStyle(document.body);
+  const bg = cs.getPropertyValue('--graph-bg').trim() || (isD ? '#0a0f1a' : '#e8e2d7');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  if (state.mode === 'uniform') drawUniformGraph(W, H, cs, isD);
+  else drawNonuniformGraph(W, H, cs, isD);
+}
+
+function drawUniformGraph(W, H, cs, isD) {
+  const {u, a, t} = state;
+  const v = getFinalV(u, a, t);
+
+  // Colors from CSS variables
+  const gridC = cs.getPropertyValue('--grid').trim() || (isD ? '#1e293b' : '#c9c2b5');
+  const axisC = cs.getPropertyValue('--text-muted').trim() || (isD ? '#475569' : '#8c8578');
+  const tickC = cs.getPropertyValue('--text-dim').trim() || (isD ? '#94a3b8' : '#635d52');
+  const labelC = cs.getPropertyValue('--text').trim() || (isD ? '#cbd5e1' : '#2d2a24');
+  const graphBg = cs.getPropertyValue('--graph-bg').trim() || (isD ? '#0a0f1a' : '#e8e2d7');
+  const lineColor = cs.getPropertyValue('--line-v').trim() || (isD ? '#22d3ee' : '#0f766e');
+
+  // Determine Y range
+  let maxV = Math.max(u, v, 0) * 1.2;
+  let minV = Math.min(u, v, 0) * 1.2;
+  // Stationary case (u=0, a=0): fix Y range -10 to +10 so line at v=0 is visible
+  if(Math.abs(u) < 0.01 && Math.abs(a) < 0.01) {
+    maxV = 10;
+    minV = -10;
+  }
+  const yRange = Math.max(maxV - minV, 1);
+  let yMax = maxV;
+  let yMin = minV;
+
+  const xMax = Math.max(t * 1.15, 6);
+  const pad = {top: 18, right: 16, bottom: 32, left: 38};
+  const gW = W - pad.left - pad.right;
+  const gH = H - pad.top - pad.bottom;
+
+  function xPos(tv) { return pad.left + (tv / xMax) * gW; }
+  function yPos(vv) { return pad.top + gH - ((vv - yMin) / (yMax - yMin)) * gH; }
+
+  // Grid — nice round steps
+  ctx.strokeStyle = gridC;
+  ctx.lineWidth = 0.4;
+  const xStep = niceStep(xMax, 8);
+  const xTicks = Math.floor(xMax / xStep);
+  const yStep = niceStep(yMax - yMin, 6);
+  let yTicks = Math.floor((yMax - yMin) / yStep);
+  // Round yMin/yMax to step multiples so axis labels are round numbers
+  yMin = Math.floor(yMin / yStep) * yStep;
+  yMax = Math.ceil(yMax / yStep) * yStep;
+  yTicks = Math.round((yMax - yMin) / yStep);
+  
+  for(let i = 0; i <= xTicks; i++) {
+    const xv = i * xStep;
+    const x = xPos(xv);
+    ctx.beginPath(); ctx.moveTo(x, pad.top); ctx.lineTo(x, pad.top+gH); ctx.stroke();
+  }
+  for(let i = 0; i <= yTicks; i++) {
+    const yv = yMin + i * yStep;
+    const y = yPos(yv);
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left+gW, y); ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle = axisC;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(pad.left, pad.top); ctx.lineTo(pad.left, pad.top+gH);
+  ctx.lineTo(pad.left+gW, pad.top+gH);
+  ctx.stroke();
+
+  // Zero line
+  const zy = yPos(0);
+  if(zy >= pad.top && zy <= pad.top+gH) {
+    ctx.strokeStyle = axisC;
+    ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.moveTo(pad.left, zy); ctx.lineTo(pad.left+gW, zy); ctx.stroke();
+  }
+
+  // Axis labels — nice step ticks
+  ctx.fillStyle = tickC;
+  ctx.font = '8px Inter, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for(let i = 0; i <= xTicks; i++) {
+    const xv = i * xStep;
+    if(xv > xMax + 0.01) break;
+    ctx.fillText(xv.toFixed(xv % 1 === 0 ? 0 : 1), xPos(xv), pad.top+gH+5);
+  }
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for(let i = 0; i <= yTicks; i++) {
+    const yv = yMin + i * yStep;
+    const y = yPos(yv);
+    if(y >= pad.top-3 && y <= pad.top+gH+3) ctx.fillText(yv.toFixed(yv % 1 === 0 ? 0 : 1), pad.left-4, y);
+  }
+
+  // Axis titles
+  ctx.fillStyle = labelC;
+  ctx.font = '11px Inter, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('Time / s', pad.left+gW/2, H-9);
+  ctx.save();
+  ctx.translate(14, pad.top+gH/2);
+  ctx.rotate(-Math.PI/2);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  ctx.fillText('Velocity / (m/s)', 0, 0);
+  ctx.restore();
+
+  // === VT Line ===
+  const x0 = xPos(0), y0 = yPos(u);
+  const x1 = xPos(t), y1 = yPos(v);
+
+  // Shading (proof-based)
+  const p = state.proof;
+  if(p > 0) {
+    const zyZero = yPos(0);
+
+    if(p === 1) {
+      // s = ut + ½at²: GREEN rectangle + ROSE triangle
+      const rectTop = yPos(u);        // top of rectangle at y=u
+      const triRightV = yPos(v);      // right vertex of triangle at y=v
+      const triRightU = rectTop;      // right vertex of triangle at y=u (shared with rectangle)
+
+      // Rectangle: u·t (green) — from y=0 to y=u, width=t
+      ctx.fillStyle = isD ? 'rgba(52,211,153,0.12)' : 'rgba(4,120,87,0.10)';
+      ctx.fillRect(x0, Math.min(zyZero, rectTop), x1-x0, Math.abs(rectTop - zyZero));
+      // Rectangle border (dashed green)
+      ctx.strokeStyle = getCSS('green');
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4,3]);
+      ctx.strokeRect(x0, Math.min(zyZero, rectTop), x1-x0, Math.abs(rectTop - zyZero));
+      ctx.setLineDash([]);
+
+      // Label: "u·t" (green) — center of rectangle
+      ctx.fillStyle = getCSS('green');
+      ctx.font = 'bold 13px JetBrains Mono, monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('u·t', (x0+x1)/2, (zyZero + rectTop)/2);
+
+      // Triangle: ½·a·t² (rose) — only if a !== 0
+      if(Math.abs(a) > 0.01) {
+        // Triangle points: (0,u) → (t,u) → (t,v)
+        ctx.fillStyle = isD ? 'rgba(251,114,133,0.12)' : 'rgba(190,18,60,0.10)';
+        ctx.beginPath();
+        ctx.moveTo(x0, rectTop);
+        ctx.lineTo(x1, triRightU);
+        ctx.lineTo(x1, triRightV);
+        ctx.closePath();
+        ctx.fill();
+
+        // Triangle border (dashed rose)
+        ctx.strokeStyle = getCSS('rose');
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4,3]);
+        ctx.beginPath();
+        ctx.moveTo(x0, rectTop);
+        ctx.lineTo(x1, triRightU);
+        ctx.lineTo(x1, triRightV);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Label: "½·a·t²" (rose) — centroid of right triangle
+        const triCx = (x0 + x1 + x1) / 3;
+        const triCy = (rectTop + triRightU + triRightV) / 3;
+        ctx.fillStyle = getCSS('rose');
+        ctx.font = 'bold 13px JetBrains Mono, monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('½·a·t²', triCx, triCy);
+      }
+    } else if(p === 2) {
+      // s = vt - ½at²: blue big rectangle minus orange triangle
+      const bigRectTop = yPos(v);    // top of big rectangle at y=v
+      const triLeft = yPos(u);       // line start at y=u (left vertex of triangle)
+
+      // Big rectangle v·t (blue)
+      ctx.fillStyle = isD ? 'rgba(56,189,248,0.08)' : 'rgba(3,105,161,0.07)';
+      ctx.fillRect(x0, Math.min(zyZero, bigRectTop), x1-x0, Math.abs(bigRectTop - zyZero));
+      // Rectangle border (dashed blue)
+      ctx.strokeStyle = getCSS('blue');
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4,3]);
+      ctx.strokeRect(x0, Math.min(zyZero, bigRectTop), x1-x0, Math.abs(bigRectTop - zyZero));
+      ctx.setLineDash([]);
+
+      // Label: "v·t" (blue) — center of big rectangle
+      ctx.fillStyle = getCSS('blue');
+      ctx.font = 'bold 13px JetBrains Mono, monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('v·t', (x0+x1)/2, (zyZero + bigRectTop)/2);
+
+      // Triangle: ½·a·t² (orange) — only if a !== 0
+      // Triangle ABOVE the graph line: (0,u) → (0,v) → (t,v)
+      if(Math.abs(a) > 0.01) {
+        // Triangle points: (0,u) → (0,v) → (t,v) — left edge, above the line
+        ctx.fillStyle = isD ? 'rgba(251,146,60,0.10)' : 'rgba(194,65,12,0.08)';
+        ctx.beginPath();
+        ctx.moveTo(x0, triLeft);
+        ctx.lineTo(x0, bigRectTop);
+        ctx.lineTo(x1, bigRectTop);
+        ctx.closePath();
+        ctx.fill();
+
+        // Triangle border (dashed orange)
+        ctx.strokeStyle = getCSS('orange');
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4,3]);
+        ctx.beginPath();
+        ctx.moveTo(x0, triLeft);
+        ctx.lineTo(x0, bigRectTop);
+        ctx.lineTo(x1, bigRectTop);
+        ctx.closePath();
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Label: "−½·a·t²" (orange) — centroid of left-edge triangle
+        const triCx = (x0 + x0 + x1) / 3;
+        const triCy = (triLeft + bigRectTop + bigRectTop) / 3;
+        ctx.fillStyle = getCSS('orange');
+        ctx.font = 'bold 13px JetBrains Mono, monospace';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('−½·a·t²', triCx, triCy);
+      }
+
+    } else if(p === 3) {
+      // s = ½(u+v)t: RECTANGLE at average velocity (not trapezoid)
+      // Average velocity = (u+v)/2, rectangle = avgVel × t
+      const avgV = (u + v) / 2;
+      const avgV_y = yPos(avgV);      // y-position of average velocity
+
+      // Rectangle fill: shaded amber/yellow
+      ctx.fillStyle = isD ? 'rgba(251,191,36,0.10)' : 'rgba(180,83,9,0.08)';
+      ctx.fillRect(x0, Math.min(zyZero, avgV_y), x1-x0, Math.abs(avgV_y - zyZero));
+
+      // Rectangle border: dashed amber/yellow
+      ctx.strokeStyle = getCSS('amber');
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5,4]);
+      ctx.strokeRect(x0, Math.min(zyZero, avgV_y), x1-x0, Math.abs(avgV_y - zyZero));
+      ctx.setLineDash([]);
+
+      // Label: "½(u+v)·t" (amber) — center of rectangle
+      ctx.fillStyle = getCSS('amber');
+      ctx.font = 'bold 13px JetBrains Mono, monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('½(u+v)·t', (x0+x1)/2, (zyZero + avgV_y)/2);
+
+      // Also show the average velocity line label — placed right of y-axis
+      ctx.fillStyle = getCSS('amber');
+      ctx.font = '10px JetBrains Mono, monospace';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      ctx.fillText(`½(u+v) = ${avgV.toFixed(1)}`, pad.left + 4, avgV_y - 3);
+    }
+  }
+
+  // Draw the VT line itself (on top of shading)
+  ctx.strokeStyle = lineColor;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(x0, y0);
+  ctx.lineTo(x1, y1);
+  ctx.stroke();
+
+  // Start point marker — bigger with contrasting border for visibility
+  ctx.beginPath();
+  ctx.arc(x0, y0, 5, 0, Math.PI*2);
+  ctx.fillStyle = '#22d3ee';
+  ctx.fill();
+  ctx.strokeStyle = isD ? '#0f172a' : '#e8e2d7';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // End point marker — bigger with contrasting border
+  ctx.beginPath();
+  ctx.arc(x1, y1, 5, 0, Math.PI*2);
+  ctx.fillStyle = '#22d3ee';
+  ctx.fill();
+  ctx.strokeStyle = isD ? '#0f172a' : '#e8e2d7';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Labels: (0, u) and (t, v)
+  ctx.fillStyle = isD ? '#94a3b8' : '#635d52';
+  ctx.font = '11px JetBrains Mono, monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText(`(0, ${u.toFixed(1)})`, x0, y0-8);
+  ctx.fillText(`(${t.toFixed(1)}, ${v.toFixed(1)})`, x1, y1-8);
+
+  // Gradient annotation
+  const midX = (x0+x1)/2;
+  const midY = (y0+y1)/2;
+  ctx.save();
+  const angle = Math.atan2(y1-y0, x1-x0);
+  ctx.translate(midX, midY);
+  ctx.rotate(angle);
+  ctx.fillStyle = isD ? 'rgba(148,163,184,0.5)' : 'rgba(99,93,82,0.4)';
+  ctx.font = '10px JetBrains Mono, monospace';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+  ctx.fillText(`a = ${a.toFixed(1)} m/s²`, 4, -2);
+  ctx.restore();
+}
+
+function drawNonuniformGraph(W, H, cs, isD) {
+  const tMax = getNuTMax();
+  const pad = {top: 18, right: 16, bottom: 32, left: 38};
+  const gW = W - pad.left - pad.right;
+  const gH = H - pad.top - pad.bottom;
+
+  // Colors from CSS variables
+  const gridC = cs.getPropertyValue('--grid').trim() || (isD ? '#1e293b' : '#c9c2b5');
+  const axisC = cs.getPropertyValue('--text-muted').trim() || (isD ? '#475569' : '#8c8578');
+  const tickC = cs.getPropertyValue('--text-dim').trim() || (isD ? '#94a3b8' : '#635d52');
+  const labelC = cs.getPropertyValue('--text').trim() || (isD ? '#cbd5e1' : '#2d2a24');
+  const lineColor = cs.getPropertyValue('--line-v').trim() || (isD ? '#22d3ee' : '#0f766e');
+  const graphBg = cs.getPropertyValue('--graph-bg').trim() || (isD ? '#0a0f1a' : '#e8e2d7');
+
+  // Find Y range
+  const samples = 200;
+  let maxV = -Infinity, minV = Infinity;
+  for(let i = 0; i <= samples; i++) {
+    const t = (i/samples)*tMax;
+    const v = getNuV(t);
+    if(v > maxV) maxV = v;
+    if(v < minV) minV = v;
+  }
+  const yPad = Math.max((maxV - minV) * 0.15, 1);
+  let yMax = maxV + yPad;
+  let yMin = minV - yPad;
+  if(yMax === yMin) { yMax = yMin + 1; }
+
+  // Compute nice steps FIRST, then round yMin/yMax to step multiples
+  const xStep = niceStep(tMax, 8);
+  const xTicks = Math.floor(tMax / xStep);
+  const yStep = niceStep(yMax - yMin, 6);
+  let yTicks = Math.floor((yMax - yMin) / yStep);
+  // Round yMin down and yMax up to the nearest step multiple
+  yMin = Math.floor(yMin / yStep) * yStep;
+  yMax = Math.ceil(yMax / yStep) * yStep;
+  yTicks = Math.round((yMax - yMin) / yStep);
+
+  function xPos(tv) { return pad.left + (tv / tMax) * gW; }
+  function yPos(vv) { return pad.top + gH - ((vv - yMin) / (yMax - yMin)) * gH; }
+
+  // Grid — nice round steps
+  ctx.strokeStyle = gridC;
+  ctx.lineWidth = 0.4;
+  for(let i = 0; i <= xTicks; i++) {
+    const xv = i * xStep;
+    if(xv > tMax) break;
+    ctx.beginPath(); ctx.moveTo(xPos(xv), pad.top); ctx.lineTo(xPos(xv), pad.top+gH); ctx.stroke();
+  }
+  for(let i = 0; i <= yTicks; i++) {
+    const yv = yMin + i * yStep;
+    ctx.beginPath(); ctx.moveTo(pad.left, yPos(yv)); ctx.lineTo(pad.left+gW, yPos(yv)); ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle = axisC;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(pad.left, pad.top); ctx.lineTo(pad.left, pad.top+gH); ctx.lineTo(pad.left+gW, pad.top+gH); ctx.stroke();
+
+  // Zero line
+  const zy = yPos(0);
+  if(zy >= pad.top && zy <= pad.top+gH) {
+    ctx.strokeStyle = axisC;
+    ctx.lineWidth = 0.8;
+    ctx.beginPath(); ctx.moveTo(pad.left, zy); ctx.lineTo(pad.left+gW, zy); ctx.stroke();
+  }
+
+  // Axis labels
+  ctx.fillStyle = tickC;
+  ctx.font = '8px Inter, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for(let i = 0; i <= xTicks; i++) {
+    const xv = i * xStep;
+    if(xv > tMax) break;
+    ctx.fillText(xv.toFixed(xv%1===0?0:1), xPos(xv), pad.top+gH+5);
+  }
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for(let i = 0; i <= yTicks; i++) {
+    const yv = yMin + i * yStep;
+    const y = yPos(yv);
+    if(y >= pad.top-3 && y <= pad.top+gH+3) ctx.fillText(yv.toFixed(yv%1===0?0:1), pad.left-4, y);
+  }
+  ctx.fillStyle = labelC;
+  ctx.font = '11px Inter, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('Time / s', pad.left+gW/2, H-9);
+  ctx.save(); ctx.translate(14, pad.top+gH/2); ctx.rotate(-Math.PI/2);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+  ctx.fillText('Velocity / (m/s)', 0, 0); ctx.restore();
+
+  // === TRAPEZOIDAL STRIPS (area mode) ===
+  if(state.nuAnalysis === 'area') {
+    const n = state.nuStrips;
+    const h = tMax / n;
+    for(let i = 0; i < n; i++) {
+      const t1 = i * h, t2 = (i+1) * h;
+      const v1 = getNuV(t1), v2 = getNuV(t2);
+      const x1 = xPos(t1), x2 = xPos(t2);
+      const y1 = yPos(v1), y2 = yPos(v2);
+      // Alternate strip colors
+      ctx.fillStyle = (i % 2 === 0)
+        ? (isD ? 'rgba(251,191,36,0.08)' : 'rgba(180,83,9,0.06)')
+        : (isD ? 'rgba(34,211,238,0.08)' : 'rgba(15,118,110,0.06)');
+      ctx.beginPath();
+      ctx.moveTo(x1, zy); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x2, zy);
+      ctx.closePath(); ctx.fill();
+      // Strip border
+      ctx.strokeStyle = isD ? 'rgba(148,163,184,0.25)' : 'rgba(99,93,82,0.2)';
+      ctx.lineWidth = 0.5;
+      ctx.beginPath(); ctx.moveTo(x1, zy); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x2, zy);
+      ctx.stroke();
+      // Vertical divider
+      if(i > 0) {
+        ctx.strokeStyle = isD ? 'rgba(148,163,184,0.15)' : 'rgba(99,93,82,0.12)';
+        ctx.setLineDash([2,2]);
+        ctx.beginPath(); ctx.moveTo(x1, zy); ctx.lineTo(x1, y1);
+        ctx.stroke(); ctx.setLineDash([]);
+      }
+    }
+  }
+
+  // Curve shading (general)
+  if(state.nuAnalysis === 'gradient') {
+    ctx.fillStyle = isD ? 'rgba(34,211,238,0.06)' : 'rgba(15,118,110,0.05)';
+    ctx.beginPath(); ctx.moveTo(xPos(0), zy);
+    for(let i = 0; i <= samples; i++) { const t = (i/samples)*tMax; ctx.lineTo(xPos(t), yPos(getNuV(t))); }
+    ctx.lineTo(xPos(tMax), zy); ctx.closePath(); ctx.fill();
+  }
+
+  // Draw the curve
+  ctx.strokeStyle = lineColor;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for(let i = 0; i <= samples; i++) {
+    const t = (i/samples)*tMax, v = getNuV(t);
+    if(i === 0) ctx.moveTo(xPos(t), yPos(v)); else ctx.lineTo(xPos(t), yPos(v));
+  }
+  ctx.stroke();
+
+  // Gradient mode: tangent line at selected time
+  if(state.nuAnalysis === 'gradient') {
+    const tPt = state.nuGradT;
+    const vPt = getNuV(tPt);
+    const aPt = getNuDV(tPt);
+    const tx = xPos(tPt), ty = yPos(vPt);
+
+    // Vertical guideline
+    ctx.strokeStyle = isD ? 'rgba(251,191,36,0.3)' : 'rgba(180,83,9,0.25)';
+    ctx.lineWidth = 0.8; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(tx, pad.top+gH); ctx.lineTo(tx, ty);
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // Tangent line — correct slope in pixel space (canvas y is flipped)
+    if(Math.abs(aPt) > 0.001) {
+      const xScale = gW / tMax;           // px per second on x
+      const yScale = gH / (yMax - yMin);  // px per m/s on y
+      const slopePx = -aPt * yScale / xScale;  // slope in pixel coords
+      const angle = Math.atan(slopePx);
+      const len = 120;  // 15% longer than previous 104
+      const dx = len * Math.cos(angle);
+      const dy = len * Math.sin(angle);
+      ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 1.5;
+      ctx.setLineDash([4,3]);
+      ctx.beginPath();
+      ctx.moveTo(tx - dx, ty - dy);
+      ctx.lineTo(tx + dx, ty + dy);
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+
+    // Point
+    ctx.beginPath(); ctx.arc(tx, ty, 6, 0, Math.PI*2);
+    ctx.fillStyle = '#fbbf24'; ctx.fill();
+    ctx.strokeStyle = isD ? '#0f172a' : '#e8e2d7'; ctx.lineWidth = 2; ctx.stroke();
+
+    // Labels
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 11px JetBrains Mono, monospace';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.fillText(`t=${tPt.toFixed(1)}s`, tx+8, ty-3);
+    ctx.fillStyle = '#fb7185'; ctx.font = '10px JetBrains Mono, monospace';
+    ctx.fillText(`a = dv/dt = ${aPt.toFixed(2)}`, tx+8, ty-16);
+  }
+
+  // Tracer point (overlays the gradient point when tracer is on)
+  const tracerT = state.tracerOn ? state.tracerT : (state.mouseX !== null ? state.mouseX : -1);
+  if(tracerT >= 0 && tracerT <= tMax && state.nuAnalysis === 'area') {
+    const vT = getNuV(tracerT);
+    const tx = xPos(tracerT), ty = yPos(vT);
+    ctx.strokeStyle = isD ? 'rgba(251,191,36,0.3)' : 'rgba(180,83,9,0.25)';
+    ctx.lineWidth = 0.8; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(tx, pad.top+gH); ctx.lineTo(tx, ty);
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(tx, ty, 5, 0, Math.PI*2);
+    ctx.fillStyle = '#fbbf24'; ctx.fill();
+    ctx.strokeStyle = isD ? '#0f172a' : '#e8e2d7'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 11px JetBrains Mono, monospace';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.fillText(`t=${tracerT.toFixed(2)}s`, tx+7, ty-3);
+  }
+}
+
+// Mouse tracking (non-uniform mode only)
+canvas.addEventListener('mousemove', function(e) {
+  if(state.mode !== 'nonuniform') return;
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const mx = (e.clientX - rect.left) * scaleX;
+  const padL = 48, padR = 18;
+  const tMax = getNuTMax();
+  const gWidth = W - padL - padR;
+  const tVal = ((mx - padL) / gWidth) * tMax;
+  if(tVal >= 0 && tVal <= tMax) {
+    state.mouseX = tVal;
+    if(!state.tracerOn && !_tracerActive) {
+      const v = getNuV(tVal);
+      const a = getNuDV(tVal);
+      document.getElementById('nvV').textContent = v.toFixed(2) + ' m/s';
+      document.getElementById('nvA').textContent = a.toFixed(2) + ' m/s²';
+      drawAll();
+    }
+  }
+});
+
+canvas.addEventListener('mouseleave', function() {
+  if(state.mode !== 'nonuniform') return;
+  state.mouseX = 0;
+  if(!state.tracerOn && !_tracerActive) {
+    refreshNu();
+  }
+});
+
+// ===== INIT =====
+function init() {
+  // Set theme selector to default (dark)
+  document.querySelector('.theme-select').value = 'dark';
+  syncUniformSliders();
+  updateUniform();
+}
+
+init();
+</script>
+</body>
+</html>

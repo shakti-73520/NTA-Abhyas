@@ -2187,7 +2187,12 @@ function openPdfPreview(){
     frame.srcdoc=buildPrintHTML(merged,test,settings);
   };
   ["#pdfShowExp","#pdfAnswersEnd","#pdfPremiumRetro"].forEach(selector=>$(selector).onchange=refresh);
-  $("#previewBack").onclick=()=>renderTest(state.test.xpath,state.test.data);
+  $("#previewBack").onclick=()=>{
+    if(state.test?.data)return renderTest(state.test.xpath,state.test.data);
+    if(state.test?.merged?.length)return renderTestScreen(state.test.test,state.test.merged,state.test.xpath,state.test.filter||"all",{returnModule:state.test.returnModule,isExternal:true});
+    if(state.test?.returnModule)return selectModule(state.test.returnModule);
+    renderCatalog();
+  };
   $("#printPdf").onclick=()=>{frame.contentWindow.focus();frame.contentWindow.print();};
   $("#downloadPdf").onclick=async event=>{
     const button=event.currentTarget;

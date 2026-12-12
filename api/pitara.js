@@ -124,24 +124,27 @@ export default async function handler(req, res) {
       const results = await Promise.all(candidates.map(async (candidate) => {
         try { return await fetchUpstream(candidate, headers); } catch (error) { firstError ||= error; lookupFailures.push({ endpoint: new URL(candidate).pathname, status: error.status || 502, message: error.message }); return null; }
       }));
-      const collect = (value, context = "", depth = 0) => {
+      const collect = (value, context = "", depth = 0, ctxBatchId = "") => {
         if (depth > 10 || value == null) return;
         if (Array.isArray(value)) {
-          for (const item of value) collect(item, context, depth + 1);
+          for (const item of value) collect(item, context, depth + 1, ctxBatchId);
           return;
         }
         if (typeof value !== "object") return;
         const batchName = String(value.name || value.batchName || context || "").trim();
+        const rawBatchId = String(value.batchId || (value.pitaraProgramId ? value._id : "") || ctxBatchId || "").trim();
+        const curBatchId = ID_RE.test(rawBatchId) ? rawBatchId : ctxBatchId;
         for (const [key, candidate] of Object.entries(value)) {
           if (/^pitara[_-]?program[_-]?id(?:[_-]key)?$/i.test(key)) {
             const program = candidate && typeof candidate === "object" ? candidate : null;
             const id = typeof candidate === "string" ? candidate : (program?._id || program?.id || "");
             if (PROGRAM_SLUG_RE.test(String(id)) && id !== "." && id !== "..") {
               const name = String(program?.name || value.programName || batchName || "Pitara program").trim();
-              seen.set(String(id), { id: String(id), name, source: "pitaraProgramId from purchased batch" });
+              const prev = seen.get(String(id));
+              seen.set(String(id), { id: String(id), name, batchId: curBatchId || prev?.batchId || "", source: "pitaraProgramId from purchased batch" });
             }
           }
-          if (candidate && typeof candidate === "object") collect(candidate, batchName, depth + 1);
+          if (candidate && typeof candidate === "object") collect(candidate, batchName, depth + 1, curBatchId);
         }
       };
       results.forEach(collect);
@@ -178,7 +181,7 @@ export default async function handler(req, res) {
         try { return await fetchUpstream(`${PW_ACCOUNT_BASE}/v3/batches/${encodeURIComponent(batchId)}/details?emi_available=no`, headers); }
         catch (error) { detailFailures.push({ batchName, status: error.status || 502, message: error.message }); return null; }
       }));
-      detailResults.forEach((item, index) => { if (item) collect(item, prioritizedBatches[index]?.[1] || ""); });
+      detailResults.forEach((item, index) => { if (item) collect(item, prioritizedBatches[index]?.[1] || "", 0, prioritizedBatches[index]?.[0] || ""); });
       if (!results.some(Boolean) && firstError) throw firstError;
       const programs = [...seen.values()];
       result = {

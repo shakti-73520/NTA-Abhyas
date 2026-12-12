@@ -444,6 +444,20 @@ export default async function handler(req, res) {
       let d = r.json?.data || {};
       const debug = [{ step: "video-url-details", status: r.status, err: r.json?.error || null }];
       if (r.status !== 429 && (!r.ok || (!d.signedUrl && !d.signedUrlParams && !d.cookies))) {
+        const cookieQs = new URLSearchParams({ type: vType, reqType: "cookie", videoUrl });
+        if (childId) cookieQs.set("childId", childId);
+        if (parentId) cookieQs.set("parentId", parentId);
+        const mobCookieHeaders = { ...reqHeaders, "client-type": "MOBILE", "client-version": "16.2.1", Referer: "https://android.pw.live/", "User-Agent": "android" };
+        delete mobCookieHeaders.Origin;
+        const rCookie = await fetchJson(`${PENPENCIL_BASE}/v1/videos/video-url-details?${cookieQs.toString()}`, mobCookieHeaders);
+        const dCookie = rCookie.json?.data || {};
+        debug.push({ step: `video-url-details(cookie,${vType})`, status: rCookie.status, err: rCookie.json?.error || null });
+        if (rCookie.ok && (dCookie.signedUrl || dCookie.signedUrlParams || dCookie.cookies)) {
+          r = rCookie;
+          d = dCookie;
+        }
+      }
+      if (r.status !== 429 && (!r.ok || (!d.signedUrl && !d.signedUrlParams && !d.cookies))) {
         const mobHeaders = { ...reqHeaders, "client-type": "MOBILE", "client-version": "16.2.1" };
         const mobBody = {
           type: vType,
@@ -465,8 +479,8 @@ export default async function handler(req, res) {
       }
       if (r.status !== 429 && (!r.ok || (!d.signedUrl && !d.signedUrlParams && !d.cookies))) {
         const dashTypeCands = rawType
-          ? [...new Set([rawType, "TEST_SERIES_QUESTION_CATEGORY", "TEST_SERIES_SOLUTION_CATEGORY", "TEST_SERIES_SOLUTION", "TEST_PASS", "LIBRARY"])]
-          : ["TEST_SERIES_QUESTION", "TEST_SERIES_QUESTION_CATEGORY", "TEST_SERIES_SOLUTION", "AI_PERSONALISATION", "SAHAYAK", "LIBRARY", "RECORDED", "OTT", "BATCHES"];
+          ? [...new Set([rawType, "PITARA", "TEST_SERIES_QUESTION_CATEGORY", "TEST_SERIES_SOLUTION_CATEGORY", "TEST_SERIES_SOLUTION", "TEST_PASS", "LIBRARY"])]
+          : ["TEST_SERIES_QUESTION", "PITARA", "TEST_SERIES_QUESTION_CATEGORY", "TEST_SERIES_SOLUTION", "AI_PERSONALISATION", "SAHAYAK", "LIBRARY", "RECORDED", "OTT", "BATCHES"];
         const dashParentCands = parentId ? ["", parentId] : [""];
         outerDash: for (const tryType of dashTypeCands) {
           const parentsToTry = (tryType === "TEST_SERIES_QUESTION" || tryType === "TEST_SERIES_SOLUTION") && parentId
@@ -502,7 +516,11 @@ export default async function handler(req, res) {
       const fullUrl = qsPart.startsWith("http")
         ? qsPart
         : (qsPart ? `${base.split("?")[0]}${qsPart.startsWith("?") ? qsPart : "?" + qsPart}` : base);
-      const cookies = String(d.cookies || "").trim();
+      const cookies = typeof d.cookies === "string"
+        ? d.cookies.trim()
+        : (d.cookies && typeof d.cookies === "object"
+          ? Object.entries(d.cookies).filter(([, v]) => v != null && v !== "").map(([k, v]) => `${k}=${v}`).join("; ")
+          : "");
       let clearKeys = null;
       if (!isM3u8Input && containerType === "DASH") {
         try {

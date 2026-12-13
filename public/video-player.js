@@ -194,7 +194,8 @@
     closeBtn.onclick = () => box.remove();
 
     bar.append(ttl, focusBtn, maxBtn, closeBtn);
-    if (media.isPwWatch || /cloudfront\.net/i.test(resolvedUrl)) {
+    const isNeetprepHls = (u) => /neetprep/i.test(String(u || '')) || /d1rhszi3q7ul2h\.cloudfront\.net/i.test(String(u || ''));
+    if (!isNeetprepHls(resolvedUrl) && (media.isPwWatch || /cloudfront\.net/i.test(resolvedUrl))) {
       const pwLink = document.createElement('a');
       pwLink.className = 'vp-btn vp-hide-on-clean';
       pwLink.href = opts.externalWatchUrl || (/^https:\/\/www\.pw\.live\/watch\//i.test(resolvedUrl)
@@ -419,10 +420,10 @@
           .catch(() => { v.src = media.src; });
       } else if (media.kind === 'hls') {
         const ckParam = media.cookies ? `&ck=${encodeURIComponent(media.cookies)}` : '';
-        const hlsSrc = (media.useAllTestsProxy || /cloudfront\.net|pw\.live/i.test(media.src))
-          ? `/api/all-tests?action=dashProxy&url=${encodeURIComponent(media.src)}${ckParam}`
-          : /neetprep\.com/i.test(media.src)
-            ? `/api/neetprep?action=hlsProxy&url=${encodeURIComponent(media.src)}`
+        const hlsSrc = isNeetprepHls(media.src)
+          ? `/api/neetprep?action=hlsProxy&url=${encodeURIComponent(media.src)}`
+          : (media.useAllTestsProxy || /cloudfront\.net|pw\.live/i.test(media.src))
+            ? `/api/all-tests?action=dashProxy&url=${encodeURIComponent(media.src)}${ckParam}`
             : media.src;
         loadScriptOnce('https://cdn.jsdelivr.net/npm/hls.js@latest')
           .then(() => {

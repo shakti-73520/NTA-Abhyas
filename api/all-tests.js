@@ -723,7 +723,17 @@ function getWritableTmpDir() {
             fs.unlink(tmpTs, () => {});
             resolve();
           } else {
-            const msg = stderr.trim() || `ffmpeg exited with code ${code}${signal ? ` (${signal})` : ""}`;
+            let extra = "";
+            if (useNodeHlsDownload) {
+              try {
+                const fd = fs.openSync(tmpTs, "r");
+                const b = Buffer.alloc(16);
+                const n = fs.readSync(fd, b, 0, 16, 0);
+                fs.closeSync(fd);
+                extra = ` [head=${b.slice(0, n).toString("hex")}]`;
+              } catch {}
+            }
+            const msg = (stderr.trim() || `ffmpeg exited with code ${code}${signal ? ` (${signal})` : ""}`) + extra;
             job.status = "error";
             job.error = msg;
             fs.unlink(tmpOut, () => {});

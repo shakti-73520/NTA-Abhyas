@@ -587,7 +587,7 @@ function getWritableTmpDir() {
         });
         proc.stderr.on("data", (d) => { if (stderr.length < 4000) stderr += d.toString(); });
         proc.on("error", (err) => reject(err));
-        proc.on("close", (code) => {
+        proc.on("close", (code, signal) => {
           job.proc = null;
           if (job.status === "cancelled") return reject(new Error("Cancelled"));
           if (code === 0) {
@@ -595,7 +595,7 @@ function getWritableTmpDir() {
             job.percent = 100;
             resolve();
           } else {
-            const msg = stderr.trim() || `ffmpeg exited with code ${code}`;
+            const msg = stderr.trim() || `ffmpeg exited with code ${code}${signal ? ` (${signal})` : ""}`;
             job.status = "error";
             job.error = msg;
             fs.unlink(tmpOut, () => {});

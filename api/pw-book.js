@@ -1,5 +1,61 @@
+import zlib from "node:zlib";
+
 const PW_BASE = "https://api.penpencil.co";
 const ID_RE = /^[A-Za-z0-9_-]{3,120}$/;
+const zipCache = new Map();
+
+function parseZipEntries(buf) {
+  let eocd = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) {
+    if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error("Invalid ZIP archive.");
+  const cdOffset = buf.readUInt32LE(eocd + 16);
+  const totalEntries = buf.readUInt16LE(eocd + 10);
+  const files = new Map();
+  let ptr = cdOffset;
+  for (let idx = 0; idx < totalEntries && ptr + 46 <= buf.length; idx++) {
+    if (buf.readUInt32LE(ptr) !== 0x02014b50) break;
+    const method = buf.readUInt16LE(ptr + 10);
+    const compSize = buf.readUInt32LE(ptr + 20);
+    const nameLen = buf.readUInt16LE(ptr + 28);
+    const extraLen = buf.readUInt16LE(ptr + 30);
+    const commentLen = buf.readUInt16LE(ptr + 32);
+    const localOffset = buf.readUInt32LE(ptr + 42);
+    const name = buf.toString("utf8", ptr + 46, ptr + 46 + nameLen).replace(/^\/+/, "");
+    ptr += 46 + nameLen + extraLen + commentLen;
+    if (buf.readUInt32LE(localOffset) !== 0x04034b50) continue;
+    const lNameLen = buf.readUInt16LE(localOffset + 26);
+    const lExtraLen = buf.readUInt16LE(localOffset + 28);
+    const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+    const compressed = buf.subarray(dataStart, dataStart + compSize);
+    const raw = method === 0 ? compressed : (method === 8 ? zlib.inflateRawSync(compressed) : null);
+    if (raw) files.set(name, raw);
+  }
+  return files;
+}
+
+function mimeForPath(p) {
+  const low = p.toLowerCase();
+  if (low.endsWith(".png")) return "image/png";
+  if (low.endsWith(".jpg") || low.endsWith(".jpeg")) return "image/jpeg";
+  if (low.endsWith(".gif")) return "image/gif";
+  if (low.endsWith(".webp")) return "image/webp";
+  if (low.endsWith(".svg")) return "image/svg+xml";
+  if (low.endsWith(".css")) return "text/css";
+  return "application/octet-stream";
+}
+
+function resolveZipPath(baseFile, rel) {
+  const cleanRel = rel.split("#")[0].split("?")[0].trim();
+  const baseParts = baseFile.split("/").slice(0, -1);
+  for (const seg of cleanRel.split("/")) {
+    if (!seg || seg === ".") continue;
+    if (seg === "..") baseParts.pop();
+    else baseParts.push(seg);
+  }
+  return baseParts.join("/");
+}
 
 function bodyOf(req) {
   if (req.body && typeof req.body === "object") return req.body;
@@ -87,8 +143,45 @@ function assertOk(result, fallbackMessage) {
   throw Object.assign(new Error(String(msg)), { status: result.status >= 400 ? result.status : 502 });
 }
 
+function imageUrlOf(val) {
+  if (!val) return "";
+  if (typeof val === "string") return val;
+  if (typeof val === "object") {
+    if (val.fullUrl) return String(val.fullUrl);
+    if (val.baseUrl && val.key) return String(val.baseUrl).replace(/\/+$/, "") + "/" + String(val.key).replace(/^\/+/, "");
+    if (val.url) return String(val.url);
+  }
+  return "";
+}
+
+function subjectOf(b) {
+  const isMongoId = (v) => typeof v === "string" && /^[a-f0-9]{24}$/i.test(v.trim());
+  const candidates = [
+    Array.isArray(b.subjectDetails) ? b.subjectDetails[0] : b.subjectDetails,
+    Array.isArray(b.subjects) ? b.subjects[0] : b.subjects,
+    b.subjectName,
+    b.subject,
+    b.subjectId
+  ];
+  for (const s of candidates) {
+    if (!s) continue;
+    if (typeof s === "object") {
+      const name = String(s.name || s.title || s.subjectName || "");
+      const id = String(s._id || s.id || (typeof b.subjectId === "string" ? b.subjectId : "") || "");
+      if (name || id) return { id, name: isMongoId(name) ? "" : name };
+    } else if (typeof s === "string" && !isMongoId(s)) {
+      return { id: typeof b.subjectId === "string" ? b.subjectId : "", name: s };
+    }
+  }
+  return {
+    id: typeof b.subjectId === "string" ? b.subjectId : "",
+    name: ""
+  };
+}
+
 function normalizeBook(raw) {
   const b = raw || {};
+  const subj = subjectOf(b);
   return {
     bookId: String(b.bookId || b._id || b.id || ""),
     title: String(b.title || b.name || "Untitled Book"),
@@ -97,9 +190,9 @@ function normalizeBook(raw) {
     publisher: String(b.publisher || ""),
     edition: String(b.edition || ""),
     displayClass: String(b.displayClass || (Array.isArray(b.classes) ? b.classes.join(", ") : "") || ""),
-    subjectId: String(b.subjectId || ""),
-    subjectName: String(b.subjectName || b.subject || ""),
-    icon: String(b.icon || b.coverImage || b.thumbnail || ""),
+    subjectId: subj.id,
+    subjectName: subj.name,
+    icon: imageUrlOf(b.coverImage) || imageUrlOf(b.icon) || imageUrlOf(b.thumbnail),
     isPaid: Boolean(b.isPaid),
     isPurchased: Boolean(b.isPurchased || b.purchased),
     isDownloadable: Boolean(b.isDownloadable),
@@ -112,14 +205,37 @@ function normalizeBook(raw) {
 
 function normalizeChapter(raw) {
   const c = raw || {};
-  const rd = c.readingDetails || {};
+  const rd = c.readingDetails || c.pdfDetails || {};
   const type = String(c.chapterType || c.type || "CHAPTER").toUpperCase();
   const isQuestionPaper = /QUESTION_PAPER|PAPER|MOCK|SAMPLE_PAPER|FULL_TEST/.test(type);
+  const bookUrl = String(rd.bookUrl || "");
+  const isPdfBookUrl = /\.pdf(\?|$)/i.test(bookUrl);
+  const isZipBookUrl = /\.zip(\?|$)/i.test(bookUrl);
+  const pdfUrl = String(
+    rd.chapterPdfUrl ||
+    rd.pdfUrl ||
+    (isPdfBookUrl ? bookUrl : "") ||
+    c.chapterPdfUrl ||
+    c.pdfUrl ||
+    imageUrlOf(c.fileId) ||
+    imageUrlOf(c.pdfFile) ||
+    imageUrlOf(c.chapterFile) ||
+    imageUrlOf(c.pdf) ||
+    imageUrlOf(c.chapterPdf) ||
+    (typeof c.url === "string" && /\.pdf(\?|$)/i.test(c.url) ? c.url : "") ||
+    ""
+  );
+  const zipUrl = String(
+    rd.chapterZipUrl ||
+    (isZipBookUrl ? bookUrl : "") ||
+    c.chapterZipUrl ||
+    ""
+  );
   return {
     id: String(c.id || c._id || ""),
     bookId: String(c.bookId || ""),
-    title: String(c.title || "Untitled Chapter"),
-    displayChapterNumber: c.displayChapterNumber != null ? String(c.displayChapterNumber) : "",
+    title: String(c.title || c.name || "Untitled Chapter"),
+    displayChapterNumber: c.displayChapterNumber != null ? String(c.displayChapterNumber) : (c.chapterNumber != null ? String(c.chapterNumber) : ""),
     className: String(c.className || c.displayClass || "All Chapters"),
     subjectName: String(c.subjectName || ""),
     type,
@@ -137,10 +253,12 @@ function normalizeChapter(raw) {
     neetQuestionCount: Number(c.neetQuestionCount || 0),
     startPage: c.startPage ?? null,
     endPage: c.endPage ?? null,
+    entryFilePath: String(c.entryFilePath || ""),
     readingDetails: {
-      documentId: String(rd.documentId || ""),
-      chapterPdfUrl: String(rd.chapterPdfUrl || ""),
-      chapterZipUrl: String(rd.chapterZipUrl || "")
+      documentId: String(rd.documentId || c.documentId || ""),
+      chapterPdfUrl: pdfUrl,
+      chapterZipUrl: zipUrl,
+      bookUrl
     }
   };
 }
@@ -150,6 +268,49 @@ export default async function handler(req, res) {
   try {
     const body = bodyOf(req);
     const action = String(body.action || "").trim();
+
+    if (action === "zip-read") {
+      const zipUrl = String(body.url || "").trim();
+      const entryHint = String(body.entryFilePath || "").replace(/^\/+/, "");
+      if (!/^https:\/\/[a-z0-9.-]+\//i.test(zipUrl) || zipUrl.length > 1500) {
+        return res.status(400).json({ error: "A valid https ZIP URL is required." });
+      }
+      let files = zipCache.get(zipUrl);
+      if (!files) {
+        const upRes = await fetch(zipUrl, { signal: AbortSignal.timeout(30000) });
+        if (!upRes.ok) return res.status(upRes.status).json({ error: `Failed to fetch chapter bundle (${upRes.status})` });
+        const buf = Buffer.from(await upRes.arrayBuffer());
+        files = parseZipEntries(buf);
+        if (zipCache.size >= 8) zipCache.delete(zipCache.keys().next().value);
+        zipCache.set(zipUrl, files);
+      }
+      let entryKey = "";
+      if (entryHint && files.has(entryHint)) entryKey = entryHint;
+      if (!entryKey && entryHint) {
+        const dec = decodeURIComponent(entryHint);
+        if (files.has(dec)) entryKey = dec;
+      }
+      if (!entryKey) {
+        for (const k of files.keys()) {
+          if (/\.(xhtml|html)$/i.test(k) && !k.includes("__MACOSX")) { entryKey = k; break; }
+        }
+      }
+      if (!entryKey) return res.status(404).json({ error: "No HTML/XHTML entry found inside chapter bundle." });
+      let html = files.get(entryKey).toString("utf8");
+      html = html.replace(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["'][^>]*\/?>/gi, (m, href) => {
+        const target = resolveZipPath(entryKey, href);
+        const cssBuf = files.get(target) || files.get(decodeURIComponent(target));
+        return cssBuf ? `<style>${cssBuf.toString("utf8")}</style>` : m;
+      });
+      html = html.replace(/(src|href)=["']([^"']+)["']/gi, (m, attr, val) => {
+        if (/^(https?:|data:|#|mailto:|javascript:)/i.test(val)) return m;
+        const target = resolveZipPath(entryKey, val);
+        const assetBuf = files.get(target) || files.get(decodeURIComponent(target));
+        if (!assetBuf) return m;
+        return `${attr}="data:${mimeForPath(target)};base64,${assetBuf.toString("base64")}"`;
+      });
+      return res.status(200).json({ html, entryKey });
+    }
 
     if (action === "pdf-proxy") {
       const pdfUrl = String(body.url || "").trim();
@@ -174,53 +335,60 @@ export default async function handler(req, res) {
 
     if (action === "my-books") {
       const mode = String(body.mode || "books").trim();
+      const extractList = (res) => Array.isArray(res?.data) ? res.data : (res?.data?.books || res?.data?.items || []);
       if (mode === "purchased") {
         const url = buildUrl("/engagement/ai-ncert/v1/books/all-purchased-books", {
           page: body.page || 1,
-          limit: body.limit || 50
+          limit: body.limit || 100
         });
         const result = assertOk(await fetchUpstream(url, headers), "Failed to load purchased books");
-        const rawList = Array.isArray(result.data) ? result.data : (result.data?.books || result.data?.items || []);
-        return res.status(200).json({ books: rawList.map(normalizeBook), raw: result.data });
+        const books = extractList(result).map((b) => normalizeBook({ ...b, isPurchased: true }));
+        return res.status(200).json({ books, raw: result.data });
       }
       if (mode === "explore") {
-        const url = buildUrl("/engagement/ai-ncert/v1/books/explore-page", {
+        const url = buildUrl("/engagement/ai-ncert/v1/books", {
+          search: body.search || "",
+          subjectIds: Array.isArray(body.subjectIds) ? body.subjectIds : (body.subjectId ? [body.subjectId] : []),
+          categoryIds: Array.isArray(body.categoryIds) ? body.categoryIds : [],
+          classes: Array.isArray(body.classes) ? body.classes : [],
+          exams: Array.isArray(body.exams) ? body.exams : [],
           page: body.page || 1,
-          limit: body.limit || 40
+          limit: body.limit || 200
         });
         const result = assertOk(await fetchUpstream(url, headers), "Failed to load PW Book explore");
-        const data = result.data || {};
-        const collected = [];
-        const pushList = (arr) => {
-          if (!Array.isArray(arr)) return;
-          for (const item of arr) {
-            if (item && (item.bookId || item._id || item.id) && (item.title || item.name)) {
-              collected.push(normalizeBook(item));
-            }
-          }
-        };
-        pushList(data.books);
-        pushList(data.popularBooks);
-        pushList(data.recommendedBooks);
-        if (Array.isArray(data.sections)) {
-          for (const sec of data.sections) pushList(sec.books || sec.items || sec.data);
-        }
-        return res.status(200).json({ books: collected, sections: data.sections || [], raw: data });
+        return res.status(200).json({ books: extractList(result).map(normalizeBook), raw: result.data });
       }
-      const query = {
-        search: body.search || "",
-        subjectIds: Array.isArray(body.subjectIds) ? body.subjectIds : (body.subjectId ? [body.subjectId] : []),
-        categoryIds: Array.isArray(body.categoryIds) ? body.categoryIds : [],
-        classes: Array.isArray(body.classes) ? body.classes : [],
-        exams: Array.isArray(body.exams) ? body.exams : [],
-        page: body.page || 1,
-        limit: body.limit || 50
-      };
-      if (typeof body.isPaid === "boolean") query.isPaid = String(body.isPaid);
-      const url = buildUrl("/engagement/ai-ncert/v1/books", query);
-      const result = assertOk(await fetchUpstream(url, headers), "Failed to load PW Books");
-      const rawList = Array.isArray(result.data) ? result.data : (result.data?.books || result.data?.items || []);
-      return res.status(200).json({ books: rawList.map(normalizeBook), raw: result.data });
+      // "books" (My Books): accessible books = all purchased + all free books
+      const [allRes, purchRes] = await Promise.allSettled([
+        fetchUpstream(buildUrl("/engagement/ai-ncert/v1/books", { page: 1, limit: 200 }), headers),
+        fetchUpstream(buildUrl("/engagement/ai-ncert/v1/books/all-purchased-books", { page: 1, limit: 100 }), headers)
+      ]);
+      const purchasedIds = new Set();
+      const purchasedBooks = [];
+      if (purchRes.status === "fulfilled" && purchRes.value.ok && purchRes.value.json?.success !== false) {
+        for (const item of extractList(purchRes.value.json)) {
+          const nb = normalizeBook({ ...item, isPurchased: true });
+          if (nb.bookId) {
+            purchasedIds.add(nb.bookId);
+            purchasedBooks.push(nb);
+          }
+        }
+      }
+      const catalogBooks = (allRes.status === "fulfilled" && allRes.value.ok && allRes.value.json?.success !== false)
+        ? extractList(allRes.value.json).map((b) => {
+            const nb = normalizeBook(b);
+            if (purchasedIds.has(nb.bookId)) nb.isPurchased = true;
+            return nb;
+          })
+        : [];
+      const seen = new Set();
+      const accessible = [];
+      for (const b of [...purchasedBooks, ...catalogBooks.filter((x) => !x.isPaid || x.isPurchased)]) {
+        if (!b.bookId || seen.has(b.bookId)) continue;
+        seen.add(b.bookId);
+        accessible.push(b);
+      }
+      return res.status(200).json({ books: accessible });
     }
 
     if (action === "search") {
@@ -236,18 +404,32 @@ export default async function handler(req, res) {
 
     if (action === "book-details") {
       const bookId = safeId(body.bookId, "bookId");
-      const url = buildUrl(`/engagement/ai-ncert/v1/books/${encodeURIComponent(bookId)}`);
-      const result = assertOk(await fetchUpstream(url, headers), "Failed to load book details");
-      const data = result.data || {};
-      let chaptersRaw = Array.isArray(data.chapters) ? data.chapters : [];
-      if (!chaptersRaw.length) {
-        try {
-          const chUrl = buildUrl(`/engagement/ai-ncert/v1/books/${encodeURIComponent(bookId)}/all-chapters`);
-          const chRes = assertOk(await fetchUpstream(chUrl, headers), "Failed to load chapters");
-          if (Array.isArray(chRes.data)) chaptersRaw = chRes.data;
-          else if (Array.isArray(chRes.data?.chapters)) chaptersRaw = chRes.data.chapters;
-        } catch {}
+      const chUrl = buildUrl(`/engagement/ai-ncert/v1/books/${encodeURIComponent(bookId)}/all-chapters`);
+      const chResRaw = await fetchUpstream(chUrl, headers);
+      let data = (chResRaw.ok && chResRaw.json?.success !== false && chResRaw.json?.data) ? chResRaw.json.data : null;
+      if (!data) {
+        const url = buildUrl(`/engagement/ai-ncert/v1/books/${encodeURIComponent(bookId)}`);
+        const result = assertOk(await fetchUpstream(url, headers), "Failed to load book details");
+        data = result.data || {};
       }
+      let chaptersRaw = [];
+      const extractChapters = (src) => {
+        if (Array.isArray(src)) return src;
+        if (Array.isArray(src?.chapterDetails)) return src.chapterDetails;
+        if (Array.isArray(src?.chapters)) return src.chapters;
+        if (Array.isArray(src?.data)) return src.data;
+        if (Array.isArray(src?.list)) return src.list;
+        if (Array.isArray(src?.classWiseChapters)) {
+          const flat = [];
+          for (const grp of src.classWiseChapters) {
+            const cls = grp.className || grp.title || grp.name || "";
+            for (const c of grp.chapters || []) flat.push({ ...c, className: c.className || cls });
+          }
+          return flat;
+        }
+        return [];
+      };
+      chaptersRaw = extractChapters(data);
       const normalized = chaptersRaw.map(normalizeChapter);
       const chapters = normalized.filter((c) => !c.isQuestionPaper);
       const questionPapers = normalized.filter((c) => c.isQuestionPaper);
@@ -274,12 +456,9 @@ export default async function handler(req, res) {
     if (action === "chapter-quiz") {
       const bookId = safeId(body.bookId, "bookId");
       const chapterId = safeId(body.chapterId, "chapterId");
-      const payload = {
-        bookId,
-        chapterId,
-        paragraphId: body.paragraphId ? String(body.paragraphId) : null,
-        sectionId: body.sectionId ? String(body.sectionId) : null
-      };
+      const payload = { bookId, chapterId };
+      if (body.paragraphId && String(body.paragraphId).trim()) payload.paragraphId = String(body.paragraphId).trim();
+      if (body.sectionId && String(body.sectionId).trim()) payload.sectionId = String(body.sectionId).trim();
       const url = buildUrl("/engagement/ai-ncert/v1/chapters/showQuiz");
       const result = assertOk(
         await fetchUpstream(url, { ...headers, "Content-Type": "application/json" }, {

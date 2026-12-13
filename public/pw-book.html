@@ -445,6 +445,8 @@
     state.pdfDoc = null;
     state.pdfPage = 1;
     state.pdfUrl = ch.readingDetails?.chapterPdfUrl || '';
+    state.zipUrl = ch.readingDetails?.chapterZipUrl || '';
+    state.entryFilePath = ch.entryFilePath || '';
     state.sections = [];
     state.quizItems = [];
 
@@ -489,9 +491,26 @@
 
   async function loadChapterPdf() {
     const wrap = $('pdfWrap');
+    if (!state.pdfUrl && state.zipUrl) {
+      $('pdfPageInfo').textContent = 'Interactive E-Book';
+      $('pdfPrevBtn').disabled = true;
+      $('pdfNextBtn').disabled = true;
+      wrap.innerHTML = '<div class="empty" style="width:100%">Loading E-Book chapter…</div>';
+      try {
+        const res = await api('zip-read', { url: state.zipUrl, entryFilePath: state.entryFilePath });
+        const frame = document.createElement('iframe');
+        frame.style.cssText = 'width:100%;height:70vh;border:0;background:#fff';
+        frame.setAttribute('sandbox', 'allow-same-origin');
+        frame.srcdoc = res.html || '<p>Empty chapter</p>';
+        wrap.replaceChildren(frame);
+      } catch (err) {
+        wrap.innerHTML = `<div class="empty" style="width:100%">Could not load E-Book chapter: ${esc(err.message)}</div>`;
+      }
+      return;
+    }
     if (!state.pdfUrl) {
       $('pdfPageInfo').textContent = 'No PDF';
-      wrap.innerHTML = '<div class="empty" style="width:100%">This chapter has no direct PDF URL (try Practice tab or sections).</div>';
+      wrap.innerHTML = '<div class="empty" style="width:100%">This chapter has no direct PDF or E-Book URL (try Practice tab).</div>';
       return;
     }
     if (state.pdfDoc) {
@@ -538,23 +557,45 @@
 
     let testActionsHtml = '';
     const linkedTests = [];
-    if (ch.testId) linkedTests.push({ testId: ch.testId, label: 'Chapter Practice Test' });
+    if (ch.testId) linkedTests.push({ testId: ch.testId, label: 'Chapter Practice Test', count: '' });
     for (const ct of ch.combinedTestsWithType || []) {
-      if (ct?.testId) linkedTests.push({ testId: ct.testId, label: ct.type || ct.name || 'Practice Test' });
+      if (ct?.testId) linkedTests.push({ testId: ct.testId, label: ct.type || ct.name || 'Practice Test', count: ct.totalQuestions ? `${ct.totalQuestions} Qs` : '' });
     }
     if (linkedTests.length) {
       testActionsHtml = `<div class="panel">
-        <div style="font:700 15px 'Pixelify Sans',monospace;margin-bottom:8px">Linked Tests</div>
-        <div class="row-actions">
-          ${linkedTests.map(t => `<button type="button" class="btn-blue" data-launch-test="${esc(t.testId)}">📝 Open ${esc(t.label)}</button>`).join('')}
+        <div style="font:700 15px 'Pixelify Sans',monospace;margin-bottom:10px">Practice Tests (${linkedTests.length})</div>
+        <div class="chapter-list">
+          ${linkedTests.map(t => `
+            <div class="chapter-row" style="cursor:default">
+              <div>
+                <div class="chapter-title">${esc(t.label)}</div>
+                ${t.count ? `<div class="chapter-stats">${esc(t.count)}</div>` : ''}
+              </div>
+              <div class="row-actions">
+                <button type="button" class="primary" data-launch-test="${esc(t.testId)}" data-launch-name="${esc(t.label)}" data-launch-mode="open">🌐 Open Test</button>
+                <button type="button" class="btn-blue" data-launch-test="${esc(t.testId)}" data-launch-name="${esc(t.label)}" data-launch-mode="cbt">💻 CBT</button>
+                <button type="button" class="btn-green" data-launch-test="${esc(t.testId)}" data-launch-name="${esc(t.label)}" data-launch-mode="pdf">📄 PDF</button>
+                <button type="button" data-launch-test="${esc(t.testId)}" data-launch-name="${esc(t.label)}" data-launch-mode="inline">▶ Solve Here</button>
+              </div>
+            </div>
+          `).join('')}
         </div>
       </div>`;
     }
 
     try {
+      const firstSec = state.sections?.[0];
+      const secId = firstSec?.id || firstSec?._id || '';
+      const paraId = firstSec?.startParagraphId || '';
+      if (!secId || !paraId) {
+        box.innerHTML = testActionsHtml || '<div class="empty">No Practice tests or interactive section quizzes available for this chapter.</div>';
+        return;
+      }
       const res = await api('chapter-quiz', {
         bookId: ch.bookId || state.activeBook?.bookId,
-        chapterId: ch.id
+        chapterId: ch.id,
+        sectionId: secId,
+        paragraphId: paraId
       });
       const d = res.data || {};
       const questions = Array.isArray(d.questions) ? d.questions : (Array.isArray(d) ? d : []);
@@ -578,7 +619,7 @@
       }).join('');
       if (window.MathJax?.typesetPromise) window.MathJax.typesetPromise([box]).catch(() => {});
     } catch (err) {
-      box.innerHTML = testActionsHtml + `<div class="empty">Practice API note: ${esc(err.message)}</div>`;
+      box.innerHTML = testActionsHtml || `<div class="empty">Practice API note: ${esc(err.message)}</div>`;
     }
   }
 
@@ -666,17 +707,107 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   };
 
-  $('practiceContent').onclick = e => {
+  async function launchLinkedTest(testId, label, mode) {
+    const headers = readPwHeaders();
+    if (!headers) throw new Error('PW Authorization token is required.');
+    showMsg(`Loading questions & unlocking solutions for ${label}…`);
+    const res = await fetch('/api/all-tests?action=questions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'questions',
+        headers,
+        testId,
+        testName: label,
+        testSource: 'BOOKS_EXERCISE'
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Failed to load test (${res.status})`);
+    const merged = Array.isArray(data.merged) ? data.merged : [];
+    if (!merged.length) throw new Error('No questions returned for this test.');
+
+    const testObj = {
+      id: testId,
+      testName: `${state.activeBook?.title ? state.activeBook.title + ' — ' : ''}${label}`,
+      title: label,
+      durationMinutes: 60,
+      maxMarks: merged.length * 4
+    };
+
+    if (mode !== 'inline' && window.parent && window.parent !== window) {
+      const msgType = mode === 'cbt' ? 'EXTERNAL_LAUNCH_CBT' : (mode === 'pdf' ? 'EXTERNAL_OPEN_PDF' : 'EXTERNAL_OPEN_TEST');
+      window.parent.postMessage({
+        type: msgType,
+        test: testObj,
+        merged,
+        opts: {},
+        returnModule: 'pw',
+        xpath: `/pw-book/${testId}`
+      }, location.origin);
+      showMsg('');
+      return;
+    }
+
+    // Inline fallback solver
+    state.quizItems = merged;
+    const html = merged.map((q, qi) => {
+      const qText = q.body || q.questionText || q.text || 'Question';
+      const opts = Array.isArray(q.answers) ? q.answers : (Array.isArray(q.options) ? q.options : []);
+      const solHtml = opts.map(o => o.explanation).find(Boolean) || q.solution || '';
+      return `
+        <div class="quiz-card" data-qi="${qi}">
+          <div class="quiz-q"><b>Q${qi + 1}.</b> ${qText}</div>
+          <div class="quiz-opts">
+            ${opts.map((o, oi) => `<button type="button" class="quiz-opt" data-qi="${qi}" data-oi="${oi}"><b>${esc(o.label || String.fromCharCode(65 + oi))}.</b> ${o.body || o.text || o}</button>`).join('')}
+          </div>
+          <div class="quiz-sol" id="sol-${qi}" style="display:none">${solHtml}</div>
+        </div>
+      `;
+    }).join('');
+    let wrap = document.getElementById('launchedTestWrap');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'launchedTestWrap';
+      $('practiceContent').appendChild(wrap);
+    }
+    wrap.innerHTML = `<div class="panel" style="font:700 15px 'Pixelify Sans',monospace">${esc(label)} — ${merged.length} Questions</div>` + html;
+    if (window.MathJax?.typesetPromise) window.MathJax.typesetPromise([wrap]).catch(() => {});
+    showMsg('');
+  }
+
+  $('practiceContent').onclick = async e => {
+    const launchBtn = e.target.closest('[data-launch-test]');
+    if (launchBtn) {
+      const testId = launchBtn.dataset.launchTest;
+      const label = launchBtn.dataset.launchName || launchBtn.textContent.trim();
+      const mode = launchBtn.dataset.launchMode || 'open';
+      const origText = launchBtn.textContent;
+      launchBtn.disabled = true;
+      launchBtn.textContent = 'Loading…';
+      try {
+        await launchLinkedTest(testId, label, mode);
+      } catch (err) {
+        showMsg(err.message, 'err');
+      } finally {
+        launchBtn.disabled = false;
+        launchBtn.textContent = origText;
+      }
+      return;
+    }
+
     const optBtn = e.target.closest('.quiz-opt');
     if (optBtn) {
       const qi = Number(optBtn.dataset.qi);
       const oi = Number(optBtn.dataset.oi);
       const q = state.quizItems[qi];
       if (!q) return;
-      const opts = Array.isArray(q.options) ? q.options : [];
+      const opts = Array.isArray(q.answers) ? q.answers : (Array.isArray(q.options) ? q.options : []);
+      const solutions = Array.isArray(q.solutions) ? q.solutions : [];
       const card = optBtn.closest('.quiz-card');
       card.querySelectorAll('.quiz-opt').forEach((b, idx) => {
-        const isCorrect = Boolean(opts[idx]?.isCorrect || opts[idx]?.correct);
+        const optId = opts[idx]?._id || opts[idx]?.id;
+        const isCorrect = Boolean(opts[idx]?.correct || opts[idx]?.isCorrect || (optId && solutions.includes(optId)));
         b.classList.remove('correct', 'wrong');
         if (isCorrect) b.classList.add('correct');
         else if (idx === oi) b.classList.add('wrong');

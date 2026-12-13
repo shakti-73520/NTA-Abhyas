@@ -113,12 +113,14 @@
     return { kind: 'iframe', src: s };
   }
 
+  const isNeetprepHls = (u) => /neetprep/i.test(String(u || '')) || /d1rhszi3q7ul2h\.cloudfront\.net/i.test(String(u || ''));
+
   window.openInlineVideoPlayer = async function (container, url, title, opts = {}) {
     if (!container) return;
     const resolvedUrl = String(url || '').trim();
     let media = toEmbedUrl(resolvedUrl);
     if (!media.src) return;
-    if ((media.kind === 'dash' || media.kind === 'hls') && !/Key-Pair-Id=/i.test(media.src)) {
+    if ((media.kind === 'dash' || media.kind === 'hls') && !isNeetprepHls(media.src) && !/Key-Pair-Id=/i.test(media.src)) {
       const headers = getPwHeaders();
       if (!headers) {
         media = { ...media, kind: 'drm_blocked' };
@@ -194,7 +196,6 @@
     closeBtn.onclick = () => box.remove();
 
     bar.append(ttl, focusBtn, maxBtn, closeBtn);
-    const isNeetprepHls = (u) => /neetprep/i.test(String(u || '')) || /d1rhszi3q7ul2h\.cloudfront\.net/i.test(String(u || ''));
     if (!isNeetprepHls(resolvedUrl) && (media.isPwWatch || /cloudfront\.net/i.test(resolvedUrl))) {
       const pwLink = document.createElement('a');
       pwLink.className = 'vp-btn vp-hide-on-clean';

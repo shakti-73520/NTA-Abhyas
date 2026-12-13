@@ -183,6 +183,8 @@ object RepoManager {
                         rel.startsWith("android-app/") ||
                         rel == "pw-pitara-inspection" ||
                         rel.startsWith("pw-pitara-inspection/") ||
+                        rel == "pw-book-inspection" ||
+                        rel.startsWith("pw-book-inspection/") ||
                         rel.startsWith(".git/") ||
                         rel.startsWith(".github/") ||
                         rel.endsWith(".apk")

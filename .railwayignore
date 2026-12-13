@@ -1,3 +1,4 @@
 # Web deployments do not need the Android app or its decoded inspection bundle.
 android-app/
 pw-pitara-inspection/
+pw-book-inspection/

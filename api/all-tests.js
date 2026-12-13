@@ -594,7 +594,9 @@ function getWritableTmpDir() {
               }
             }
             if (!bestUri) throw new Error("No HLS variant found in master playlist");
-            plUrl = new URL(bestUri, plUrl).toString();
+            const vUrl = new URL(bestUri, plUrl);
+            if (!vUrl.search && parsed.search) vUrl.search = parsed.search;
+            plUrl = vUrl.toString();
             rPl = await fetch(plUrl, { headers: hlsHeaders, signal: AbortSignal.timeout(20000) });
             if (!rPl.ok) throw new Error(`HLS variant HTTP ${rPl.status}`);
             plText = await rPl.text();
@@ -630,7 +632,11 @@ function getWritableTmpDir() {
             .split(/\r?\n/)
             .map((l) => l.trim())
             .filter((l) => l && !l.startsWith("#"))
-            .map((l) => new URL(l, plUrl).toString());
+            .map((l) => {
+              const sUrl = new URL(l, plUrl);
+              if (!sUrl.search && parsed.search) sUrl.search = parsed.search;
+              return sUrl.toString();
+            });
           if (!segments.length) throw new Error("No segments found in HLS playlist");
           const ws = fs.createWriteStream(tmpTs);
           let totalBytes = 0;

@@ -628,6 +628,15 @@ function getWritableTmpDir() {
               keyBuf = Buffer.from(await rKey.arrayBuffer());
             }
           }
+          const mapMatch = plText.match(/#EXT-X-MAP:[^\r\n]*URI="([^"]+)"/i);
+          let initBuf = null;
+          if (mapMatch) {
+            const mUrl = new URL(mapMatch[1], plUrl);
+            if (!mUrl.search && parsed.search) mUrl.search = parsed.search;
+            const rInit = await fetch(mUrl.toString(), { headers: hlsHeaders, signal: AbortSignal.timeout(20000) });
+            if (!rInit.ok) throw new Error(`HLS init map HTTP ${rInit.status}`);
+            initBuf = Buffer.from(await rInit.arrayBuffer());
+          }
           const segments = plText
             .split(/\r?\n/)
             .map((l) => l.trim())
@@ -642,6 +651,12 @@ function getWritableTmpDir() {
           let totalBytes = 0;
           const CONCURRENCY = 6;
           try {
+            if (initBuf) {
+              await new Promise((resW, rejW) => {
+                ws.write(initBuf, (err) => (err ? rejW(err) : resW()));
+              });
+              totalBytes += initBuf.length;
+            }
             for (let base = 0; base < segments.length; base += CONCURRENCY) {
               if (job.status === "cancelled") throw new Error("Cancelled");
               const batch = segments.slice(base, base + CONCURRENCY);

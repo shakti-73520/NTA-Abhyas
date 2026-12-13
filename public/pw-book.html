@@ -10,6 +10,7 @@
   <script>window.MathJax={loader:{load:['[tex]/mhchem']},tex:{packages:{'[+]':['mhchem']},inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],processEscapes:true,processEnvironments:true},svg:{fontCache:'global'}};</script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="/video-player.js"></script>
   <style>
     :root{
       --bg:#f5ebd7;--card:#fffaf0;--ink:#1e1a17;--muted:#6f6458;
@@ -96,7 +97,8 @@
     .quiz-opt{width:100%;justify-content:flex-start;text-align:left;padding:10px 13px;background:#fffaf0;font:500 15px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
     .quiz-opt.correct{background:#dff4e4;border-color:var(--green);color:#14532d}
     .quiz-opt.wrong{background:#fde8e4;border-color:#b42318;color:#7a1c13}
-    .quiz-sol{margin-top:10px;padding:10px 12px;border:2px dashed var(--line);background:#f9f3e6;font-size:14px}
+    .quiz-sol{margin-top:12px;padding:12px 14px;border:2px solid var(--line);background:#f9f3e6;font-size:14px}
+    .quiz-sol h4{margin:0 0 8px;font:700 12px "JetBrains Mono",monospace;color:var(--accent);text-transform:uppercase;letter-spacing:.4px}
 
     .msg{padding:11px 14px;border:2px solid var(--line);box-shadow:3px 3px 0 var(--line);margin-bottom:12px;font:600 13px "JetBrains Mono",monospace;display:none}
     .msg.show{display:block}
@@ -908,14 +910,21 @@
     const html = merged.map((q, qi) => {
       const qText = q.body || q.questionText || q.text || 'Question';
       const opts = Array.isArray(q.answers) ? q.answers : (Array.isArray(q.options) ? q.options : []);
-      const solHtml = opts.map(o => o.explanation).find(Boolean) || q.solution || '';
+      const correctOpt = opts.find(o => o?.correct || o?.isCorrect);
+      const solHtml = correctOpt?.explanation || opts.map(o => o?.explanation).find(Boolean) || q.solution || '';
+      const vidTarget = q.pwWatchUrl || q.videoUrl || '';
+      const hasSolBlock = Boolean(solHtml || vidTarget);
       return `
         <div class="quiz-card" data-qi="${qi}">
           <div class="quiz-q"><b>Q${qi + 1}.</b> ${qText}</div>
           <div class="quiz-opts">
             ${opts.map((o, oi) => `<button type="button" class="quiz-opt" data-qi="${qi}" data-oi="${oi}"><b>${esc(o.label || String.fromCharCode(65 + oi))}.</b> ${o.body || o.text || o}</button>`).join('')}
           </div>
-          <div class="quiz-sol" id="sol-${qi}" style="display:none">${solHtml}</div>
+          ${hasSolBlock ? `<div class="quiz-sol" id="sol-${qi}" style="display:none">
+            <h4>DETAILED SOLUTION</h4>
+            <div>${solHtml}</div>
+            ${vidTarget ? `<div style="margin-top:10px"><button type="button" class="btn-blue" data-pwbook-vid="${esc(vidTarget)}" data-pwbook-vidx="${qi}">▶ Watch Video Solution</button></div><div id="pwBookVidMount_${qi}" style="margin-top:10px"></div>` : ''}
+          </div>` : ''}
         </div>
       `;
     }).join('');
@@ -946,6 +955,17 @@
       } finally {
         launchBtn.disabled = false;
         launchBtn.textContent = origText;
+      }
+      return;
+    }
+
+    const vidBtn = e.target.closest('[data-pwbook-vid]');
+    if (vidBtn) {
+      const vidUrl = vidBtn.dataset.pwbookVid;
+      const vidx = vidBtn.dataset.pwbookVidx;
+      const mount = document.getElementById(`pwBookVidMount_${vidx}`);
+      if (mount && vidUrl && typeof window.openInlineVideoPlayer === 'function') {
+        await window.openInlineVideoPlayer(mount, vidUrl, `Q${Number(vidx) + 1} Video Solution`);
       }
       return;
     }

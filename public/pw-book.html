@@ -117,6 +117,16 @@
     .pdf-dialog-title{font:700 16px "Pixelify Sans",monospace;color:var(--gold)}
     .pdf-dialog-body{flex:1;background:#2d2621;overflow:auto;padding:14px;display:flex;flex-direction:column;align-items:center;gap:12px}
     .pdf-dialog-sheet{width:min(8.5in,100%);min-height:11in;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.5);border:0}
+    #printPagesRoot{display:none}
+    @media print{
+      @page{margin:0}
+      html,body{margin:0 !important;padding:0 !important;background:#fff !important}
+      body > *:not(#printPagesRoot){display:none !important}
+      #printPagesRoot{display:block !important;margin:0;padding:0}
+      .print-page{page-break-after:always;break-after:page;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;margin:0;padding:0;overflow:hidden}
+      .print-page:last-child{page-break-after:auto;break-after:auto}
+      .print-page img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
+    }
   </style>
 </head>
 <body>
@@ -240,6 +250,7 @@
     <div id="pdfDialogBody" class="pdf-dialog-body"></div>
   </div>
 </div>
+<div id="printPagesRoot"></div>
 
 <script>
 (() => {
@@ -884,15 +895,16 @@
         const doc = await window.pdfjsLib.getDocument(activePreviewBlobUrl).promise;
         body.innerHTML = '';
         const targetW = Math.min(816, Math.max(340, body.clientWidth - 28));
+        const dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 2));
         for (let p = 1; p <= doc.numPages; p++) {
           const page = await doc.getPage(p);
           const vp0 = page.getViewport({ scale: 1 });
           const scale = targetW / vp0.width;
-          const vp = page.getViewport({ scale });
+          const vp = page.getViewport({ scale: scale * dpr });
           const canvas = document.createElement('canvas');
           canvas.width = Math.floor(vp.width);
           canvas.height = Math.floor(vp.height);
-          canvas.style.cssText = 'max-width:100%;height:auto;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.45)';
+          canvas.style.cssText = `width:${Math.floor(vp0.width * scale)}px;max-width:100%;height:auto;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.45)`;
           body.appendChild(canvas);
           await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
         }
@@ -902,9 +914,33 @@
           a.download = `${chTitle.replace(/[^a-z0-9-_]+/gi, '_')}.pdf`;
           a.click();
         };
-        $('pdfDialogPrintBtn').onclick = () => {
-          const w = window.open(activePreviewBlobUrl, '_blank');
-          if (w) w.addEventListener('load', () => { try { w.print(); } catch {} });
+        $('pdfDialogPrintBtn').onclick = async () => {
+          const printBtn = $('pdfDialogPrintBtn');
+          const orig = printBtn.textContent;
+          printBtn.disabled = true;
+          printBtn.textContent = 'Preparing Print…';
+          try {
+            const root = $('printPagesRoot');
+            root.innerHTML = '';
+            const canvases = [...body.querySelectorAll('canvas')];
+            for (const c of canvases) {
+              const pageDiv = document.createElement('div');
+              pageDiv.className = 'print-page';
+              const img = document.createElement('img');
+              img.src = c.toDataURL('image/png');
+              await new Promise((res) => {
+                if (img.complete) return res();
+                img.onload = res;
+                img.onerror = res;
+              });
+              pageDiv.appendChild(img);
+              root.appendChild(pageDiv);
+            }
+            window.print();
+          } finally {
+            printBtn.disabled = false;
+            printBtn.textContent = orig;
+          }
         };
       } catch (err) {
         body.innerHTML = `<div class="empty" style="width:100%">Could not load PDF preview: ${esc(err.message)}</div>`;

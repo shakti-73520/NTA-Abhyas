@@ -1047,7 +1047,23 @@
       const opts = Array.isArray(q.answers) ? q.answers : (Array.isArray(q.options) ? q.options : []);
       const correctOpt = opts.find(o => o?.correct || o?.isCorrect);
       const solHtml = correctOpt?.explanation || opts.map(o => o?.explanation).find(Boolean) || q.solution || '';
-      const vidTarget = q.pwWatchUrl || q.videoUrl || '';
+      const rawVidUrl = String(q.videoUrl || '').trim();
+      const isPwStream = rawVidUrl && !/youtube\.com|youtu\.be/i.test(rawVidUrl) && /\.(mpd|m3u8)(\?|$)/i.test(rawVidUrl) && /cloudfront\.net|pw\.live/i.test(rawVidUrl);
+      const qId = String(q._id || q.id || q.questionId || '');
+      const autoPwWatchUrl = isPwStream ? `https://www.pw.live/watch/?${new URLSearchParams({
+        type: 'penpencilvdo',
+        mode: 'public-feeds',
+        cameFrom: 'test-series',
+        testId: String(exId || ''),
+        questionId: qId,
+        vType: 'TEST_SERIES_QUESTION',
+        secondaryChildId: qId,
+        typeKey: 'BATCH_QUIZ_VIDEO_SOLUTION',
+        reportTypeKey: 'questionId',
+        typeId: qId,
+        src: rawVidUrl
+      }).toString()}` : '';
+      const vidTarget = q.pwWatchUrl || autoPwWatchUrl || rawVidUrl;
       const hasSolBlock = Boolean(solHtml || vidTarget);
       return `
         <div class="quiz-card" data-qi="${qi}">

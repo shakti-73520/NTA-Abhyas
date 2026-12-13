@@ -259,7 +259,8 @@
                 percent: 0,
                 sizeBytes: 0,
                 createdAt: Date.now(),
-                autoSaved: false
+                autoSaved: false,
+                hlsFallback: media.kind === 'dash' ? { signParams: media.signParams || { videoUrl: media.src }, src: media.src } : null
               }, dlBtn);
             }
             dlBtn.textContent = '⬇ 0%';
@@ -573,6 +574,49 @@
             j.error = sj.error || null;
             if (sj.filename) j.filename = sj.filename;
             changed = true;
+          }
+          if (j.status === 'error' && /cenc_decryption_key/i.test(String(j.error || '')) && j.hlsFallback && !j._hlsRetried) {
+            j._hlsRetried = true;
+            const pwHdrs = getPwHeaders();
+            if (pwHdrs) {
+              try {
+                const rawBase = String(j.hlsFallback.signParams?.videoUrl || j.hlsFallback.src || '').split('?')[0];
+                const m3u8Cand = rawBase.replace(/\/master\.mpd$/i, '/master.m3u8');
+                const sr = await fetch('/api/all-tests?action=signDash', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    headers: pwHdrs,
+                    ...(j.hlsFallback.signParams || {}),
+                    videoUrl: m3u8Cand,
+                    videoContainerType: 'HLS'
+                  })
+                });
+                const sj = await sr.json().catch(() => null);
+                const hlsSrc = sj?.hlsUrl || (sj?.signedUrl && /\.m3u8/i.test(sj.signedUrl) ? sj.signedUrl : '');
+                if (hlsSrc) {
+                  const mr = await fetch('/api/all-tests?action=startDownloadMp4', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      streamUrl: hlsSrc,
+                      kind: 'hls',
+                      cookies: sj?.cookies || '',
+                      auth: pwHdrs.Authorization || '',
+                      title: j.title || 'pw_video'
+                    })
+                  });
+                  if (mr.ok) {
+                    const { jobId: newId } = await mr.json();
+                    j.jobId = newId;
+                    j.status = 'running';
+                    j.error = null;
+                    j.percent = 0;
+                    changed = true;
+                  }
+                }
+              } catch {}
+            }
           }
           if (j.status === 'ready' && !j.autoSaved && isTop) {
             triggerFileSave(j);

@@ -81,8 +81,13 @@ function isAllowedImageUrl(rawUrl) {
 }
 
 async function fetchJson(upstreamUrl) {
+  const headers = { "User-Agent": UA, Accept: "application/json" };
+  if (upstreamUrl.startsWith(PW_API)) {
+    headers.Origin = BASE;
+    headers.Referer = `${BASE}/`;
+  }
   const r = await fetch(upstreamUrl, {
-    headers: { "User-Agent": UA, Accept: "application/json" },
+    headers,
     signal: AbortSignal.timeout(20000)
   });
   const text = await r.text();

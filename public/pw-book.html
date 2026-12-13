@@ -106,8 +106,8 @@
     .msg.info{background:#efe4ce;color:var(--ink)}
     .empty{text-align:center;padding:34px 16px;border:2px dashed var(--line);background:var(--card);font:600 13px "JetBrains Mono",monospace;color:var(--muted)}
 
-    #ebookReaderPanel.is-maximized{position:fixed;inset:0;z-index:950;margin:0;width:100vw;height:100vh;display:flex;flex-direction:column;border-width:3px}
-    #ebookReaderPanel.is-maximized .pdf-canvas-wrap{flex:1;max-height:none;height:100%}
+    #ebookReaderPanel.is-maximized{position:fixed;inset:0;z-index:950;margin:0;width:100vw;height:100vh;display:flex;flex-direction:column;border-width:3px;padding:8px}
+    #ebookReaderPanel.is-maximized .pdf-canvas-wrap{flex:1;max-height:none;height:100%;padding:8px}
     #ebookReaderPanel.is-maximized .ebook-frame{height:100% !important;min-height:calc(100vh - 90px)}
 
     .pdf-overlay{position:fixed;inset:0;background:rgba(20,16,13,.82);z-index:1000;display:none;align-items:center;justify-content:center;padding:16px}
@@ -613,12 +613,20 @@
   async function renderPdfPage() {
     if (!state.pdfDoc) return;
     const page = await state.pdfDoc.getPage(state.pdfPage);
-    const viewport = page.getViewport({ scale: state.pdfScale });
+    const wrap = $('pdfWrap');
+    const availW = Math.max(320, (wrap.clientWidth || window.innerWidth - 40) - 24);
+    const vp1 = page.getViewport({ scale: 1 });
+    const zoomFactor = state.pdfScale / 1.35;
+    const fitScale = Math.max(0.5, (availW / vp1.width) * zoomFactor);
+    const dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 2));
+    const renderVp = page.getViewport({ scale: fitScale * dpr });
     const canvas = document.createElement('canvas');
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
-    await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-    $('pdfWrap').replaceChildren(canvas);
+    canvas.width = Math.floor(renderVp.width);
+    canvas.height = Math.floor(renderVp.height);
+    canvas.style.width = Math.floor(vp1.width * fitScale) + 'px';
+    canvas.style.height = 'auto';
+    await page.render({ canvasContext: canvas.getContext('2d'), viewport: renderVp }).promise;
+    wrap.replaceChildren(canvas);
     $('pdfPageInfo').textContent = `Page ${state.pdfPage} / ${state.pdfDoc.numPages}`;
     $('pdfPrevBtn').disabled = state.pdfPage <= 1;
     $('pdfNextBtn').disabled = state.pdfPage >= state.pdfDoc.numPages;
@@ -632,9 +640,31 @@
 
     let testActionsHtml = '';
     const linkedTests = [];
-    if (ch.testId) linkedTests.push({ testId: ch.testId, label: 'Chapter Practice Test', count: '' });
-    for (const ct of ch.combinedTestsWithType || []) {
-      if (ct?.testId) linkedTests.push({ testId: ct.testId, label: ct.type || ct.name || 'Practice Test', count: ct.totalQuestions ? `${ct.totalQuestions} Qs` : '' });
+    const seenTestIds = new Set();
+    const pushTest = (testId, label, count = '') => {
+      const id = String(testId || '').trim();
+      if (!id || seenTestIds.has(id)) return;
+      seenTestIds.add(id);
+      linkedTests.push({ testId: id, label: String(label || 'Practice Test'), count });
+    };
+    if (ch.testId) pushTest(ch.testId, 'Chapter Practice Test');
+    for (const srcList of [
+      { arr: ch.combinedTestsWithType, fallback: 'Practice Test' },
+      { arr: ch.nonPyqQuestionsWithType, fallback: 'Chapter Practice' },
+      { arr: ch.testList, fallback: 'Chapter Test' },
+      { arr: ch.customPracticeSet, fallback: 'Custom Practice' },
+      { arr: ch.pyq, fallback: 'PYQ Practice' },
+      { arr: ch.exempler, fallback: 'NCERT Exemplar' },
+      { arr: ch.ncertLineByLineMcq, fallback: 'NCERT Line by Line MCQ' },
+      { arr: ch.ncertSolutions, fallback: 'NCERT Solutions' }
+    ]) {
+      for (const item of srcList.arr || []) {
+        if (!item || typeof item !== 'object') continue;
+        const tid = item.testId || item.id || item._id;
+        const label = item.type || item.title || item.name || srcList.fallback;
+        const cnt = item.totalQuestions ? `${item.totalQuestions} Qs` : (item.questionCount ? `${item.questionCount} Qs` : '');
+        pushTest(tid, label, cnt);
+      }
     }
     if (linkedTests.length) {
       testActionsHtml = `<div class="panel">
@@ -787,10 +817,15 @@
       try { await document.exitFullscreen(); } catch {}
     }
     syncMaxBtn();
+    if (state.pdfDoc) setTimeout(() => renderPdfPage(), 60);
   };
   document.addEventListener('fullscreenchange', () => {
     if (!document.fullscreenElement) $('ebookReaderPanel').classList.remove('is-maximized');
     syncMaxBtn();
+    if (state.pdfDoc) setTimeout(() => renderPdfPage(), 60);
+  });
+  window.addEventListener('resize', () => {
+    if (state.pdfDoc && state.chTab === 'read') renderPdfPage();
   });
 
   function buildUsLetterHtml(rawHtml) {

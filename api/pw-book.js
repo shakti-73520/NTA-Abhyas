@@ -311,6 +311,13 @@ function normalizeChapter(raw) {
     isImportant: Boolean(c.isImportant),
     testId: String(c.testId || ""),
     combinedTestsWithType: Array.isArray(c.combinedTestsWithType) ? c.combinedTestsWithType : [],
+    nonPyqQuestionsWithType: Array.isArray(c.nonPyqQuestionsWithType) ? c.nonPyqQuestionsWithType : [],
+    testList: Array.isArray(c.testList) ? c.testList : [],
+    customPracticeSet: Array.isArray(c.customPracticeSet) ? c.customPracticeSet : [],
+    pyq: Array.isArray(c.pyq) ? c.pyq : [],
+    exempler: Array.isArray(c.exempler) ? c.exempler : [],
+    ncertLineByLineMcq: Array.isArray(c.ncertLineByLineMcq) ? c.ncertLineByLineMcq : [],
+    ncertSolutions: Array.isArray(c.ncertSolutions) ? c.ncertSolutions : [],
     sectionCount: Number(c.sectionCount || 0),
     mcqCount: Number(c.mcqCount || 0),
     pyqCount: Number(c.pyqCount || 0),
@@ -674,6 +681,19 @@ export default async function handler(req, res) {
         headText: txtHead.slice(0, 120),
         len: outBuf.length
       });
+    }
+
+    if (action === "fetch-pyq") {
+      const bookId = safeId(body.bookId, "bookId");
+      const chapterId = safeId(body.chapterId, "chapterId");
+      const url = buildUrl("/engagement/ai-ncert/v1/chapters/fetch-pyq", {
+        bookId,
+        chapterId,
+        page: body.page || 1,
+        limit: body.limit || 50
+      });
+      const result = assertOk(await fetchUpstream(url, headers), "Failed to load chapter PYQs");
+      return res.status(200).json({ data: result.data || {} });
     }
 
     if (action === "chapter-sections") {

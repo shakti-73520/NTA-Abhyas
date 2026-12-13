@@ -505,7 +505,8 @@ function getWritableTmpDir() {
     const tmpDir = getWritableTmpDir();
     const tmpOut = path.join(tmpDir, `pw_dl_${jobId}.mp4`);
     const tmpMpd = path.join(tmpDir, `pw_dl_${jobId}.mpd`);
-    const cleanup = () => { fs.unlink(tmpOut, () => {}); fs.unlink(tmpMpd, () => {}); mp4Jobs.delete(jobId); };
+    const tmpTs = path.join(tmpDir, `pw_dl_${jobId}.ts`);
+    const cleanup = () => { fs.unlink(tmpOut, () => {}); fs.unlink(tmpMpd, () => {}); fs.unlink(tmpTs, () => {}); mp4Jobs.delete(jobId); };
     try {
       const args = ["-y", "-loglevel", "error", "-progress", "pipe:1"];
       let inputUrl = streamUrl;
@@ -514,7 +515,10 @@ function getWritableTmpDir() {
       const ckParam = cookies ? `&ck=${encodeURIComponent(cookies)}` : "";
       const authParam = auth ? `&auth=${encodeURIComponent(auth)}` : "";
       const useLocalProxyForDash = Boolean(process.env.FFMPEG_BIN && fs.existsSync(process.env.FFMPEG_BIN));
-      if (kind === "hls") {
+      const useNodeHlsDownload = kind === "hls" && useLocalProxyForDash;
+      if (useNodeHlsDownload) {
+        inputUrl = tmpTs;
+      } else if (kind === "hls") {
         inputUrl = `http://127.0.0.1:${port}/api/all-tests?action=dashProxy&url=${encodeURIComponent(streamUrl)}${ckParam}${authParam}`;
       } else {
         if (parsed.search || useLocalProxyForDash) {
@@ -554,7 +558,7 @@ function getWritableTmpDir() {
 
       // Prune stale pw_dl_* temp files not belonging to any active job
       fs.promises.readdir(tmpDir).then((files) => {
-        const activeFiles = new Set([...mp4Jobs.values()].flatMap((j) => [path.basename(j.tmpOut), path.basename(j.tmpMpd)]));
+        const activeFiles = new Set([...mp4Jobs.values()].flatMap((j) => [path.basename(j.tmpOut), path.basename(j.tmpMpd), j.tmpTs ? path.basename(j.tmpTs) : ""]));
         for (const f of files) {
           if (f.startsWith("pw_dl_") && !activeFiles.has(f)) {
             fs.unlink(path.join(tmpDir, f), () => {});
@@ -562,10 +566,100 @@ function getWritableTmpDir() {
         }
       }).catch(() => {});
 
-      const job = { jobId, title: String(body.title || safeTitle), status: "running", percent: 0, sizeBytes: 0, error: null, safeTitle, tmpOut, tmpMpd, proc: null, createdAt: Date.now() };
+      const job = { jobId, title: String(body.title || safeTitle), status: "running", percent: 0, sizeBytes: 0, error: null, safeTitle, tmpOut, tmpMpd, tmpTs, proc: null, createdAt: Date.now() };
       mp4Jobs.set(jobId, job);
 
-      const donePromise = new Promise((resolve, reject) => {
+      const donePromise = (async () => {
+        if (useNodeHlsDownload) {
+          const nodeCrypto = await import("node:crypto");
+          const hlsHeaders = { "User-Agent": "Mozilla/5.0", ...(cookies ? { Cookie: cookies } : {}) };
+          let plUrl = streamUrl;
+          let rPl = await fetch(plUrl, { headers: hlsHeaders, signal: AbortSignal.timeout(20000) });
+          if (!rPl.ok) throw new Error(`HLS playlist HTTP ${rPl.status}`);
+          let plText = await rPl.text();
+          if (plText.includes("#EXT-X-STREAM-INF")) {
+            const lines = plText.split(/\r?\n/);
+            let bestBw = -1;
+            let bestUri = null;
+            for (let i = 0; i < lines.length; i++) {
+              if (lines[i].startsWith("#EXT-X-STREAM-INF")) {
+                const bwMatch = lines[i].match(/BANDWIDTH=(\d+)/i);
+                const bw = bwMatch ? Number(bwMatch[1]) : 0;
+                const nextLine = (lines[i + 1] || "").trim();
+                if (nextLine && !nextLine.startsWith("#") && bw >= bestBw) {
+                  bestBw = bw;
+                  bestUri = nextLine;
+                }
+              }
+            }
+            if (!bestUri) throw new Error("No HLS variant found in master playlist");
+            plUrl = new URL(bestUri, plUrl).toString();
+            rPl = await fetch(plUrl, { headers: hlsHeaders, signal: AbortSignal.timeout(20000) });
+            if (!rPl.ok) throw new Error(`HLS variant HTTP ${rPl.status}`);
+            plText = await rPl.text();
+          }
+          let keyBuf = null;
+          let explicitIv = null;
+          let mediaSeq = 0;
+          const seqMatch = plText.match(/#EXT-X-MEDIA-SEQUENCE:(\d+)/i);
+          if (seqMatch) mediaSeq = Number(seqMatch[1]);
+          const keyMatch = plText.match(/#EXT-X-KEY:([^\r\n]+)/i);
+          if (keyMatch) {
+            const keyAttrs = keyMatch[1];
+            const methodMatch = keyAttrs.match(/METHOD=([^,\s]+)/i);
+            const uriMatch = keyAttrs.match(/URI="([^"]+)"/i);
+            const ivMatch = keyAttrs.match(/IV=0x([0-9a-f]+)/i);
+            if (ivMatch) {
+              explicitIv = Buffer.from(ivMatch[1].padStart(32, "0").slice(-32), "hex");
+            }
+            if ((!methodMatch || methodMatch[1].toUpperCase() !== "NONE") && uriMatch) {
+              const keyUrl = new URL(uriMatch[1], plUrl).toString();
+              const keyHeaders = { "User-Agent": "Mozilla/5.0", ...(cookies ? { Cookie: cookies } : {}) };
+              if (/penpencil/i.test(keyUrl) && auth) {
+                keyHeaders.Authorization = auth;
+                keyHeaders["client-version"] = "201";
+                keyHeaders.randomid = "11111111-1111-4111-8111-111111111111";
+              }
+              const rKey = await fetch(keyUrl, { headers: keyHeaders, signal: AbortSignal.timeout(15000) });
+              if (!rKey.ok) throw new Error(`HLS key HTTP ${rKey.status}`);
+              keyBuf = Buffer.from(await rKey.arrayBuffer());
+            }
+          }
+          const segments = plText
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .filter((l) => l && !l.startsWith("#"))
+            .map((l) => new URL(l, plUrl).toString());
+          if (!segments.length) throw new Error("No segments found in HLS playlist");
+          const ws = fs.createWriteStream(tmpTs);
+          let totalBytes = 0;
+          try {
+            for (let i = 0; i < segments.length; i++) {
+              if (job.status === "cancelled") throw new Error("Cancelled");
+              const rSeg = await fetch(segments[i], { headers: hlsHeaders, signal: AbortSignal.timeout(30000) });
+              if (!rSeg.ok) throw new Error(`HLS segment ${i + 1} HTTP ${rSeg.status}`);
+              let segBuf = Buffer.from(await rSeg.arrayBuffer());
+              if (keyBuf) {
+                const iv = explicitIv || (() => {
+                  const b = Buffer.alloc(16, 0);
+                  b.writeUInt32BE(mediaSeq + i, 12);
+                  return b;
+                })();
+                const decipher = nodeCrypto.createDecipheriv("aes-128-cbc", keyBuf, iv);
+                segBuf = Buffer.concat([decipher.update(segBuf), decipher.final()]);
+              }
+              await new Promise((resW, rejW) => {
+                ws.write(segBuf, (err) => (err ? rejW(err) : resW()));
+              });
+              totalBytes += segBuf.length;
+              job.sizeBytes = totalBytes;
+              job.percent = Math.min(95, Math.round(((i + 1) / segments.length) * 95));
+            }
+          } finally {
+            await new Promise((resEnd) => ws.end(resEnd));
+          }
+        }
+        await new Promise((resolve, reject) => {
         let stderr = "";
         let progBuf = "";
         const ffmpegBin = process.env.FFMPEG_BIN && fs.existsSync(process.env.FFMPEG_BIN) ? process.env.FFMPEG_BIN : "ffmpeg";
@@ -594,6 +688,7 @@ function getWritableTmpDir() {
           if (code === 0) {
             job.status = "ready";
             job.percent = 100;
+            fs.unlink(tmpTs, () => {});
             resolve();
           } else {
             const msg = stderr.trim() || `ffmpeg exited with code ${code}${signal ? ` (${signal})` : ""}`;
@@ -601,10 +696,12 @@ function getWritableTmpDir() {
             job.error = msg;
             fs.unlink(tmpOut, () => {});
             fs.unlink(tmpMpd, () => {});
+            fs.unlink(tmpTs, () => {});
             reject(new Error(msg));
           }
         });
       });
+      })();
 
       // Auto-expire abandoned temp files after 15 minutes
       setTimeout(() => { if (mp4Jobs.has(jobId)) cleanup(); }, 15 * 60 * 1000).unref?.();

@@ -243,6 +243,7 @@
         <button type="button" id="pdfDialogDownloadBtn" class="btn-green">
           <img src="/icons/pw-book/ic_download.svg" alt=""> Download
         </button>
+        <button type="button" id="pdfDialogOpenTabBtn" class="btn-blue">↗ Open Tab</button>
         <button type="button" id="pdfDialogPrintBtn" class="primary">🖨️ Print / Save PDF</button>
         <button type="button" id="pdfDialogCloseBtn" class="dark">✕ Close</button>
       </div>
@@ -914,6 +915,9 @@
           a.download = `${chTitle.replace(/[^a-z0-9-_]+/gi, '_')}.pdf`;
           a.click();
         };
+        $('pdfDialogOpenTabBtn').onclick = () => {
+          if (activePreviewBlobUrl) window.open(activePreviewBlobUrl, '_blank');
+        };
         $('pdfDialogPrintBtn').onclick = async () => {
           const printBtn = $('pdfDialogPrintBtn');
           const orig = printBtn.textContent;
@@ -971,6 +975,11 @@
           a.download = `${chTitle.replace(/[^a-z0-9-_]+/gi, '_')}.html`;
           a.click();
           setTimeout(() => URL.revokeObjectURL(url), 5000);
+        };
+        $('pdfDialogOpenTabBtn').onclick = () => {
+          const blob = new Blob([letterHtml], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          window.open(url, '_blank');
         };
         $('pdfDialogPrintBtn').onclick = () => {
           try {

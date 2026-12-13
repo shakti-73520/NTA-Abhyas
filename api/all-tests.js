@@ -334,8 +334,9 @@ export default async function handler(req, res) {
       } else if (req.query.ck) {
         fetchHeaders.Cookie = String(req.query.ck);
       }
-      if (isPenpencilKey && req.headers["x-pw-auth"]) {
-        fetchHeaders.Authorization = String(req.headers["x-pw-auth"]);
+      const pwAuth = req.headers["x-pw-auth"] || req.query.auth;
+      if (isPenpencilKey && pwAuth) {
+        fetchHeaders.Authorization = String(pwAuth);
         fetchHeaders["client-version"] = "201";
         fetchHeaders["randomid"] = "11111111-1111-4111-8111-111111111111";
       }
@@ -511,10 +512,10 @@ function getWritableTmpDir() {
       let totalSeconds = 0;
       const port = req.socket?.localPort || process.env.PORT || 3005;
       const ckParam = cookies ? `&ck=${encodeURIComponent(cookies)}` : "";
+      const authParam = auth ? `&auth=${encodeURIComponent(auth)}` : "";
       const useLocalProxyForDash = Boolean(process.env.FFMPEG_BIN && fs.existsSync(process.env.FFMPEG_BIN));
       if (kind === "hls") {
-        inputUrl = `http://127.0.0.1:${port}/api/all-tests?action=dashProxy&url=${encodeURIComponent(streamUrl)}${ckParam}`;
-        if (auth) args.push("-headers", `x-pw-auth: ${auth}\r\n`);
+        inputUrl = `http://127.0.0.1:${port}/api/all-tests?action=dashProxy&url=${encodeURIComponent(streamUrl)}${ckParam}${authParam}`;
       } else {
         if (parsed.search || useLocalProxyForDash) {
           const mpdHeaders = { "User-Agent": "Mozilla/5.0", ...(cookies ? { Cookie: cookies } : {}) };
@@ -544,7 +545,7 @@ function getWritableTmpDir() {
           inputUrl = tmpMpd;
           args.push("-protocol_whitelist", "file,http,https,tcp,tls,crypto");
         }
-        if (cookies) args.push("-headers", `Cookie: ${cookies}\r\n`);
+        if (cookies && !useLocalProxyForDash) args.push("-headers", `Cookie: ${cookies}\r\n`);
         if (/^[0-9a-f]{32}$/i.test(keyHex)) args.push("-cenc_decryption_key", keyHex);
       }
       args.push("-i", inputUrl, "-c", "copy");

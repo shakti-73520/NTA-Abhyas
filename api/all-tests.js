@@ -482,9 +482,28 @@ export default async function handler(req, res) {
         keyHex = Buffer.from(pad, "base64").toString("hex");
       }
     }
+function getWritableTmpDir() {
+  const candidates = [
+    process.env.TMPDIR,
+    os.tmpdir(),
+    path.join(process.cwd(), ".tmp")
+  ].filter(Boolean);
+  for (const dir of candidates) {
+    try {
+      fs.mkdirSync(dir, { recursive: true });
+      const probe = path.join(dir, `.pw_probe_${process.pid}_${Date.now()}`);
+      fs.writeFileSync(probe, "");
+      fs.unlinkSync(probe);
+      return dir;
+    } catch {}
+  }
+  return process.cwd();
+}
+
     const jobId = `mp4_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-    const tmpOut = path.join(os.tmpdir(), `pw_dl_${jobId}.mp4`);
-    const tmpMpd = path.join(os.tmpdir(), `pw_dl_${jobId}.mpd`);
+    const tmpDir = getWritableTmpDir();
+    const tmpOut = path.join(tmpDir, `pw_dl_${jobId}.mp4`);
+    const tmpMpd = path.join(tmpDir, `pw_dl_${jobId}.mpd`);
     const cleanup = () => { fs.unlink(tmpOut, () => {}); fs.unlink(tmpMpd, () => {}); mp4Jobs.delete(jobId); };
     try {
       const args = ["-y", "-loglevel", "error", "-progress", "pipe:1"];
@@ -529,11 +548,11 @@ export default async function handler(req, res) {
       args.push("-movflags", "+faststart", tmpOut);
 
       // Prune stale pw_dl_* temp files not belonging to any active job
-      fs.promises.readdir(os.tmpdir()).then((files) => {
+      fs.promises.readdir(tmpDir).then((files) => {
         const activeFiles = new Set([...mp4Jobs.values()].flatMap((j) => [path.basename(j.tmpOut), path.basename(j.tmpMpd)]));
         for (const f of files) {
           if (f.startsWith("pw_dl_") && !activeFiles.has(f)) {
-            fs.unlink(path.join(os.tmpdir(), f), () => {});
+            fs.unlink(path.join(tmpDir, f), () => {});
           }
         }
       }).catch(() => {});

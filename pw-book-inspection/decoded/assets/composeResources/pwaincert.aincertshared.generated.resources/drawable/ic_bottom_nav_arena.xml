@@ -1,0 +1,34 @@
+<!-- Arena (Daily Challenges) trophy icon. Single template — the bottom nav tints it with a
+     theme-aware color (grey_900 selected / grey_400 inactive), so it works in light & dark. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="20"
+    android:viewportHeight="20">
+  <path
+      android:pathData="M9.99984,14.167C8.60517,14.167 7.39126,15.2212 6.76455,16.7763C6.46522,17.5191 6.89475,18.3337 7.46548,18.3337H12.5342C13.1049,18.3337 13.5344,17.5191 13.2351,16.7763C12.6084,15.2212 11.3945,14.167 9.99984,14.167Z"
+      android:fillColor="#00000000"
+      android:strokeColor="#D9D9DA"
+      android:strokeWidth="1.25"
+      android:strokeLineCap="round"/>
+  <path
+      android:pathData="M15.4168,4.16699H16.4187C17.4194,4.16699 17.9197,4.16699 18.1808,4.48146C18.4418,4.79593 18.3333,5.26793 18.1162,6.21195L17.7906,7.62788C17.3009,9.75749 15.5092,11.341 13.3335,11.667"
+      android:fillColor="#00000000"
+      android:strokeColor="#D9D9DA"
+      android:strokeWidth="1.25"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"/>
+  <path
+      android:pathData="M4.58317,4.16699H3.58133C2.5806,4.16699 2.08025,4.16699 1.8192,4.48146C1.55816,4.79593 1.6667,5.26793 1.8838,6.21195L2.2094,7.62788C2.69912,9.75749 4.49077,11.341 6.6665,11.667"
+      android:fillColor="#00000000"
+      android:strokeColor="#D9D9DA"
+      android:strokeWidth="1.25"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"/>
+  <path
+      android:pathData="M10.0002,14.167C12.5175,14.167 14.6377,10.2819 15.2749,4.99273C15.4512,3.52998 15.5393,2.7986 15.0725,2.23279C14.6057,1.66699 13.8521,1.66699 12.3447,1.66699H7.65565C6.14829,1.66699 5.3946,1.66699 4.9278,2.23279C4.461,2.7986 4.54912,3.52998 4.72537,4.99273C5.36266,10.2819 7.48285,14.167 10.0002,14.167Z"
+      android:fillColor="#00000000"
+      android:strokeColor="#D9D9DA"
+      android:strokeWidth="1.25"
+      android:strokeLineCap="round"/>
+</vector>

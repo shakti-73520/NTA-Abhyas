@@ -1,0 +1,381 @@
+::selection {
+  background: #a1e6ff !important;
+  color: #1e1e1e !important;
+}
+
+::selection-handle,
+::-webkit-selection-handle,
+::-moz-selection-handle {
+  background-color: #06a3e0 !important;
+}
+
+span.pw-books-highlight {
+  background-color: yellow;
+  border-radius: 4px;
+  /* padding: 0px 4px; */
+  display: inline;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  scroll-margin-top: 200px;
+}
+
+span.pw-books-note {
+  position: relative;
+  background-color: #f5c364;
+  padding: 0px 8px;
+  border-radius: 4px;
+  display: inline;
+  cursor: pointer;
+  z-index: 1;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background-image: radial-gradient(
+    circle at bottom right,
+    #cb8600 99%,
+    transparent 100%
+  );
+  background-size: 6px 6px;
+  background-position: bottom right;
+  background-repeat: no-repeat;
+  scroll-margin-top: 200px;
+}
+
+@media (max-width: 1024px) {
+  span.pw-books-note {
+    scroll-margin-top: 270px !important;
+  }
+
+  span.pw-books-highlight {
+    scroll-margin-top: 270px;
+  }
+}
+
+.pw-books-tooltip {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  background: #1b2124;
+  border-radius: 8px;
+  box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  color: white;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 18px;
+  max-width: 90vw;
+  white-space: nowrap;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+.pw-books-tooltip .btn {
+  position: relative;
+  background: none;
+  border: none;
+  color: white;
+  padding: 15px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+/* .pw-books-tooltip .btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -4px;
+  width: 1px;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.pw-books-tooltip .btn:last-child::after {
+  display: none;
+} */
+
+.pw-books-color-palette {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+}
+
+.pw-books-color-palette div {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid #525659;
+  transition: transform 0.2s;
+}
+
+.pw-books-color-palette div:last-child {
+  border: none !important;
+}
+
+.pw-books-color-option {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid #525659;
+  transition: transform 0.2s;
+  position: relative;
+}
+
+@media (max-width: 480px) {
+  .pw-books-tooltip {
+    font-size: 12px;
+  }
+
+  .pw-books-tooltip .btn {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  .pw-books-color-palette {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+  }
+
+  .pw-books-color-palette div {
+    width: 24px;
+    height: 24px;
+  }
+
+  .pw-books-color-option {
+    width: 24px;
+    height: 24px;
+  }
+  .pw-books-delete-highlight {
+    width: 24px;
+    height: 24px;
+    margin-left: 8px !important;
+  }
+}
+
+.pw-books-color-option.selected {
+  border: 2px solid #ffffff;
+}
+
+.pw-books-color-option.selected::before {
+  content: '';
+  color: #ffffff;
+  font-size: 12px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.pw-books-color-option.selected::after {
+  content: url('data:image/svg+xml;utf8,<svg width="11" height="8" viewBox="0 0 11 8" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.5066 0.355605C10.7717 0.748337 10.7001 1.30549 10.3466 1.60004L3.94665 6.93333C3.62815 7.19874 3.18248 7.16355 2.90097 6.85076L0.234314 3.88782C-0.0781045 3.54069 -0.0781045 2.97788 0.234314 2.63075C0.546732 2.28362 1.05326 2.28362 1.36568 2.63075L3.54172 5.04856L9.38663 0.177829C9.74009 -0.116721 10.2415 -0.0371276 10.5066 0.355605Z" fill="white"/></svg>');
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.pw-books-delete-highlight {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: #2f3133;
+  border: 1px solid #525659;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 52px;
+}
+
+.pw-books-sidebar {
+  position: fixed;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 300px;
+  background: #f9f9f9;
+  padding: 16px;
+  border-left: 1px solid #ccc;
+}
+
+.hidden {
+  display: none;
+}
+
+.btn {
+  background-color: #f1efff;
+  color: #5a4bda;
+  border: none;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+.MathJax,
+.MathJax_Display {
+  pointer-events: none;
+}
+
+/* ========== PYQs Feature Styles ========== */
+
+/* Wrapper div that contains badge + paragraph content */
+.pyqs-wrapper {
+  position: relative;
+  margin-top: 8px;
+}
+
+/* The gradient border container */
+.pyqs-border-container {
+  position: relative;
+  padding: 6px 8px;
+  padding-top: 28px;
+  border-radius: 8px;
+}
+
+/* Gradient border using pseudo-element (supports border-radius) */
+/* Gradient direction: top to bottom */
+/* Colors: #EAAA08 â†’ #5A4BDA â†’ #0368A0 â†’ #037CBF */
+.pyqs-border-container::before {
+  content: '';
+  position: absolute;
+  top: 32px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 8px;
+  padding: 1px;
+  background: linear-gradient(180deg, #eaaa08, #5a4bda, #0368a0, #037cbf);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Badge positioned above the border */
+.pyqs-badge {
+  display: inline-flex;
+  position: absolute;
+  top: 0px;
+  left: 15px;
+  background: linear-gradient(180deg, #f1efff 50%, #f1f5fe 50%);
+  border-radius: 8px 8px 0 0;
+  height: 32px;
+  padding: 0px 8px;
+  align-items: center;
+  font-family: 'Reddit Sans', sans-serif;
+  color: #1b2124;
+  z-index: 5;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Badge gradient border - background layer */
+/* Gradient direction: left to right */
+/* Colors: #EAAA08 â†’ #0368A0 â†’ #EAAA08 */
+.pyqs-badge::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(90deg, #eaaa08, #0368a0, #eaaa08);
+  z-index: -1;
+}
+
+/* Badge inner fill - sits on top of border */
+.pyqs-badge::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  right: 1px;
+  bottom: 0;
+  border-radius: 7px 7px 0 0;
+  background: linear-gradient(180deg, #f1efff 50%, #f1f5fe 50%);
+}
+
+/* Ensure badge content is above pseudo-elements */
+.pyqs-badge > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* This element covers the paragraph's top border under the badge */
+.pyqs-badge .border-cover {
+  position: absolute;
+  bottom: -2px;
+  left: 1px;
+  right: 1px;
+  height: 4px;
+  background: linear-gradient(180deg, #f1efff 0%, #f1f5fe 100%);
+  z-index: 10;
+}
+
+/* Star icon: 20x20px with 2.5px padding */
+.pyqs-badge .star-icon {
+  width: 20px;
+  height: 20px;
+  padding: 2.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 4px;
+}
+
+.pyqs-badge .star-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Number text: 14px, semi-bold (600) */
+.pyqs-badge .pyqs-number {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  margin-right: 4px;
+}
+
+/* "PYQs" text: 12px, regular (400) */
+.pyqs-badge .pyqs-text {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  margin-right: 12px;
+}
+
+/* Right arrow icon: 16x16px with white circular background */
+.pyqs-badge .right-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 24px;
+  background: #fff;
+  width: 16px;
+  height: 16px;
+}
+
+.pyqs-badge .right-icon svg {
+  width: 5px;
+  height: 8px;
+}

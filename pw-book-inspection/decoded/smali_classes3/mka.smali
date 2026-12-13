@@ -1,0 +1,159 @@
+.class public final Lmka;
+.super Lpka;
+.source "r8-map-id-9ec64f8a0286ad2f3e151ecdef8c85b23ff254f4681b4ff462f1e3bc1dfba3f5"
+
+
+# instance fields
+.field public final e:Lnka;
+
+
+# direct methods
+.method public constructor <init>(Ljava/lang/String;Lnka;)V
+    .locals 2
+
+    .line 1
+    const/4 v0, 0x0
+
+    .line 2
+    invoke-direct {p0, p2, p1, v0}, Lpka;-><init>(Ljava/lang/Object;Ljava/lang/String;Z)V
+
+    .line 3
+    .line 4
+    .line 5
+    const-string v0, "-bin"
+
+    .line 6
+    .line 7
+    invoke-virtual {p1, v0}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+
+    .line 8
+    .line 9
+    .line 10
+    move-result v1
+
+    .line 11
+    if-nez v1, :cond_0
+
+    .line 12
+    .line 13
+    const-string p1, "marshaller"
+
+    .line 14
+    .line 15
+    invoke-static {p2, p1}, Ln7c;->u(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 16
+    .line 17
+    .line 18
+    iput-object p2, p0, Lmka;->e:Lnka;
+
+    .line 19
+    .line 20
+    return-void
+
+    .line 21
+    :cond_0
+    filled-new-array {p1, v0}, [Ljava/lang/Object;
+
+    .line 22
+    .line 23
+    .line 24
+    move-result-object p0
+
+    .line 25
+    const-string p1, "ASCII header is named %s.  Only binary headers may end with %s"
+
+    .line 26
+    .line 27
+    invoke-static {p1, p0}, Lybc;->p(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+
+    .line 28
+    .line 29
+    .line 30
+    move-result-object p0
+
+    .line 31
+    invoke-static {p0}, Lia0;->q(Ljava/lang/String;)V
+
+    .line 32
+    .line 33
+    .line 34
+    const/4 p0, 0x0
+
+    .line 35
+    throw p0
+.end method
+
+
+# virtual methods
+.method public final a([B)Ljava/lang/Object;
+    .locals 2
+
+    .line 1
+    new-instance v0, Ljava/lang/String;
+
+    .line 2
+    .line 3
+    sget-object v1, Lt43;->a:Ljava/nio/charset/Charset;
+
+    .line 4
+    .line 5
+    invoke-direct {v0, p1, v1}, Ljava/lang/String;-><init>([BLjava/nio/charset/Charset;)V
+
+    .line 6
+    .line 7
+    .line 8
+    iget-object p0, p0, Lmka;->e:Lnka;
+
+    .line 9
+    .line 10
+    invoke-interface {p0, v0}, Lnka;->q(Ljava/lang/String;)Ljava/lang/Object;
+
+    .line 11
+    .line 12
+    .line 13
+    move-result-object p0
+
+    .line 14
+    return-object p0
+.end method
+
+.method public final b(Ljava/lang/Object;)[B
+    .locals 0
+
+    .line 1
+    iget-object p0, p0, Lmka;->e:Lnka;
+
+    .line 2
+    .line 3
+    invoke-interface {p0, p1}, Lnka;->d(Ljava/lang/Object;)Ljava/lang/String;
+
+    .line 4
+    .line 5
+    .line 6
+    move-result-object p0
+
+    .line 7
+    const-string p1, "null marshaller.toAsciiString()"
+
+    .line 8
+    .line 9
+    invoke-static {p0, p1}, Ln7c;->u(Ljava/lang/Object;Ljava/lang/String;)V
+
+    .line 10
+    .line 11
+    .line 12
+    sget-object p1, Lt43;->a:Ljava/nio/charset/Charset;
+
+    .line 13
+    .line 14
+    invoke-virtual {p0, p1}, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
+
+    .line 15
+    .line 16
+    .line 17
+    move-result-object p0
+
+    .line 18
+    return-object p0
+.end method

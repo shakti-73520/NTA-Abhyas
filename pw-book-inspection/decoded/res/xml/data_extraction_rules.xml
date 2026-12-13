@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="offline" />
+        <exclude domain="file" path="pwaincert.preferences_pb" />
+        <exclude domain="file" path="kmp_player_configs.preferences_pb" />
+        <exclude domain="database" path="pw_books_offline.db" />
+        <exclude domain="database" path="pw_books_offline.db-wal" />
+        <exclude domain="database" path="pw_books_offline.db-shm" />
+        <exclude domain="sharedpref" path="app_theme.xml" />
+        <exclude domain="sharedpref" path="appsflyer-data" />
+        <exclude domain="sharedpref" path="appsflyer-purchase-data" />
+        <exclude domain="database" path="afpurchases.db" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="offline" />
+        <exclude domain="file" path="pwaincert.preferences_pb" />
+        <exclude domain="file" path="kmp_player_configs.preferences_pb" />
+        <exclude domain="database" path="pw_books_offline.db" />
+        <exclude domain="database" path="pw_books_offline.db-wal" />
+        <exclude domain="database" path="pw_books_offline.db-shm" />
+        <exclude domain="sharedpref" path="app_theme.xml" />
+        <exclude domain="sharedpref" path="appsflyer-data" />
+        <exclude domain="sharedpref" path="appsflyer-purchase-data" />
+        <exclude domain="database" path="afpurchases.db" />
+    </device-transfer>
+</data-extraction-rules>

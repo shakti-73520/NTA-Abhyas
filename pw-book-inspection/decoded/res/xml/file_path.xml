@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <files-path name="share_images" path="shares/" />
+    <files-path name="documents" path="documents/" />
+    <files-path name="downloads" path="downloads/" />
+    <cache-path name="temp_images" path="temp_images/" />
+    <cache-path name="shared_cache" path="shared/" />
+    <external-files-path name="external_media" path="Pictures/" />
+    <external-files-path name="external_documents" path="Documents/" />
+    <external-files-path name="external_downloads" path="Download/" />
+    <external-cache-path name="external_temp" path="temp/" />
+    <external-path name="public_pictures" path="Pictures/" />
+    <external-path name="public_downloads" path="Download/" />
+</paths>

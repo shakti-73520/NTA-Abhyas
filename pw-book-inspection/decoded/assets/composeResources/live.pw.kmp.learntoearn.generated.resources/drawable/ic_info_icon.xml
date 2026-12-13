@@ -1,0 +1,31 @@
+<!--
+  ~ Copyright (C) 2026 The Android Open Source Project
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <group>
+        <clip-path android:pathData="M5,0L35,0A5,5 0,0 1,40 5L40,35A5,5 0,0 1,35 40L5,40A5,5 0,0 1,0 35L0,5A5,5 0,0 1,5 0z" />
+        <path
+            android:fillColor="#00000000"
+            android:pathData="M19.167,19.167L19.213,19.144C19.85,18.825 20.567,19.4 20.394,20.091L19.606,23.242C19.433,23.933 20.15,24.508 20.787,24.19L20.833,24.167M30,20C30,25.523 25.523,30 20,30C14.477,30 10,25.523 10,20C10,14.477 14.477,10 20,10C25.523,10 30,14.477 30,20ZM20,15.833H20.008V15.842H20V15.833Z"
+            android:strokeWidth="1.5"
+            android:strokeColor="#414347"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

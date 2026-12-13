@@ -1,0 +1,6 @@
+com.moengage.inapp.internal.InAppHandlerImpl
+com.moengage.pushbase.internal.PushBaseHandlerImpl
+com.moengage.campaigns.core.internal.CampaignsCoreHandlerImpl
+com.moengage.pushamp.internal.PushAmpHandlerImpl
+com.moengage.firebase.internal.FcmHandlerImpl
+cnh

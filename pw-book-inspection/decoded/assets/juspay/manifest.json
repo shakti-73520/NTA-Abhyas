@@ -1,0 +1,233 @@
+{
+  "hyper": {
+    "bundles": {
+      "acs": {
+        "in.juspay.godel": {
+          "1.3.1": {
+            "v1-acs.zip": {
+              "hash": "b562e4fcc1a9f783f78cce04547c0e0d"
+            }
+          },
+          "1.3.3": {
+            "v1-acs.zip": {
+              "hash": "46f7a67a3fd5a9b078a7c195633fadd6"
+            }
+          },
+          "1.4.6": {
+            "v1-acs.zip": {
+              "hash": "b9add4605fe0bebfc1d8a94bdf1daacb"
+            }
+          },
+          "1.4.7": {
+            "v1-acs.zip": {
+              "hash": "76e6461e66d00001c0d891d5eac3d58f"
+            }
+          }
+        }
+      },
+      "android": {
+        "release": {
+          "in.juspay.upiintent": {
+            "2.0.0": {
+              "common": {
+                "2.0.151": {
+                  "v1-config.zip": {
+                    "hash": "e35465fdb90f3d87fb8a9b19ab2aed74"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "app": {
+        "in.juspay.dotp": {
+          "7.19.2": {
+            "android": {
+              "v1-index_bundle.zip": {
+                "hash": "2fc847bfcd6cecf33276f6877733403e"
+              }
+            }
+          }
+        },
+        "in.juspay.ec": {
+          "7.19.2": {
+            "android": {
+              "v1-index_bundle.zip": {
+                "hash": "4b894296482190e7931bd3af568387c4"
+              }
+            }
+          }
+        },
+        "in.juspay.escrow": {
+          "4.4.5": {
+            "android": {
+              "v1-index_bundle.zip": {
+                "hash": "5d8fb2d24bae82c94956f5faa49a656e"
+              }
+            }
+          }
+        },
+        "in.juspay.flyer": {
+          "2.5.2": {
+            "android": {
+              "v1-index_bundle.zip": {
+                "hash": "f839bc6db955a6f8e23935445de08265"
+              }
+            }
+          }
+        },
+        "in.juspay.godel": {
+          "1.1.1": {
+            "android": {
+              "v1-index_bundle.zip": {
+                "hash": "2ca7a415a33ec26826dacf7d6e55b0a5"
+              }
+            }
+          },
+          "1.11.2": {
+            "android": {
+              "v1-index_bundle.zip": {
+                "hash": "ebf7fdd92bd1a87d84bfc66eb557b0bd"
+              }
+            }
+          },
+          "1.12.2": {
+            "android": {
+              "v1-index_bundle.zip": {
+                "hash": "c477fec3a9ff1dd93c8322e601d6566f"
+              }
+            }
+          }
+        },
+        "in.juspay.hyperpay": {
+          "4.149.7-release-20260127.3": {
+            "android": {
+              "v1-index_bundle.zip": {
+                "hash": "0470f20bb1f3e84bcadfec3298a76c4c"
+              }
+            }
+          }
+        },
+        "in.juspay.hyperupi": {
+          "2.7.103": {
+            "android": {
+              "v1-index_bundle.zip": {
+                "hash": "83ab3df409b9865772d7379b7d0c64f0"
+              }
+            }
+          }
+        },
+        "in.juspay.inappupi": {
+          "2.3.106": {
+            "android": {
+              "v1-index_bundle.zip": {
+                "hash": "ab70e716a6c1cd1287392a9b06351383"
+              }
+            }
+          }
+        },
+        "in.juspay.upiintent": {
+          "7.19.2": {
+            "android": {
+              "v1-index_bundle.zip": {
+                "hash": "30636022c8fc01a4ac040ce38c6e3451"
+              }
+            }
+          }
+        },
+        "tracker": {
+          "2.2.9": {
+            "v1-tracker.zip": {
+              "hash": "c4223532dfd5df4b83cdf7946ded3503"
+            }
+          }
+        }
+      },
+      "config": {
+        "in.juspay.godel": {
+          "1.4.5": {
+            "v1-config.zip": {
+              "hash": "148f6906bec2c7d45e84e895dff83dd0"
+            }
+          },
+          "1.6.4": {
+            "v1-config.zip": {
+              "hash": "7fed84f30675859a97148f5d914eaaf5"
+            }
+          }
+        }
+      },
+      "in.juspay.merchants": {
+        "bbdaily": {
+          "ios": {
+            "release": {
+              "config.json": {
+                "hash": "3hkj23h5k23jh52kj3h"
+              }
+            }
+          }
+        },
+        "pwbooks": {
+          "android": {
+            "release": {
+              "sdk_config.json": {
+                "hash": "75fef58c3ef8341fbef1ea7fd4e73deb"
+              }
+            }
+          }
+        }
+      },
+      "release": {
+        "in.juspay.godel": {
+          "android": {
+            "1.0rc2": {
+              "common": {
+                "1.0.1": {
+                  "v1-boot_loader.zip": {
+                    "hash": "3b52f2f0d550507208f50689c5dff01f"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "configs": {
+      "pwbooks": {
+        "in.juspay.hyperpay": {
+          "1.4.1": {
+            "v1-configuration.zip": {
+              "hash": "34297d4671a228566a4d75cf2329b384"
+            },
+            "v1-icons.zip": {
+              "hash": "8a33313d86cf9dcc63bc72479204b02e"
+            },
+            "v1-strings.zip": {
+              "hash": "658d4168add23c60503e8b99c1e616cc"
+            }
+          }
+        }
+      }
+    }
+  },
+  "juspay": {
+    "payments": {
+      "in.juspay.dotp": {
+        "release": {
+          "v1-config.zip": {
+            "hash": "d1be46cb32c6ae215f492b0b963486b7"
+          }
+        }
+      },
+      "in.juspay.ec": {
+        "release": {
+          "v1-config.zip": {
+            "hash": "01ec08875f5d676ef172339e7d3f9b8f"
+          }
+        }
+      }
+    }
+  }
+}

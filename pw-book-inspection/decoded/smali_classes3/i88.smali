@@ -1,0 +1,437 @@
+.class public final synthetic Li88;
+.super Ljava/lang/Object;
+.source "r8-map-id-9ec64f8a0286ad2f3e151ecdef8c85b23ff254f4681b4ff462f1e3bc1dfba3f5"
+
+# interfaces
+.implements Lz57;
+
+
+# static fields
+.field public static final a:Li88;
+
+.field private static final descriptor:Ltqf;
+
+
+# direct methods
+.method static constructor <clinit>()V
+    .locals 4
+
+    .line 1
+    new-instance v0, Li88;
+
+    .line 2
+    .line 3
+    invoke-direct {v0}, Ljava/lang/Object;-><init>()V
+
+    .line 4
+    .line 5
+    .line 6
+    sput-object v0, Li88;->a:Li88;
+
+    .line 7
+    .line 8
+    new-instance v1, Lb0d;
+
+    .line 9
+    .line 10
+    const-string v2, "com.moengage.core.internal.model.InSessionAttributes"
+
+    .line 11
+    .line 12
+    const/4 v3, 0x4
+
+    .line 13
+    invoke-direct {v1, v2, v0, v3}, Lb0d;-><init>(Ljava/lang/String;Lz57;I)V
+
+    .line 14
+    .line 15
+    .line 16
+    const-string v0, "USER_TYPE"
+
+    .line 17
+    .line 18
+    const/4 v2, 0x0
+
+    .line 19
+    invoke-virtual {v1, v0, v2}, Lb0d;->k(Ljava/lang/String;Z)V
+
+    .line 20
+    .line 21
+    .line 22
+    const-string v0, "DAY_OF_THE_WEEK"
+
+    .line 23
+    .line 24
+    invoke-virtual {v1, v0, v2}, Lb0d;->k(Ljava/lang/String;Z)V
+
+    .line 25
+    .line 26
+    .line 27
+    const-string v0, "TIME_OF_THE_DAY"
+
+    .line 28
+    .line 29
+    invoke-virtual {v1, v0, v2}, Lb0d;->k(Ljava/lang/String;Z)V
+
+    .line 30
+    .line 31
+    .line 32
+    const-string v0, "utm_source"
+
+    .line 33
+    .line 34
+    const/4 v2, 0x1
+
+    .line 35
+    invoke-virtual {v1, v0, v2}, Lb0d;->k(Ljava/lang/String;Z)V
+
+    .line 36
+    .line 37
+    .line 38
+    sput-object v1, Li88;->descriptor:Ltqf;
+
+    .line 39
+    .line 40
+    return-void
+.end method
+
+
+# virtual methods
+.method public final a(Ltu5;Ljava/lang/Object;)V
+    .locals 0
+
+    .line 1
+    check-cast p2, Lk88;
+
+    .line 2
+    .line 3
+    invoke-virtual {p2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+
+    .line 4
+    .line 5
+    .line 6
+    sget-object p0, Li88;->descriptor:Ltqf;
+
+    .line 7
+    .line 8
+    invoke-interface {p1, p0}, Ltu5;->c(Ltqf;)Leo3;
+
+    .line 9
+    .line 10
+    .line 11
+    move-result-object p1
+
+    .line 12
+    invoke-static {p2, p1, p0}, Lk88;->write$Self$core(Lk88;Leo3;Ltqf;)V
+
+    .line 13
+    .line 14
+    .line 15
+    invoke-interface {p1, p0}, Leo3;->b(Ltqf;)V
+
+    .line 16
+    .line 17
+    .line 18
+    return-void
+.end method
+
+.method public final c(Leq4;)Ljava/lang/Object;
+    .locals 12
+
+    .line 1
+    sget-object p0, Li88;->descriptor:Ltqf;
+
+    .line 2
+    .line 3
+    invoke-interface {p1, p0}, Leq4;->c(Ltqf;)Lco3;
+
+    .line 4
+    .line 5
+    .line 6
+    move-result-object p1
+
+    .line 7
+    sget-object v0, Lk88;->e:[Ltd9;
+
+    .line 8
+    .line 9
+    const/4 v1, 0x1
+
+    .line 10
+    const/4 v2, 0x0
+
+    .line 11
+    const/4 v3, 0x0
+
+    .line 12
+    move v4, v1
+
+    .line 13
+    move v6, v2
+
+    .line 14
+    move-object v7, v3
+
+    .line 15
+    move-object v8, v7
+
+    .line 16
+    move-object v9, v8
+
+    .line 17
+    move-object v10, v9
+
+    .line 18
+    :goto_0
+    if-eqz v4, :cond_5
+
+    .line 19
+    .line 20
+    invoke-interface {p1, p0}, Lco3;->j(Ltqf;)I
+
+    .line 21
+    .line 22
+    .line 23
+    move-result v5
+
+    .line 24
+    const/4 v11, -0x1
+
+    .line 25
+    if-eq v5, v11, :cond_4
+
+    .line 26
+    .line 27
+    if-eqz v5, :cond_3
+
+    .line 28
+    .line 29
+    if-eq v5, v1, :cond_2
+
+    .line 30
+    .line 31
+    const/4 v11, 0x2
+
+    .line 32
+    if-eq v5, v11, :cond_1
+
+    .line 33
+    .line 34
+    const/4 v11, 0x3
+
+    .line 35
+    if-ne v5, v11, :cond_0
+
+    .line 36
+    .line 37
+    sget-object v5, Lflg;->a:Lflg;
+
+    .line 38
+    .line 39
+    invoke-interface {p1, p0, v11, v5, v10}, Lco3;->x(Ltqf;ILrw8;Ljava/lang/Object;)Ljava/lang/Object;
+
+    .line 40
+    .line 41
+    .line 42
+    move-result-object v5
+
+    .line 43
+    move-object v10, v5
+
+    .line 44
+    check-cast v10, Ljava/lang/String;
+
+    .line 45
+    .line 46
+    or-int/lit8 v6, v6, 0x8
+
+    .line 47
+    .line 48
+    goto :goto_0
+
+    .line 49
+    :cond_0
+    invoke-static {v5}, Lin6;->e(I)V
+
+    .line 50
+    .line 51
+    .line 52
+    return-object v3
+
+    .line 53
+    :cond_1
+    invoke-interface {p1, p0, v11}, Lco3;->n(Ltqf;I)Ljava/lang/String;
+
+    .line 54
+    .line 55
+    .line 56
+    move-result-object v9
+
+    .line 57
+    or-int/lit8 v6, v6, 0x4
+
+    .line 58
+    .line 59
+    goto :goto_0
+
+    .line 60
+    :cond_2
+    invoke-interface {p1, p0, v1}, Lco3;->n(Ltqf;I)Ljava/lang/String;
+
+    .line 61
+    .line 62
+    .line 63
+    move-result-object v8
+
+    .line 64
+    or-int/lit8 v6, v6, 0x2
+
+    .line 65
+    .line 66
+    goto :goto_0
+
+    .line 67
+    :cond_3
+    aget-object v5, v0, v2
+
+    .line 68
+    .line 69
+    invoke-interface {v5}, Ltd9;->getValue()Ljava/lang/Object;
+
+    .line 70
+    .line 71
+    .line 72
+    move-result-object v5
+
+    .line 73
+    check-cast v5, Lrw8;
+
+    .line 74
+    .line 75
+    invoke-interface {p1, p0, v2, v5, v7}, Lco3;->r(Ltqf;ILrw8;Ljava/lang/Object;)Ljava/lang/Object;
+
+    .line 76
+    .line 77
+    .line 78
+    move-result-object v5
+
+    .line 79
+    move-object v7, v5
+
+    .line 80
+    check-cast v7, Leei;
+
+    .line 81
+    .line 82
+    or-int/lit8 v6, v6, 0x1
+
+    .line 83
+    .line 84
+    goto :goto_0
+
+    .line 85
+    :cond_4
+    move v4, v2
+
+    .line 86
+    goto :goto_0
+
+    .line 87
+    :cond_5
+    invoke-interface {p1, p0}, Lco3;->b(Ltqf;)V
+
+    .line 88
+    .line 89
+    .line 90
+    new-instance v5, Lk88;
+
+    .line 91
+    .line 92
+    invoke-direct/range {v5 .. v10}, Lk88;-><init>(ILeei;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+
+    .line 93
+    .line 94
+    .line 95
+    return-object v5
+.end method
+
+.method public final d()[Lrw8;
+    .locals 2
+
+    .line 1
+    sget-object p0, Lk88;->e:[Ltd9;
+
+    .line 2
+    .line 3
+    const/4 v0, 0x4
+
+    .line 4
+    new-array v0, v0, [Lrw8;
+
+    .line 5
+    .line 6
+    const/4 v1, 0x0
+
+    .line 7
+    aget-object p0, p0, v1
+
+    .line 8
+    .line 9
+    invoke-interface {p0}, Ltd9;->getValue()Ljava/lang/Object;
+
+    .line 10
+    .line 11
+    .line 12
+    move-result-object p0
+
+    .line 13
+    aput-object p0, v0, v1
+
+    .line 14
+    .line 15
+    sget-object p0, Lflg;->a:Lflg;
+
+    .line 16
+    .line 17
+    const/4 v1, 0x1
+
+    .line 18
+    aput-object p0, v0, v1
+
+    .line 19
+    .line 20
+    const/4 v1, 0x2
+
+    .line 21
+    aput-object p0, v0, v1
+
+    .line 22
+    .line 23
+    const/4 v1, 0x3
+
+    .line 24
+    invoke-static {p0}, Lcwa;->L(Lrw8;)Lrw8;
+
+    .line 25
+    .line 26
+    .line 27
+    move-result-object p0
+
+    .line 28
+    aput-object p0, v0, v1
+
+    .line 29
+    .line 30
+    return-object v0
+.end method
+
+.method public final e()Ltqf;
+    .locals 0
+
+    .line 1
+    sget-object p0, Li88;->descriptor:Ltqf;
+
+    .line 2
+    .line 3
+    return-object p0
+.end method

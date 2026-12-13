@@ -1,0 +1,61 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="20"
+    android:viewportHeight="20">
+  <path
+      android:pathData="M10,14.167H6.667C4.31,14.167 3.131,14.167 2.399,13.434C1.667,12.702 1.667,11.524 1.667,9.167V7.5C1.667,5.143 1.667,3.964 2.399,3.232C3.131,2.5 4.31,2.5 6.667,2.5H13.334C15.691,2.5 16.869,2.5 17.601,3.232C18.289,3.92 18.331,5.001 18.333,7.083"
+      android:strokeLineJoin="round"
+      android:strokeWidth="1.2"
+      android:fillColor="#00000000"
+      android:strokeLineCap="round">
+    <aapt:attr name="android:strokeColor">
+      <gradient
+          android:startX="10"
+          android:startY="2.5"
+          android:endX="10"
+          android:endY="14.167"
+          android:type="linear">
+        <item android:offset="0" android:color="#FF6172F3"/>
+        <item android:offset="1" android:color="#FF3538CD"/>
+      </gradient>
+    </aapt:attr>
+  </path>
+  <path
+      android:pathData="M13.334,11.666V14.999C13.334,16.178 13.334,16.767 13.7,17.133C14.066,17.499 14.656,17.499 15.834,17.499C17.013,17.499 17.602,17.499 17.968,17.133C18.334,16.767 18.334,16.178 18.334,14.999V11.666C18.334,10.488 18.334,9.898 17.968,9.532C17.602,9.166 17.013,9.166 15.834,9.166C14.656,9.166 14.066,9.166 13.7,9.532C13.334,9.898 13.334,10.488 13.334,11.666Z"
+      android:strokeLineJoin="round"
+      android:strokeWidth="1.2"
+      android:fillColor="#00000000"
+      android:strokeLineCap="round">
+    <aapt:attr name="android:strokeColor">
+      <gradient
+          android:startX="15.834"
+          android:startY="9.166"
+          android:endX="15.834"
+          android:endY="17.499"
+          android:type="linear">
+        <item android:offset="0" android:color="#FF6172F3"/>
+        <item android:offset="1" android:color="#FF3538CD"/>
+      </gradient>
+    </aapt:attr>
+  </path>
+  <path
+      android:pathData="M8.333,17.499H6.666M8.333,17.499C9.023,17.499 9.583,16.94 9.583,16.249V14.166H9.999M8.333,17.499H10.416V14.166H9.999M9.999,14.166V17.499"
+      android:strokeLineJoin="round"
+      android:strokeWidth="1.2"
+      android:fillColor="#00000000"
+      android:strokeLineCap="round">
+    <aapt:attr name="android:strokeColor">
+      <gradient
+          android:startX="8.541"
+          android:startY="14.166"
+          android:endX="8.541"
+          android:endY="17.499"
+          android:type="linear">
+        <item android:offset="0" android:color="#FF6172F3"/>
+        <item android:offset="1" android:color="#FF3538CD"/>
+      </gradient>
+    </aapt:attr>
+  </path>
+</vector>

@@ -1,0 +1,66 @@
+version: 3.0.3
+apkFileName: base.apk
+usesFramework:
+  ids:
+  - 1
+sdkInfo:
+  minSdkVersion: 24
+  targetSdkVersion: 36
+versionInfo:
+  versionCode: 78
+  versionName: 1.7.8
+resourcesInfo:
+  packageId: 127
+doNotCompress:
+- arsc
+- dex
+- gif
+- ogg
+- png
+- webp
+- META-INF/in/juspay/card-reader-lib/verification.properties
+- META-INF/in/juspay/hyper/verification.properties
+- META-INF/in/juspay/hyperinteg/verification.properties
+- META-INF/in/juspay/hyperlottie/verification.properties
+- META-INF/in/juspay/hypernfc/verification.properties
+- META-INF/in/juspay/hyperqr/verification.properties
+- META-INF/in/juspay/hypersmshandler/verification.properties
+- META-INF/services/b09
+- META-INF/services/d10
+- META-INF/services/j74
+- META-INF/services/kq4
+- META-INF/services/nsb
+- META-INF/services/rz8
+- META-INF/services/u7a
+- META-INF/services/vs9
+- META-INF/services/y5b
+- assets/com/appsflyer/internal/41e388df0b2f8898a-
+- assets/com/appsflyer/internal/4fc712844b5d0709b-
+- assets/com/appsflyer/internal/6bfef82f3e0351f3d-
+- assets/com/appsflyer/internal/d239b3e9136392bc-
+- assets/composeResources/live.pw.kmp.pw_ui.generated.resources/drawable/pw_calendar.svg
+- assets/composeResources/live.pw.kmp.pw_ui.generated.resources/drawable/wave.svg
+- assets/composeResources/pwaincert.ai_quiz.generated.resources/values/strings.commonMain.cvr
+- assets/dexopt/baseline.prof
+- assets/dexopt/baseline.profm
+- assets/juspay/app/package/v1-boot_loader.jsa
+- assets/juspay/app/resources.json
+- assets/juspay/payments/in.juspay.dotp/v1-config.jsa
+- assets/juspay/payments/in.juspay.ec/v1-config.jsa
+- assets/juspay/payments/in.juspay.ec/v1-index_bundle.jsa
+- assets/juspay/payments/in.juspay.flyer/v1-index_bundle.jsa
+- assets/juspay/payments/in.juspay.godel/v1-acs.jsa
+- assets/juspay/payments/in.juspay.godel/v1-boot_loader.jsa
+- assets/juspay/payments/in.juspay.godel/v1-config.jsa
+- assets/juspay/payments/in.juspay.godel/v1-index_bundle.jsa
+- assets/juspay/payments/in.juspay.hyperpay/v1-configuration.jsa
+- assets/juspay/payments/in.juspay.hyperpay/v1-icons.jsa
+- assets/juspay/payments/in.juspay.hyperpay/v1-index_bundle.jsa
+- assets/juspay/payments/in.juspay.hyperpay/v1-strings.jsa
+- assets/juspay/payments/in.juspay.upiintent/v1-config.jsa
+- assets/juspay/payments/in.juspay.upiintent/v1-index_bundle.jsa
+- assets/juspay/v1-boot_loader.jsa
+- assets/juspay/v1-config.jsa
+- assets/juspay/v1-tracker.jsa
+- assets/pdf_renderer/static/pdfjs/VERSION
+- res/raw/pw_store_loader.lottie

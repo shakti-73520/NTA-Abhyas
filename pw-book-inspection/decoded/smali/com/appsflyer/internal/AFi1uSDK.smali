@@ -1,0 +1,44 @@
+.class public final Lcom/appsflyer/internal/AFi1uSDK;
+.super Ljava/lang/Object;
+.source "r8-map-id-9ec64f8a0286ad2f3e151ecdef8c85b23ff254f4681b4ff462f1e3bc1dfba3f5"
+
+
+# instance fields
+.field private AFAdRevenueData:Z
+
+.field public final getMediationNetwork:Lcom/appsflyer/internal/AFi1ySDK;
+
+
+# direct methods
+.method public constructor <init>(ZLcom/appsflyer/internal/AFi1ySDK;)V
+    .locals 0
+
+    .line 1
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    .line 2
+    .line 3
+    .line 4
+    iput-boolean p1, p0, Lcom/appsflyer/internal/AFi1uSDK;->AFAdRevenueData:Z
+
+    .line 5
+    .line 6
+    iput-object p2, p0, Lcom/appsflyer/internal/AFi1uSDK;->getMediationNetwork:Lcom/appsflyer/internal/AFi1ySDK;
+
+    .line 7
+    .line 8
+    return-void
+.end method
+
+
+# virtual methods
+.method public final getMonetizationNetwork()Z
+    .locals 0
+
+    .line 1
+    iget-boolean p0, p0, Lcom/appsflyer/internal/AFi1uSDK;->AFAdRevenueData:Z
+
+    .line 2
+    .line 3
+    return p0
+.end method

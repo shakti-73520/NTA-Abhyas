@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@string/scan_successful,@string/nfc_instructions,@string/loader_screen,@string/nfc_status,@string/no_card_detected,@string/nfc_card_detail,@string/scan_failed" />

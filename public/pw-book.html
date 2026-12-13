@@ -103,6 +103,18 @@
     .msg.err{background:#fde8e4;border-color:#b42318;color:#7a1c13}
     .msg.info{background:#efe4ce;color:var(--ink)}
     .empty{text-align:center;padding:34px 16px;border:2px dashed var(--line);background:var(--card);font:600 13px "JetBrains Mono",monospace;color:var(--muted)}
+
+    #ebookReaderPanel.is-maximized{position:fixed;inset:0;z-index:950;margin:0;width:100vw;height:100vh;display:flex;flex-direction:column;border-width:3px}
+    #ebookReaderPanel.is-maximized .pdf-canvas-wrap{flex:1;max-height:none;height:100%}
+    #ebookReaderPanel.is-maximized .ebook-frame{height:100% !important;min-height:calc(100vh - 90px)}
+
+    .pdf-overlay{position:fixed;inset:0;background:rgba(20,16,13,.82);z-index:1000;display:none;align-items:center;justify-content:center;padding:16px}
+    .pdf-overlay.open{display:flex}
+    .pdf-dialog{background:var(--card);border:3px solid var(--line);box-shadow:6px 6px 0 var(--line);width:min(1040px,96vw);height:92vh;display:flex;flex-direction:column;overflow:hidden}
+    .pdf-dialog-hd{background:var(--ink);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:3px solid var(--gold)}
+    .pdf-dialog-title{font:700 16px "Pixelify Sans",monospace;color:var(--gold)}
+    .pdf-dialog-body{flex:1;background:#2d2621;overflow:auto;padding:14px;display:flex;flex-direction:column;align-items:center;gap:12px}
+    .pdf-dialog-sheet{width:min(8.5in,100%);min-height:11in;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.5);border:0}
   </style>
 </head>
 <body>
@@ -186,7 +198,7 @@
           <div style="font:700 14px 'Pixelify Sans',monospace;margin-bottom:8px">Chapter Sections</div>
           <div id="sectionsList"></div>
         </div>
-        <div class="panel">
+        <div class="panel" id="ebookReaderPanel">
           <div class="pdf-toolbar">
             <div class="actions">
               <button type="button" id="pdfPrevBtn">◀ Prev</button>
@@ -196,9 +208,8 @@
             <div class="actions">
               <button type="button" id="pdfZoomOut">−</button>
               <button type="button" id="pdfZoomIn">+</button>
-              <button type="button" id="pdfDownloadBtn" class="btn-green">
-                <img src="/icons/pw-book/ic_download.svg" alt=""> Save PDF
-              </button>
+              <button type="button" id="ebookMaximizeBtn" class="primary">⛶ Maximize</button>
+              <button type="button" id="pdfPreviewBtn" class="btn-green">📄 PDF</button>
             </div>
           </div>
           <div id="pdfWrap" class="pdf-canvas-wrap"></div>
@@ -210,6 +221,22 @@
       <div id="practiceContent"></div>
     </div>
   </section>
+</div>
+
+<div id="pdfOverlay" class="pdf-overlay" role="dialog" aria-modal="true">
+  <div class="pdf-dialog">
+    <div class="pdf-dialog-hd">
+      <div id="pdfDialogTitle" class="pdf-dialog-title">📄 PDF Preview (US Letter · 0 Margin)</div>
+      <div class="actions">
+        <button type="button" id="pdfDialogDownloadBtn" class="btn-green">
+          <img src="/icons/pw-book/ic_download.svg" alt=""> Download
+        </button>
+        <button type="button" id="pdfDialogPrintBtn" class="primary">🖨️ Print / Save PDF</button>
+        <button type="button" id="pdfDialogCloseBtn" class="dark">✕ Close</button>
+      </div>
+    </div>
+    <div id="pdfDialogBody" class="pdf-dialog-body"></div>
+  </div>
 </div>
 
 <script>
@@ -447,6 +474,7 @@
     state.pdfUrl = ch.readingDetails?.chapterPdfUrl || '';
     state.zipUrl = ch.readingDetails?.chapterZipUrl || '';
     state.entryFilePath = ch.entryFilePath || '';
+    state.ebookHtml = '';
     state.sections = [];
     state.quizItems = [];
 
@@ -498,10 +526,12 @@
       wrap.innerHTML = '<div class="empty" style="width:100%">Loading E-Book chapter…</div>';
       try {
         const res = await api('zip-read', { url: state.zipUrl, entryFilePath: state.entryFilePath });
+        state.ebookHtml = res.html || '<p>Empty chapter</p>';
         const frame = document.createElement('iframe');
+        frame.className = 'ebook-frame';
         frame.style.cssText = 'width:100%;height:70vh;border:0;background:#fff';
-        frame.setAttribute('sandbox', 'allow-same-origin');
-        frame.srcdoc = res.html || '<p>Empty chapter</p>';
+        frame.setAttribute('sandbox', 'allow-same-origin allow-modals');
+        frame.srcdoc = state.ebookHtml;
         wrap.replaceChildren(frame);
       } catch (err) {
         wrap.innerHTML = `<div class="empty" style="width:100%">Could not load E-Book chapter: ${esc(err.message)}</div>`;
@@ -690,21 +720,145 @@
   $('pdfNextBtn').onclick = () => { if (state.pdfDoc && state.pdfPage < state.pdfDoc.numPages) { state.pdfPage++; renderPdfPage(); } };
   $('pdfZoomIn').onclick = () => { state.pdfScale = Math.min(2.6, state.pdfScale + 0.2); renderPdfPage(); };
   $('pdfZoomOut').onclick = () => { state.pdfScale = Math.max(0.7, state.pdfScale - 0.2); renderPdfPage(); };
-  $('pdfDownloadBtn').onclick = async () => {
-    if (!state.pdfUrl) return;
-    const headers = readPwHeaders();
-    const res = await fetch('/api/pw-book', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'pdf-proxy', headers, url: state.pdfUrl })
-    });
-    if (!res.ok) return showMsg(`Failed to download PDF (${res.status})`, 'err');
-    const blob = await res.blob();
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `${(state.activeChapter?.title || 'pw-book-chapter').replace(/[^a-z0-9-_]+/gi, '_')}.pdf`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+
+  function syncMaxBtn() {
+    const isMax = $('ebookReaderPanel').classList.contains('is-maximized') || document.fullscreenElement === $('ebookReaderPanel');
+    $('ebookMaximizeBtn').textContent = isMax ? '⛶ Exit Fullscreen' : '⛶ Maximize';
+  }
+  $('ebookMaximizeBtn').onclick = async () => {
+    const panel = $('ebookReaderPanel');
+    const willMax = !panel.classList.contains('is-maximized');
+    panel.classList.toggle('is-maximized', willMax);
+    if (willMax && panel.requestFullscreen) {
+      try { await panel.requestFullscreen(); } catch {}
+    } else if (!willMax && document.fullscreenElement === panel) {
+      try { await document.exitFullscreen(); } catch {}
+    }
+    syncMaxBtn();
+  };
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) $('ebookReaderPanel').classList.remove('is-maximized');
+    syncMaxBtn();
+  });
+
+  function buildUsLetterHtml(rawHtml) {
+    const letterCss = `<style>
+      @page { size: letter; margin: 0 !important; }
+      @media print {
+        html, body { width: 8.5in !important; margin: 0 !important; padding: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      }
+      html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+    </style>`;
+    if (/<\/head>/i.test(rawHtml)) return rawHtml.replace(/<\/head>/i, letterCss + '</head>');
+    return letterCss + rawHtml;
+  }
+
+  let activePreviewBlobUrl = '';
+  let activePreviewFrame = null;
+
+  function closePdfPreview() {
+    $('pdfOverlay').classList.remove('open');
+    $('pdfDialogBody').innerHTML = '';
+    if (activePreviewBlobUrl) {
+      URL.revokeObjectURL(activePreviewBlobUrl);
+      activePreviewBlobUrl = '';
+    }
+    activePreviewFrame = null;
+  }
+  $('pdfDialogCloseBtn').onclick = closePdfPreview;
+  $('pdfOverlay').onclick = e => { if (e.target === $('pdfOverlay')) closePdfPreview(); };
+
+  $('pdfPreviewBtn').onclick = async () => {
+    const chTitle = state.activeChapter?.title || 'PW Book Chapter';
+    const body = $('pdfDialogBody');
+    $('pdfDialogTitle').textContent = `📄 ${chTitle} (US Letter · 0 Margin)`;
+    $('pdfOverlay').classList.add('open');
+    body.innerHTML = '<div style="color:#dfd4c3;font:12px JetBrains Mono,monospace;padding:18px">Preparing US Letter PDF preview…</div>';
+    activePreviewFrame = null;
+
+    if (state.pdfUrl) {
+      try {
+        const headers = readPwHeaders();
+        const res = await fetch('/api/pw-book', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'pdf-proxy', headers, url: state.pdfUrl })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const blob = await res.blob();
+        if (activePreviewBlobUrl) URL.revokeObjectURL(activePreviewBlobUrl);
+        activePreviewBlobUrl = URL.createObjectURL(blob);
+
+        const doc = await window.pdfjsLib.getDocument(activePreviewBlobUrl).promise;
+        body.innerHTML = '';
+        const targetW = Math.min(816, Math.max(340, body.clientWidth - 28));
+        for (let p = 1; p <= doc.numPages; p++) {
+          const page = await doc.getPage(p);
+          const vp0 = page.getViewport({ scale: 1 });
+          const scale = targetW / vp0.width;
+          const vp = page.getViewport({ scale });
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.floor(vp.width);
+          canvas.height = Math.floor(vp.height);
+          canvas.style.cssText = 'max-width:100%;height:auto;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.45)';
+          body.appendChild(canvas);
+          await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+        }
+        $('pdfDialogDownloadBtn').onclick = () => {
+          const a = document.createElement('a');
+          a.href = activePreviewBlobUrl;
+          a.download = `${chTitle.replace(/[^a-z0-9-_]+/gi, '_')}.pdf`;
+          a.click();
+        };
+        $('pdfDialogPrintBtn').onclick = () => {
+          const w = window.open(activePreviewBlobUrl, '_blank');
+          if (w) w.addEventListener('load', () => { try { w.print(); } catch {} });
+        };
+      } catch (err) {
+        body.innerHTML = `<div class="empty" style="width:100%">Could not load PDF preview: ${esc(err.message)}</div>`;
+      }
+      return;
+    }
+
+    if (state.ebookHtml || state.zipUrl) {
+      try {
+        if (!state.ebookHtml && state.zipUrl) {
+          const res = await api('zip-read', { url: state.zipUrl, entryFilePath: state.entryFilePath });
+          state.ebookHtml = res.html || '<p>Empty chapter</p>';
+        }
+        const letterHtml = buildUsLetterHtml(state.ebookHtml);
+        const frame = document.createElement('iframe');
+        frame.className = 'pdf-dialog-sheet';
+        frame.style.height = '11in';
+        frame.setAttribute('sandbox', 'allow-same-origin allow-modals');
+        frame.srcdoc = letterHtml;
+        body.replaceChildren(frame);
+        activePreviewFrame = frame;
+
+        $('pdfDialogDownloadBtn').onclick = () => {
+          const blob = new Blob([letterHtml], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${chTitle.replace(/[^a-z0-9-_]+/gi, '_')}.html`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+        };
+        $('pdfDialogPrintBtn').onclick = () => {
+          try {
+            activePreviewFrame?.contentWindow?.focus();
+            activePreviewFrame?.contentWindow?.print();
+          } catch (err) {
+            showMsg('Print blocked: ' + err.message, 'err');
+          }
+        };
+      } catch (err) {
+        body.innerHTML = `<div class="empty" style="width:100%">Could not prepare E-Book preview: ${esc(err.message)}</div>`;
+      }
+      return;
+    }
+
+    body.innerHTML = '<div class="empty" style="width:100%">No PDF or E-Book content available for this chapter.</div>';
   };
 
   async function launchLinkedTest(testId, label, mode) {

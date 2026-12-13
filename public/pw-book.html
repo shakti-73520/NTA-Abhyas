@@ -478,6 +478,7 @@
     state.zipUrl = ch.readingDetails?.chapterZipUrl || '';
     state.entryFilePath = ch.entryFilePath || '';
     state.ebookHtml = '';
+    state.securePdfBytes = null;
     state.sections = [];
     state.quizItems = [];
 
@@ -487,6 +488,27 @@
     `;
     switchChapterTab(tab);
     showView('chapter');
+
+    // If chapter has no direct PDF/ZIP URL, fetch & decrypt via secure-details + getKey
+    if (!state.pdfUrl && !state.zipUrl) {
+      if (tab === 'read') $('pdfWrap').innerHTML = '<div class="empty" style="width:100%">Decrypting secure chapter…</div>';
+      try {
+        const secRes = await api('secure-chapter', {
+          bookId: ch.bookId || state.activeBook?.bookId,
+          chapterId: ch.id
+        });
+        if (secRes.kind === 'pdf' && secRes.pdfBase64) {
+          const bin = atob(secRes.pdfBase64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          state.securePdfBytes = bytes;
+        } else if (secRes.kind === 'html' && secRes.html) {
+          state.ebookHtml = secRes.html;
+        }
+      } catch (err) {
+        console.warn('secure-chapter note:', err.message);
+      }
+    }
 
     loadChapterSections(ch);
     if (tab === 'read') loadChapterPdf();
@@ -522,14 +544,31 @@
 
   async function loadChapterPdf() {
     const wrap = $('pdfWrap');
-    if (!state.pdfUrl && state.zipUrl) {
+    if (state.securePdfBytes) {
+      if (state.pdfDoc) {
+        renderPdfPage();
+        return;
+      }
+      wrap.innerHTML = '<div class="empty" style="width:100%">Rendering decrypted PDF…</div>';
+      try {
+        state.pdfDoc = await window.pdfjsLib.getDocument({ data: state.securePdfBytes.slice() }).promise;
+        state.pdfPage = 1;
+        renderPdfPage();
+      } catch (err) {
+        wrap.innerHTML = `<div class="empty" style="width:100%">Could not render decrypted PDF: ${esc(err.message)}</div>`;
+      }
+      return;
+    }
+    if (!state.pdfUrl && (state.ebookHtml || state.zipUrl)) {
       $('pdfPageInfo').textContent = 'Interactive E-Book';
       $('pdfPrevBtn').disabled = true;
       $('pdfNextBtn').disabled = true;
       wrap.innerHTML = '<div class="empty" style="width:100%">Loading E-Book chapter…</div>';
       try {
-        const res = await api('zip-read', { url: state.zipUrl, entryFilePath: state.entryFilePath });
-        state.ebookHtml = res.html || '<p>Empty chapter</p>';
+        if (!state.ebookHtml && state.zipUrl) {
+          const res = await api('zip-read', { url: state.zipUrl, entryFilePath: state.entryFilePath });
+          state.ebookHtml = res.html || '<p>Empty chapter</p>';
+        }
         const frame = document.createElement('iframe');
         frame.className = 'ebook-frame';
         frame.style.cssText = 'width:100%;height:70vh;border:0;background:#fff';
@@ -789,16 +828,21 @@
     body.innerHTML = '<div style="color:#dfd4c3;font:12px JetBrains Mono,monospace;padding:18px">Preparing US Letter PDF preview…</div>';
     activePreviewFrame = null;
 
-    if (state.pdfUrl) {
+    if (state.securePdfBytes || state.pdfUrl) {
       try {
-        const headers = readPwHeaders();
-        const res = await fetch('/api/pw-book', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'pdf-proxy', headers, url: state.pdfUrl })
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const blob = await res.blob();
+        let blob;
+        if (state.securePdfBytes) {
+          blob = new Blob([state.securePdfBytes], { type: 'application/pdf' });
+        } else {
+          const headers = readPwHeaders();
+          const res = await fetch('/api/pw-book', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'pdf-proxy', headers, url: state.pdfUrl })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          blob = await res.blob();
+        }
         if (activePreviewBlobUrl) URL.revokeObjectURL(activePreviewBlobUrl);
         activePreviewBlobUrl = URL.createObjectURL(blob);
 

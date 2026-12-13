@@ -1,8 +1,61 @@
 import zlib from "node:zlib";
+import crypto from "node:crypto";
 
 const PW_BASE = "https://api.penpencil.co";
 const ID_RE = /^[A-Za-z0-9_-]{3,120}$/;
 const zipCache = new Map();
+
+function deriveSecureChapterKey(createdAt, userId, randomPartHex) {
+  const stripped = String(createdAt || "").replace(/[-.:TZ]/g, "");
+  const prefixBuf = Buffer.from(stripped + String(userId || ""), "utf8");
+  const first16 = Buffer.alloc(16);
+  prefixBuf.copy(first16, 0, 0, Math.min(16, prefixBuf.length));
+  const perm16 = Buffer.alloc(16);
+  for (let i = 0; i < 16; i++) perm16[i] = first16[(i * 5) % 16];
+  const random16 = Buffer.from(String(randomPartHex || "").trim(), "hex");
+  const combined32 = Buffer.concat([perm16, random16]);
+  const final32 = Buffer.alloc(32);
+  for (let i = 0; i < 32; i++) final32[i] = combined32[(3 + i * 7) % 32];
+  return final32;
+}
+
+function deriveSecureChapterIV(userId) {
+  const userBuf = Buffer.from(String(userId || ""), "utf8");
+  const iv = Buffer.alloc(16);
+  if (userBuf.length > 0) {
+    for (let i = 0; i < 16; i++) iv[i] = userBuf[i % userBuf.length];
+  }
+  return iv;
+}
+
+function decodeHexOrB64(str) {
+  const s = String(str || "").trim();
+  if (/^[0-9a-fA-F]+$/.test(s) && s.length % 2 === 0) return Buffer.from(s, "hex");
+  return Buffer.from(s, "base64");
+}
+
+function decryptSecureKeyHex({ encryptedKeyHex, randomPartHex, createdAt, userId, tagHex }) {
+  const key = deriveSecureChapterKey(createdAt, userId, randomPartHex);
+  const iv = deriveSecureChapterIV(userId);
+  const cipherBuf = decodeHexOrB64(encryptedKeyHex);
+  const tagBuf = decodeHexOrB64(tagHex);
+  const decipher = crypto.createDecipheriv("aes-256-gcm", key, iv);
+  decipher.setAuthTag(tagBuf);
+  const out = Buffer.concat([decipher.update(cipherBuf), decipher.final()]);
+  const hexKeyStr = out.toString("utf8").trim();
+  return Buffer.from(hexKeyStr, "hex");
+}
+
+function decryptEncryptedChapterFile(fileKeyBytes, encryptedJsonBuf) {
+  const parsed = JSON.parse(encryptedJsonBuf.toString("utf8"));
+  const d = parsed?.data || parsed || {};
+  const cipherBuf = decodeHexOrB64(d.encrypted || d.data || "");
+  const ivBuf = decodeHexOrB64(d.iv || "");
+  const tagBuf = decodeHexOrB64(d.tag || "");
+  const decipher = crypto.createDecipheriv("aes-256-gcm", fileKeyBytes, ivBuf);
+  decipher.setAuthTag(tagBuf);
+  return Buffer.concat([decipher.update(cipherBuf), decipher.final()]);
+}
 
 function parseZipEntries(buf) {
   let eocd = -1;
@@ -84,7 +137,7 @@ function headersOf(input) {
   const out = {
     Accept: "application/json, text/plain, */*",
     "client-id": "5eb393ee95fab7468a79d189",
-    "client-type": "MOBILE",
+    "client-type": "AI_NCERT",
     "client-version": "16.2.1",
     version: "0.0.1",
     "User-Agent": "okhttp/4.12.0"
@@ -96,7 +149,7 @@ function headersOf(input) {
     if (k === "authorization") {
       const value = raw.trim();
       out.Authorization = value.startsWith("Bearer ") || value.includes(" ") ? value : `Bearer ${value}`;
-    } else if (["randomid", "client-id", "client-type", "client-version", "version", "accept", "device-meta", "origin", "referer", "user-agent"].includes(k)) {
+    } else if (["randomid", "client-id", "client-version", "version", "accept", "device-meta", "origin", "referer", "user-agent"].includes(k)) {
       out[key] = raw.trim();
     }
   }
@@ -178,7 +231,7 @@ function subjectOf(b) {
   for (const s of candidates) {
     if (!s) continue;
     if (typeof s === "object") {
-      const name = String(s.name || s.title || s.subjectName || "");
+      const name = String(s.displayName || s.name || s.title || s.subjectName || "");
       const id = String(s._id || s.id || (typeof b.subjectId === "string" ? b.subjectId : "") || "");
       if (name || id) return { id, name: isMongoId(name) ? "" : name };
     } else if (typeof s === "string" && !isMongoId(s)) {
@@ -217,13 +270,15 @@ function normalizeBook(raw) {
 
 function normalizeChapter(raw) {
   const c = raw || {};
-  const rd = c.readingDetails || c.pdfDetails || {};
+  const rd = c.readingDetails || {};
+  const pd = c.pdfDetails || {};
   const type = String(c.chapterType || c.type || "CHAPTER").toUpperCase();
   const isQuestionPaper = /QUESTION_PAPER|PAPER|MOCK|SAMPLE_PAPER|FULL_TEST/.test(type);
-  const bookUrl = String(rd.bookUrl || "");
+  const bookUrl = String(rd.bookUrl || pd.pdfUrl || "");
   const isPdfBookUrl = /\.pdf(\?|$)/i.test(bookUrl);
   const isZipBookUrl = /\.zip(\?|$)/i.test(bookUrl);
   const pdfUrl = String(
+    pd.pdfUrl ||
     rd.chapterPdfUrl ||
     rd.pdfUrl ||
     (isPdfBookUrl ? bookUrl : "") ||
@@ -498,7 +553,8 @@ export default async function handler(req, res) {
       };
       let chaptersRaw = extractChapters(data);
       let normalized = chaptersRaw.map(normalizeChapter);
-      // If /all-chapters didn't include readingDetails.bookUrl, also check /books/{bookId}
+      let downloadDebug = null;
+      // If /all-chapters didn't include readingDetails.bookUrl, also check /books/{bookId} and /books/download
       if (!detailData && normalized.every((c) => !c.readingDetails?.bookUrl && !c.readingDetails?.chapterPdfUrl)) {
         try {
           const dUrl = buildUrl(`/engagement/ai-ncert/v1/books/${encodeURIComponent(bookId)}`);
@@ -511,6 +567,18 @@ export default async function handler(req, res) {
             }
           }
         } catch {}
+        if (normalized.every((c) => !c.readingDetails?.bookUrl && !c.readingDetails?.chapterPdfUrl)) {
+          try {
+            const dlUrl = buildUrl("/engagement/ai-ncert/v1/books/download");
+            const dlRes = await fetchUpstream(dlUrl, { ...headers, "Content-Type": "application/json" }, {
+              method: "POST",
+              body: JSON.stringify({ bookId })
+            });
+            downloadDebug = { status: dlRes.status, data: dlRes.json || dlRes.text.slice(0, 400) };
+          } catch (e) {
+            downloadDebug = { error: e.message };
+          }
+        }
       }
       const chapters = normalized.filter((c) => !c.isQuestionPaper);
       const questionPapers = normalized.filter((c) => c.isQuestionPaper);
@@ -525,6 +593,86 @@ export default async function handler(req, res) {
         chapters,
         questionPapers,
         raw: data
+      });
+    }
+
+    if (action === "secure-chapter") {
+      const bookId = safeId(body.bookId, "bookId");
+      const chapterId = safeId(body.chapterId, "chapterId");
+      const userId = decodeUserIdFromAuth(headers.Authorization);
+      if (!userId) return res.status(401).json({ error: "Could not extract userId from PW token." });
+
+      const secUrl = buildUrl(`/engagement/ai-ncert/v1/chapters/secure-details/${encodeURIComponent(bookId)}/${encodeURIComponent(chapterId)}`);
+      const secRes = assertOk(await fetchUpstream(secUrl, headers), "Failed to load secure chapter details");
+      const secData = secRes.data || {};
+      const zipUrl = String(secData.url || "");
+      const reqId = String(secData.reqId || "");
+      const createdAt = String(secData.createdAt || "");
+      const tag = String(secData.tag || "");
+      const encryptedKeyHex = String(secData.key || "");
+      if (!zipUrl || !reqId || !encryptedKeyHex || !tag) {
+        return res.status(200).json({ chapter: normalizeChapter(secData), raw: secData });
+      }
+      const keyUrl = buildUrl(`/engagement/ai-ncert/v1/chapters/getKey`, { reqId });
+      const keyRes = assertOk(await fetchUpstream(keyUrl, headers), "Failed to load chapter decryption key");
+      const randomPartHex = String(keyRes.data?.key || "");
+      let fileKeyBytes;
+      try {
+        fileKeyBytes = decryptSecureKeyHex({
+          encryptedKeyHex,
+          randomPartHex,
+          createdAt,
+          userId,
+          tagHex: tag
+        });
+      } catch (e) {
+        return res.status(500).json({ error: `step1 decryptKey failed: ${e.message}`, createdAtLen: createdAt.length, userId, randomLen: randomPartHex.length, encKeyLen: encryptedKeyHex.length, tagLen: tag.length });
+      }
+
+      const zipFetch = await fetch(zipUrl, { signal: AbortSignal.timeout(30000) });
+      if (!zipFetch.ok) {
+        return res.status(zipFetch.status).json({ error: `Failed to fetch secure chapter archive (${zipFetch.status})` });
+      }
+      const zipBuf = Buffer.from(await zipFetch.arrayBuffer());
+      const files = parseZipEntries(zipBuf);
+      const encEntry = [...files.keys()].find((k) => /\.encrypted$/i.test(k));
+      if (!encEntry) {
+        return res.status(404).json({ error: "No .encrypted file found in secure chapter archive.", entries: [...files.keys()] });
+      }
+      let decryptedBuf;
+      try {
+        decryptedBuf = decryptEncryptedChapterFile(fileKeyBytes, files.get(encEntry));
+      } catch (e) {
+        return res.status(500).json({ error: `step2 decryptFile failed: ${e.message}`, fileKeyLen: fileKeyBytes.length, encEntry });
+      }
+      let outBuf = decryptedBuf;
+      const head4 = outBuf.subarray(0, 4).toString("ascii");
+      const head16 = outBuf.subarray(0, 64).toString("utf8").trimStart();
+      if (head4.startsWith("\x1f\x8b") || (outBuf[0] === 0x1f && outBuf[1] === 0x8b)) {
+        outBuf = zlib.gunzipSync(outBuf);
+      } else if (/^data:application\/pdf;base64,/i.test(head16)) {
+        outBuf = Buffer.from(outBuf.toString("utf8").replace(/^data:application\/pdf;base64,/i, "").trim(), "base64");
+      } else if (/^JVBERi/i.test(head16)) {
+        outBuf = Buffer.from(outBuf.toString("utf8").trim(), "base64");
+      }
+      if (outBuf.subarray(0, 4).toString("ascii") === "%PDF") {
+        return res.status(200).json({
+          kind: "pdf",
+          pdfBase64: outBuf.toString("base64")
+        });
+      }
+      const txtHead = outBuf.subarray(0, 200).toString("utf8").trimStart();
+      if (/^<!doctype|^<html|^<\?xml|^<div/i.test(txtHead)) {
+        return res.status(200).json({
+          kind: "html",
+          html: outBuf.toString("utf8")
+        });
+      }
+      return res.status(200).json({
+        kind: "unknown",
+        headHex: outBuf.subarray(0, 24).toString("hex"),
+        headText: txtHead.slice(0, 120),
+        len: outBuf.length
       });
     }
 

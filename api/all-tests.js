@@ -570,6 +570,7 @@ function getWritableTmpDir() {
       mp4Jobs.set(jobId, job);
 
       const donePromise = (async () => {
+        try {
         if (useNodeHlsDownload) {
           const nodeCrypto = await import("node:crypto");
           const hlsHeaders = { "User-Agent": "Mozilla/5.0", ...(cookies ? { Cookie: cookies } : {}) };
@@ -633,27 +634,37 @@ function getWritableTmpDir() {
           if (!segments.length) throw new Error("No segments found in HLS playlist");
           const ws = fs.createWriteStream(tmpTs);
           let totalBytes = 0;
+          const CONCURRENCY = 6;
           try {
-            for (let i = 0; i < segments.length; i++) {
+            for (let base = 0; base < segments.length; base += CONCURRENCY) {
               if (job.status === "cancelled") throw new Error("Cancelled");
-              const rSeg = await fetch(segments[i], { headers: hlsHeaders, signal: AbortSignal.timeout(30000) });
-              if (!rSeg.ok) throw new Error(`HLS segment ${i + 1} HTTP ${rSeg.status}`);
-              let segBuf = Buffer.from(await rSeg.arrayBuffer());
-              if (keyBuf) {
-                const iv = explicitIv || (() => {
-                  const b = Buffer.alloc(16, 0);
-                  b.writeUInt32BE(mediaSeq + i, 12);
-                  return b;
-                })();
-                const decipher = nodeCrypto.createDecipheriv("aes-128-cbc", keyBuf, iv);
-                segBuf = Buffer.concat([decipher.update(segBuf), decipher.final()]);
+              const batch = segments.slice(base, base + CONCURRENCY);
+              const bufs = await Promise.all(
+                batch.map(async (segUrl, offset) => {
+                  const idx = base + offset;
+                  const rSeg = await fetch(segUrl, { headers: hlsHeaders, signal: AbortSignal.timeout(30000) });
+                  if (!rSeg.ok) throw new Error(`HLS segment ${idx + 1} HTTP ${rSeg.status}`);
+                  let segBuf = Buffer.from(await rSeg.arrayBuffer());
+                  if (keyBuf) {
+                    const iv = explicitIv || (() => {
+                      const b = Buffer.alloc(16, 0);
+                      b.writeUInt32BE(mediaSeq + idx, 12);
+                      return b;
+                    })();
+                    const decipher = nodeCrypto.createDecipheriv("aes-128-cbc", keyBuf, iv);
+                    segBuf = Buffer.concat([decipher.update(segBuf), decipher.final()]);
+                  }
+                  return segBuf;
+                })
+              );
+              for (const segBuf of bufs) {
+                await new Promise((resW, rejW) => {
+                  ws.write(segBuf, (err) => (err ? rejW(err) : resW()));
+                });
+                totalBytes += segBuf.length;
               }
-              await new Promise((resW, rejW) => {
-                ws.write(segBuf, (err) => (err ? rejW(err) : resW()));
-              });
-              totalBytes += segBuf.length;
               job.sizeBytes = totalBytes;
-              job.percent = Math.min(95, Math.round(((i + 1) / segments.length) * 95));
+              job.percent = Math.min(95, Math.round((Math.min(base + CONCURRENCY, segments.length) / segments.length) * 95));
             }
           } finally {
             await new Promise((resEnd) => ws.end(resEnd));
@@ -701,6 +712,14 @@ function getWritableTmpDir() {
           }
         });
       });
+        } catch (err) {
+          if (job.status !== "cancelled" && job.status !== "error") {
+            job.status = "error";
+            job.error = err?.message || String(err);
+          }
+          fs.unlink(tmpTs, () => {});
+          throw err;
+        }
       })();
 
       // Auto-expire abandoned temp files after 15 minutes

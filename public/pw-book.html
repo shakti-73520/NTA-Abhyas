@@ -381,7 +381,8 @@
   async function openBook(bookId) {
     showMsg('Loading book chapters…');
     try {
-      const data = await api('book-details', { bookId });
+      const cardBook = state.books.find(b => b.bookId === bookId);
+      const data = await api('book-details', { bookId, isPurchased: Boolean(cardBook?.isPurchased) });
       state.activeBook = data.book;
       state.chapters = data.chapters || [];
       state.questionPapers = data.questionPapers || [];
@@ -542,7 +543,10 @@
     }
     if (!state.pdfUrl) {
       $('pdfPageInfo').textContent = 'No PDF';
-      wrap.innerHTML = '<div class="empty" style="width:100%">This chapter has no direct PDF or E-Book URL (try Practice tab).</div>';
+      const paidNote = (state.activeBook?.isPaid && !state.activeBook?.isPurchased)
+        ? 'Paid book — not purchased on this PW account (no sample PDF/E-Book URL provided by PW).'
+        : 'This chapter has no direct PDF or E-Book URL (try Practice tab).';
+      wrap.innerHTML = `<div class="empty" style="width:100%">${esc(paidNote)}</div>`;
       return;
     }
     if (state.pdfDoc) {

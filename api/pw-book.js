@@ -57,6 +57,18 @@ function resolveZipPath(baseFile, rel) {
   return baseParts.join("/");
 }
 
+function decodeUserIdFromAuth(authHeader) {
+  try {
+    const token = String(authHeader || "").replace(/^Bearer\s+/i, "").trim();
+    const parts = token.split(".");
+    if (parts.length < 2) return "";
+    const json = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
+    return String(json?.data?._id || json?.userId || json?._id || json?.id || json?.sub || "");
+  } catch {
+    return "";
+  }
+}
+
 function bodyOf(req) {
   if (req.body && typeof req.body === "object") return req.body;
   try { return JSON.parse(req.body || "{}"); } catch { return {}; }
@@ -356,16 +368,20 @@ export default async function handler(req, res) {
 
     if (action === "my-books") {
       const mode = String(body.mode || "books").trim();
-      const extractList = (res) => Array.isArray(res?.data) ? res.data : (res?.data?.books || res?.data?.items || []);
-      if (mode === "purchased") {
-        const url = buildUrl("/engagement/ai-ncert/v1/books/all-purchased-books", {
-          page: body.page || 1,
-          limit: body.limit || 100
+      const userId = decodeUserIdFromAuth(headers.Authorization);
+      const extractList = (res) => {
+        const d = res?.data;
+        if (Array.isArray(d)) return d;
+        return d?.books || d?.items || d?.mappings || d?.userBooks || d?.data || [];
+      };
+      const unwrapBook = (item, forcePurchased = false) => {
+        const b = item?.bookDetails || item?.book || item || {};
+        return normalizeBook({
+          ...b,
+          bookId: b.bookId || b._id || b.id || item?.bookId || "",
+          isPurchased: forcePurchased || Boolean(b.isPurchased || b.purchased || item?.isPurchased)
         });
-        const result = assertOk(await fetchUpstream(url, headers), "Failed to load purchased books");
-        const books = extractList(result).map((b) => normalizeBook({ ...b, isPurchased: true }));
-        return res.status(200).json({ books, raw: result.data });
-      }
+      };
       if (mode === "explore") {
         const url = buildUrl("/engagement/ai-ncert/v1/books", {
           search: body.search || "",
@@ -377,34 +393,63 @@ export default async function handler(req, res) {
           limit: body.limit || 200
         });
         const result = assertOk(await fetchUpstream(url, headers), "Failed to load PW Book explore");
-        return res.status(200).json({ books: extractList(result).map(normalizeBook), raw: result.data });
+        return res.status(200).json({ books: extractList(result).map((b) => unwrapBook(b, false)), raw: result.data });
       }
-      // "books" (My Books): accessible books = all purchased + all free books
-      const [allRes, purchRes] = await Promise.allSettled([
+      // "books" (My Books) and "purchased" (Purchased): enrich from catalog so no "Untitled Book" appears, filter out Pass entries
+      const [allRes, purchRes, shelfRes] = await Promise.allSettled([
         fetchUpstream(buildUrl("/engagement/ai-ncert/v1/books", { page: 1, limit: 200 }), headers),
-        fetchUpstream(buildUrl("/engagement/ai-ncert/v1/books/all-purchased-books", { page: 1, limit: 100 }), headers)
+        fetchUpstream(buildUrl("/engagement/ai-ncert/v1/books/all-purchased-books", { page: 1, limit: 100, ...(userId ? { userId } : {}) }), headers),
+        fetchUpstream(buildUrl("/engagement/ai-ncert/v1/user-book-mapping", { page: 1, limit: 100 }), headers)
       ]);
-      const purchasedIds = new Set();
-      const purchasedBooks = [];
-      if (purchRes.status === "fulfilled" && purchRes.value.ok && purchRes.value.json?.success !== false) {
-        for (const item of extractList(purchRes.value.json)) {
-          const nb = normalizeBook({ ...item, isPurchased: true });
+      const catalogById = new Map();
+      const catalogBooks = [];
+      if (allRes.status === "fulfilled" && allRes.value.ok && allRes.value.json?.success !== false) {
+        for (const item of extractList(allRes.value.json)) {
+          const nb = unwrapBook(item, false);
           if (nb.bookId) {
-            purchasedIds.add(nb.bookId);
-            purchasedBooks.push(nb);
+            catalogById.set(nb.bookId, nb);
+            catalogBooks.push(nb);
           }
         }
       }
-      const catalogBooks = (allRes.status === "fulfilled" && allRes.value.ok && allRes.value.json?.success !== false)
-        ? extractList(allRes.value.json).map((b) => {
-            const nb = normalizeBook(b);
-            if (purchasedIds.has(nb.bookId)) nb.isPurchased = true;
-            return nb;
-          })
-        : [];
+      const mergeWithCatalog = (nb, forcePurchased) => {
+        const cat = catalogById.get(nb.bookId);
+        if (!cat) return nb;
+        return {
+          ...cat,
+          ...nb,
+          title: (nb.title && nb.title !== "Untitled Book") ? nb.title : cat.title,
+          icon: nb.icon || cat.icon,
+          author: nb.author || cat.author,
+          edition: nb.edition || cat.edition,
+          displayClass: nb.displayClass || cat.displayClass,
+          subjectName: nb.subjectName || cat.subjectName,
+          bookType: nb.bookType || cat.bookType,
+          isPurchased: forcePurchased || nb.isPurchased || cat.isPurchased
+        };
+      };
+      const isPassItem = (b) => /PASS/i.test(String(b.bookType || "")) || /\bPass\b/i.test(String(b.title || ""));
+      const purchasedIds = new Set();
+      const purchasedBooks = [];
+      for (const r of [purchRes, shelfRes]) {
+        if (r.status === "fulfilled" && r.value.ok && r.value.json?.success !== false) {
+          for (const item of extractList(r.value.json)) {
+            const rawBook = item?.bookDetails || item?.book || (typeof item?.bookId === "object" ? item.bookId : item) || {};
+            const id = String(rawBook.bookId || rawBook._id || rawBook.id || (typeof item?.bookId === "string" ? item.bookId : "") || "");
+            if (!id || purchasedIds.has(id)) continue;
+            const enriched = mergeWithCatalog(unwrapBook({ ...rawBook, bookId: id }, true), true);
+            if (isPassItem(enriched) || enriched.title === "Untitled Book") continue;
+            purchasedIds.add(id);
+            purchasedBooks.push(enriched);
+          }
+        }
+      }
+      if (mode === "purchased") {
+        return res.status(200).json({ books: purchasedBooks });
+      }
       const seen = new Set();
       const accessible = [];
-      for (const b of [...purchasedBooks, ...catalogBooks.filter((x) => !x.isPaid || x.isPurchased)]) {
+      for (const b of [...purchasedBooks, ...catalogBooks.filter((x) => (!x.isPaid || purchasedIds.has(x.bookId)) && !isPassItem(x)).map((x) => ({ ...x, isPurchased: purchasedIds.has(x.bookId) }))]) {
         if (!b.bookId || seen.has(b.bookId)) continue;
         seen.add(b.bookId);
         accessible.push(b);
@@ -428,12 +473,13 @@ export default async function handler(req, res) {
       const chUrl = buildUrl(`/engagement/ai-ncert/v1/books/${encodeURIComponent(bookId)}/all-chapters`);
       const chResRaw = await fetchUpstream(chUrl, headers);
       let data = (chResRaw.ok && chResRaw.json?.success !== false && chResRaw.json?.data) ? chResRaw.json.data : null;
+      let detailData = null;
       if (!data) {
         const url = buildUrl(`/engagement/ai-ncert/v1/books/${encodeURIComponent(bookId)}`);
         const result = assertOk(await fetchUpstream(url, headers), "Failed to load book details");
         data = result.data || {};
+        detailData = data;
       }
-      let chaptersRaw = [];
       const extractChapters = (src) => {
         if (Array.isArray(src)) return src;
         if (Array.isArray(src?.chapterDetails)) return src.chapterDetails;
@@ -450,12 +496,32 @@ export default async function handler(req, res) {
         }
         return [];
       };
-      chaptersRaw = extractChapters(data);
-      const normalized = chaptersRaw.map(normalizeChapter);
+      let chaptersRaw = extractChapters(data);
+      let normalized = chaptersRaw.map(normalizeChapter);
+      // If /all-chapters didn't include readingDetails.bookUrl, also check /books/{bookId}
+      if (!detailData && normalized.every((c) => !c.readingDetails?.bookUrl && !c.readingDetails?.chapterPdfUrl)) {
+        try {
+          const dUrl = buildUrl(`/engagement/ai-ncert/v1/books/${encodeURIComponent(bookId)}`);
+          const dRes = await fetchUpstream(dUrl, headers);
+          if (dRes.ok && dRes.json?.success !== false && dRes.json?.data) {
+            detailData = dRes.json.data;
+            const dChapters = extractChapters(detailData).map(normalizeChapter);
+            if (dChapters.some((c) => c.readingDetails?.bookUrl || c.readingDetails?.chapterPdfUrl)) {
+              normalized = dChapters;
+            }
+          }
+        } catch {}
+      }
       const chapters = normalized.filter((c) => !c.isQuestionPaper);
       const questionPapers = normalized.filter((c) => c.isQuestionPaper);
+      const bookObj = normalizeBook({
+        ...(detailData || {}),
+        ...data,
+        bookId: data.bookId || bookId,
+        isPurchased: Boolean(data.isPurchased || detailData?.isPurchased || body.isPurchased)
+      });
       return res.status(200).json({
-        book: normalizeBook({ ...data, bookId: data.bookId || bookId }),
+        book: bookObj,
         chapters,
         questionPapers,
         raw: data

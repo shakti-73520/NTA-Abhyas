@@ -285,18 +285,36 @@ export default async function handler(req, res) {
         zipCache.set(zipUrl, files);
       }
       let entryKey = "";
-      if (entryHint && files.has(entryHint)) entryKey = entryHint;
-      if (!entryKey && entryHint) {
-        const dec = decodeURIComponent(entryHint);
-        if (files.has(dec)) entryKey = dec;
+      const isTocName = (p) => /(?:^|\/)(nav|toc)\.(xhtml|html)$/i.test(p);
+      const candidates = [...files.keys()].filter((k) => /\.(xhtml|html)$/i.test(k) && !k.includes("__MACOSX"));
+      if (entryHint) {
+        const decHint = decodeURIComponent(entryHint);
+        entryKey = candidates.find((k) => k === entryHint || k === decHint || k.endsWith("/" + entryHint) || entryHint.endsWith("/" + k)) || "";
       }
-      if (!entryKey) {
-        for (const k of files.keys()) {
-          if (/\.(xhtml|html)$/i.test(k) && !k.includes("__MACOSX")) { entryKey = k; break; }
+      if (!entryKey || isTocName(entryKey)) {
+        // If entryHint pointed to nav.xhtml or wasn't found, prefer the largest non-TOC chapter XHTML
+        const nonToc = candidates.filter((k) => !isTocName(k));
+        if (nonToc.length) {
+          nonToc.sort((a, b) => files.get(b).length - files.get(a).length);
+          entryKey = nonToc[0];
+        } else if (!entryKey && candidates.length) {
+          entryKey = candidates[0];
         }
       }
       if (!entryKey) return res.status(404).json({ error: "No HTML/XHTML entry found inside chapter bundle." });
       let html = files.get(entryKey).toString("utf8");
+      // If the selected entry is still a Table of Contents linking to another XHTML inside the ZIP, follow the first chapter link
+      if (/Table of Contents/i.test(html) && html.length < 25000) {
+        const mLink = html.match(/href=["']([^"'#]+\.(?:xhtml|html))(?:#[^"']*)?["']/i);
+        if (mLink) {
+          const linkedTarget = resolveZipPath(entryKey, mLink[1]);
+          const matched = candidates.find((k) => k === linkedTarget || k === decodeURIComponent(linkedTarget));
+          if (matched && matched !== entryKey) {
+            entryKey = matched;
+            html = files.get(entryKey).toString("utf8");
+          }
+        }
+      }
       html = html.replace(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)["'][^>]*\/?>/gi, (m, href) => {
         const target = resolveZipPath(entryKey, href);
         const cssBuf = files.get(target) || files.get(decodeURIComponent(target));
@@ -305,6 +323,9 @@ export default async function handler(req, res) {
       html = html.replace(/(src|href)=["']([^"']+)["']/gi, (m, attr, val) => {
         if (/^(https?:|data:|#|mailto:|javascript:)/i.test(val)) return m;
         const target = resolveZipPath(entryKey, val);
+        if (attr.toLowerCase() === "href" && /\.(xhtml|html)$/i.test(target)) {
+          return `href="#" data-zip-entry="${target}" onclick="window.parent.postMessage({type:'PWBOOK_ZIP_NAV',entry:'${target.replace(/'/g, "\\'")}'},'*');return false;"`;
+        }
         const assetBuf = files.get(target) || files.get(decodeURIComponent(target));
         if (!assetBuf) return m;
         return `${attr}="data:${mimeForPath(target)};base64,${assetBuf.toString("base64")}"`;

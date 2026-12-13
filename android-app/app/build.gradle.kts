@@ -76,7 +76,7 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = true
-            pickFirsts += listOf("lib/arm64-v8a/libnode.so", "lib/arm64-v8a/libcloudflared.so")
+            pickFirsts += listOf("lib/arm64-v8a/libnode.so", "lib/arm64-v8a/libcloudflared.so", "lib/arm64-v8a/libffmpeg.so")
         }
     }
 }

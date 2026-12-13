@@ -509,13 +509,14 @@ function getWritableTmpDir() {
       const args = ["-y", "-loglevel", "error", "-progress", "pipe:1"];
       let inputUrl = streamUrl;
       let totalSeconds = 0;
+      const port = req.socket?.localPort || process.env.PORT || 3005;
+      const ckParam = cookies ? `&ck=${encodeURIComponent(cookies)}` : "";
+      const useLocalProxyForDash = Boolean(process.env.FFMPEG_BIN && fs.existsSync(process.env.FFMPEG_BIN));
       if (kind === "hls") {
-        const port = req.socket?.localPort || process.env.PORT || 3005;
-        const ckParam = cookies ? `&ck=${encodeURIComponent(cookies)}` : "";
         inputUrl = `http://127.0.0.1:${port}/api/all-tests?action=dashProxy&url=${encodeURIComponent(streamUrl)}${ckParam}`;
         if (auth) args.push("-headers", `x-pw-auth: ${auth}\r\n`);
       } else {
-        if (parsed.search) {
+        if (parsed.search || useLocalProxyForDash) {
           const mpdHeaders = { "User-Agent": "Mozilla/5.0", ...(cookies ? { Cookie: cookies } : {}) };
           const rMpd = await fetch(streamUrl, { headers: mpdHeaders, signal: AbortSignal.timeout(15000) });
           if (!rMpd.ok) throw new Error(`Manifest HTTP ${rMpd.status}`);
@@ -527,7 +528,10 @@ function getWritableTmpDir() {
             const unesc = rawAttr.replace(/&amp;/g, "&");
             const abs = new URL(unesc, baseDir);
             if (!abs.search && parsed.search) abs.search = parsed.search;
-            return abs.toString().replace(/&/g, "&amp;");
+            const finalUrl = useLocalProxyForDash
+              ? `http://127.0.0.1:${port}/api/all-tests?action=dashProxy&url=${encodeURIComponent(abs.toString())}${ckParam}`
+              : abs.toString();
+            return finalUrl.replace(/&/g, "&amp;");
           };
           mpdText = mpdText
             .replace(/<BaseURL>([^<]+)<\/BaseURL>/gi, (_, u) => {
@@ -563,7 +567,8 @@ function getWritableTmpDir() {
       const donePromise = new Promise((resolve, reject) => {
         let stderr = "";
         let progBuf = "";
-        const proc = spawn("ffmpeg", args, { stdio: ["ignore", "pipe", "pipe"] });
+        const ffmpegBin = process.env.FFMPEG_BIN && fs.existsSync(process.env.FFMPEG_BIN) ? process.env.FFMPEG_BIN : "ffmpeg";
+        const proc = spawn(ffmpegBin, args, { stdio: ["ignore", "pipe", "pipe"] });
         job.proc = proc;
         proc.stdout.on("data", (d) => {
           progBuf += d.toString();

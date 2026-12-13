@@ -188,8 +188,12 @@ class NodeServerService : Service() {
                 CloudflareManager.startTunnel(this, app)
             }
 
-            val keys = app.envVars.keys.toTypedArray()
-            val vals = app.envVars.values.toTypedArray()
+            val mergedEnv = LinkedHashMap<String, String>(app.envVars)
+            val ffmpegBin = File(applicationInfo.nativeLibraryDir, "libffmpeg.so")
+            if (ffmpegBin.exists()) mergedEnv["FFMPEG_BIN"] = ffmpegBin.absolutePath
+            mergedEnv.putIfAbsent("TMPDIR", cacheDir.absolutePath)
+            val keys = mergedEnv.keys.toTypedArray()
+            val vals = mergedEnv.values.toTypedArray()
             val code = NodeBridge.startNodeNative(
                 workDir.absolutePath,
                 entryFile.absolutePath,

@@ -55,6 +55,7 @@
     .card-title{font:700 14px/1.35 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);margin:2px 0}
     .card-meta{font:11px "JetBrains Mono",monospace;color:var(--muted)}
     .card-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:4px}
+    .card-actions.has-webview{grid-template-columns:repeat(5,minmax(0,1fr))}
     .card-actions .btn{padding:6px 4px;font-size:10.5px;justify-content:center;gap:4px;white-space:nowrap;min-width:0}
     .pdf-actions{display:flex;gap:6px;margin-top:4px;align-items:center}
     .pdf-actions .btn.view{flex:1;justify-content:center}
@@ -884,9 +885,26 @@
   }
 
   function testStatusLabel(t) {
+    if (t?.isExhausted && String(t?.testType || '').toLowerCase() === 'practice test') return 'Attempts Exhausted';
+    if (t?.isCompleted) return 'Completed';
     const raw = String(t?.status || '').replace(/_/g, ' ').trim();
     if (!raw) return 'Ready';
     return raw.replace(/\b\w/g, c => c.toUpperCase());
+  }
+
+  function testCardTag(t, mode) {
+    if (mode === 'scheduled') {
+      if (t.canViewAnalysis) return 'Completed';
+      if (t.canViewSolution) return 'Solution Ready';
+      if (t.canResume) return 'In Progress';
+      if (t.canStart) return 'Start Available';
+    }
+    if (mode === 'practice') {
+      if (t.isExhausted) return 'Attempts Exhausted';
+      if (t.canResume) return 'In Progress';
+      if (t.canStart) return `${Math.max(0, t.maxAttempts - t.attemptsUsed)} Attempt(s) Left`;
+    }
+    return questionCountLabel(t);
   }
 
   function renderLibraryEbookCard(eb) {
@@ -967,22 +985,39 @@
       <div>
         <div class="card-top">
           <span class="badge practice">${esc(mode === 'scheduled' ? (t.testType || 'Scheduled') : mode === 'custom' ? 'Custom' : (t.testType || 'Practice'))}</span>
-          <span class="date-tag">${esc(questionCountLabel(t))}</span>
+          <span class="date-tag">${esc(testCardTag(t, mode))}</span>
         </div>
         <div class="card-title">${esc(title)}</div>
         <div class="card-meta">${esc(meta || 'Aakash test')}</div>
         ${t.subject ? `<div class="card-meta">Subjects: ${esc(t.subject)}</div>` : ''}
       </div>
-      <div class="card-actions">
-        <button type="button" class="btn gold" data-act="open">${esc(mode === 'scheduled' ? (t.canResume ? '▶️ Resume' : t.canStart ? '🚀 Start Test' : t.canViewSolution ? '📊 View Solution' : '📖 Test View') : '📖 Test View')}</button>
+      <div class="card-actions${mode === 'scheduled' || mode === 'practice' ? ' has-webview' : ''}">
+        <button type="button" class="btn gold" data-act="open">${esc(mode === 'scheduled' ? (t.canViewAnalysis ? '📊 View Analysis' : t.canViewSolution ? '📊 View Solution' : t.canResume ? '▶️ Resume' : t.canStart ? '🚀 Start Test' : '📖 Test View') : mode === 'practice' ? (t.isExhausted ? '📊 Analysis' : t.canResume ? '▶️ Resume' : t.canStart ? '🚀 Start Test' : '📖 Test View') : '📖 Test View')}</button>
         <button type="button" class="btn green" data-act="cbt">🖥️ CBT</button>
         <button type="button" class="btn blue" data-act="pdf">📄 PDF</button>
+        ${mode === 'scheduled' || mode === 'practice' ? '<button type="button" class="btn" data-act="webview" title="Open Aakash test in WebView">🌐 WebView</button>' : ''}
         <button type="button" class="btn" data-act="info">ℹ️ Info</button>
       </div>
     `;
-    card.querySelector('[data-act="open"]').onclick = () => launchTest(t, 'open');
-    card.querySelector('[data-act="cbt"]').onclick = () => launchTest(t, 'cbt');
-    card.querySelector('[data-act="pdf"]').onclick = () => launchTest(t, 'pdf');
+    if (mode === 'scheduled' || mode === 'practice') {
+      const noop = e => { e.preventDefault(); e.stopPropagation(); };
+      card.querySelector('[data-act="open"]').onclick = noop;
+      card.querySelector('[data-act="cbt"]').onclick = noop;
+      card.querySelector('[data-act="pdf"]').onclick = noop;
+      card.querySelector('[data-act="webview"]').onclick = () => {
+        if (mode === 'practice' && t.isExhausted) {
+          openPracticeAnalysis(t).catch(err => showErr(err.message));
+        } else if (mode === 'practice') {
+          openExamTest(t).catch(err => showErr(err.message));
+        } else {
+          launchTest(t, 'open');
+        }
+      };
+    } else {
+      card.querySelector('[data-act="open"]').onclick = () => launchTest(t, 'open');
+      card.querySelector('[data-act="cbt"]').onclick = () => launchTest(t, 'cbt');
+      card.querySelector('[data-act="pdf"]').onclick = () => launchTest(t, 'pdf');
+    }
     card.querySelector('[data-act="info"]').onclick = () => showTestInfo(t, mode);
     return card;
   }
@@ -1003,6 +1038,7 @@
       <p><b>Short code:</b> <code>${esc(t.shortCode || '—')}</code> · <b>Test ID:</b> <code>${esc(t.id)}</code></p>
       ${syllabusText ? `<p><b>Syllabus:</b> ${esc(syllabusText)}</p>` : ''}
       ${t.latestAttemptId ? `<p><b>Latest attempt:</b> <code>${esc(t.latestAttemptId)}</code></p>` : ''}
+      ${(t.maxAttempts || t.attemptsUsed) ? `<p><b>Attempts:</b> ${Number(t.attemptsUsed || 0)} / ${Number(t.maxAttempts || 0)}${t.isExhausted ? ' · Exhausted' : ''}</p>` : ''}
       ${mode === 'scheduled' ? `
         ${t.startDate ? `<p><b>Start:</b> ${esc(fmtAakashDate(t.startDate))}</p>` : ''}
         ${t.endDate ? `<p><b>End:</b> ${esc(fmtAakashDate(t.endDate))}</p>` : ''}
@@ -1041,6 +1077,34 @@
         }
       }).catch(() => {});
     }
+  }
+
+  async function openScheduledAnalysis(t) {
+    const data = await apiPost('scheduled-analysis-url', {
+      testId: t.id,
+      testNumber: t.testNumber || t.raw?.number || t.raw?.test_number || '',
+      shortCode: t.shortCode || t.short_code,
+      isMultiset: Boolean(t.isMultiset || t.raw?.is_multiset)
+    });
+    if (!data.url) throw new Error('Scheduled test analysis URL was not returned by Aakash.');
+    $('examTitle').textContent = `📊 ${t.title || 'Scheduled Test'} Analysis`;
+    $('examFrame').src = data.url;
+    $('examOverlay').classList.add('open');
+    $('statusText').textContent = `Opened ${t.title || 'scheduled test'} analysis`;
+  }
+
+  async function openPracticeAnalysis(t) {
+    const data = await apiPost('practice-analysis-url', {
+      packageId: t.packageId || state.packageId,
+      testId: t.id,
+      shortCode: t.shortCode || t.short_code,
+      testType: t.testType || 'Practice Test'
+    });
+    if (!data.url) throw new Error('Practice Test analysis URL was not returned by Aakash.');
+    $('examTitle').textContent = `📊 ${t.title || 'Practice Test'} Analysis`;
+    $('examFrame').src = data.url;
+    $('examOverlay').classList.add('open');
+    $('statusText').textContent = `Opened ${t.title || 'Practice Test'} analysis`;
   }
 
   async function openExamTest(t) {
@@ -1118,6 +1182,14 @@
         showErr(err.message);
         return;
       }
+    }
+    if (mode === 'open' && t.canViewAnalysis && String(t.mode).toLowerCase() === 'online') {
+      try {
+        await openScheduledAnalysis(t);
+      } catch (err) {
+        showErr(err.message);
+      }
+      return;
     }
     if (mode === 'open' && (t.canResume || t.canStart) && String(t.mode).toLowerCase() === 'online') {
       try {

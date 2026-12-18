@@ -191,6 +191,16 @@ function normalizeTest(t, extra = {}) {
     testNumber: raw.number ?? raw.test_number ?? raw.testNumber ?? "",
     testType: raw.test_type ?? raw.testType ?? extra.testType ?? "Test",
     status: raw.user_state ?? raw.status ?? extra.status ?? "",
+    overallStatus: raw.status ?? extra.status ?? "",
+    showAnalytics: Boolean(raw.show_analytics),
+    maxAttempts: Number(raw.max_attempts ?? 0) || 0,
+    attemptsUsed: Number(raw.user_attempt_count ?? 0) || 0,
+    isCompleted: String(raw.user_state || "").toLowerCase() === "completed",
+    isExhausted: String(raw.user_state || "").toLowerCase() === "completed"
+      || ["exhausted", "attempts_exhausted"].includes(String(raw.user_state || "").toLowerCase())
+      || (Number(raw.max_attempts || 0) > 0
+        && Number(raw.user_attempt_count || 0) >= Number(raw.max_attempts)
+        && String(raw.user_state || "").toLowerCase() !== "in_progress"),
     durationMinutes: Number(raw.test_duration ?? raw.duration ?? raw.duration_minutes ?? raw.time_limit ?? 0) || 0,
     questionCount,
     subject: raw.subject_name ?? raw.subjectName ?? (subjects.length ? subjects.join(", ") : ""),
@@ -217,9 +227,13 @@ function normalizeTest(t, extra = {}) {
     branch: raw.branch ?? "",
     academicGroup: raw.academic_group_value ?? "",
     canStart: String(raw.mode || raw.test_mode || "").toLowerCase() === "online"
-      && String(raw.user_state || "").toLowerCase() === "not_started",
+      && String(raw.user_state || "").toLowerCase() === "not_started"
+      && raw.enable_attempt_cta !== false,
     canResume: String(raw.mode || raw.test_mode || "").toLowerCase() === "online"
-      && ["in_progress", "started", "resume"].includes(String(raw.user_state || "").toLowerCase()),
+      && ["in_progress", "started", "resume"].includes(String(raw.user_state || "").toLowerCase())
+      && !Boolean(raw.show_analytics),
+    canViewAnalysis: String(raw.mode || raw.test_mode || "").toLowerCase() === "online"
+      && (Boolean(raw.show_analytics) || String(raw.user_state || "").toLowerCase() === "completed"),
     canViewSolution: String(raw.mode || raw.test_mode || "").toLowerCase() === "offline"
       && (Boolean(raw.result_published) || String(raw.status || "").toLowerCase() === "passed"),
     raw
@@ -984,6 +998,45 @@ export default async function handler(req, res) {
       const direct = String(data?.data?.result_url || data?.data?.exam_url || "").trim();
       if (direct) return res.status(200).json({ ok: true, url: direct });
       throw new Error("Aakash did not return an offline solution URL. The View Solution action must be opened on the Scheduled Tests result platform.");
+    }
+
+    if (action === "scheduled-analysis-url") {
+      const testId = String(body.testId || "").trim();
+      const shortCode = String(body.shortCode || "").trim();
+      const testNumber = String(body.testNumber || "").trim();
+      if (!testId || !shortCode || !testNumber) {
+        return res.status(400).json({ error: "testId, testNumber, and shortCode are required" });
+      }
+      const qs = new URLSearchParams({
+        event_type: "result",
+        is_multiset: String(Boolean(body.isMultiset)),
+        test_id: testId,
+        test_number: testNumber,
+        test_short_code: shortCode
+      });
+      const data = await aakashFetch(`/lms/api/v2/exam/url?${qs.toString()}`, token);
+      const url = String(data?.data?.result_url || data?.data?.exam_url || "").trim();
+      if (!url) throw new Error("Aakash did not return a scheduled analysis URL.");
+      return res.status(200).json({ ok: true, url });
+    }
+
+    if (action === "practice-analysis-url") {
+      const packageId = Number(body.packageId || 65);
+      const testId = String(body.testId || "").trim();
+      const shortCode = String(body.shortCode || "").trim();
+      const testType = String(body.testType || "Practice Test").trim();
+      if (!testId || !shortCode) return res.status(400).json({ error: "testId and shortCode are required" });
+      const qs = new URLSearchParams({
+        event_type: "result",
+        package_id: String(packageId),
+        test_id: testId,
+        test_short_code: shortCode,
+        test_type: testType
+      });
+      const data = await aakashFetch(`/lms/api/v2/exam/url?${qs.toString()}`, token);
+      const url = String(data?.data?.result_url || data?.data?.exam_url || "").trim();
+      if (!url) throw new Error("Aakash did not return a Practice Test analysis URL.");
+      return res.status(200).json({ ok: true, url });
     }
 
     if (action === "exam-url") {

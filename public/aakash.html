@@ -115,6 +115,7 @@
         <button type="button" class="tab" data-mode="scheduled">⏰ Scheduled Tests</button>
         <button type="button" class="tab" data-mode="practice">📝 Practice Tests</button>
         <button type="button" class="tab" data-mode="custom">⚙️ Custom Test Generator</button>
+        <button type="button" class="tab" data-mode="library">📚 Library</button>
       </div>
       <div class="tabs" id="scheduledStatusTabs" style="display:none">
         <button type="button" class="tab active" data-sched="upcoming">Upcoming</button>
@@ -315,7 +316,7 @@
   const LS_TOKEN = 'aakashAceTokenV1';
 
   const state = {
-    mode: 'itutor', // 'itutor' | 'scheduled' | 'practice' | 'custom'
+    mode: 'itutor', // 'itutor' | 'scheduled' | 'practice' | 'custom' | 'library'
     packages: [],
     packageId: 65,
     courses: [],
@@ -335,6 +336,10 @@
     customMeta: null,
     customPackage: null,
     customDraft: null,
+    libraryCourses: [],
+    libraryCategoryId: 7,
+    libraryCourseId: 0,
+    libraryAssets: [],
     countAttempted: new Set(),
     search: '',
     maximized: false
@@ -374,6 +379,18 @@
   function renderSubjects() {
     const box = $('subjectTabs');
     box.innerHTML = '';
+    if (state.mode === 'library') {
+      $('subjectToolbar').style.display = state.libraryCourses.length ? '' : 'none';
+      for (const c of state.libraryCourses) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `tab${Number(c.id) === Number(state.libraryCourseId) ? ' active' : ''}`;
+        btn.dataset.libraryCourseId = c.id;
+        btn.textContent = c.subject_name || c.name || 'Subject';
+        box.appendChild(btn);
+      }
+      return;
+    }
     if (state.mode !== 'itutor') {
       $('subjectToolbar').style.display = 'none';
       return;
@@ -393,6 +410,26 @@
     const grid = $('mainGrid');
     grid.innerHTML = '';
     const q = state.search.trim().toLowerCase();
+
+    if (state.mode === 'library') {
+      $('chapterBanner').style.display = 'none';
+      $('scheduledStatusTabs').style.display = 'none';
+      const course = state.libraryCourses.find(c => Number(c.id) === Number(state.libraryCourseId));
+      const ebooks = state.libraryAssets.filter(e => !q
+        || String(e.title || '').toLowerCase().includes(q)
+        || String(e.tag || '').toLowerCase().includes(q));
+      $('statusText').textContent = `${course?.subject_name || course?.name || 'Library'} · ${ebooks.length} eBook PDF(s)`;
+      if (!course) {
+        grid.innerHTML = `<div class="card"><b>No Library subjects returned by Aakash.</b></div>`;
+        return;
+      }
+      if (!ebooks.length) {
+        grid.innerHTML = `<div class="card"><b>No eBooks available for ${esc(course.subject_name || course.name || 'this subject')}.</b><p class="card-meta">The Library category is available, but this package currently has no ebook assets for this subject.</p></div>`;
+        return;
+      }
+      for (const eb of ebooks) grid.appendChild(renderLibraryEbookCard(eb));
+      return;
+    }
 
     if (state.mode === 'scheduled' || state.mode === 'practice' || state.mode === 'custom') {
       $('chapterBanner').style.display = 'none';
@@ -852,6 +889,58 @@
     return raw.replace(/\b\w/g, c => c.toUpperCase());
   }
 
+  function renderLibraryEbookCard(eb) {
+    const context = {
+      packageId: state.packageId,
+      courseId: state.libraryCourseId,
+      chapterId: -1
+    };
+    const cachedMeta = getCachedEbookMeta(eb.id);
+    const passText = cachedMeta?.password ? `🔑 ${esc(cachedMeta.password)}` : '🔑 Loading password…';
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div>
+        <div class="card-top">
+          <span class="badge ebook">PDF eBook</span>
+          <span class="date-tag">${Number(eb.total_duration || 0)} pages</span>
+        </div>
+        <div class="card-title">${esc(eb.title || 'Aakash eBook')}</div>
+        <div class="card-meta">${eb.tag ? `<span class="badge tag">${esc(eb.tag)}</span> ` : ''}Library · Asset #${esc(eb.id)}</div>
+        <div style="margin-top:6px">
+          <button type="button" class="btn" data-library-ebook-pass style="width:100%;justify-content:center;font-size:11px;padding:5px 8px;background:#2d2621;color:#ffd166" title="Tap to copy PDF password">${passText}</button>
+        </div>
+      </div>
+      <div class="pdf-actions">
+        <button type="button" class="btn blue view" data-library-ebook-view>👁️ View PDF</button>
+        <button type="button" class="btn gold pr" data-library-ebook-print title="Print PDF (US Letter, 0 margin)">🖨️</button>
+        <button type="button" class="btn green dl" data-library-ebook-dl title="Download PDF">⬇️</button>
+      </div>
+    `;
+    const passBtn = card.querySelector('[data-library-ebook-pass]');
+    passBtn.onclick = async () => {
+      const meta = await resolveEbookMeta(eb, context);
+      if (!meta.password) {
+        passBtn.textContent = '🔓 No password';
+        return;
+      }
+      const copied = await copyTextSafe(meta.password);
+      passBtn.textContent = copied ? `✓ Copied: ${meta.password}` : `🔑 ${meta.password}`;
+      $('statusText').textContent = `Password ${copied ? 'copied to clipboard' : 'is'}: ${meta.password}`;
+    };
+    if (!cachedMeta) {
+      resolveEbookMeta(eb, context).then(meta => {
+        if (passBtn.isConnected) passBtn.textContent = meta.password ? `🔑 ${meta.password}` : '🔓 No password';
+      }).catch(() => {
+        if (passBtn.isConnected) passBtn.textContent = '🔑 Tap to fetch password';
+      });
+    }
+    card.querySelector('[data-library-ebook-view]').onclick = () => handleEbook(eb, 'view', context);
+    card.querySelector('[data-library-ebook-print]').onclick = () => handleEbook(eb, 'print', context);
+    card.querySelector('[data-library-ebook-dl]').onclick = () => handleEbook(eb, 'download', context);
+    return card;
+  }
+
   function renderTestCard(t, mode) {
     const card = document.createElement('div');
     card.className = 'card';
@@ -1114,15 +1203,15 @@
     return ebookMetaCache.get(Number(assetId)) || null;
   }
 
-  async function resolveEbookMeta(eb) {
+  async function resolveEbookMeta(eb, context = {}) {
     const id = Number(eb.id);
     if (ebookMetaCache.has(id)) return ebookMetaCache.get(id);
     if (ebookMetaPending.has(id)) return ebookMetaPending.get(id);
     const p = (async () => {
       const data = await apiPost('ebook-url', {
-        packageId: state.packageId,
-        courseId: state.courseId,
-        chapterId: state.selectedChapter.id,
+        packageId: context.packageId ?? state.packageId,
+        courseId: context.courseId ?? state.courseId,
+        chapterId: context.chapterId ?? state.selectedChapter?.id,
         assetId: id
       });
       const url = data?.asset?.url || '';
@@ -1140,11 +1229,11 @@
     return p;
   }
 
-  async function handleEbook(eb, mode) {
+  async function handleEbook(eb, mode, context = {}) {
     showErr('');
     $('statusText').textContent = `${mode === 'download' ? 'Downloading' : mode === 'print' ? 'Preparing print for' : 'Opening'} ${eb.title}…`;
     try {
-      const { url: pdfUrl, password: pdfPassword } = await resolveEbookMeta(eb);
+      const { url: pdfUrl, password: pdfPassword } = await resolveEbookMeta(eb, context);
       const proxyBase = `/api/aakash?action=pdf-proxy&url=${encodeURIComponent(pdfUrl)}&name=${encodeURIComponent(eb.title || 'aakash-ebook')}`;
       if (mode === 'download') {
         const copied = pdfPassword ? await copyTextSafe(pdfPassword) : false;
@@ -1406,11 +1495,56 @@
     } catch (err) { showErr(err.message); }
   }
 
+  async function loadLibrarySubjects() {
+    showErr('');
+    state.libraryAssets = [];
+    $('statusText').textContent = 'Loading Aakash Library subjects…';
+    try {
+      const data = await apiPost('library-subjects', { packageId: state.packageId });
+      state.libraryCourses = Array.isArray(data.courses) ? data.courses : [];
+      state.libraryCategoryId = Number(data.categoryId || 7);
+      if (!state.libraryCourses.some(c => Number(c.id) === Number(state.libraryCourseId))) {
+        state.libraryCourseId = Number(state.libraryCourses[0]?.id || 0);
+      }
+      renderSubjects();
+      if (!state.libraryCourses.length) {
+        renderMain();
+        return;
+      }
+      await loadLibraryEbooks(state.libraryCourseId);
+    } catch (err) { showErr(err.message); }
+  }
+
+  async function loadLibraryEbooks(courseId = state.libraryCourseId) {
+    const course = state.libraryCourses.find(c => Number(c.id) === Number(courseId));
+    if (!course) {
+      state.libraryAssets = [];
+      renderMain();
+      return;
+    }
+    state.libraryCourseId = Number(courseId);
+    state.libraryAssets = [];
+    renderSubjects();
+    $('statusText').textContent = `Loading ${course.subject_name || course.name || 'Library'} eBooks…`;
+    try {
+      const data = await apiPost('library-ebooks', {
+        packageId: state.packageId,
+        courseId: state.libraryCourseId,
+        categoryId: state.libraryCategoryId,
+        assetType: 'Ebook'
+      });
+      state.libraryAssets = Array.isArray(data.assets) ? data.assets : [];
+      $('syncTime').textContent = `Updated: ${new Date().toLocaleTimeString()}`;
+      renderMain();
+    } catch (err) { showErr(err.message); }
+  }
+
   function loadCurrentMode() {
     if (state.mode === 'itutor') return loadChapters();
     if (state.mode === 'scheduled') return loadScheduledTests(state.scheduledStatus);
     if (state.mode === 'practice') return loadPracticeAll();
     if (state.mode === 'custom') return loadCustomTests();
+    if (state.mode === 'library') return loadLibrarySubjects();
   }
 
   function customDraftBlank() {
@@ -1762,13 +1896,19 @@
     $('classSelect').style.display = state.mode === 'itutor' ? '' : 'none';
     $('createTestBtn').style.display = state.mode === 'custom' ? '' : 'none';
     $('scheduledStatusTabs').style.display = state.mode === 'scheduled' ? '' : 'none';
-    $('scheduledStatusTabs').style.display = state.mode === 'scheduled' ? '' : 'none';
+    $('searchInput').placeholder = state.mode === 'library' ? 'Search library eBooks...' : 'Search chapter, PDF, quiz...';
     renderSubjects();
     renderMain();
     loadCurrentMode();
   };
 
   $('subjectTabs').onclick = e => {
+    if (state.mode === 'library') {
+      const libraryBtn = e.target.closest('[data-library-course-id]');
+      if (!libraryBtn) return;
+      loadLibraryEbooks(Number(libraryBtn.dataset.libraryCourseId));
+      return;
+    }
     const btn = e.target.closest('[data-course-id]');
     if (!btn) return;
     state.courseId = Number(btn.dataset.courseId);

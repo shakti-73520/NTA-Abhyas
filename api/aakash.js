@@ -651,6 +651,39 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, packages: data?.data?.packages || [] });
     }
 
+    if (action === "library-subjects") {
+      const packageId = Number(body.packageId || 65);
+      const data = await aakashFetch("/chl/api/v1/library/package/", token);
+      const packageData = data?.data || {};
+      const packageMatches = !packageData.package_id || Number(packageData.package_id) === packageId;
+      const tags = Array.isArray(packageData.master_sub_tags) ? packageData.master_sub_tags : [];
+      const libraryTag = tags.find(x => String(x.name || "").toLowerCase() === "library") || tags[0] || {};
+      const courses = Array.isArray(libraryTag.courses) ? libraryTag.courses : [];
+      return res.status(200).json({
+        ok: true,
+        packageId,
+        categoryId: Number(libraryTag.id || 7),
+        courses,
+        package: packageMatches ? packageData : null
+      });
+    }
+
+    if (action === "library-ebooks") {
+      const packageId = Number(body.packageId || 65);
+      const courseId = Number(body.courseId || 0);
+      const categoryId = Number(body.categoryId || 7);
+      const assetType = String(body.assetType || "Ebook").trim();
+      if (!courseId) return res.status(400).json({ error: "courseId is required" });
+      const qs = new URLSearchParams({
+        asset_type: assetType,
+        course_id: String(courseId),
+        master_sub_tag_id: String(categoryId),
+        package_id: String(packageId)
+      });
+      const data = await aakashFetch(`/chl/api/v1/library/package/asset/?${qs.toString()}`, token);
+      return res.status(200).json({ ok: true, assets: Array.isArray(data?.data?.assets) ? data.data.assets : [] });
+    }
+
     if (action === "chapters") {
       const packageId = Number(body.packageId || 65);
       const courseId = Number(body.courseId || 251);

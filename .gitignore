@@ -4,6 +4,8 @@
 .env*.local
 *.pem
 client-key.pem
+data/vault-overrides.json
+data/aakash-test-cache.json
 
 # Dependencies
 node_modules/

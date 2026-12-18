@@ -201,11 +201,11 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 #pyqFrame{width:100%;height:100%;border:0;background:#f5ebd7}
 #neetprepPanel{display:none;height:calc(100vh - 70px);min-height:500px}
 #neetprepPanel.active{display:block}
-#pyqPanel.maximized,#neetprepPanel.maximized,#pwxPanel.maximized,#aiguruPanel.maximized,#infinitePanel.maximized,#kitPanel.maximized,#batchTestsPanel.maximized,#allTestsPanel.maximized,#pwPanel.maximized,#allBatchesPanel.maximized,#simulationsPanel.maximized,#qbankPanel.maximized,#favoritesPanel.maximized{position:fixed;inset:0;width:100vw;height:100dvh!important;z-index:1600}
+#pyqPanel.maximized,#neetprepPanel.maximized,#pwxPanel.maximized,#aiguruPanel.maximized,#infinitePanel.maximized,#kitPanel.maximized,#batchTestsPanel.maximized,#allTestsPanel.maximized,#aakashPanel.maximized,#pwPanel.maximized,#allBatchesPanel.maximized,#simulationsPanel.maximized,#qbankPanel.maximized,#favoritesPanel.maximized{position:fixed;inset:0;width:100vw;height:100dvh!important;z-index:1600}
 #neetprepFrame{width:100%;height:100%;border:0;background:#0a0d16}
-#pwxPanel,#aiguruPanel,#infinitePanel,#kitPanel,#batchTestsPanel,#allTestsPanel,#pwPanel,#allBatchesPanel,#simulationsPanel,#qbankPanel,#cbtPanel,#favoritesPanel{display:none;height:calc(100vh - 70px);min-height:500px}
-#pwxPanel.active,#aiguruPanel.active,#infinitePanel.active,#kitPanel.active,#batchTestsPanel.active,#allTestsPanel.active,#pwPanel.active,#allBatchesPanel.active,#simulationsPanel.active,#qbankPanel.active,#cbtPanel.active,#favoritesPanel.active{display:block}
-#pwxFrame,#aiguruFrame,#infiniteFrame,#kitFrame,#batchTestsFrame,#allTestsFrame,#pwFrame,#allBatchesFrame,#simulationsFrame{width:100%;height:100%;border:0;background:#f5ebd7}
+#pwxPanel,#aiguruPanel,#infinitePanel,#kitPanel,#batchTestsPanel,#allTestsPanel,#aakashPanel,#pwPanel,#allBatchesPanel,#simulationsPanel,#qbankPanel,#cbtPanel,#favoritesPanel{display:none;height:calc(100vh - 70px);min-height:500px}
+#pwxPanel.active,#aiguruPanel.active,#infinitePanel.active,#kitPanel.active,#batchTestsPanel.active,#allTestsPanel.active,#aakashPanel.active,#pwPanel.active,#allBatchesPanel.active,#simulationsPanel.active,#qbankPanel.active,#cbtPanel.active,#favoritesPanel.active{display:block}
+#pwxFrame,#aiguruFrame,#infiniteFrame,#kitFrame,#batchTestsFrame,#allTestsFrame,#aakashFrame,#pwFrame,#allBatchesFrame,#simulationsFrame{width:100%;height:100%;border:0;background:#f5ebd7}
 #qbankFrame,#cbtFrame,#favoritesFrame{width:100%;height:100%;border:0;background:#0b1220}
 .fav-q-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 7px;border:1px solid #f472b688;background:#f472b61a;color:#fda4af;font:700 11px "Space Mono","Courier New",monospace;cursor:pointer;line-height:1;flex:none}
 .fav-q-btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.1}
@@ -516,6 +516,7 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
     <button class="module-tab" type="button" data-module="kit">🧰 Kit</button>
     <button class="module-tab" type="button" data-module="batch-tests">📝 Batch Tests</button>
     <button class="module-tab" type="button" data-module="all-tests">🏆 ALL TEST</button>
+    <button class="module-tab" type="button" data-module="aakash">🏫 AAKASH</button>
     <button class="module-tab" type="button" data-module="pw">⚡ PW</button>
     <button class="module-tab" type="button" data-module="all-batches">🎓 All Batches</button>
     <button class="module-tab" type="button" data-module="simulations">⚛️ Simulations</button>
@@ -538,6 +539,7 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
 <div id="kitPanel"><iframe id="kitFrame" title="PW Kit Preparation Meter" src="/kit.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="batchTestsPanel"><iframe id="batchTestsFrame" title="PW Batch Test Papers" src="/batch-tests.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="allTestsPanel"><iframe id="allTestsFrame" title="PW All Tests" src="/all-tests.html" allow="fullscreen" allowfullscreen></iframe></div>
+<div id="aakashPanel"><iframe id="aakashFrame" title="Aakash iTutor &amp; Practice" src="/aakash.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="pwPanel"><iframe id="pwFrame" title="PW Hub" src="/pw.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="allBatchesPanel"><iframe id="allBatchesFrame" title="All Batches (StudyPanda)" src="/all-batches.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="simulationsPanel"><iframe id="simulationsFrame" title="Physics Simulations" src="/simulations.html" allow="fullscreen" allowfullscreen></iframe></div>
@@ -547,7 +549,7 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
 
 <script>
 const state={catalog:[],tab:"full",subject:null,test:null,cbt:null,filter:"all",search:"",module:"abhyas",restoringRoute:false,pdfSettings:{paper:"letter",theme:"retro",fontSize:"medium",showExp:true,showImages:true,showMeta:true,showCode:true,watermark:false,pageNumbers:true,marginNotes:false,order:"end"}};
-const lastModuleRoutes={abhyas:"/abhyas",pyq:"/pyq",neetprep:"/neetprep",pwx:"/pwx",aiguru:"/aiguru",infinite:"/infinite",kit:"/kit","batch-tests":"/batch-tests","all-tests":"/all-tests",pw:"/pw","all-batches":"/all-batches",simulations:"/simulations",qbank:"/bank",cbt:"/cbt",favorites:"/favorites"};
+const lastModuleRoutes={abhyas:"/abhyas",pyq:"/pyq",neetprep:"/neetprep",pwx:"/pwx",aiguru:"/aiguru",infinite:"/infinite",kit:"/kit","batch-tests":"/batch-tests","all-tests":"/all-tests",aakash:"/aakash",pw:"/pw","all-batches":"/all-batches",simulations:"/simulations",qbank:"/bank",cbt:"/cbt",favorites:"/favorites"};
 function setAppRoute(url,{replace=false}={}){
   if(!url||state.restoringRoute)return;
   const normalized=url.startsWith("/")?url:"/"+url;
@@ -2511,6 +2513,19 @@ function parseStudyPandaCookie(raw){
   if(/accessToken=|anon_id=|refreshToken=/i.test(s)||s.startsWith("eyJ"))return s;
   return "";
 }
+function parseAakashToken(raw){
+  if(!raw)return"";
+  const s=String(raw).trim().replace(/^"+|"+$/g,"");
+  if(!s)return"";
+  if(s.startsWith("{")){
+    try{
+      const o=JSON.parse(s);
+      const tok=String(o.ace_token||o.accessToken||o.token||"").trim();
+      if(tok)return tok;
+    }catch{}
+  }
+  return s.length>=16?s:"";
+}
 function getCredentialStatus(){
   const localNta=isValidNtaToken(localStorage.getItem("ntaToken")||"");
   const localEcdh=Boolean(parseEcdhJwk(localStorage.getItem("ntaEcdhKeyJwk")||""));
@@ -2518,14 +2533,16 @@ function getCredentialStatus(){
   const localNeetprep=Boolean(parseNeetprepHeaders(localStorage.getItem("neetprepStudioHeaders")||""));
   const localAiguru=Boolean(parseAiGuruHeaders(localStorage.getItem("pwAiGuruHeadersV1")||""));
   const localStudypanda=Boolean(parseStudyPandaCookie(localStorage.getItem("studyPandaCookieV1")||""));
+  const localAakash=Boolean(parseAakashToken(localStorage.getItem("aakashAceTokenV1")||""));
   const nta=serverCreds.serverNtaToken||localNta;
   const ecdh=serverCreds.serverEcdhKey||localEcdh;
   const pyq=localPyq;
   const neetprep=localNeetprep;
   const aiguru=localAiguru;
   const studypanda=localStudypanda;
+  const aakash=localAakash;
   const count=[nta,ecdh,pyq].filter(Boolean).length;
-  return{nta,ecdh,pyq,neetprep,aiguru,studypanda,localNta,localEcdh,localPyq,localNeetprep,localAiguru,localStudypanda,count,total:3,allReady:count===3};
+  return{nta,ecdh,pyq,neetprep,aiguru,studypanda,aakash,localNta,localEcdh,localPyq,localNeetprep,localAiguru,localStudypanda,localAakash,count,total:3,allReady:count===3};
 }
 function updateKeysBadge(){
   const st=getCredentialStatus();
@@ -2546,6 +2563,10 @@ function refreshNeetprepFrame(){
 function refreshAiguruFrame(){
   const frame=$("#aiguruFrame");
   try{frame?.contentWindow?.postMessage({type:"AIGURU_REFRESH_AUTH"},location.origin);}catch{}
+}
+function refreshAakashFrame(){
+  const frame=$("#aakashFrame");
+  try{frame?.contentWindow?.postMessage({type:"AAKASH_REFRESH_AUTH"},location.origin);}catch{}
 }
 
 const CRED_SPECS={
@@ -2687,6 +2708,32 @@ const CRED_SPECS={
       'Open DevTools Console, paste the script above, and press <b>Enter</b>.',
       'Paste the copied cookie string below and click Save.'
     ]
+  },
+  aakash:{
+    num:"07",
+    title:"Aakash Token (ace_token)",
+    subtitle:"Optional · Log in on www.aakash.ac.in/lms and capture ace_token for eBooks, Videos & Quizzes",
+    url:"https://www.aakash.ac.in/lms/student/itutor/subject/physics/",
+    addr:"https://www.aakash.ac.in/lms",
+    siteHost:"www.aakash.ac.in",
+    bookmarkName:"aakash",
+    winName:"aakashLmsLoginWin",
+    bookmarkletLabel:"★ aakash",
+    placeholder:"Paste ace_token UUID (e.g. 0ac02415-9601-460e-bee1-077c462e2686) or run the capture script",
+    script:`(()=>{const t=(localStorage.getItem('ace_token')||'').replace(/^"+|"+$/g,'').trim();if(!t){alert('Please log in to Aakash LMS first, then run again!');return;}try{window.opener&&window.opener.postMessage({type:'AAKASH_TOKEN_CAPTURE',token:t},'*');}catch{}try{navigator.clipboard.writeText(t);}catch{}prompt('Aakash ace_token captured (copied):',t);})();`,
+    consoleScript:`(() => {\n  const t = (localStorage.getItem("ace_token") || "").replace(/^"+|"+$/g, "").trim();\n  if (!t) { alert("Please log in to Aakash LMS first, then run again!"); return; }\n  try { window.opener && window.opener.postMessage({ type: "AAKASH_TOKEN_CAPTURE", token: t }, "*"); } catch {}\n  try { navigator.clipboard.writeText(t); } catch {}\n  console.log("Aakash ace_token captured:", t);\n  prompt("Aakash ace_token captured (copied):", t);\n})();`,
+    bookmarkSteps:[
+      'Tap <code>▶ OPEN LOGIN SITE</code> and log in on <code>www.aakash.ac.in/lms</code>.',
+      'Create a bookmark named <code>aakash</code> → paste the copied <code>javascript:</code> bookmarklet URL → <b>Save</b>.',
+      'On the logged-in <code>www.aakash.ac.in</code> tab, tap the address bar → type <code>aakash</code> → tap <b><code>★ aakash</code></b>.',
+      'Copy the <code>ace_token</code> from the popup and paste below (or tap <code>📋 PASTE FROM CLIPBOARD</code>) to save.'
+    ],
+    consoleSteps:[
+      'Click <code>▶ OPEN LOGIN SITE</code> and log in on <code>www.aakash.ac.in/lms</code>.',
+      'Open DevTools Console (<code>F12</code>, or <code>Cmd+Option+J</code> / <code>Ctrl+Shift+J</code>).',
+      'Paste the Console JS above and press <code>Enter</code>.',
+      'It immediately copies your <code>ace_token</code> — paste it below and click Save.'
+    ]
   }
 };
 
@@ -2724,6 +2771,12 @@ function saveCredential(kind,raw){
     if(!ck)throw new Error("Invalid StudyPanda cookie (must include accessToken=...).");
     localStorage.setItem("studyPandaCookieV1",ck);
     try{$("#allBatchesFrame")?.contentWindow?.location?.reload();}catch{}
+  }else if(kind==="aakash"){
+    const tok=parseAakashToken(raw);
+    if(!tok)throw new Error("Invalid Aakash ace_token. Run localStorage.getItem(\"ace_token\") after login.");
+    localStorage.setItem("aakashAceTokenV1",tok);
+    try{fetch("/api/vault",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aakashToken:tok})}).catch(()=>{});}catch{}
+    refreshAakashFrame();
   }
   updateKeysBadge();
 }
@@ -2735,6 +2788,7 @@ function clearCredential(kind){
   if(kind==="neetprep"){localStorage.removeItem("neetprepStudioHeaders");refreshNeetprepFrame();}
   if(kind==="aiguru"){localStorage.removeItem("pwAiGuruHeadersV1");refreshAiguruFrame();}
   if(kind==="studypanda"){localStorage.removeItem("studyPandaCookieV1");}
+  if(kind==="aakash"){localStorage.removeItem("aakashAceTokenV1");refreshAakashFrame();}
   updateKeysBadge();
 }
 
@@ -2808,6 +2862,8 @@ function renderVaultView(){
   const agPreview=agObj?`Authorization saved (AI Guru ready)`:"Optional — add PW Authorization for AI Guru";
   const spCk=parseStudyPandaCookie(localStorage.getItem("studyPandaCookieV1")||"");
   const spPreview=spCk?"StudyPanda cookie saved":"Optional — pre-configured in key.env or paste cookie";
+  const akTok=parseAakashToken(localStorage.getItem("aakashAceTokenV1")||"");
+  const akPreview=akTok?`ace_token (${akTok.slice(0,12)}…)`:"Optional — log in to Aakash LMS & capture ace_token";
 
   overlay.innerHTML=`<div class="vault-window" role="dialog" aria-modal="true" aria-label="Credential Vault">
     <div class="vault-titlebar">
@@ -2831,6 +2887,7 @@ function renderVaultView(){
         ${card("neetprep",st.neetprep,false,npPreview,true)}
         ${card("aiguru",st.aiguru,false,agPreview,true)}
         ${card("studypanda",st.studypanda,false,spPreview,true)}
+        ${card("aakash",st.aakash,false,akPreview,true)}
       </div>
       <div style="margin-top:12px;padding:12px;border:2px solid #1e1a17;background:#fffaf0;display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div>
@@ -2888,7 +2945,7 @@ function renderVaultView(){
   syncVaultFromServer();
   $("#vaultGeminiKey")?.addEventListener("input",e=>{const v=e.target.value.trim();try{localStorage.setItem("geminiApiKeyV1",v);}catch{}pushVaultToServer({geminiApiKey:v});});
   $("#vaultGroqKey")?.addEventListener("input",e=>{const v=e.target.value.trim();try{localStorage.setItem("groqApiKeyV1",v);}catch{}pushVaultToServer({groqApiKey:v});});
-  const VAULT_BACKUP_KEYS=["ntaToken","ntaEcdhKeyJwk","pyqStudioHeaders","neetprepStudioHeaders","pwAiGuruHeadersV1","geminiApiKeyV1","groqApiKeyV1","pwBatchTestsCfgV1","studyPandaCookieV1"];
+  const VAULT_BACKUP_KEYS=["ntaToken","ntaEcdhKeyJwk","pyqStudioHeaders","neetprepStudioHeaders","pwAiGuruHeadersV1","geminiApiKeyV1","groqApiKeyV1","pwBatchTestsCfgV1","studyPandaCookieV1","aakashAceTokenV1"];
   $("#vaultExportBtn")?.addEventListener("click",()=>{
     const keys={};
     for(const k of VAULT_BACKUP_KEYS){
@@ -2955,7 +3012,7 @@ function renderWebviewPane(kind){
   if(!overlay)return;
   const spec=CRED_SPECS[kind];
   const isEcdh=kind==="ecdh";
-  const currentVal=kind==="nta"?(localStorage.getItem("ntaToken")||""):kind==="ecdh"?(localStorage.getItem("ntaEcdhKeyJwk")||""):kind==="pyq"?(localStorage.getItem("pyqStudioHeaders")||""):kind==="neetprep"?(localStorage.getItem("neetprepStudioHeaders")||""):kind==="studypanda"?(localStorage.getItem("studyPandaCookieV1")||""):(localStorage.getItem("pwAiGuruHeadersV1")||"");
+  const currentVal=kind==="nta"?(localStorage.getItem("ntaToken")||""):kind==="ecdh"?(localStorage.getItem("ntaEcdhKeyJwk")||""):kind==="pyq"?(localStorage.getItem("pyqStudioHeaders")||""):kind==="neetprep"?(localStorage.getItem("neetprepStudioHeaders")||""):kind==="studypanda"?(localStorage.getItem("studyPandaCookieV1")||""):kind==="aakash"?(localStorage.getItem("aakashAceTokenV1")||""):(localStorage.getItem("pwAiGuruHeadersV1")||"");
 
   overlay.innerHTML=`<div class="vault-window" role="dialog" aria-modal="true" aria-label="${esc(spec.title)} WebView">
     <div class="vault-titlebar">
@@ -3201,8 +3258,8 @@ window.addEventListener("message",event=>{
   if(event.origin===location.origin&&data.type==="ROUTE_SYNC"&&data.path){
     if(data.module==="pyq"||data.module==="neetprep"||data.module==="pwx")lastModuleRoutes[data.module]=data.path;
     if(state.module===data.module&&!vaultState.overlay)setAppRoute(data.path,{replace:Boolean(data.replace)});
-  }else if(event.origin===location.origin&&(data.type==="NEETPREP_SET_MAXIMIZED"||data.type==="PYQ_SET_MAXIMIZED"||data.type==="PWX_SET_MAXIMIZED"||data.type==="AIGURU_SET_MAXIMIZED"||data.type==="INFINITE_SET_MAXIMIZED"||data.type==="KIT_SET_MAXIMIZED"||data.type==="BATCH_TESTS_SET_MAXIMIZED"||data.type==="ALL_TESTS_SET_MAXIMIZED"||data.type==="PW_SET_MAXIMIZED"||data.type==="ALL_BATCHES_SET_MAXIMIZED"||data.type==="SIMULATIONS_SET_MAXIMIZED"||data.type==="QBANK_SET_MAXIMIZED"||data.type==="FAVORITES_SET_MAXIMIZED")){
-    const panel=$(data.type==="PYQ_SET_MAXIMIZED"?"#pyqPanel":data.type==="PWX_SET_MAXIMIZED"?"#pwxPanel":data.type==="AIGURU_SET_MAXIMIZED"?"#aiguruPanel":data.type==="INFINITE_SET_MAXIMIZED"?"#infinitePanel":data.type==="KIT_SET_MAXIMIZED"?"#kitPanel":data.type==="BATCH_TESTS_SET_MAXIMIZED"?"#batchTestsPanel":data.type==="ALL_TESTS_SET_MAXIMIZED"?"#allTestsPanel":data.type==="PW_SET_MAXIMIZED"?"#pwPanel":data.type==="ALL_BATCHES_SET_MAXIMIZED"?"#allBatchesPanel":data.type==="SIMULATIONS_SET_MAXIMIZED"?"#simulationsPanel":data.type==="QBANK_SET_MAXIMIZED"?"#qbankPanel":data.type==="FAVORITES_SET_MAXIMIZED"?"#favoritesPanel":"#neetprepPanel");
+  }else if(event.origin===location.origin&&(data.type==="NEETPREP_SET_MAXIMIZED"||data.type==="PYQ_SET_MAXIMIZED"||data.type==="PWX_SET_MAXIMIZED"||data.type==="AIGURU_SET_MAXIMIZED"||data.type==="INFINITE_SET_MAXIMIZED"||data.type==="KIT_SET_MAXIMIZED"||data.type==="BATCH_TESTS_SET_MAXIMIZED"||data.type==="ALL_TESTS_SET_MAXIMIZED"||data.type==="AAKASH_SET_MAXIMIZED"||data.type==="PW_SET_MAXIMIZED"||data.type==="ALL_BATCHES_SET_MAXIMIZED"||data.type==="SIMULATIONS_SET_MAXIMIZED"||data.type==="QBANK_SET_MAXIMIZED"||data.type==="FAVORITES_SET_MAXIMIZED")){
+    const panel=$(data.type==="PYQ_SET_MAXIMIZED"?"#pyqPanel":data.type==="PWX_SET_MAXIMIZED"?"#pwxPanel":data.type==="AIGURU_SET_MAXIMIZED"?"#aiguruPanel":data.type==="INFINITE_SET_MAXIMIZED"?"#infinitePanel":data.type==="KIT_SET_MAXIMIZED"?"#kitPanel":data.type==="BATCH_TESTS_SET_MAXIMIZED"?"#batchTestsPanel":data.type==="ALL_TESTS_SET_MAXIMIZED"?"#allTestsPanel":data.type==="AAKASH_SET_MAXIMIZED"?"#aakashPanel":data.type==="PW_SET_MAXIMIZED"?"#pwPanel":data.type==="ALL_BATCHES_SET_MAXIMIZED"?"#allBatchesPanel":data.type==="SIMULATIONS_SET_MAXIMIZED"?"#simulationsPanel":data.type==="QBANK_SET_MAXIMIZED"?"#qbankPanel":data.type==="FAVORITES_SET_MAXIMIZED"?"#favoritesPanel":"#neetprepPanel");
     const want=Boolean(data.maximized);
     panel?.classList.toggle("maximized",want);
     try{
@@ -3356,6 +3413,10 @@ async function applyRouteFromUrl(){
       lastModuleRoutes["all-tests"]=pathname+search;
       selectModule("all-tests",{syncUrl:false});
       return;
+    }else if(pathname.startsWith("/aakash")){
+      lastModuleRoutes.aakash=pathname+search;
+      selectModule("aakash",{syncUrl:false});
+      return;
     }else if(pathname.startsWith("/all-batches")){
       lastModuleRoutes["all-batches"]=pathname+search;
       selectModule("all-batches",{syncUrl:false});
@@ -3449,6 +3510,11 @@ async function bootApp(){
     selectModule("all-tests",{syncUrl:false});
     if(st.allReady)loadCatalog({render:false});
     return;
+  }else if(pathname.startsWith("/aakash")){
+    lastModuleRoutes.aakash=pathname+search;
+    selectModule("aakash",{syncUrl:false});
+    if(st.allReady)loadCatalog({render:false});
+    return;
   }else if(pathname.startsWith("/all-batches")){
     lastModuleRoutes["all-batches"]=pathname+search;
     selectModule("all-batches",{syncUrl:false});
@@ -3515,6 +3581,7 @@ function selectModule(module,{syncUrl=true}={}){
   $("#kitPanel").classList.toggle("active",module==="kit");
   $("#batchTestsPanel").classList.toggle("active",module==="batch-tests");
   $("#allTestsPanel").classList.toggle("active",module==="all-tests");
+  $("#aakashPanel").classList.toggle("active",module==="aakash");
   $("#pwPanel").classList.toggle("active",module==="pw");
   $("#allBatchesPanel").classList.toggle("active",module==="all-batches");
   $("#simulationsPanel").classList.toggle("active",module==="simulations");
@@ -3522,7 +3589,7 @@ function selectModule(module,{syncUrl=true}={}){
   $("#cbtPanel").classList.toggle("active",module==="cbt");
   $("#favoritesPanel").classList.toggle("active",module==="favorites");
   $(".searchbar").style.display=module==="abhyas"?"":"none";
-  if(module==="pyq"||module==="neetprep"||module==="pwx"||module==="aiguru"||module==="infinite"||module==="kit"||module==="batch-tests"||module==="all-tests"||module==="pw"||module==="all-batches"||module==="simulations"||module==="qbank"||module==="cbt"||module==="favorites")fitPyqPanel();
+  if(module==="pyq"||module==="neetprep"||module==="pwx"||module==="aiguru"||module==="infinite"||module==="kit"||module==="batch-tests"||module==="all-tests"||module==="aakash"||module==="pw"||module==="all-batches"||module==="simulations"||module==="qbank"||module==="cbt"||module==="favorites")fitPyqPanel();
   if(module==="favorites"){
     try{$("#favoritesFrame")?.contentWindow?.postMessage({type:"FAVORITES_UPDATED"},location.origin);}catch{}
   }
@@ -3539,6 +3606,7 @@ function fitPyqPanel(){
   $("#kitPanel").style.height=h;
   $("#batchTestsPanel").style.height=h;
   $("#allTestsPanel").style.height=h;
+  $("#aakashPanel").style.height=h;
   $("#pwPanel").style.height=h;
   $("#allBatchesPanel").style.height=h;
   $("#simulationsPanel").style.height=h;

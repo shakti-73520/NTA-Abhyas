@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aakash · iTutor &amp; Practice Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f5ebd7;--card:#fffaf0;--ink:#1e1a17;--muted:#6f6458;
+      --accent:#c65424;--gold:#d99a26;--green:#2e8b4a;--blue:#28559a;--purple:#6c3cb0;
+      --border:#1e1a17;--shadow:4px 4px 0 #1e1a17;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:14px}
+    .wrap{max-width:1280px;margin:0 auto}
+    .hd{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;padding:12px 16px;border:3px solid var(--border);border-top:6px solid var(--gold);box-shadow:var(--shadow);margin-bottom:14px}
+    .hd-title h1{margin:0;font:700 20px "Pixelify Sans",monospace;color:var(--gold)}
+    .hd-title p{margin:2px 0 0;font-size:12px;color:#dfd4c3}
+    .hd-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .btn{cursor:pointer;font:700 12px "JetBrains Mono",monospace;padding:7px 12px;border:2px solid var(--border);background:var(--card);color:var(--ink);box-shadow:2px 2px 0 var(--border);display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+    .btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--border)}
+    .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+    .btn.gold{background:var(--gold);color:#111}
+    .btn.green{background:var(--green);color:#fff}
+    .btn.blue{background:var(--blue);color:#fff}
+    .btn.accent{background:var(--accent);color:#fff}
+    .btn.dark{background:#2d2621;color:var(--gold);border-color:var(--gold)}
+
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:2px solid var(--border);box-shadow:var(--shadow);padding:10px 12px;margin-bottom:12px}
+    .tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+    .tab{cursor:pointer;font:700 12px "JetBrains Mono",monospace;padding:6px 10px;border:2px solid var(--border);background:#efe4ce;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+    .tab.active{background:var(--ink);color:var(--gold)}
+    .tab img{width:18px;height:18px;border-radius:50%;object-fit:cover}
+    .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .controls select,.controls input{padding:6px 9px;border:2px solid var(--border);background:#fff;font:600 12px "JetBrains Mono",monospace}
+
+    .status-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font:12px "JetBrains Mono",monospace;color:var(--muted);margin-bottom:10px;padding:0 2px}
+    .err{background:#fde8e4;border:2px solid #b42318;color:#7a1c13;padding:10px 12px;margin-bottom:12px;font-weight:600;display:none}
+    .err.show{display:block}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+    .card{background:var(--card);border:2px solid var(--border);box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:8px;justify-content:space-between}
+    .card.clickable{cursor:pointer}
+    .card.clickable:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--border)}
+    .card-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+    .badge{font:700 10px "JetBrains Mono",monospace;padding:2px 7px;border:1.5px solid var(--border);text-transform:uppercase;display:inline-block;background:#efe4ce}
+    .badge.ebook{background:#dce9ff;color:#143a73}
+    .badge.practice{background:#d9f0de;color:#14532d}
+    .badge.video{background:#eadcff;color:#4a1d88}
+    .badge.tag{background:#ffe6cc;color:#7a2e0e}
+    .date-tag{font:600 11px "JetBrains Mono",monospace;color:var(--muted);white-space:nowrap}
+    .card-title{font:700 14px/1.35 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);margin:2px 0}
+    .card-meta{font:11px "JetBrains Mono",monospace;color:var(--muted)}
+    .card-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:4px}
+    .card-actions .btn{padding:6px 4px;font-size:10.5px;justify-content:center;gap:4px;white-space:nowrap;min-width:0}
+    .pdf-actions{display:flex;gap:6px;margin-top:4px;align-items:center}
+    .pdf-actions .btn.view{flex:1;justify-content:center}
+    .pdf-actions .btn.dl,.pdf-actions .btn.pr{padding:7px 11px;justify-content:center;font-size:14px}
+
+    .chapter-banner{background:var(--ink);color:#fff;border:2px solid var(--border);box-shadow:var(--shadow);padding:10px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+    .chapter-banner h2{margin:0;font:700 16px "Pixelify Sans",monospace;color:var(--gold)}
+
+    .overlay{position:fixed;inset:0;z-index:2200;background:rgba(20,16,14,.86);display:none;align-items:center;justify-content:center;padding:12px}
+    .overlay.open{display:flex}
+    .modal{width:min(820px,100%);max-height:90dvh;background:var(--card);border:3px solid var(--border);border-top:7px solid var(--gold);box-shadow:7px 7px 0 #000;display:flex;flex-direction:column;overflow:hidden}
+    .modal.wide{width:min(1100px,100%);height:90dvh}
+    .modal.video-fit{width:auto;max-width:min(980px,100%);height:auto;max-height:94dvh}
+    .modal.video-fit.video-max{position:fixed;inset:0;width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;border:0;box-shadow:none}
+    .modal-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--ink);color:#fff;border-bottom:3px solid var(--gold)}
+    .modal-hd b{font:700 15px "Pixelify Sans",monospace;color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .modal-body{padding:14px;overflow:auto;font-size:13px;line-height:1.6;flex:1}
+    .modal-body.flush{padding:0;overflow:hidden;display:flex;flex-direction:column}
+    .pdf-body{padding:14px;overflow:auto;flex:1;background:#525659;display:flex;flex-direction:column;align-items:center;gap:12px}
+    .pdf-frame{width:100%;height:100%;border:0;flex:1;background:#525659}
+    .video-stage{background:#000;display:flex;align-items:center;justify-content:center;width:100%}
+    .video-stage video{display:block;width:100%;height:auto;max-height:76dvh;background:#000}
+    .modal.video-max .video-stage{flex:1;min-height:0}
+    .modal.video-max .video-stage video{height:100%;max-height:none;object-fit:contain}
+    .video-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 14px;background:#1e1a17;color:#fff;border-top:2px solid #3a332d;font:12px "JetBrains Mono",monospace}
+    .video-controls select{padding:4px 8px;border:1.5px solid var(--gold);background:#2d2621;color:#fff;font:600 12px "JetBrains Mono",monospace}
+    .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+    .field label{font:700 12px "JetBrains Mono",monospace}
+    .field textarea,.field input,.field select{width:100%;padding:8px;border:2px solid var(--border);font:12px "JetBrains Mono",monospace;background:#fff}
+    .choice-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;max-height:180px;overflow:auto;padding:2px}
+    .choice{display:flex;align-items:center;gap:6px;border:2px solid var(--border);background:#fff;padding:6px 8px;font:600 11px "JetBrains Mono",monospace;cursor:pointer}
+    .choice input{width:auto;margin:0}
+    .custom-summary{background:#efe4ce;border:2px solid var(--border);padding:8px 10px;font:600 11px "JetBrains Mono",monospace;margin:6px 0 12px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="hd-title">
+      <h1>🏫 Aakash · iTutor &amp; Practice Studio</h1>
+      <p id="userSubtitle">eBooks · iTutor Practice · Scheduled Tests · Practice Tests · Custom Test Generator</p>
+    </div>
+    <div class="hd-actions">
+      <button type="button" class="btn" id="tokenBtn">🔑 Token</button>
+      <button type="button" class="btn gold" id="syncBtn">🔄 Refresh</button>
+      <button type="button" class="btn dark" id="maxBtn" title="Toggle Fullscreen">⛶</button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:100%">
+      <label style="font:700 12px JetBrains Mono,monospace;display:flex;align-items:center;gap:6px;flex:1;min-width:240px">
+        <span>Package:</span>
+        <select id="pkgSelect" style="flex:1;min-width:190px;padding:6px 8px;border:2px solid var(--border);background:#fff;font:600 12px JetBrains Mono,monospace"></select>
+      </label>
+      <div class="tabs" id="modeTabs">
+        <button type="button" class="tab active" data-mode="itutor">📚 iTutor Chapters</button>
+        <button type="button" class="tab" data-mode="scheduled">⏰ Scheduled Tests</button>
+        <button type="button" class="tab" data-mode="practice">📝 Practice Tests</button>
+        <button type="button" class="tab" data-mode="custom">⚙️ Custom Test Generator</button>
+      </div>
+      <div class="tabs" id="scheduledStatusTabs" style="display:none">
+        <button type="button" class="tab active" data-sched="upcoming">Upcoming</button>
+        <button type="button" class="tab" data-sched="live">Live</button>
+        <button type="button" class="tab" data-sched="past">Past</button>
+      </div>
+      <div class="controls">
+        <button type="button" class="btn accent" id="createTestBtn" style="display:none">➕ Create Test</button>
+        <select id="classSelect" title="Class Filter">
+          <option value="11">Class XI</option>
+          <option value="12">Class XII</option>
+          <option value="">All Classes</option>
+        </select>
+        <input id="searchInput" type="search" placeholder="Search chapter, PDF, quiz..." style="min-width:200px" />
+      </div>
+    </div>
+  </div>
+
+  <div class="toolbar" id="subjectToolbar">
+    <div class="tabs" id="subjectTabs"></div>
+  </div>
+
+  <div id="errBox" class="err"></div>
+  <div class="status-bar">
+    <span id="statusText">Loading Aakash LMS…</span>
+    <span id="syncTime"></span>
+  </div>
+
+  <div id="chapterBanner" class="chapter-banner" style="display:none">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <button type="button" class="btn gold" id="backChaptersBtn">← Chapters</button>
+      <h2 id="chapterTitle">Chapter</h2>
+    </div>
+    <div class="tabs" id="assetTabs">
+      <button type="button" class="tab active" data-asset="ebooks">📄 eBooks (0)</button>
+      <button type="button" class="tab" data-asset="practice">📝 Practice (0)</button>
+      <button type="button" class="tab" data-asset="videos">🎬 Videos (0)</button>
+    </div>
+  </div>
+
+  <div class="grid" id="mainGrid"></div>
+</div>
+
+<!-- Info / Syllabus Modal -->
+<div class="overlay" id="infoOverlay" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-hd">
+      <b id="infoTitle">Quiz Details</b>
+      <button type="button" class="btn accent" id="infoCloseBtn">✕ Close</button>
+    </div>
+    <div class="modal-body" id="infoBody">Loading…</div>
+  </div>
+</div>
+
+<!-- Inline PDF Viewer Modal -->
+<div class="overlay" id="pdfOverlay" role="dialog" aria-modal="true">
+  <div class="modal wide">
+    <div class="modal-hd">
+      <b id="pdfTitle">PDF Viewer</b>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span id="pdfPassBadge" style="display:none;background:#2d2621;color:#ffd166;border:1.5px solid var(--gold);padding:4px 8px;font:700 11px 'JetBrains Mono',monospace;cursor:pointer" title="Tap to copy password"></span>
+        <button type="button" class="btn gold" id="pdfPrintBtn" title="Print US Letter (0 margin)">🖨️ Print</button>
+        <button type="button" class="btn green" id="pdfDownloadLink">⬇️ Download</button>
+        <a id="pdfNewTabLink" class="btn" href="#" target="_blank" rel="noopener">↗ Open Tab</a>
+        <button type="button" class="btn accent" id="pdfCloseBtn">✕ Close</button>
+      </div>
+    </div>
+    <div id="pdfBody" class="pdf-body"></div>
+  </div>
+</div>
+
+<!-- In-App Aakash Test Platform Modal -->
+<div class="overlay" id="examOverlay" role="dialog" aria-modal="true">
+  <div class="modal wide" style="width:min(1240px,100%);height:94dvh">
+    <div class="modal-hd">
+      <b id="examTitle">Aakash Test</b>
+      <button type="button" class="btn accent" id="examCloseBtn">✕ Close</button>
+    </div>
+    <div class="modal-body flush">
+      <iframe id="examFrame" class="pdf-frame" title="Aakash Test Platform" allow="fullscreen" allowfullscreen></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Test Generator Modal -->
+<div class="overlay" id="customOverlay" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-hd">
+      <b>Custom Test Generator</b>
+      <button type="button" class="btn accent" id="customCloseBtn">✕ Close</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field">
+          <label for="customCls">Class</label>
+          <select id="customCls"><option value="12">Class XII</option><option value="11">Class XI</option></select>
+        </div>
+        <div class="field">
+          <label for="customStream">Stream</label>
+          <select id="customStream"><option value="SOM">Medical (SOM)</option><option value="SOE">Engineering (SOE)</option><option value="SOF">Foundation (SOF)</option></select>
+        </div>
+      </div>
+      <div class="field">
+        <label>1️⃣ Subjects <span id="customSubjectLimit" style="color:var(--muted);font-weight:400"></span></label>
+        <div class="choice-grid" id="customSubjects"></div>
+      </div>
+      <div class="field">
+        <label>2️⃣ Chapters <span id="customChapterLimit" style="color:var(--muted);font-weight:400"></span></label>
+        <div class="choice-grid" id="customChapters"><span class="card-meta">Select subjects first</span></div>
+      </div>
+      <div class="field">
+        <label>3️⃣ Topics <span id="customTopicHint" style="color:var(--muted);font-weight:400"></span></label>
+        <div class="choice-grid" id="customTopics"><span class="card-meta">Select chapters first</span></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="field">
+          <label for="customDifficulty">Difficulty</label>
+          <select id="customDifficulty">
+            <option value="E">Beginner</option>
+            <option value="M" selected>Skilled</option>
+            <option value="H">Expert</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="customQuestionCount">Number of questions</label>
+          <select id="customQuestionCount"><option value="5">5</option><option value="10">10</option><option value="15">15</option></select>
+        </div>
+      </div>
+      <div class="custom-summary" id="customSummary">Choose subjects, chapters, and topics to build your test.</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button type="button" class="btn green" id="customCreateBtn">🚀 Create Test</button>
+        <span id="customStatus" style="font:12px JetBrains Mono,monospace;color:var(--muted)"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Inline Video Player Modal -->
+<div class="overlay" id="videoOverlay" role="dialog" aria-modal="true">
+  <div class="modal video-fit" id="videoModalBox">
+    <div class="modal-hd">
+      <b id="videoTitle">Video Player</b>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" class="btn dark" id="videoMaxBtn" title="Toggle Maximize">⛶</button>
+        <button type="button" class="btn accent" id="videoCloseBtn">✕ Close</button>
+      </div>
+    </div>
+    <div class="modal-body flush">
+      <div class="video-stage">
+        <video id="videoEl" controls playsinline autoplay></video>
+      </div>
+      <div class="video-controls">
+        <span id="videoStatus">Ready</span>
+        <label style="margin-left:auto;display:flex;align-items:center;gap:6px">
+          Quality:
+          <select id="videoQuality"><option value="-1">Auto</option></select>
+        </label>
+        <label style="display:flex;align-items:center;gap:6px">
+          Speed:
+          <select id="videoSpeed">
+            <option value="0.75">0.75x</option>
+            <option value="1" selected>1x</option>
+            <option value="1.25">1.25x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2">2x</option>
+          </select>
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Token Config Modal -->
+<div class="overlay" id="tokenOverlay" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div class="modal-hd">
+      <b>🔑 Aakash Access Token (ace_token)</b>
+      <button type="button" class="btn accent" id="tokenCloseBtn">✕ Close</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin-top:0">Paste your <code>ace_token</code> from Aakash LMS <code>localStorage</code>. It is saved to your local Vault so Aakash eBooks, Practice Quizzes, Scheduled Tests, Practice Tests, and Custom Test Generator work automatically.</p>
+      <div class="field">
+        <label for="tokenInput">ace_token</label>
+        <textarea id="tokenInput" rows="3" placeholder="Paste ace_token UUID..."></textarea>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" class="btn green" id="saveTokenBtn">💾 Save &amp; Test</button>
+        <span id="tokenStatus" style="font:12px JetBrains Mono,monospace;color:var(--muted)"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+  const LS_TOKEN = 'aakashAceTokenV1';
+
+  const state = {
+    mode: 'itutor', // 'itutor' | 'scheduled' | 'practice' | 'custom'
+    packages: [],
+    packageId: 65,
+    courses: [],
+    courseId: 251,
+    subjectId: 22663,
+    subjectName: 'Physics',
+    cls: '11',
+    chapters: [],
+    selectedChapter: null,
+    chapterDetail: null,
+    assetTab: 'ebooks', // 'ebooks' | 'practice' | 'videos'
+    scheduledStatus: 'upcoming',
+    scheduledTests: [],
+    practiceCollections: [],
+    practiceTests: [],
+    customTests: [],
+    customMeta: null,
+    customPackage: null,
+    customDraft: null,
+    countAttempted: new Set(),
+    search: '',
+    maximized: false
+  };
+
+  function getSavedToken() {
+    return (localStorage.getItem(LS_TOKEN) || '').trim();
+  }
+
+  async function apiPost(action, payload = {}) {
+    const token = getSavedToken();
+    const headers = { 'Content-Type': 'application/json' };
+    if (token) headers['x-aakash-token'] = token;
+    const res = await fetch('/api/aakash', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ action, ...payload })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+    return data;
+  }
+
+  function showErr(msg) {
+    $('errBox').textContent = msg || '';
+    $('errBox').classList.toggle('show', Boolean(msg));
+  }
+
+  function fmtDur(sec) {
+    const n = Number(sec || 0);
+    if (!n) return '0m';
+    const m = Math.floor(n / 60);
+    const s = n % 60;
+    return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m ${s}s`;
+  }
+
+  function renderSubjects() {
+    const box = $('subjectTabs');
+    box.innerHTML = '';
+    if (state.mode !== 'itutor') {
+      $('subjectToolbar').style.display = 'none';
+      return;
+    }
+    $('subjectToolbar').style.display = '';
+    for (const c of state.courses) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `tab${Number(c.id) === Number(state.courseId) ? ' active' : ''}`;
+      btn.dataset.courseId = c.id;
+      btn.innerHTML = `${c.icon ? `<img src="${esc(c.icon)}" alt="" />` : ''}${esc(c.subject_name || c.name)} (${c.total_chapters || 0})`;
+      box.appendChild(btn);
+    }
+  }
+
+  function renderMain() {
+    const grid = $('mainGrid');
+    grid.innerHTML = '';
+    const q = state.search.trim().toLowerCase();
+
+    if (state.mode === 'scheduled' || state.mode === 'practice' || state.mode === 'custom') {
+      $('chapterBanner').style.display = 'none';
+
+      if (state.mode === 'scheduled') {
+        $('scheduledStatusTabs').style.display = '';
+        $('scheduledStatusTabs').querySelectorAll('[data-sched]').forEach(b => {
+          b.classList.toggle('active', b.dataset.sched === state.scheduledStatus);
+        });
+        const tests = state.scheduledTests.filter(t => !q || String(t.title || t.name || '').toLowerCase().includes(q)
+          || String(t.subject || '').toLowerCase().includes(q));
+        $('statusText').textContent = `Showing ${tests.length} ${state.scheduledStatus} scheduled test(s)`;
+        if (!tests.length) {
+          grid.innerHTML += `<div class="card"><b>No ${esc(state.scheduledStatus)} tests found.</b></div>`;
+          return;
+        }
+        for (const t of tests) grid.appendChild(renderTestCard(t, 'scheduled'));
+        hydrateQuestionCounts(tests);
+        return;
+      }
+
+      if (state.mode === 'practice') {
+        if (!state.selectedPracticeCollection) {
+          const cols = state.practiceCollections.filter(c => !q
+            || String(c.name || '').toLowerCase().includes(q)
+            || String(c.test_types?.map(x => x.name).join(' ') || '').toLowerCase().includes(q));
+          $('statusText').textContent = `Showing ${cols.length} practice category/categories`;
+          if (!cols.length) {
+            grid.innerHTML += `<div class="card"><b>No practice categories found.</b></div>`;
+            return;
+          }
+          for (const col of cols) {
+            const card = document.createElement('div');
+            card.className = 'card clickable';
+            card.innerHTML = `
+              <div>
+                <div class="card-top">
+                  <span class="badge practice">Practice Category</span>
+                  <span class="date-tag">${Number(col.test_count || col.tests?.length || 0)} Tests</span>
+                </div>
+                <div class="card-title">${esc(col.name || `Collection ${col.id}`)}</div>
+                <div class="card-meta">${esc((col.test_types || []).map(x => x.name).filter(Boolean).join(' · ') || 'Practice Tests')}</div>
+              </div>
+              <button type="button" class="btn gold" style="width:100%;justify-content:center">📂 View Tests</button>
+            `;
+            card.onclick = () => {
+              state.selectedPracticeCollection = col;
+              loadPracticeCollection(col);
+            };
+            grid.appendChild(card);
+          }
+          return;
+        }
+
+        const back = document.createElement('div');
+        back.className = 'card';
+        back.style.gridColumn = '1 / -1';
+        back.innerHTML = `<button type="button" class="btn gold" id="backPracticeBtn">← Back to Practice Categories</button>`;
+        grid.appendChild(back);
+        $('backPracticeBtn').onclick = () => {
+          state.selectedPracticeCollection = null;
+          renderMain();
+        };
+        const tests = state.practiceTests.filter(t => !q || String(t.title || t.name || '').toLowerCase().includes(q)
+          || String(t.subject || '').toLowerCase().includes(q));
+        $('statusText').textContent = `${esc(state.selectedPracticeCollection.name || 'Practice')} · ${tests.length} test(s)`;
+        if (!tests.length) {
+          grid.innerHTML += `<div class="card"><b>No tests found in this category.</b></div>`;
+          return;
+        }
+        for (const t of tests) grid.appendChild(renderTestCard(t, 'practice'));
+        hydrateQuestionCounts(tests);
+        return;
+      }
+
+      const tests = state.customTests.filter(t => !q || String(t.title || t.name || '').toLowerCase().includes(q)
+        || String(t.subject || '').toLowerCase().includes(q));
+      const createCard = document.createElement('div');
+      createCard.className = 'card';
+      createCard.style.gridColumn = '1 / -1';
+      createCard.innerHTML = `
+        <div>
+          <div class="card-top">
+            <span class="badge practice">Custom Test Generator</span>
+            <span class="date-tag">${state.customMeta?.test_creation_limit ?? 3} active · ${state.customMeta?.test_daily_limit ?? 5}/day</span>
+          </div>
+          <div class="card-title">Create a test from subjects, chapters, and topics</div>
+          <div class="card-meta">Same flow as Aakash: choose syllabus → difficulty → question count → Create Test.</div>
+        </div>
+        <button type="button" class="btn accent" style="width:100%;justify-content:center" id="gridCreateTestBtn">➕ Create Test</button>
+      `;
+      grid.appendChild(createCard);
+      $('gridCreateTestBtn').onclick = openCustomGenerator;
+      $('statusText').textContent = `Showing ${tests.length} custom test(s)`;
+      for (const t of tests) grid.appendChild(renderTestCard(t, 'custom'));
+      hydrateQuestionCounts(tests);
+      return;
+    }
+
+    // iTutor mode
+    if (!state.selectedChapter) {
+      $('chapterBanner').style.display = 'none';
+      const chs = state.chapters.filter(c => !q || String(c.name || '').toLowerCase().includes(q));
+      $('statusText').textContent = `${state.subjectName} · Showing ${chs.length} chapter(s)`;
+      if (!chs.length) {
+        grid.innerHTML = `<div class="card"><b>No chapters found.</b><p class="card-meta">Try switching Class XI / Class XII or clearing search.</p></div>`;
+        return;
+      }
+      for (const ch of chs) {
+        const ai = ch.asset_info || {};
+        const vCnt = ai.video?.count ?? 0;
+        const eCnt = ai.ebook?.count ?? 0;
+        const pCnt = ai.practice?.count ?? 0;
+        const card = document.createElement('div');
+        card.className = 'card clickable';
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="badge">Ch ${esc(String(ch.sequence || '').padStart(2, '0'))}</span>
+              <span class="date-tag">${Math.round(ch.progress_percentage || 0)}%</span>
+            </div>
+            <div class="card-title">${esc(ch.name)}</div>
+            <div class="card-meta">📄 ${eCnt} eBooks · 📝 ${pCnt} Practice Quizzes · 🎬 ${vCnt} Videos</div>
+          </div>
+        `;
+        card.onclick = () => openChapter(ch);
+        grid.appendChild(card);
+      }
+      return;
+    }
+
+    // Inside selected chapter
+    const chDet = state.chapterDetail || {};
+    const assets = chDet.assets || {};
+    const ebooks = Array.isArray(assets.ebooks) ? assets.ebooks : [];
+    const practice = Array.isArray(assets.practice) ? assets.practice : [];
+    const videos = Array.isArray(assets.videos) ? assets.videos : [];
+
+    $('chapterBanner').style.display = 'flex';
+    $('chapterTitle').textContent = `${chDet.name || state.selectedChapter.name}`;
+    $('assetTabs').querySelector('[data-asset="ebooks"]').textContent = `📄 eBooks (${ebooks.length})`;
+    $('assetTabs').querySelector('[data-asset="practice"]').textContent = `📝 Practice (${practice.length})`;
+    $('assetTabs').querySelector('[data-asset="videos"]').textContent = `🎬 Videos (${videos.length})`;
+    $('assetTabs').querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.asset === state.assetTab));
+
+    if (state.assetTab === 'ebooks') {
+      const list = ebooks.filter(e => !q || String(e.title || '').toLowerCase().includes(q));
+      $('statusText').textContent = `${list.length} eBook PDF(s) in ${chDet.name || ''}`;
+      if (!list.length) {
+        grid.innerHTML = `<div class="card"><b>No eBooks in this chapter.</b></div>`;
+        return;
+      }
+      for (const eb of list) {
+        const cachedMeta = getCachedEbookMeta(eb.id);
+        const passText = cachedMeta?.password ? `🔑 ${esc(cachedMeta.password)}` : '🔑 Loading password…';
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="badge ebook">PDF eBook</span>
+              <span class="date-tag">${eb.total_duration || 0} pages</span>
+            </div>
+            <div class="card-title">${esc(eb.title)}</div>
+            <div class="card-meta">${eb.tag ? `<span class="badge tag">${esc(eb.tag)}</span> ` : ''}Asset #${eb.id}</div>
+            <div style="margin-top:6px">
+              <button type="button" class="btn" data-ebook-pass="${eb.id}" style="width:100%;justify-content:center;font-size:11px;padding:5px 8px;background:#2d2621;color:#ffd166" title="Tap to copy PDF password">${passText}</button>
+            </div>
+          </div>
+          <div class="pdf-actions">
+            <button type="button" class="btn blue view" data-ebook-view="${eb.id}">👁️ View PDF</button>
+            <button type="button" class="btn gold pr" data-ebook-print="${eb.id}" title="Print PDF (US Letter, 0 margin)">🖨️</button>
+            <button type="button" class="btn green dl" data-ebook-dl="${eb.id}" title="Download PDF">⬇️</button>
+          </div>
+        `;
+        const passBtn = card.querySelector('[data-ebook-pass]');
+        passBtn.onclick = async () => {
+          const meta = await resolveEbookMeta(eb);
+          if (!meta.password) {
+            passBtn.textContent = '🔓 No password';
+            return;
+          }
+          const copied = await copyTextSafe(meta.password);
+          passBtn.textContent = copied ? `✓ Copied: ${meta.password}` : `🔑 ${meta.password}`;
+          $('statusText').textContent = `Password ${copied ? 'copied to clipboard' : 'is'}: ${meta.password}`;
+        };
+        if (!cachedMeta) {
+          resolveEbookMeta(eb).then(meta => {
+            if (!passBtn.isConnected) return;
+            passBtn.textContent = meta.password ? `🔑 ${meta.password}` : '🔓 No password';
+          }).catch(() => {
+            if (passBtn.isConnected) passBtn.textContent = '🔑 Tap to fetch password';
+          });
+        }
+        card.querySelector('[data-ebook-view]').onclick = () => handleEbook(eb, 'view');
+        card.querySelector('[data-ebook-print]').onclick = () => handleEbook(eb, 'print');
+        card.querySelector('[data-ebook-dl]').onclick = () => handleEbook(eb, 'download');
+        grid.appendChild(card);
+      }
+    } else if (state.assetTab === 'practice') {
+      const list = practice.filter(p => !q || String(p.title || '').toLowerCase().includes(q));
+      $('statusText').textContent = `${list.length} Practice Quiz(zes) in ${chDet.name || ''}`;
+      if (!list.length) {
+        grid.innerHTML = `<div class="card"><b>No Practice Quizzes in this chapter.</b></div>`;
+        return;
+      }
+      for (const pr of list) {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="badge practice">${esc(pr.sub_type || 'Quiz')}</span>
+              <span class="date-tag">${pr.total_questions || 0} Qs</span>
+            </div>
+            <div class="card-title">${esc(pr.title)}</div>
+            <div class="card-meta">Test #${pr.test_id} · Asset #${pr.id} · Attempted ${pr.total_attempted || 0}/${pr.total_questions || 0}</div>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="btn gold" data-act="open">📖 Open</button>
+            <button type="button" class="btn green" data-act="cbt">🖥️ CBT</button>
+            <button type="button" class="btn blue" data-act="pdf">📄 PDF</button>
+            <button type="button" class="btn" data-act="info">ℹ️ Info</button>
+          </div>
+        `;
+        card.querySelector('[data-act="open"]').onclick = () => launchPractice(pr, 'open');
+        card.querySelector('[data-act="cbt"]').onclick = () => launchPractice(pr, 'cbt');
+        card.querySelector('[data-act="pdf"]').onclick = () => launchPractice(pr, 'pdf');
+        card.querySelector('[data-act="info"]').onclick = () => showPracticeInfo(pr);
+        grid.appendChild(card);
+      }
+    } else {
+      const list = videos.filter(v => !q || String(v.title || '').toLowerCase().includes(q));
+      $('statusText').textContent = `${list.length} Video(s) in ${chDet.name || ''}`;
+      if (!list.length) {
+        grid.innerHTML = `<div class="card"><b>No Videos in this chapter.</b></div>`;
+        return;
+      }
+      for (const v of list) {
+        const topics = (v.topics || []).map(t => t.title).slice(0, 4).join(', ');
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="badge video">Video</span>
+              <span class="date-tag">${fmtDur(v.total_duration)}</span>
+            </div>
+            <div class="card-title">${esc(v.title)}</div>
+            <div class="card-meta">${topics ? `Topics: ${esc(topics)}` : `Video #${v.id}`}</div>
+          </div>
+          <button type="button" class="btn dark" style="justify-content:center;width:100%" data-video-play="${v.id}">▶ Play Video</button>
+        `;
+        card.querySelector('[data-video-play]').onclick = () => playVideo(v);
+        grid.appendChild(card);
+      }
+    }
+  }
+
+  let pdfJsPromise = null;
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfJsPromise) return pdfJsPromise;
+    pdfJsPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      s.onload = () => {
+        if (window.pdfjsLib) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          resolve(window.pdfjsLib);
+        } else reject(new Error('PDF.js unavailable'));
+      };
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+    return pdfJsPromise;
+  }
+
+  let hlsJsPromise = null;
+  function loadHlsJs() {
+    if (window.Hls) return Promise.resolve(window.Hls);
+    if (hlsJsPromise) return hlsJsPromise;
+    hlsJsPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
+      s.onload = () => window.Hls ? resolve(window.Hls) : reject(new Error('Hls.js unavailable'));
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+    return hlsJsPromise;
+  }
+
+  let activeHls = null;
+  function closeVideoModal() {
+    const vid = $('videoEl');
+    if (activeHls) {
+      try { activeHls.destroy(); } catch {}
+      activeHls = null;
+    }
+    try { vid.pause(); vid.removeAttribute('src'); vid.load(); } catch {}
+    $('videoOverlay').classList.remove('open');
+  }
+
+  async function playVideo(v) {
+    showErr('');
+    $('statusText').textContent = `Loading video stream for ${v.title}…`;
+    try {
+      const data = await apiPost('video-url', {
+        packageId: state.packageId,
+        courseId: state.courseId,
+        chapterId: state.selectedChapter.id,
+        assetId: v.id,
+        assetSource: v.asset_source || 'CMS',
+        assetSourceId: v.asset_source_id || ''
+      });
+      const hlsUrl = data?.asset?.hls;
+      const authToken = data?.asset?.auth_token || '';
+      if (!hlsUrl) throw new Error('Video HLS URL not returned by Aakash.');
+      const proxiedHls = `/api/aakash?action=hls-proxy&url=${encodeURIComponent(hlsUrl)}&assetId=${encodeURIComponent(v.id)}&authToken=${encodeURIComponent(authToken)}`;
+
+      $('videoTitle').textContent = `🎬 ${v.title}`;
+      $('videoStatus').textContent = 'Loading stream…';
+      $('videoQuality').innerHTML = '<option value="-1">Auto</option>';
+      $('videoSpeed').value = '1';
+      $('videoOverlay').classList.add('open');
+
+      const vid = $('videoEl');
+      if (activeHls) {
+        try { activeHls.destroy(); } catch {}
+        activeHls = null;
+      }
+
+      const Hls = await loadHlsJs().catch(() => null);
+      if (Hls && Hls.isSupported()) {
+        const hls = new Hls({ enableWorker: true });
+        activeHls = hls;
+        hls.loadSource(proxiedHls);
+        hls.attachMedia(vid);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          const qSel = $('videoQuality');
+          qSel.innerHTML = '<option value="-1">Auto</option>';
+          hls.levels.forEach((lvl, i) => {
+            const opt = document.createElement('option');
+            opt.value = String(i);
+            opt.textContent = lvl.height ? `${lvl.height}p` : `Level ${i + 1}`;
+            qSel.appendChild(opt);
+          });
+          $('videoStatus').textContent = `Playing · ${hls.levels.length} quality level(s)`;
+          vid.play().catch(() => {});
+        });
+        hls.on(Hls.Events.ERROR, (_, errData) => {
+          if (errData?.fatal) $('videoStatus').textContent = `Stream error: ${errData.details || errData.type}`;
+        });
+      } else if (vid.canPlayType('application/vnd.apple.mpegurl')) {
+        vid.src = proxiedHls;
+        $('videoStatus').textContent = 'Playing (Native HLS)';
+        vid.play().catch(() => {});
+      } else {
+        throw new Error('HLS playback not supported in this browser.');
+      }
+      $('statusText').textContent = `Playing ${v.title}`;
+    } catch (err) {
+      showErr(err.message);
+    }
+  }
+
+  let activePdfDoc = null;
+  let activePdfTitle = '';
+  let activePdfPassword = '';
+  let activePdfDownloadUrl = '';
+
+  async function copyTextSafe(text) {
+    if (!text) return false;
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch {
+        return false;
+      }
+    }
+  }
+
+  async function printPdfDocument(doc, title) {
+    if (!doc) return;
+    $('statusText').textContent = `Preparing ${doc.numPages} page(s) in HD for US Letter print…`;
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+    document.body.appendChild(frame);
+    const fdoc = frame.contentDocument;
+    fdoc.open();
+    fdoc.write(`<!DOCTYPE html><html><head><title>${esc(title || 'Aakash PDF')}</title><style>@page{size:letter;margin:0}html,body{margin:0;padding:0;background:#fff}img{display:block;width:100%;height:auto;page-break-after:always;break-after:page}img:last-child{page-break-after:auto;break-after:auto}</style></head><body></body></html>`);
+    fdoc.close();
+    for (let pageNum = 1; pageNum <= doc.numPages; pageNum++) {
+      $('statusText').textContent = `Rendering HD print page ${pageNum}/${doc.numPages}…`;
+      const page = await doc.getPage(pageNum);
+      const vp0 = page.getViewport({ scale: 1 });
+      const scale = Math.min(3.5, Math.max(2.8, 2400 / vp0.width));
+      const vp = page.getViewport({ scale });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.floor(vp.width);
+      canvas.height = Math.floor(vp.height);
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+      const img = fdoc.createElement('img');
+      img.src = canvas.toDataURL('image/png');
+      fdoc.body.appendChild(img);
+    }
+    $('statusText').textContent = `Print dialog ready (${doc.numPages} pages, HD US Letter, 0 margin)`;
+    setTimeout(() => {
+      try {
+        frame.contentWindow.focus();
+        frame.contentWindow.print();
+      } catch {}
+      setTimeout(() => frame.remove(), 60000);
+    }, 250);
+  }
+
+  function fmtAakashDate(raw) {
+    if (!raw) return '';
+    if (/^\d{10,13}$/.test(String(raw))) {
+      const n = Number(raw);
+      const d = new Date(n < 1e12 ? n * 1000 : n);
+      if (!Number.isNaN(d.getTime())) {
+        return d.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+      }
+    }
+    const d = new Date(raw);
+    if (!Number.isNaN(d.getTime())) {
+      return d.toLocaleString('en-IN', { day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+    }
+    return String(raw);
+  }
+
+  function fmtTestDur(mins) {
+    const n = Number(mins || 0);
+    if (!n) return '—';
+    return n >= 60 ? `${Math.floor(n / 60)}h${n % 60 ? ` ${n % 60}m` : ''}` : `${n}m`;
+  }
+
+  function questionCountLabel(t) {
+    const n = Number(t?.questionCount || t?.raw?.question_count || 0);
+    return n > 0 ? `${n} Qs` : 'Qs —';
+  }
+
+  function testStatusLabel(t) {
+    const raw = String(t?.status || '').replace(/_/g, ' ').trim();
+    if (!raw) return 'Ready';
+    return raw.replace(/\b\w/g, c => c.toUpperCase());
+  }
+
+  function renderTestCard(t, mode) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const title = t.title || t.name || `Test ${t.id}`;
+    const dateText = t.startDate ? fmtAakashDate(t.startDate) : '';
+    const endText = t.endDate ? fmtAakashDate(t.endDate) : '';
+    const dateRange = dateText && endText ? `${dateText} - ${endText}` : dateText;
+    const modeText = t.mode ? (String(t.mode).toLowerCase() === 'online' ? 'Online' : t.mode) : '';
+    const locationText = t.room || modeText;
+    const meta = mode === 'scheduled' ? [
+      dateRange,
+      locationText,
+      t.subject,
+      t.shortCode,
+      t.durationMinutes ? fmtTestDur(t.durationMinutes) : ''
+    ].filter(Boolean).join(' · ') : [
+      questionCountLabel(t),
+      t.durationMinutes ? fmtTestDur(t.durationMinutes) : '',
+      testStatusLabel(t),
+      t.collectionName || '',
+      t.shortCode && t.shortCode !== 'CUSTOM' ? t.shortCode : ''
+    ].filter(Boolean).join(' · ');
+    card.innerHTML = `
+      <div>
+        <div class="card-top">
+          <span class="badge practice">${esc(mode === 'scheduled' ? (t.testType || 'Scheduled') : mode === 'custom' ? 'Custom' : (t.testType || 'Practice'))}</span>
+          <span class="date-tag">${esc(questionCountLabel(t))}</span>
+        </div>
+        <div class="card-title">${esc(title)}</div>
+        <div class="card-meta">${esc(meta || 'Aakash test')}</div>
+        ${t.subject ? `<div class="card-meta">Subjects: ${esc(t.subject)}</div>` : ''}
+      </div>
+      <div class="card-actions">
+        <button type="button" class="btn gold" data-act="open">${esc(mode === 'scheduled' ? (t.canResume ? '▶️ Resume' : t.canStart ? '🚀 Start Test' : t.canViewSolution ? '📊 View Solution' : '📖 Test View') : '📖 Test View')}</button>
+        <button type="button" class="btn green" data-act="cbt">🖥️ CBT</button>
+        <button type="button" class="btn blue" data-act="pdf">📄 PDF</button>
+        <button type="button" class="btn" data-act="info">ℹ️ Info</button>
+      </div>
+    `;
+    card.querySelector('[data-act="open"]').onclick = () => launchTest(t, 'open');
+    card.querySelector('[data-act="cbt"]').onclick = () => launchTest(t, 'cbt');
+    card.querySelector('[data-act="pdf"]').onclick = () => launchTest(t, 'pdf');
+    card.querySelector('[data-act="info"]').onclick = () => showTestInfo(t, mode);
+    return card;
+  }
+
+  function showTestInfo(t, mode) {
+    $('infoTitle').textContent = t.title || t.name || `Test ${t.id}`;
+    const syllabusCourses = Array.isArray(t.syllabus?.courses) ? t.syllabus.courses : [];
+    const syllabusText = syllabusCourses.map(c => {
+      const chapters = Array.isArray(c.chapters) ? c.chapters.map(ch => ch.name).filter(Boolean) : [];
+      return `${c.name || c.id}${chapters.length ? ` (${chapters.slice(0, 4).join(', ')}${chapters.length > 4 ? '…' : ''})` : ''}`;
+    }).join(', ');
+    $('infoBody').innerHTML = `
+      <p style="font:700 12px JetBrains Mono,monospace;margin-top:0">
+        Type: ${esc(t.testType || mode)} · Questions: ${esc(questionCountLabel(t))} · Duration: ${esc(fmtTestDur(t.durationMinutes))} · Status: ${esc(testStatusLabel(t))}
+      </p>
+      <p><b>Subject(s):</b> ${esc(t.subject || '—')}</p>
+      ${t.collectionName ? `<p><b>Collection:</b> ${esc(t.collectionName)}</p>` : ''}
+      <p><b>Short code:</b> <code>${esc(t.shortCode || '—')}</code> · <b>Test ID:</b> <code>${esc(t.id)}</code></p>
+      ${syllabusText ? `<p><b>Syllabus:</b> ${esc(syllabusText)}</p>` : ''}
+      ${t.latestAttemptId ? `<p><b>Latest attempt:</b> <code>${esc(t.latestAttemptId)}</code></p>` : ''}
+      ${mode === 'scheduled' ? `
+        ${t.startDate ? `<p><b>Start:</b> ${esc(fmtAakashDate(t.startDate))}</p>` : ''}
+        ${t.endDate ? `<p><b>End:</b> ${esc(fmtAakashDate(t.endDate))}</p>` : ''}
+        ${t.mode ? `<p><b>Mode:</b> ${esc(t.mode)}</p>` : ''}
+        ${t.room ? `<p><b>Room:</b> ${esc(t.room)}</p>` : ''}
+        ${t.branch ? `<p><b>Branch:</b> ${esc(t.branch)}</p>` : ''}
+        <p><b>User state:</b> ${esc(t.userState || '—')} · <b>Result published:</b> ${t.resultPublished ? 'Yes' : 'No'}</p>
+        ${t.testUrl ? `<p><b>Test URL:</b> <code>${esc(t.testUrl)}</code></p>` : ''}
+        ${t.resultUrl ? `<p><b>Result URL:</b> <code>${esc(t.resultUrl)}</code></p>` : ''}
+      ` : ''}
+      <details style="margin-top:10px"><summary style="cursor:pointer;font:700 12px JetBrains Mono,monospace">Aakash test metadata</summary>
+        <pre style="white-space:pre-wrap;max-height:360px;overflow:auto;background:#efe4ce;padding:10px;border:2px solid var(--border)">${esc(JSON.stringify(t.raw || t, null, 2))}</pre>
+      </details>
+    `;
+    $('infoOverlay').classList.add('open');
+  }
+
+  function hydrateQuestionCounts(tests) {
+    for (const t of tests.slice(0, 8)) {
+      const id = String(t.id || t.title);
+      if (!id || Number(t.questionCount) > 0 || state.countAttempted.has(id)) continue;
+      state.countAttempted.add(id);
+      apiPost('test-questions', {
+        testId: t.id,
+        packageId: state.packageId,
+        shortCode: t.shortCode,
+        testType: t.testType,
+        title: t.title,
+        subjectName: t.subject,
+        attemptId: t.latestAttemptId || ''
+      }).then(data => {
+        const n = Number(data.questionCount || 0);
+        if (n > 0) {
+          t.questionCount = n;
+          renderMain();
+        }
+      }).catch(() => {});
+    }
+  }
+
+  async function openExamTest(t) {
+    if (t.canViewSolution && String(t.mode).toLowerCase() === 'offline') {
+      throw new Error('Offline solution is opened with the Aakash solution URL, not /exam/url.');
+    }
+    if (t.testType === 'Custom Test') {
+      await launchTest(t, 'open');
+      return;
+    }
+    const data = await apiPost('exam-url', {
+      packageId: t.packageId || state.packageId,
+      testId: t.id,
+      shortCode: t.shortCode || t.short_code,
+      testType: t.testType || 'Practice Test',
+      testNumber: t.testNumber || t.raw?.number || t.raw?.test_number || '',
+      isMultiset: Boolean(t.isMultiset || t.raw?.is_multiset),
+      customTest: t.testType === 'Custom Test' ? t.raw || t : null,
+      cls: t.cls || t.class || '12',
+      stream: t.stream || 'SOM',
+      difficulty: t.difficulty || 'M',
+      questionCount: t.questionCount || 5,
+      syllabus: t.syllabus || null,
+      latestAttemptId: t.latestAttemptId || '',
+      testUrl: t.testUrl || t.raw?.test_url || '',
+      resultUrl: t.resultUrl || t.raw?.result_url || t.raw?.analysis_url || '',
+      examUrl: t.testUrl || t.raw?.test_url || t.resultUrl || t.raw?.result_url || '',
+      mode: t.mode || t.raw?.mode || ''
+    });
+    if (!data.examUrl) throw new Error('Exam URL not returned by Aakash.');
+    $('examTitle').textContent = `📝 ${t.title || t.name || 'Aakash Test'}`;
+    $('examFrame').src = data.examUrl;
+    $('examOverlay').classList.add('open');
+    $('statusText').textContent = `Opened ${t.title || 'test'} in app`;
+  }
+
+  function sendExternalTest(mode, t, merged) {
+    const testObj = {
+      id: t.id,
+      testName: t.title || t.name || `Aakash Test ${t.id}`,
+      title: t.title || t.name,
+      durationMinutes: Number(t.durationMinutes) || Math.max(15, merged.length * 2),
+      maxMarks: merged.reduce((s, q) => s + (Number(q.pmarks) || 4), 0)
+    };
+    if (!window.parent || window.parent === window) return;
+    const xpath = `/aakash/${t.id}`;
+    if (mode === 'open') {
+      window.parent.postMessage({ type: 'EXTERNAL_OPEN_TEST', test: testObj, merged, returnModule: 'aakash', xpath }, location.origin);
+    } else if (mode === 'cbt') {
+      window.parent.postMessage({ type: 'EXTERNAL_LAUNCH_CBT', test: testObj, merged, returnModule: 'aakash', xpath }, location.origin);
+    } else {
+      window.parent.postMessage({ type: 'EXTERNAL_OPEN_PDF', test: testObj, merged, opts: {} }, location.origin);
+    }
+  }
+
+  async function launchTest(t, mode) {
+    showErr('');
+    if (mode === 'open' && t.canViewSolution && String(t.mode).toLowerCase() === 'offline') {
+      try {
+        const solution = await apiPost('scheduled-solution', {
+          packageId: t.packageId || state.packageId,
+          testId: t.id,
+          shortCode: t.shortCode,
+          testType: t.testType,
+          testNumber: t.testNumber || t.raw?.number || t.raw?.test_number || '',
+          isMultiset: Boolean(t.isMultiset || t.raw?.is_multiset)
+        });
+        if (!solution.url) throw new Error('Offline solution URL was not returned.');
+        $('examTitle').textContent = `📊 ${t.title || 'Aakash Test'} Solution`;
+        $('examFrame').src = solution.url;
+        $('examOverlay').classList.add('open');
+        $('statusText').textContent = `Opened ${t.title || 'scheduled test'} solution`;
+        return;
+      } catch (err) {
+        showErr(err.message);
+        return;
+      }
+    }
+    if (mode === 'open' && (t.canResume || t.canStart) && String(t.mode).toLowerCase() === 'online') {
+      try {
+        const exam = await apiPost('exam-url', {
+          packageId: t.packageId || state.packageId,
+          testId: t.id,
+          shortCode: t.shortCode,
+          testType: t.testType || 'Practice Test',
+          testNumber: t.testNumber || t.raw?.number || t.raw?.test_number || '',
+          isMultiset: Boolean(t.isMultiset || t.raw?.is_multiset)
+        });
+        if (!exam.examUrl) throw new Error('Aakash did not return the online test URL.');
+        $('examTitle').textContent = `📝 ${t.title || 'Aakash Test'}`;
+        $('examFrame').src = exam.examUrl;
+        $('examOverlay').classList.add('open');
+        $('statusText').textContent = `${t.canResume ? 'Resumed' : 'Started'} ${t.title || 'scheduled test'} in app`;
+        return;
+      } catch (err) {
+        showErr(err.message);
+        return;
+      }
+    }
+    if (mode === 'open' && t.canViewSolution && t.resultUrl) {
+      $('examTitle').textContent = `📊 ${t.title || 'Aakash Test'} Results`;
+      $('examFrame').src = t.resultUrl;
+      $('examOverlay').classList.add('open');
+      $('statusText').textContent = `Opened ${t.title || 'scheduled test'} results`;
+      return;
+    }
+    if (t.testType === 'Custom Test') {
+      if (mode === 'open' || mode === 'cbt' || mode === 'pdf') {
+        $('statusText').textContent = `Loading custom test ${t.title || ''}…`;
+      }
+    }
+    $('statusText').textContent = `Loading ${t.title || 'test'} for ${mode === 'open' ? 'Test View' : mode.toUpperCase()}…`;
+    try {
+      const data = await apiPost('test-questions', {
+        testId: t.id,
+        packageId: t.packageId || state.packageId,
+        shortCode: t.shortCode || t.short_code,
+        testType: t.testType || 'Practice Test',
+        title: t.title || t.name,
+        subjectName: t.subject,
+        attemptId: t.latestAttemptId || '',
+        testUrl: t.testUrl || t.raw?.test_url || '',
+        resultUrl: t.resultUrl || t.raw?.result_url || t.raw?.analysis_url || '',
+        examUrl: t.testUrl || t.raw?.test_url || t.resultUrl || t.raw?.result_url || '',
+        mode: t.mode || t.raw?.mode || '',
+        customTest: t.testType === 'Custom Test' ? t.raw || t : null,
+        cls: t.cls || t.class || '12',
+        stream: t.stream || 'SOM',
+        difficulty: t.difficulty || 'M',
+        questionCount: t.questionCount || 5,
+        syllabus: t.syllabus || null,
+        latestAttemptId: t.latestAttemptId || ''
+      });
+      const merged = Array.isArray(data.merged) ? data.merged : [];
+      if (!merged.length) throw new Error('No questions returned for this test.');
+      sendExternalTest(mode, t, merged);
+      $('statusText').textContent = `Loaded ${merged.length} Qs for ${t.title || 'test'}`;
+    } catch (err) {
+      if (t.testType === 'Custom Test') {
+        showErr(err.message);
+        return;
+      }
+      if (t.canViewSolution && String(t.mode).toLowerCase() === 'offline') {
+        showErr('Offline solution is opened by the Aakash scheduled-test action, not by /exam/url.');
+        return;
+      }
+      try {
+        await openExamTest(t);
+        $('statusText').textContent = `${err.message} · Opened Aakash test view`;
+      } catch (err2) {
+        showErr(`${err.message} · ${err2.message}`);
+      }
+    }
+  }
+
+  const ebookMetaCache = new Map();
+  const ebookMetaPending = new Map();
+
+  function getCachedEbookMeta(assetId) {
+    return ebookMetaCache.get(Number(assetId)) || null;
+  }
+
+  async function resolveEbookMeta(eb) {
+    const id = Number(eb.id);
+    if (ebookMetaCache.has(id)) return ebookMetaCache.get(id);
+    if (ebookMetaPending.has(id)) return ebookMetaPending.get(id);
+    const p = (async () => {
+      const data = await apiPost('ebook-url', {
+        packageId: state.packageId,
+        courseId: state.courseId,
+        chapterId: state.selectedChapter.id,
+        assetId: id
+      });
+      const url = data?.asset?.url || '';
+      if (!url) throw new Error('PDF URL not returned by Aakash.');
+      const rawLicense = String(data?.asset?.license || '').trim();
+      let password = '';
+      if (rawLicense) {
+        try { password = atob(rawLicense); } catch { password = rawLicense; }
+      }
+      const meta = { url, password };
+      ebookMetaCache.set(id, meta);
+      return meta;
+    })().finally(() => ebookMetaPending.delete(id));
+    ebookMetaPending.set(id, p);
+    return p;
+  }
+
+  async function handleEbook(eb, mode) {
+    showErr('');
+    $('statusText').textContent = `${mode === 'download' ? 'Downloading' : mode === 'print' ? 'Preparing print for' : 'Opening'} ${eb.title}…`;
+    try {
+      const { url: pdfUrl, password: pdfPassword } = await resolveEbookMeta(eb);
+      const proxyBase = `/api/aakash?action=pdf-proxy&url=${encodeURIComponent(pdfUrl)}&name=${encodeURIComponent(eb.title || 'aakash-ebook')}`;
+      if (mode === 'download') {
+        const copied = pdfPassword ? await copyTextSafe(pdfPassword) : false;
+        const a = document.createElement('a');
+        a.href = `${proxyBase}&download=1`;
+        a.download = `${(eb.title || 'aakash-ebook').replace(/[^a-zA-Z0-9._ -]/g, '_')}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        $('statusText').textContent = pdfPassword
+          ? `Downloaded ${eb.title}.pdf · Password ${copied ? 'copied to clipboard' : 'is'}: ${pdfPassword}`
+          : `Downloaded ${eb.title}.pdf`;
+      } else if (mode === 'print') {
+        const pdfjs = await loadPdfJs();
+        const doc = await pdfjs.getDocument({ url: proxyBase, password: pdfPassword || undefined }).promise;
+        await printPdfDocument(doc, eb.title);
+      } else {
+        $('pdfTitle').textContent = eb.title;
+        activePdfDownloadUrl = `${proxyBase}&download=1`;
+        $('pdfNewTabLink').href = pdfUrl;
+        activePdfDoc = null;
+        activePdfTitle = eb.title || 'Aakash eBook';
+        activePdfPassword = pdfPassword;
+        const passBadge = $('pdfPassBadge');
+        if (pdfPassword) {
+          passBadge.textContent = `🔑 Password: ${pdfPassword}`;
+          passBadge.style.display = 'inline-block';
+        } else {
+          passBadge.style.display = 'none';
+        }
+        const body = $('pdfBody');
+        body.innerHTML = '<div style="color:#fff;font:12px JetBrains Mono,monospace;padding:18px">Downloading &amp; unlocking PDF…</div>';
+        $('pdfOverlay').classList.add('open');
+        const pdfjs = await loadPdfJs();
+        const doc = await pdfjs.getDocument({ url: proxyBase, password: pdfPassword || undefined }).promise;
+        activePdfDoc = doc;
+        body.innerHTML = '';
+        const targetW = Math.min(960, Math.max(300, body.clientWidth - 28));
+        const dpr = Math.min(2.5, window.devicePixelRatio || 1.5);
+        for (let pageNum = 1; pageNum <= doc.numPages; pageNum++) {
+          if (!$('pdfOverlay').classList.contains('open')) break;
+          $('statusText').textContent = `Rendering ${eb.title} (${pageNum}/${doc.numPages})…`;
+          const page = await doc.getPage(pageNum);
+          const vp0 = page.getViewport({ scale: 1 });
+          const cssScale = Math.max(1.2, targetW / vp0.width);
+          const vp = page.getViewport({ scale: cssScale * dpr });
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.floor(vp.width);
+          canvas.height = Math.floor(vp.height);
+          canvas.style.cssText = `width:${Math.floor(vp0.width * cssScale)}px;max-width:100%;height:auto;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.45)`;
+          body.appendChild(canvas);
+          await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+        }
+        $('statusText').textContent = `Viewing ${eb.title} (${doc.numPages} pages)`;
+      }
+    } catch (err) {
+      showErr(err.message);
+    }
+  }
+
+  async function launchPractice(pr, mode) {
+    showErr('');
+    $('statusText').textContent = `Loading questions & hints for ${pr.title}…`;
+    try {
+      const data = await apiPost('practice-questions', {
+        packageId: state.packageId,
+        courseId: state.courseId,
+        subjectId: state.subjectId,
+        chapterId: state.selectedChapter.id,
+        assetId: pr.id,
+        testId: pr.test_id,
+        attemptId: pr.latest_attempt_id || '',
+        title: pr.title,
+        subjectName: state.subjectName,
+        chapterName: state.selectedChapter.name
+      });
+      const merged = Array.isArray(data.merged) ? data.merged : [];
+      if (!merged.length) throw new Error('No questions returned for this quiz.');
+      if (data.attemptId) pr.latest_attempt_id = data.attemptId;
+
+      const testObj = {
+        id: pr.test_id,
+        testName: pr.title,
+        title: pr.title,
+        durationMinutes: Math.max(15, merged.length * 2),
+        maxMarks: merged.length * 4
+      };
+
+      if (window.parent && window.parent !== window) {
+        if (mode === 'open') {
+          window.parent.postMessage({
+            type: 'EXTERNAL_OPEN_TEST',
+            test: testObj,
+            merged,
+            returnModule: 'aakash',
+            xpath: `/aakash/${pr.test_id}`
+          }, location.origin);
+        } else if (mode === 'cbt') {
+          window.parent.postMessage({
+            type: 'EXTERNAL_LAUNCH_CBT',
+            test: testObj,
+            merged,
+            returnModule: 'aakash',
+            xpath: `/aakash/${pr.test_id}`
+          }, location.origin);
+        } else {
+          window.parent.postMessage({
+            type: 'EXTERNAL_OPEN_PDF',
+            test: testObj,
+            merged,
+            opts: {}
+          }, location.origin);
+        }
+      }
+      $('statusText').textContent = `Loaded ${merged.length} Qs for ${pr.title}`;
+    } catch (err) {
+      showErr(err.message);
+    }
+  }
+
+  function showPracticeInfo(pr) {
+    $('infoTitle').textContent = pr.title;
+    $('infoBody').innerHTML = `
+      <p style="font:700 12px JetBrains Mono,monospace;margin-top:0">
+        Type: ${esc(pr.sub_type || 'MCAP')} · Questions: ${pr.total_questions || 0} · Attempted: ${pr.total_attempted || 0}
+      </p>
+      <p><b>Chapter:</b> ${esc(state.selectedChapter?.name || '')}</p>
+      <p><b>Subject:</b> ${esc(state.subjectName)}</p>
+      <p><b>Test ID:</b> ${esc(pr.test_id)} · <b>Asset ID:</b> ${esc(pr.id)}</p>
+      <p><b>Latest Attempt ID:</b> <code>${esc(pr.latest_attempt_id || 'Will auto-start on open')}</code></p>
+    `;
+    $('infoOverlay').classList.add('open');
+  }
+
+  async function loadPackages() {
+    showErr('');
+    $('statusText').textContent = 'Loading Aakash packages…';
+    try {
+      const data = await apiPost('packages');
+      state.packages = Array.isArray(data.packages) ? data.packages : [];
+      const sel = $('pkgSelect');
+      sel.innerHTML = '';
+      for (const p of state.packages) {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = `${p.is_selected ? '★ ' : ''}${p.title} (${p.exam_type || ''})`;
+        sel.appendChild(opt);
+      }
+      const def = state.packages.find(p => p.is_selected) || state.packages[0];
+      if (def) {
+        state.packageId = def.id;
+        sel.value = def.id;
+        state.courses = def.courses || [];
+        if (state.courses[0]) {
+          state.courseId = state.courses[0].id;
+          state.subjectId = state.courses[0].subject_id;
+          state.subjectName = state.courses[0].subject_name || state.courses[0].name;
+        }
+      }
+      renderSubjects();
+      await loadChapters();
+    } catch (err) {
+      showErr(err.message);
+      $('statusText').textContent = 'Failed to load Aakash packages.';
+    }
+  }
+
+  async function loadChapters() {
+    showErr('');
+    state.selectedChapter = null;
+    state.chapterDetail = null;
+    $('statusText').textContent = `Loading ${state.subjectName} chapters…`;
+    try {
+      const data = await apiPost('chapters', {
+        packageId: state.packageId,
+        courseId: state.courseId,
+        cls: state.cls
+      });
+      state.chapters = data?.data?.chapters || [];
+      $('syncTime').textContent = `Updated: ${new Date().toLocaleTimeString()}`;
+      renderMain();
+    } catch (err) {
+      showErr(err.message);
+    }
+  }
+
+  async function openChapter(ch) {
+    showErr('');
+    state.selectedChapter = ch;
+    $('statusText').textContent = `Loading assets for ${ch.name}…`;
+    try {
+      const data = await apiPost('chapter-assets', {
+        packageId: state.packageId,
+        courseId: state.courseId,
+        chapterId: ch.id
+      });
+      state.chapterDetail = data.chapter || {};
+      const assets = state.chapterDetail.assets || {};
+      if (assets.ebooks?.length) state.assetTab = 'ebooks';
+      else if (assets.practice?.length) state.assetTab = 'practice';
+      else state.assetTab = 'videos';
+      renderMain();
+    } catch (err) {
+      showErr(err.message);
+    }
+  }
+
+  async function loadScheduledTests(status = state.scheduledStatus) {
+    showErr('');
+    state.scheduledStatus = status;
+    $('statusText').textContent = `Loading Aakash ${status} scheduled tests…`;
+    try {
+      const data = await apiPost('scheduled-tests', { packageId: state.packageId, status, page: 1, pageSize: 50 });
+      state.scheduledTests = Array.isArray(data.tests) ? data.tests : [];
+      renderMain();
+    } catch (err) { showErr(err.message); }
+  }
+
+  async function loadPracticeAll() {
+    showErr('');
+    state.selectedPracticeCollection = null;
+    state.practiceTests = [];
+    $('statusText').textContent = 'Loading Aakash practice categories…';
+    try {
+      const data = await apiPost('practice-test-collections', { packageId: state.packageId });
+      state.practiceCollections = Array.isArray(data.collections) ? data.collections : [];
+      $('syncTime').textContent = `Updated: ${new Date().toLocaleTimeString()}`;
+      renderMain();
+    } catch (err) { showErr(err.message); }
+  }
+
+  async function loadPracticeCollection(col) {
+    showErr('');
+    state.selectedPracticeCollection = col;
+    state.practiceTests = [];
+    $('statusText').textContent = `Loading ${col.name || 'practice'} tests…`;
+    try {
+      const data = await apiPost('practice-tests', {
+        packageId: state.packageId,
+        collectionId: col.id,
+        collectionName: col.name,
+        page: 1,
+        pageSize: 100
+      });
+      state.practiceTests = Array.isArray(data.tests) ? data.tests : [];
+      renderMain();
+    } catch (err) { showErr(err.message); }
+  }
+
+  async function loadCustomTests() {
+    showErr('');
+    $('statusText').textContent = 'Loading Aakash custom test generator…';
+    try {
+      const data = await apiPost('custom-tests', { page: 1, pageSize: 50, cls: state.cls || '12', stream: 'SOM' });
+      state.customTests = Array.isArray(data.tests) ? data.tests : [];
+      state.customMeta = data.meta || null;
+      state.customPackage = data.package || null;
+      renderMain();
+    } catch (err) { showErr(err.message); }
+  }
+
+  function loadCurrentMode() {
+    if (state.mode === 'itutor') return loadChapters();
+    if (state.mode === 'scheduled') return loadScheduledTests(state.scheduledStatus);
+    if (state.mode === 'practice') return loadPracticeAll();
+    if (state.mode === 'custom') return loadCustomTests();
+  }
+
+  function customDraftBlank() {
+    return {
+      packageId: Number(state.customPackage?.id || 386),
+      courses: [],
+      chapters: [],
+      topics: [],
+      questionCount: 5,
+      difficulty: 'M',
+      weUserId: ''
+    };
+  }
+
+  function choiceRow(item, kind, id, checked = false) {
+    const label = document.createElement('label');
+    label.className = 'choice';
+    label.innerHTML = `<input type="checkbox" data-kind="${kind}" value="${esc(id)}" ${checked ? 'checked' : ''}/><span>${esc(item.name || item.title || `ID ${id}`)}</span>`;
+    return label;
+  }
+
+  function renderCustomSelections() {
+    const d = state.customDraft;
+    if (!d) return;
+    const subjectBox = $('customSubjects');
+    const chapterBox = $('customChapters');
+    const topicBox = $('customTopics');
+    subjectBox.innerHTML = '';
+    chapterBox.innerHTML = '';
+    topicBox.innerHTML = '';
+    const maxSubjects = Number(state.customMeta?.max_subjects_allowed || 4);
+    const maxChapters = Number(state.customMeta?.max_chapters_allowed || 4);
+    $('customSubjectLimit').textContent = `(max ${maxSubjects})`;
+    $('customChapterLimit').textContent = `(max ${maxChapters})`;
+    $('customTopicHint').textContent = '';
+    for (const course of d.courses) {
+      subjectBox.appendChild(choiceRow(course, 'subject', course.id, true));
+    }
+    if (!d.courses.length) subjectBox.innerHTML = '<span class="card-meta">Loading subjects…</span>';
+
+    const listedChapters = d.courses.flatMap(c => (c.chapters || []).map(ch => ({ ...ch, courseId: c.id })));
+    if (listedChapters.length) {
+      for (const ch of listedChapters) {
+        const checked = d.chapters.some(x => Number(x.id) === Number(ch.id) && Number(x.courseId) === Number(ch.courseId));
+        chapterBox.appendChild(choiceRow(ch, 'chapter', ch.id, checked));
+      }
+    } else if (d.courses.length) {
+      chapterBox.innerHTML = '<span class="card-meta">Loading chapters…</span>';
+    }
+
+    const listedTopics = d.chapters.flatMap(ch => {
+      const liveChapter = d.courses
+        .flatMap(c => c.chapters || [])
+        .find(c => Number(c.id) === Number(ch.id) && Number(c.courseId || ch.courseId) === Number(ch.courseId));
+      return ((liveChapter?.topics || ch.topics || []).map(tp => ({
+        ...tp,
+        courseId: ch.courseId,
+        chapterId: ch.id
+      })));
+    });
+    if (listedTopics.length) {
+      for (const tp of listedTopics) {
+        const checked = d.topics.some(x => Number(x.id) === Number(tp.id)
+          && Number(x.chapterId) === Number(tp.chapterId));
+        topicBox.appendChild(choiceRow(tp, 'topic', tp.id, checked));
+      }
+    } else if (d.chapters.length) {
+      topicBox.innerHTML = '<span class="card-meta">Loading topics…</span>';
+    } else {
+      topicBox.innerHTML = '<span class="card-meta">Select chapters first</span>';
+    }
+    const qcSelect = $('customQuestionCount');
+    const allowedCounts = Array.isArray(state.customMeta?.test_question_count) && state.customMeta.test_question_count.length
+      ? state.customMeta.test_question_count.map(Number).filter(Boolean) : [5, 10, 15];
+    qcSelect.innerHTML = allowedCounts.map(n => `<option value="${n}" ${n === d.questionCount ? 'selected' : ''}>${n}</option>`).join('');
+    $('customDifficulty').value = d.difficulty;
+    const subjectNames = d.courses.map(c => c.name).filter(Boolean).join(', ');
+    const chapterNames = d.chapters.map(c => c.name).filter(Boolean).slice(0, 3).join(', ');
+    const topicNames = d.topics.map(t => t.name).filter(Boolean).slice(0, 3).join(', ');
+    $('customSummary').textContent = `Subjects: ${subjectNames || '—'} · Chapters: ${chapterNames || '—'} · Topics: ${topicNames || '—'} · ${d.questionCount} questions · Difficulty ${d.difficulty}`;
+  }
+
+  async function loadCustomPackageDraft() {
+    const d = state.customDraft;
+    if (!d) return;
+    const cls = $('customCls').value;
+    const stream = $('customStream').value;
+    $('customStatus').textContent = 'Loading package…';
+    try {
+      const data = await apiPost('custom-test-package', { cls, stream });
+      d.packageId = Number(data.package?.id || 386);
+      state.customPackage = data.package || null;
+      const courses = Array.isArray(data.package?.courses) ? data.package.courses : [];
+      d.courses = courses.map(c => ({ ...c, chapters: [], topics: [] }));
+      d.chapters = [];
+      d.topics = [];
+      renderCustomSelections();
+      $('customStatus').textContent = courses.length ? `Loaded ${courses.length} subjects` : 'No subjects returned';
+      if (d.courses.length) await loadCustomChapters();
+    } catch (err) {
+      $('customStatus').textContent = err.message;
+    }
+  }
+
+  async function loadCustomChapters() {
+    const d = state.customDraft;
+    if (!d) return;
+    const courses = d.courses.slice(0, Number(state.customMeta?.max_subjects_allowed || 4));
+    if (!courses.length) return;
+    $('customStatus').textContent = `Loading chapters for ${courses.length} subject(s)…`;
+    try {
+      let total = 0;
+      await Promise.all(courses.map(async course => {
+        const data = await apiPost('custom-chapters', {
+          packageId: d.packageId, courseId: course.id, cls: $('customCls').value
+        });
+        course.chapters = (Array.isArray(data.chapters) ? data.chapters : []).map(ch => ({ ...ch, courseId: course.id, topics: [] }));
+        total += course.chapters.length;
+      }));
+      d.topics = [];
+      renderCustomSelections();
+      $('customStatus').textContent = `Loaded ${total} chapters across ${courses.length} subject(s)`;
+      if (courses[0]?.chapters?.[0]) {
+        const firstCourse = courses[0];
+        const firstChapter = firstCourse.chapters[0];
+        d.chapters = [{ ...firstChapter, courseId: firstCourse.id }];
+        void loadCustomTopics(firstChapter, firstCourse.id);
+      }
+    } catch (err) {
+      $('customStatus').textContent = err.message;
+    }
+  }
+
+  async function loadCustomTopics(chapter, courseId) {
+    const d = state.customDraft;
+    if (!d || !chapter) return;
+    const targetCourseId = Number(courseId || chapter.courseId || d.courses[0]?.id);
+    $('customStatus').textContent = `Loading topics for ${chapter.name || 'chapter'}…`;
+    try {
+      const data = await apiPost('custom-topics', {
+        packageId: d.packageId,
+        courseId: targetCourseId,
+        chapterId: chapter.id
+      });
+      chapter.topics = (Array.isArray(data.topics) ? data.topics : []).map(tp => ({
+        ...tp,
+        courseId: targetCourseId,
+        chapterId: chapter.id
+      }));
+      for (const course of d.courses) {
+        const courseChapter = (course.chapters || []).find(ch => Number(ch.id) === Number(chapter.id));
+        if (courseChapter) courseChapter.topics = chapter.topics;
+      }
+      const draftChapter = d.chapters.find(ch => Number(ch.id) === Number(chapter.id));
+      if (draftChapter) draftChapter.topics = chapter.topics;
+      renderCustomSelections();
+      $('customStatus').textContent = `Loaded ${chapter.topics.length} topics for ${chapter.name || 'chapter'}`;
+    } catch (err) {
+      $('customStatus').textContent = err.message;
+    }
+  }
+
+  function buildCustomSyllabus() {
+    const d = state.customDraft;
+    const courses = [];
+    for (const course of d.courses) {
+      const chapters = [];
+      for (const ch of d.chapters.filter(x => Number(x.courseId) === Number(course.id))) {
+        const topics = d.topics
+          .filter(x => Number(x.courseId) === Number(course.id) && Number(x.chapterId) === Number(ch.id))
+          .map(x => ({ id: x.id, name: x.name }));
+        chapters.push({ id: ch.id, name: ch.name, topics });
+      }
+      courses.push({ id: course.id, name: course.name, chapters });
+    }
+    return { courses };
+  }
+
+  function openCustomGenerator() {
+    state.customDraft = customDraftBlank();
+    state.customMeta = state.customMeta || { test_question_count: [5, 10, 15], max_subjects_allowed: 4, max_chapters_allowed: 4 };
+    $('customOverlay').classList.add('open');
+    renderCustomSelections();
+    loadCustomPackageDraft();
+  }
+
+  $('createTestBtn').onclick = openCustomGenerator;
+  $('customCloseBtn').onclick = () => $('customOverlay').classList.remove('open');
+  $('customCls').onchange = loadCustomPackageDraft;
+  $('customStream').onchange = loadCustomPackageDraft;
+  $('customQuestionCount').onchange = e => { if (state.customDraft) state.customDraft.questionCount = Number(e.target.value); renderCustomSelections(); };
+  $('customDifficulty').onchange = e => { if (state.customDraft) state.customDraft.difficulty = e.target.value; renderCustomSelections(); };
+  $('customSubjects').onchange = e => {
+    const input = e.target.closest('input[data-kind="subject"]');
+    if (!input || !state.customDraft) return;
+    const d = state.customDraft;
+    if (input.checked) {
+      const pkgCourse = (state.customPackage?.courses || []).find(c => Number(c.id) === Number(input.value));
+      if (!d.courses.some(c => Number(c.id) === Number(input.value)) && pkgCourse) {
+        d.courses.push({ ...pkgCourse, chapters: [], topics: [] });
+      }
+    } else {
+      d.courses = d.courses.filter(c => Number(c.id) !== Number(input.value));
+      d.chapters = d.chapters.filter(c => Number(c.courseId) !== Number(input.value));
+      d.topics = d.topics.filter(t => Number(t.courseId) !== Number(input.value));
+    }
+    renderCustomSelections();
+    if (d.courses.length) loadCustomChapters();
+  };
+  $('customChapters').onchange = e => {
+    const input = e.target.closest('input[data-kind="chapter"]');
+    if (!input || !state.customDraft) return;
+    const d = state.customDraft;
+    if (input.checked) {
+      let found = null;
+      let foundCourseId = null;
+      for (const course of d.courses) {
+        found = (course.chapters || []).find(ch => Number(ch.id) === Number(input.value));
+        if (found) { foundCourseId = course.id; break; }
+      }
+      if (found && !d.chapters.some(x => Number(x.id) === Number(found.id) && Number(x.courseId) === Number(foundCourseId))) {
+        d.chapters.push({ ...found, courseId: foundCourseId });
+      }
+      renderCustomSelections();
+      if (found) loadCustomTopics(found, foundCourseId);
+    } else {
+      d.chapters = d.chapters.filter(c => Number(c.id) !== Number(input.value));
+      d.topics = d.topics.filter(t => Number(t.chapterId) !== Number(input.value));
+      renderCustomSelections();
+    }
+  };
+  $('customTopics').onchange = e => {
+    const input = e.target.closest('input[data-kind="topic"]');
+    if (!input || !state.customDraft) return;
+    const d = state.customDraft;
+    let found = null;
+    if (input.checked) {
+      for (const chapter of d.chapters) {
+        found = (chapter.topics || []).find(tp => Number(tp.id) === Number(input.value));
+        if (found) {
+          const record = { ...found, courseId: chapter.courseId, chapterId: chapter.id };
+          if (!d.topics.some(x => Number(x.id) === Number(record.id) && Number(x.chapterId) === Number(record.chapterId))) {
+            d.topics.push(record);
+          }
+          break;
+        }
+      }
+    } else {
+      d.topics = d.topics.filter(t => !(Number(t.id) === Number(input.value)));
+    }
+    renderCustomSelections();
+  };
+  $('customCreateBtn').onclick = async () => {
+    const d = state.customDraft;
+    if (!d) return;
+    const syllabus = buildCustomSyllabus();
+    if (!syllabus.courses.length || !syllabus.courses.some(c => c.chapters.length && c.chapters.some(ch => ch.topics.length))) {
+      $('customStatus').textContent = 'Select at least one subject, chapter, and topic.';
+      return;
+    }
+    $('customStatus').textContent = 'Creating custom test…';
+    try {
+      const data = await apiPost('custom-create', {
+        cls: $('customCls').value,
+        stream: $('customStream').value,
+        packageId: d.packageId,
+        questionCount: d.questionCount,
+        difficulty: d.difficulty,
+        syllabus,
+        weUserId: d.weUserId
+      });
+      $('customStatus').textContent = 'Custom test created — loading questions…';
+      $('customOverlay').classList.remove('open');
+
+      const createdTest = {
+        id: String(data.createdTestId || data.payload?.custom_test?.test_id || ''),
+        testName: 'Custom Practice Test',
+        title: 'Custom Practice Test',
+        durationMinutes: Math.max(15, (data.payload?.custom_test?.question_count || d.questionCount) * 2),
+        maxMarks: Number(data.payload?.custom_test?.question_count || d.questionCount) * 4,
+        packageId: d.packageId,
+        testType: 'Custom Test',
+        difficulty: d.difficulty,
+        questionCount: d.questionCount,
+        syllabus,
+        cls: $('customCls').value,
+        stream: $('customStream').value
+      };
+
+      try {
+        if (!createdTest.id) throw new Error('Aakash did not return a custom test ID. The test URL is available but cannot be converted to CBT/Test View without its UUID.');
+        const qdata = await apiPost('test-questions', {
+          testId: createdTest.id,
+          packageId: d.packageId,
+          testType: 'Custom Test',
+          title: createdTest.title,
+          subjectName: syllabus.courses.map(c => c.name).join(', '),
+          cls: createdTest.cls,
+          stream: createdTest.stream,
+          difficulty: createdTest.difficulty,
+          questionCount: createdTest.questionCount,
+          syllabus,
+          examUrl: data.url,
+          customTest: { ...data.payload?.custom_test, test_id: createdTest.id }
+        });
+        const merged = Array.isArray(qdata.merged) ? qdata.merged : [];
+        if (!merged.length) throw new Error(qdata.redirect ? 'Custom test is ready but question extraction did not return questions.' : 'No questions returned for custom test.');
+        sendExternalTest('open', createdTest, merged);
+        $('statusText').textContent = `Loaded ${merged.length} custom test questions`;
+      } catch (err) {
+        showErr(err.message);
+      }
+      loadCustomTests();
+    } catch (err) {
+      $('customStatus').textContent = err.message;
+    }
+  };
+
+  // Events
+  $('pkgSelect').onchange = e => {
+    state.packageId = Number(e.target.value);
+    const pkg = state.packages.find(p => Number(p.id) === state.packageId);
+    state.courses = pkg?.courses || [];
+    if (state.courses[0]) {
+      state.courseId = state.courses[0].id;
+      state.subjectId = state.courses[0].subject_id;
+      state.subjectName = state.courses[0].subject_name || state.courses[0].name;
+    }
+    renderSubjects();
+    loadCurrentMode();
+  };
+
+  $('scheduledStatusTabs').onclick = e => {
+    const btn = e.target.closest('[data-sched]');
+    if (!btn) return;
+    const nextStatus = btn.dataset.sched;
+    state.scheduledStatus = nextStatus;
+    $('scheduledStatusTabs').querySelectorAll('[data-sched]').forEach(b => {
+      b.classList.toggle('active', b.dataset.sched === nextStatus);
+    });
+    loadScheduledTests(nextStatus);
+  };
+
+  $('modeTabs').onclick = e => {
+    const btn = e.target.closest('[data-mode]');
+    if (!btn) return;
+    state.mode = btn.dataset.mode;
+    $('modeTabs').querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn));
+    $('classSelect').style.display = state.mode === 'itutor' ? '' : 'none';
+    $('createTestBtn').style.display = state.mode === 'custom' ? '' : 'none';
+    $('scheduledStatusTabs').style.display = state.mode === 'scheduled' ? '' : 'none';
+    $('scheduledStatusTabs').style.display = state.mode === 'scheduled' ? '' : 'none';
+    renderSubjects();
+    renderMain();
+    loadCurrentMode();
+  };
+
+  $('subjectTabs').onclick = e => {
+    const btn = e.target.closest('[data-course-id]');
+    if (!btn) return;
+    state.courseId = Number(btn.dataset.courseId);
+    const c = state.courses.find(x => Number(x.id) === state.courseId);
+    state.subjectId = c?.subject_id || 0;
+    state.subjectName = c?.subject_name || c?.name || 'Subject';
+    renderSubjects();
+    loadChapters();
+  };
+
+  $('classSelect').onchange = e => {
+    state.cls = e.target.value;
+    loadChapters();
+  };
+
+  $('searchInput').oninput = e => {
+    state.search = e.target.value;
+    renderMain();
+  };
+
+  $('backChaptersBtn').onclick = () => {
+    state.selectedChapter = null;
+    state.chapterDetail = null;
+    renderMain();
+  };
+
+  $('assetTabs').onclick = e => {
+    const btn = e.target.closest('[data-asset]');
+    if (!btn) return;
+    state.assetTab = btn.dataset.asset;
+    renderMain();
+  };
+
+  $('syncBtn').onclick = () => {
+    if (state.mode === 'itutor') {
+      if (state.selectedChapter) openChapter(state.selectedChapter);
+      else loadChapters();
+    } else {
+      loadCurrentMode();
+    }
+  };
+
+  $('infoCloseBtn').onclick = () => $('infoOverlay').classList.remove('open');
+  $('pdfCloseBtn').onclick = () => {
+    activePdfDoc = null;
+    activePdfPassword = '';
+    activePdfDownloadUrl = '';
+    $('pdfPassBadge').style.display = 'none';
+    $('pdfBody').innerHTML = '';
+    $('pdfOverlay').classList.remove('open');
+  };
+  $('pdfPassBadge').onclick = async () => {
+    if (!activePdfPassword) return;
+    const copied = await copyTextSafe(activePdfPassword);
+    $('pdfPassBadge').textContent = copied
+      ? `✓ Password copied: ${activePdfPassword}`
+      : `🔑 Password: ${activePdfPassword}`;
+  };
+  $('pdfDownloadLink').onclick = async () => {
+    if (activePdfPassword) {
+      const copied = await copyTextSafe(activePdfPassword);
+      $('pdfPassBadge').textContent = copied
+        ? `✓ Password copied: ${activePdfPassword}`
+        : `🔑 Password: ${activePdfPassword}`;
+      $('pdfPassBadge').style.display = 'inline-block';
+      $('statusText').textContent = `Downloading ${activePdfTitle}.pdf · Password ${copied ? 'copied to clipboard' : 'is'}: ${activePdfPassword}`;
+    }
+    if (activePdfDownloadUrl) {
+      const a = document.createElement('a');
+      a.href = activePdfDownloadUrl;
+      a.download = `${(activePdfTitle || 'aakash-ebook').replace(/[^a-zA-Z0-9._ -]/g, '_')}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+  };
+  $('pdfPrintBtn').onclick = () => {
+    if (activePdfDoc) printPdfDocument(activePdfDoc, activePdfTitle);
+  };
+  $('examCloseBtn').onclick = () => {
+    $('examFrame').src = 'about:blank';
+    $('examOverlay').classList.remove('open');
+  };
+  $('videoCloseBtn').onclick = () => {
+    $('videoModalBox').classList.remove('video-max');
+    $('videoMaxBtn').textContent = '⛶';
+    closeVideoModal();
+  };
+  $('videoMaxBtn').onclick = () => {
+    const box = $('videoModalBox');
+    const isMax = box.classList.toggle('video-max');
+    $('videoMaxBtn').textContent = isMax ? '🗗' : '⛶';
+  };
+  $('videoQuality').onchange = e => { if (activeHls) activeHls.currentLevel = Number(e.target.value); };
+  $('videoSpeed').onchange = e => { $('videoEl').playbackRate = Number(e.target.value) || 1; };
+
+  window.addEventListener('message', event => {
+    if (event.origin === location.origin && event.data?.type === 'AAKASH_REFRESH_AUTH') {
+      loadPackages();
+    }
+  });
+
+  $('tokenBtn').onclick = () => {
+    $('tokenInput').value = getSavedToken();
+    $('tokenStatus').textContent = '';
+    $('tokenOverlay').classList.add('open');
+  };
+  $('tokenCloseBtn').onclick = () => $('tokenOverlay').classList.remove('open');
+  $('saveTokenBtn').onclick = async () => {
+    const val = $('tokenInput').value.trim();
+    localStorage.setItem(LS_TOKEN, val);
+    $('tokenStatus').textContent = 'Saving to Vault…';
+    try {
+      await fetch('/api/vault', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ aakashToken: val })
+      });
+      const st = await apiPost('status');
+      if (st.ok) {
+        const u = st.user || {};
+        $('tokenStatus').textContent = `✓ Connected (${u.first_name || u.name || 'OK'})`;
+        $('tokenOverlay').classList.remove('open');
+        await loadPackages();
+      } else {
+        $('tokenStatus').textContent = 'Saved, but no token provided.';
+      }
+    } catch (err) {
+      $('tokenStatus').textContent = `Error: ${err.message}`;
+    }
+  };
+
+  $('maxBtn').onclick = () => {
+    state.maximized = !state.maximized;
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'AAKASH_SET_MAXIMIZED', maximized: state.maximized }, location.origin);
+    }
+  };
+
+  // Boot: check user status & load packages
+  apiPost('status').then(st => {
+    if (st.ok && st.user) {
+      const name = [st.user.first_name, st.user.last_name].filter(Boolean).join(' ') || st.user.name || '';
+      if (name) $('userSubtitle').textContent = `Logged in as ${name} · eBooks · Chapter Practice · Scheduled Tests · Practice Tests · Custom Test Generator`;
+    }
+  }).catch(() => {});
+  loadPackages();
+})();
+</script>
+</body>
+</html>

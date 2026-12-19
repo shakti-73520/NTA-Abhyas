@@ -504,6 +504,133 @@ export default async function handler(req, res) {
       });
     }
 
+    if (action === "verifyLink") {
+      const batchId = String(body.batchId || "").trim();
+      if (!batchId) return res.status(400).json({ error: "batchId required" });
+      const anonMatch = String(cookie || "").match(/(?:^|;\s*)anon_id=([^;]+)/i);
+      const anonId = anonMatch ? decodeURIComponent(anonMatch[1].trim()) : crypto.randomUUID();
+      const effectiveCookie = anonMatch ? cookie : `anon_id=${anonId}${cookie ? `; ${cookie}` : ""}`;
+      const kgUrl = `${SP_BASE}/key-generate?anon_id=${encodeURIComponent(anonId)}&batchId=${encodeURIComponent(batchId)}`;
+      const r = await fetch(kgUrl, {
+        headers: {
+          ...(effectiveCookie ? { Cookie: effectiveCookie } : {}),
+          "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36"
+        },
+        signal: AbortSignal.timeout(20000)
+      });
+      const html = await r.text();
+      let servers = [];
+      const m = html.match(/shortnerServers\\?":(\[[\s\S]*?\])(?:,|\}|\]\\n)/);
+      if (m) {
+        try {
+          const rawJson = m[1].replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+          const parsed = JSON.parse(rawJson);
+          if (Array.isArray(parsed)) {
+            servers = parsed.filter((s) => s?.shortenedUrl).map((s, idx) => ({
+              name: String(s.name || `Verification Server ${idx + 1}`),
+              shortenedUrl: String(s.shortenedUrl)
+            }));
+          }
+        } catch {}
+      }
+      if (!servers.length) {
+        const urls = [...html.matchAll(/https?:\/\/[^"\\\s<>]+proplink[^"\\\s<>]*/gi)].map((x) => x[0]);
+        servers = urls.map((u, idx) => ({ name: `Verification Server ${idx + 1}`, shortenedUrl: u }));
+      }
+      return res.status(200).json({
+        success: true,
+        anonId,
+        updatedCookie: effectiveCookie !== cookie ? effectiveCookie : "",
+        keyGenerateUrl: kgUrl,
+        servers
+      });
+    }
+
+    if (action === "completeVerify") {
+      const batchId = String(body.batchId || "").trim();
+      const rawInput = String(body.input || body.url || body.token || "").trim();
+
+      const mergeCookies = (baseCookie, setCookieArr) => {
+        const map = new Map();
+        for (const part of String(baseCookie || "").split(";")) {
+          const idx = part.indexOf("=");
+          if (idx > 0) map.set(part.slice(0, idx).trim(), part.slice(idx + 1).trim());
+        }
+        for (const sc of setCookieArr || []) {
+          const first = String(sc || "").split(";")[0].trim();
+          const idx = first.indexOf("=");
+          if (idx > 0) map.set(first.slice(0, idx).trim(), first.slice(idx + 1).trim());
+        }
+        return Array.from(map.entries()).map(([k, v]) => `${k}=${v}`).join("; ");
+      };
+
+      const candidateUrls = [];
+      if (rawInput) {
+        if (/^https?:\/\//i.test(rawInput)) {
+          try {
+            const u = new URL(rawInput);
+            if (!/studypanda\.live$/i.test(u.hostname)) {
+              return res.status(400).json({ error: "Please paste the final StudyPanda redirect URL (streampw.studypanda.live/...)." });
+            }
+            candidateUrls.push(u.toString());
+          } catch {
+            return res.status(400).json({ error: "Invalid URL format." });
+          }
+        } else {
+          candidateUrls.push(`${SP_BASE}/verify?token=${encodeURIComponent(rawInput)}`);
+          candidateUrls.push(`${SP_BASE}/key-generate?token=${encodeURIComponent(rawInput)}${batchId ? `&batchId=${encodeURIComponent(batchId)}` : ""}`);
+        }
+      }
+
+      let curCookie = cookie;
+      let toastMsg = "";
+      for (const startUrl of candidateUrls) {
+        let nextUrl = startUrl;
+        for (let hop = 0; hop < 5 && nextUrl; hop++) {
+          try {
+            const vr = await fetch(nextUrl, {
+              headers: {
+                ...(curCookie ? { Cookie: curCookie } : {}),
+                "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36"
+              },
+              redirect: "manual",
+              signal: AbortSignal.timeout(20000)
+            });
+            if (typeof vr.headers.getSetCookie === "function") {
+              curCookie = mergeCookies(curCookie, vr.headers.getSetCookie());
+            }
+            const loc = vr.headers.get("location");
+            if (loc && [301, 302, 303, 307, 308].includes(vr.status)) {
+              const resolved = new URL(loc, nextUrl);
+              const t = resolved.searchParams.get("toast");
+              if (t && !toastMsg) toastMsg = t;
+              nextUrl = resolved.toString();
+            } else {
+              nextUrl = "";
+            }
+          } catch {
+            nextUrl = "";
+          }
+        }
+      }
+
+      let verified = false;
+      if (batchId) {
+        const chk = await fetchSp("/api/auth/check-verification", curCookie, {
+          method: "POST",
+          body: { batchId }
+        });
+        verified = Boolean(chk.json?.verified || chk.json?.success);
+      }
+
+      return res.status(200).json({
+        success: true,
+        verified,
+        message: toastMsg || (verified ? "Batch verified!" : "Verification not confirmed yet."),
+        updatedCookie: curCookie !== cookie ? curCookie : ""
+      });
+    }
+
     return res.status(400).json({ error: `Unknown action: ${action}` });
   } catch (err) {
     return res.status(502).json({ error: err?.message || "StudyPanda proxy error" });

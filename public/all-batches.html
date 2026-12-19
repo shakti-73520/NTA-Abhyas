@@ -221,7 +221,11 @@
       body: JSON.stringify({ headers, ...extra })
     });
     const data = await res.json().catch(() => null);
-    if (!res.ok) throw new Error(data?.error || `Request failed (${res.status})`);
+    if (!res.ok) {
+      const err = new Error(data?.error || `Request failed (${res.status})`);
+      err.needsVerification = Boolean(data?.needsVerification);
+      throw err;
+    }
     return data || {};
   }
 
@@ -233,7 +237,11 @@
       body: JSON.stringify(state.source === 'muftukmall' ? extra : { cookie: getCookie(), ...extra })
     });
     const data = await res.json().catch(() => null);
-    if (!res.ok) throw new Error(data?.error || `Request failed (${res.status})`);
+    if (!res.ok) {
+      const err = new Error(data?.error || `Request failed (${res.status})`);
+      err.needsVerification = Boolean(data?.needsVerification);
+      throw err;
+    }
     return data || {};
   }
 
@@ -896,9 +904,91 @@
           throw new Error(vRes.error || 'Video URL unavailable');
         }
       } catch (err) {
-        if (isSp) mount.innerHTML = `<div class="sp-pre-status" style="margin-top:10px;padding:12px;border:2px solid #b42318;border-radius:10px;background:#fde8e4;color:#7a1c13;font:600 12px 'JetBrains Mono',monospace">❌ ${esc(err.message)}</div>`;
-        $('errBox').textContent = err.message;
-        $('errBox').classList.add('show');
+        if (isSp && (err?.needsVerification || /verification required/i.test(err?.message || ''))) {
+          mount.innerHTML = `<div class="sp-pre-status" style="margin-top:10px;padding:12px;border:2px solid #d99a26;border-radius:10px;background:#fff8e8;color:#1e1a17;font:600 12px/1.45 'JetBrains Mono',monospace">
+            <div style="font-weight:700;color:#b42318;margin-bottom:6px">🔐 Batch verification required for this session</div>
+            <div id="spVerLinks_${esc(sid)}" style="margin-bottom:8px;color:#6f6458">⏳ Generating verification link…</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+              <input id="spVerInput_${esc(sid)}" type="text" placeholder="Optional: paste redirect URL (or just tap Verify & Play)" style="flex:1;min-width:180px;padding:6px 8px;border:2px solid #1e1a17;background:#fff;font:11.5px 'JetBrains Mono',monospace">
+              <button type="button" class="btn green" id="spVerBtn_${esc(sid)}" style="padding:6px 10px">✓ Verify &amp; Play</button>
+            </div>
+            <div id="spVerMsg_${esc(sid)}" style="margin-top:6px;font-size:11px;color:#6f6458"></div>
+          </div>`;
+          const linksEl = mount.querySelector(`#spVerLinks_${CSS.escape(sid)}`);
+          const inEl = mount.querySelector(`#spVerInput_${CSS.escape(sid)}`);
+          const verBtn = mount.querySelector(`#spVerBtn_${CSS.escape(sid)}`);
+          const msgEl = mount.querySelector(`#spVerMsg_${CSS.escape(sid)}`);
+          spPost('verifyLink', { batchId: state.activeBatch?.batchId || '' }).then(vData => {
+            if (vData.updatedCookie) {
+              localStorage.setItem('studyPandaCookieV1', vData.updatedCookie);
+            }
+            if (!linksEl) return;
+            const servers = Array.isArray(vData.servers) ? vData.servers : [];
+            if (!servers.length) {
+              const kg = vData.keyGenerateUrl || 'https://streampw.studypanda.live/key-generate';
+              linksEl.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;margin:0 6px 4px 0"><a class="btn gold" href="${esc(kg)}" target="_blank" rel="noopener">🔗 Open StudyPanda Verification →</a><button type="button" class="btn" data-sp-copy-link="${esc(kg)}" title="Copy link" style="padding:6px 8px">📋</button></span>`;
+            } else {
+              linksEl.innerHTML = servers.map(s => `<span style="display:inline-flex;align-items:center;gap:4px;margin:0 6px 4px 0"><a class="btn gold" href="${esc(s.shortenedUrl)}" target="_blank" rel="noopener">🔗 ${esc(s.name)} →</a><button type="button" class="btn" data-sp-copy-link="${esc(s.shortenedUrl)}" title="Copy verification link" style="padding:6px 8px">📋</button></span>`).join('');
+            }
+            linksEl.querySelectorAll('[data-sp-copy-link]').forEach(cb => {
+              cb.onclick = async () => {
+                const u = cb.dataset.spCopyLink || '';
+                try {
+                  await navigator.clipboard.writeText(u);
+                  cb.textContent = '✓';
+                  setTimeout(() => { cb.textContent = '📋'; }, 1500);
+                } catch {
+                  prompt('Copy verification link:', u);
+                }
+              };
+            });
+          }).catch(e2 => {
+            if (linksEl) linksEl.textContent = `Could not fetch verify link: ${e2.message}`;
+          });
+          if (verBtn) {
+            const runVerifyCheck = async () => {
+              const val = (inEl?.value || '').trim();
+              verBtn.disabled = true;
+              verBtn.textContent = '⏳ Checking…';
+              if (msgEl) { msgEl.style.color = '#6f6458'; msgEl.textContent = 'Checking verification with StudyPanda…'; }
+              try {
+                const cv = await spPost('completeVerify', { batchId: state.activeBatch?.batchId || '', input: val });
+                if (cv.updatedCookie) {
+                  localStorage.setItem('studyPandaCookieV1', cv.updatedCookie);
+                  try { fetch('/api/vault', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ studyPandaCookie: cv.updatedCookie }) }).catch(() => {}); } catch {}
+                }
+                if (cv.verified) {
+                  if (msgEl) { msgEl.style.color = '#14532d'; msgEl.textContent = '✓ Verified! Starting video…'; }
+                  watchBtn.click();
+                } else {
+                  if (msgEl) { msgEl.style.color = '#b42318'; msgEl.textContent = cv.message || 'Not verified yet — complete the verification link above first.'; }
+                }
+              } catch (e3) {
+                if (msgEl) { msgEl.style.color = '#b42318'; msgEl.textContent = e3.message; }
+              } finally {
+                verBtn.disabled = false;
+                verBtn.textContent = '✓ Verify & Play';
+              }
+            };
+            verBtn.onclick = runVerifyCheck;
+            linksEl?.addEventListener('click', (ev) => {
+              if (ev.target.closest('a')) {
+                const onReturn = () => {
+                  if (document.visibilityState === 'hidden') return;
+                  window.removeEventListener('focus', onReturn);
+                  document.removeEventListener('visibilitychange', onReturn);
+                  if (document.body.contains(verBtn)) runVerifyCheck();
+                };
+                window.addEventListener('focus', onReturn);
+                document.addEventListener('visibilitychange', onReturn);
+              }
+            });
+          }
+        } else {
+          if (isSp) mount.innerHTML = `<div class="sp-pre-status" style="margin-top:10px;padding:12px;border:2px solid #b42318;border-radius:10px;background:#fde8e4;color:#7a1c13;font:600 12px 'JetBrains Mono',monospace">❌ ${esc(err.message)}</div>`;
+          $('errBox').textContent = err.message;
+          $('errBox').classList.add('show');
+        }
       } finally {
         watchBtn.disabled = false;
         watchBtn.textContent = origTxt;

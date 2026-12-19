@@ -222,6 +222,8 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .module-tab{font:700 11px "Space Mono","Courier New",monospace;text-transform:uppercase;letter-spacing:.03em;padding:6px 10px;border:1.5px solid #4a3d28;background:#231e19;color:#efe4ce;cursor:pointer;box-shadow:2px 2px 0 #000;white-space:nowrap;flex:none;transition:border-color .15s,background .15s,color .15s}
 .module-tab:hover{border-color:#e0b24a;color:#fff}
 .module-tab.active{background:linear-gradient(180deg,#f0c45c 0%,#d99a26 100%);color:#161310;border-color:#fff2c2;box-shadow:2px 2px 0 #000}
+.module-tab.pinned-tab{border-color:#e0b24a}
+.module-tab.pinned-tab::before{content:"📌 ";font-size:9px}
 #pyqPanel{display:none;height:calc(100vh - 70px);min-height:500px}
 #pyqPanel.active{display:block}
 #pyqFrame{width:100%;height:100%;border:0;background:#f5ebd7}
@@ -561,21 +563,21 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
   <div class="nav-overflow-tray" id="navOverflowTray" role="tablist" aria-label="More tabs"></div>
 </div>
 <div class="wrap" id="app"><div class="loading"><div class="spinner"></div>Loading catalog…</div></div>
-<div id="pyqPanel"><iframe id="pyqFrame" title="PYQ Paper Studio" src="/pyq.html" allow="fullscreen" allowfullscreen></iframe></div>
-<div id="neetprepPanel"><iframe id="neetprepFrame" title="NeetPrep Offline Dumper &amp; Live Question Bank" src="/neetprep.html" allow="fullscreen" allowfullscreen></iframe></div>
-<div id="pwxPanel"><iframe id="pwxFrame" title="PWX Books Studio" src="/pwx.html" allow="fullscreen" allowfullscreen></iframe></div>
-<div id="aiguruPanel"><iframe id="aiguruFrame" title="PW AI Guru Chatbot" src="/aiguru.html" allow="microphone; fullscreen" allowfullscreen></iframe></div>
-<div id="infinitePanel"><iframe id="infiniteFrame" title="PW Infinite Practice" src="/infinite.html" allow="fullscreen" allowfullscreen></iframe></div>
-<div id="kitPanel"><iframe id="kitFrame" title="PW Kit Preparation Meter" src="/kit.html" allow="fullscreen" allowfullscreen></iframe></div>
-<div id="batchTestsPanel"><iframe id="batchTestsFrame" title="PW Batch Test Papers" src="/batch-tests.html" allow="fullscreen" allowfullscreen></iframe></div>
-<div id="allTestsPanel"><iframe id="allTestsFrame" title="PW All Tests" src="/all-tests.html" allow="fullscreen" allowfullscreen></iframe></div>
-<div id="aakashPanel"><iframe id="aakashFrame" title="Aakash iTutor &amp; Practice" src="/aakash.html" allow="fullscreen" allowfullscreen></iframe></div>
-<div id="pwPanel"><iframe id="pwFrame" title="PW Hub" src="/pw.html" allow="fullscreen" allowfullscreen></iframe></div>
-<div id="allBatchesPanel"><iframe id="allBatchesFrame" title="All Batches (StudyPanda)" src="/all-batches.html" allow="fullscreen *; encrypted-media *; autoplay *" allowfullscreen webkitallowfullscreen mozallowfullscreen></iframe></div>
-<div id="simulationsPanel"><iframe id="simulationsFrame" title="Physics Simulations" src="/simulations.html" allow="fullscreen" allowfullscreen></iframe></div>
-<div id="qbankPanel"><iframe id="qbankFrame" title="Abhyas Question Bank" src="/bank.html"></iframe></div>
-<div id="cbtPanel"><iframe id="cbtFrame" title="Custom CBT Builder" src="/cbt.html"></iframe></div>
-<div id="favoritesPanel"><iframe id="favoritesFrame" title="Saved Favorite Questions" src="/favorites.html"></iframe></div>
+<div id="pyqPanel"><iframe id="pyqFrame" title="PYQ Paper Studio" data-src="/pyq.html" allow="fullscreen" allowfullscreen></iframe></div>
+<div id="neetprepPanel"><iframe id="neetprepFrame" title="NeetPrep Offline Dumper &amp; Live Question Bank" data-src="/neetprep.html" allow="fullscreen" allowfullscreen></iframe></div>
+<div id="pwxPanel"><iframe id="pwxFrame" title="PWX Books Studio" data-src="/pwx.html" allow="fullscreen" allowfullscreen></iframe></div>
+<div id="aiguruPanel"><iframe id="aiguruFrame" title="PW AI Guru Chatbot" data-src="/aiguru.html" allow="microphone; fullscreen" allowfullscreen></iframe></div>
+<div id="infinitePanel"><iframe id="infiniteFrame" title="PW Infinite Practice" data-src="/infinite.html" allow="fullscreen" allowfullscreen></iframe></div>
+<div id="kitPanel"><iframe id="kitFrame" title="PW Kit Preparation Meter" data-src="/kit.html" allow="fullscreen" allowfullscreen></iframe></div>
+<div id="batchTestsPanel"><iframe id="batchTestsFrame" title="PW Batch Test Papers" data-src="/batch-tests.html" allow="fullscreen" allowfullscreen></iframe></div>
+<div id="allTestsPanel"><iframe id="allTestsFrame" title="PW All Tests" data-src="/all-tests.html" allow="fullscreen" allowfullscreen></iframe></div>
+<div id="aakashPanel"><iframe id="aakashFrame" title="Aakash iTutor &amp; Practice" data-src="/aakash.html" allow="fullscreen" allowfullscreen></iframe></div>
+<div id="pwPanel"><iframe id="pwFrame" title="PW Hub" data-src="/pw.html" allow="fullscreen" allowfullscreen></iframe></div>
+<div id="allBatchesPanel"><iframe id="allBatchesFrame" title="All Batches (StudyPanda)" data-src="/all-batches.html" allow="fullscreen *; encrypted-media *; autoplay *" allowfullscreen webkitallowfullscreen mozallowfullscreen></iframe></div>
+<div id="simulationsPanel"><iframe id="simulationsFrame" title="Physics Simulations" data-src="/simulations.html" allow="fullscreen" allowfullscreen></iframe></div>
+<div id="qbankPanel"><iframe id="qbankFrame" title="Abhyas Question Bank" data-src="/bank.html"></iframe></div>
+<div id="cbtPanel"><iframe id="cbtFrame" title="Custom CBT Builder" data-src="/cbt.html"></iframe></div>
+<div id="favoritesPanel"><iframe id="favoritesFrame" title="Saved Favorite Questions" data-src="/favorites.html"></iframe></div>
 
 <script>
 const state={catalog:[],tab:"full",subject:null,test:null,cbt:null,filter:"all",search:"",module:"abhyas",restoringRoute:false,pdfSettings:{paper:"letter",theme:"retro",fontSize:"medium",showExp:true,showImages:true,showMeta:true,showCode:true,watermark:false,pageNumbers:true,marginNotes:false,order:"end"}};
@@ -641,16 +643,33 @@ function ntaHeaders(){
   return headers;
 }
 
+const NTA_CATALOG_CACHE_KEY="qhubNtaCatalogCacheV1";
 async function loadCatalog({render=true}={}){
-  if(render)$("#app").innerHTML=`<div class="loading"><div class="spinner"></div>Loading catalog…</div>`;
+  let cachedTests=null;
+  try{
+    const raw=localStorage.getItem(NTA_CATALOG_CACHE_KEY);
+    const parsed=raw?JSON.parse(raw):null;
+    if(Array.isArray(parsed?.tests)&&parsed.tests.length)cachedTests=parsed.tests;
+  }catch{}
+  const hadCache=Boolean(cachedTests);
+  if(hadCache){
+    state.catalog=cachedTests;
+    if(render&&!state.test&&!state.cbt)renderCatalog();
+  }else if(render){
+    $("#app").innerHTML=`<div class="loading"><div class="spinner"></div>Loading catalog…</div>`;
+  }
   try{
     const r=await fetch("/api/catalog",{headers:ntaHeaders()});
     const d=await r.json();
     if(d.error||!d.tests)throw new Error(d.error||d.detail||"catalog failed");
     state.catalog=d.tests;
-    if(render)renderCatalog();
+    try{localStorage.setItem(NTA_CATALOG_CACHE_KEY,JSON.stringify({ts:Date.now(),tests:d.tests}));}catch{}
+    if(render&&!state.test&&!state.cbt&&(!hadCache||d.tests.length!==cachedTests.length)){
+      renderCatalog();
+    }
     return true;
   }catch(e){
+    if(hadCache)return true;
     if(render){
       $("#app").innerHTML=`<div class="loading" style="color:var(--red)">❌ ${esc(e.message)}<div style="margin-top:14px;"><button class="btn" id="openVaultFromErr">🔑 Open Credential Vault</button></div></div>`;
       $("#openVaultFromErr")?.addEventListener("click",()=>openVaultModal({isInitialGate:false}));
@@ -3019,15 +3038,46 @@ function renderVaultView(){
     return;
   }
 
-  const card=(id,ready,serverConfigured,previewVal,optional=false)=>{
+  function getTokenExpBadge(raw,kind){
+    const s=String(raw||"").trim();
+    if(!s)return null;
+    let tok=s;
+    if(kind==="aiguru"){
+      try{
+        const obj=JSON.parse(s);
+        const k=Object.keys(obj).find(x=>x.toLowerCase()==="authorization");
+        tok=k?String(obj[k]||"").replace(/^Bearer\s+/i,"").trim():"";
+      }catch{tok=s.replace(/^Bearer\s+/i,"").trim();}
+    }
+    const parts=tok.split(".");
+    if(parts.length<2)return null;
+    try{
+      const b64=parts[1].replace(/-/g,"+").replace(/_/g,"/");
+      const pad=b64.length%4?"=".repeat(4-(b64.length%4)):"";
+      const payload=JSON.parse(atob(b64+pad));
+      const expRaw=Number(payload?.exp);
+      if(!Number.isFinite(expRaw)||expRaw<=0)return null;
+      const expMs=expRaw<1e12?expRaw*1000:expRaw;
+      const rem=expMs-Date.now();
+      if(rem<=0)return{valid:false,label:"⚠ Expired"};
+      const mins=Math.floor(rem/60000);
+      const hrs=Math.floor(mins/60);
+      const days=Math.floor(hrs/24);
+      const left=days>0?`${days}d ${hrs%24}h`:hrs>0?`${hrs}h ${mins%60}m`:`${Math.max(1,mins)}m`;
+      return{valid:true,label:`✓ Valid (${left} left)`};
+    }catch{return null;}
+  }
+
+  const card=(id,ready,serverConfigured,previewVal,optional=false,expBadge=null)=>{
     const spec=CRED_SPECS[id];
     const badgeText=serverConfigured?"✓ SERVER ENV":ready?"✓ SAVED":optional?"OPTIONAL":"● MISSING";
     const badgeCls=ready?"ok":optional?"":"bad";
     const btnText=ready?(id==="ecdh"?"↻ REGENERATE":"↻ UPDATE"):(id==="ecdh"?"⚡ GENERATE KEY":"⚡ OPEN LOGIN WEBVIEW");
+    const expHtml=expBadge?`<span class="vault-pill ${expBadge.valid?"ok":"bad"}" style="font-size:9px">${esc(expBadge.label)}</span>`:"";
     return `<article class="vault-card ${ready?"ready":""}">
       <div class="vault-card-top">
         <span class="vault-card-num">CREDENTIAL ${spec.num}${optional?" · OPTIONAL":""}</span>
-        <span class="vault-pill ${badgeCls}">${badgeText}</span>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end">${expHtml}<span class="vault-pill ${badgeCls}">${badgeText}</span></div>
       </div>
       <h3>${esc(spec.title)}</h3>
       <p>${esc(spec.subtitle)}</p>
@@ -3058,11 +3108,17 @@ function renderVaultView(){
   if(akTok)akParts.push(`ace_token (${akTok.slice(0,12)}…)`);
   if(akCk)akParts.push(`Cookie (${akCk.length} chars)`);
   const akPreview=akParts.length?akParts.join(" · "):"Optional — Direct Login, ace_token & Exam Cookie";
+  const ntaExp=st.localNta?getTokenExpBadge(cleanNtaToken(localStorage.getItem("ntaToken")||""),"nta"):null;
+  const agExp=agObj?getTokenExpBadge(localStorage.getItem("pwAiGuruHeadersV1")||"","aiguru"):null;
+  const mmExp=mmSess?getTokenExpBadge(mmSess,"muftukmall"):null;
+  const akExp=akTok?getTokenExpBadge(akTok,"aakash"):null;
 
   overlay.innerHTML=`<div class="vault-window" role="dialog" aria-modal="true" aria-label="Credential Vault">
     <div class="vault-titlebar">
       <div class="vault-dots"><i></i><i></i><i></i></div>
       <h2>CREDENTIAL VAULT // INITIAL SETUP</h2>
+      <button class="vault-btn" type="button" id="vaultQuickCopyBtn" title="Copy all keys JSON to clipboard" style="padding:5px 9px;font-size:10px">📋 Copy Backup</button>
+      <button class="vault-btn" type="button" id="vaultQuickRestoreBtn" title="Restore keys JSON from clipboard" style="padding:5px 9px;font-size:10px">📥 Restore</button>
       <span class="vault-pill ${st.allReady?"ok":"bad"}">${st.count}/${st.total} REQUIRED</span>
       ${!vaultState.isInitialGate?`<button class="vault-btn ghost" type="button" id="vaultCloseBtn" style="padding:5px 9px;font-size:10px">✕ CLOSE</button>`:""}
     </div>
@@ -3075,14 +3131,14 @@ function renderVaultView(){
         <div class="vault-meter-bar"><div class="vault-meter-fill" style="width:${(st.count/st.total*100).toFixed(0)}%"></div></div>
       </div>
       <div class="vault-grid">
-        ${card("nta",st.nta,serverCreds.serverNtaToken,ntaPreview)}
+        ${card("nta",st.nta,serverCreds.serverNtaToken,ntaPreview,false,ntaExp)}
         ${card("ecdh",st.ecdh,serverCreds.serverEcdhKey,ecdhPreview)}
         ${card("pyq",st.pyq,false,pyqPreview)}
         ${card("neetprep",st.neetprep,false,npPreview,true)}
-        ${card("aiguru",st.aiguru,false,agPreview,true)}
+        ${card("aiguru",st.aiguru,false,agPreview,true,agExp)}
         ${card("studypanda",st.studypanda,false,spPreview,true)}
-        ${card("muftukmall",st.muftukmall,false,mmPreview,true)}
-        ${card("aakash",st.aakash||st.aakashCookie,false,akPreview,true)}
+        ${card("muftukmall",st.muftukmall,false,mmPreview,true,mmExp)}
+        ${card("aakash",st.aakash||st.aakashCookie,false,akPreview,true,akExp)}
       </div>
       <div style="margin-top:12px;padding:12px;border:2px solid #1e1a17;background:#fffaf0;display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div>
@@ -3141,12 +3197,34 @@ function renderVaultView(){
   $("#vaultGeminiKey")?.addEventListener("input",e=>{const v=e.target.value.trim();try{localStorage.setItem("geminiApiKeyV1",v);}catch{}pushVaultToServer({geminiApiKey:v});});
   $("#vaultGroqKey")?.addEventListener("input",e=>{const v=e.target.value.trim();try{localStorage.setItem("groqApiKeyV1",v);}catch{}pushVaultToServer({groqApiKey:v});});
   const VAULT_BACKUP_KEYS=["ntaToken","ntaEcdhKeyJwk","pyqStudioHeaders","neetprepStudioHeaders","pwAiGuruHeadersV1","geminiApiKeyV1","groqApiKeyV1","pwBatchTestsCfgV1","studyPandaCookieV1","muftukmallSessionV1","aakashAceTokenV1","aakashExamCookieV1"];
-  $("#vaultExportBtn")?.addEventListener("click",()=>{
+  const buildVaultBackupPayload=()=>{
     const keys={};
     for(const k of VAULT_BACKUP_KEYS){
       try{const v=localStorage.getItem(k);if(v)keys[k]=v;}catch{}
     }
-    const payload=JSON.stringify({app:"AbhyasAI",version:1,exportedAt:new Date().toISOString(),keys},null,2);
+    return JSON.stringify({app:"Q-Hub",version:1,exportedAt:new Date().toISOString(),keys},null,2);
+  };
+  $("#vaultQuickCopyBtn")?.addEventListener("click",async()=>{
+    try{
+      await navigator.clipboard.writeText(buildVaultBackupPayload());
+      const b=$("#vaultQuickCopyBtn");
+      if(b){b.textContent="✓ Copied!";setTimeout(()=>{b.textContent="📋 Copy Backup";},1600);}
+    }catch{}
+  });
+  $("#vaultQuickRestoreBtn")?.addEventListener("click",async()=>{
+    try{
+      const txt=(await navigator.clipboard.readText()).trim();
+      if(txt&&importVaultJsonText(txt)){
+        const b=$("#vaultQuickRestoreBtn");
+        if(b){b.textContent="✓ Restored!";setTimeout(()=>{b.textContent="📥 Restore";},1600);}
+        return;
+      }
+    }catch{}
+    const pb=$("#vaultPasteBar");
+    if(pb){pb.style.display="flex";$("#vaultPasteInput")?.focus();}
+  });
+  $("#vaultExportBtn")?.addEventListener("click",()=>{
+    const payload=buildVaultBackupPayload();
     const blob=new Blob([payload],{type:"application/json"});
     const a=document.createElement("a");
     a.href=URL.createObjectURL(blob);
@@ -3792,7 +3870,13 @@ window.addEventListener("message",event=>{
     }catch{}
   }else if(event.origin===location.origin&&data.type==="OPEN_IN_CBT"){
     selectModule("cbt");
-    try{$("#cbtFrame")?.contentWindow?.postMessage({type:"LOAD_CUSTOM_CBT",payload:data.payload},location.origin);}catch{}
+    const cf=$("#cbtFrame");
+    const sendCbt=()=>{try{cf?.contentWindow?.postMessage({type:"LOAD_CUSTOM_CBT",payload:data.payload},location.origin);}catch{}};
+    if(cf&&!cf.contentDocument?.readyState||cf?.contentWindow?.location?.href==="about:blank"){
+      cf?.addEventListener("load",sendCbt,{once:true});
+    }else{
+      sendCbt();
+    }
   }else if(event.origin===location.origin&&data.type==="NEETPREP_LAUNCH_CBT"&&Array.isArray(data.merged)){
     launchExternalCbt(data.test,data.merged,{returnModule:"neetprep",xpath:data.xpath,storageKey:data.storageKey});
   }else if(event.origin===location.origin&&data.type==="EXTERNAL_LAUNCH_CBT"&&Array.isArray(data.merged)){
@@ -4105,8 +4189,16 @@ async function bootApp(){
 
 window.addEventListener("popstate",()=>applyRouteFromUrl());
 $("#keysBtn").addEventListener("click",()=>openVaultModal({isInitialGate:false}));
+function ensureModuleFrameLoaded(module){
+  const panelId=module==="all-tests"?"allTestsPanel":module==="batch-tests"?"batchTestsPanel":module==="all-batches"?"allBatchesPanel":module==="qbank"?"qbankPanel":`${module}Panel`;
+  const frame=document.getElementById(panelId)?.querySelector("iframe[data-src]");
+  if(frame&&!frame.getAttribute("src")&&frame.dataset.src){
+    frame.src=frame.dataset.src;
+  }
+}
 function selectModule(module,{syncUrl=true}={}){
   state.module=module;
+  ensureModuleFrameLoaded(module);
   document.querySelectorAll(".module-tab").forEach(button=>button.classList.toggle("active",button.dataset.module===module));
   $("#app").style.display=module==="abhyas"?"":"none";
   $("#pyqPanel").classList.toggle("active",module==="pyq");
@@ -4165,14 +4257,37 @@ function updateNavExpandIndicator(){
   btn.setAttribute("aria-expanded",String(navExpanded));
   btn.classList.toggle("has-active",Boolean(tray.querySelector(".module-tab.active")));
 }
+const PINNED_TABS_KEY="qhubPinnedTabsV1";
+function getPinnedNavModules(){
+  try{
+    const a=JSON.parse(localStorage.getItem(PINNED_TABS_KEY)||"[]");
+    return Array.isArray(a)?a.filter(m=>m&&m!=="abhyas"&&m!=="favorites"):[];
+  }catch{return[];}
+}
+function togglePinnedNavModule(mod){
+  if(!mod||mod==="abhyas"||mod==="favorites")return;
+  const cur=getPinnedNavModules();
+  const next=cur.includes(mod)?cur.filter(x=>x!==mod):[mod,...cur];
+  try{localStorage.setItem(PINNED_TABS_KEY,JSON.stringify(next));}catch{}
+  layoutTopbarTabs();
+}
+function getOrderedPriorityTabs(){
+  const pinned=getPinnedNavModules();
+  const pinnedSet=new Set(pinned);
+  const pinnedEls=pinned.map(m=>priorityNavTabs.find(t=>t.dataset.module===m)).filter(Boolean);
+  const restEls=priorityNavTabs.filter(t=>!pinnedSet.has(t.dataset.module));
+  priorityNavTabs.forEach(t=>t.classList.toggle("pinned-tab",pinnedSet.has(t.dataset.module)));
+  return [...pinnedEls,...restEls];
+}
 function layoutTopbarTabs(){
   const track=$("#navPrimaryTrack"),tray=$("#navOverflowTray");
   if(!track||!tray||!priorityNavTabs.length)return;
-  priorityNavTabs.forEach(t=>track.appendChild(t));
+  const ordered=getOrderedPriorityTabs();
+  ordered.forEach(t=>track.appendChild(t));
   const avail=track.clientWidth;
   let used=0;
   const overflow=[];
-  priorityNavTabs.forEach((btn,idx)=>{
+  ordered.forEach((btn,idx)=>{
     const w=btn.offsetWidth;
     const gap=idx>0&&used>0?6:0;
     if(used+gap+w<=avail){
@@ -4191,7 +4306,41 @@ $("#navExpandBtn")?.addEventListener("click",()=>{
   updateNavExpandIndicator();
   fitPyqPanel();
 });
-document.querySelectorAll(".module-tab").forEach(button=>button.addEventListener("click",()=>selectModule(button.dataset.module)));
+function collapseNavOverflow(){
+  if(!navExpanded)return;
+  navExpanded=false;
+  $("#navOverflowTray")?.classList.remove("open");
+  updateNavExpandIndicator();
+  fitPyqPanel();
+}
+let navTapTimer=null,navLastTapMod="",navLastTapAt=0;
+document.querySelectorAll(".module-tab").forEach(button=>button.addEventListener("click",()=>{
+  const mod=button.dataset.module;
+  if(mod==="favorites"||mod==="abhyas"){
+    collapseNavOverflow();
+    selectModule(mod);
+    return;
+  }
+  const now=Date.now();
+  if(navLastTapMod===mod&&now-navLastTapAt<260){
+    clearTimeout(navTapTimer);
+    navTapTimer=null;
+    navLastTapMod="";
+    navLastTapAt=0;
+    togglePinnedNavModule(mod);
+    return;
+  }
+  navLastTapMod=mod;
+  navLastTapAt=now;
+  clearTimeout(navTapTimer);
+  navTapTimer=setTimeout(()=>{
+    navTapTimer=null;
+    navLastTapMod="";
+    navLastTapAt=0;
+    collapseNavOverflow();
+    selectModule(mod);
+  },260);
+}));
 window.addEventListener("resize",()=>{
   requestAnimationFrame(layoutTopbarTabs);
   if(state.module==="pyq"||state.module==="neetprep"||state.module==="pwx"||state.module==="aiguru"||state.module==="qbank"||state.module==="cbt"||state.module==="favorites")fitPyqPanel();

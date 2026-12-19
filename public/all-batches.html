@@ -35,6 +35,13 @@
     .mm-quick-bar{display:none;flex-wrap:wrap;gap:8px;align-items:center;background:#fff8eb;border:2px solid var(--border);box-shadow:var(--shadow);padding:10px 12px;margin-bottom:12px;font-size:12px}
     .mm-quick-bar.open{display:flex}
     .mm-quick-bar input{flex:1;min-width:210px;padding:7px 9px;border:2px solid var(--border);background:#fff;font:12px "JetBrains Mono",monospace}
+    .recent-strip{display:none;flex-wrap:wrap;gap:6px;align-items:center;background:#fffaf0;border:2px solid var(--border);box-shadow:var(--shadow);padding:8px 10px;margin-bottom:12px}
+    .recent-strip.show{display:flex}
+    .recent-chip{display:inline-flex;align-items:center;border:1.5px solid var(--border);background:#efe4ce;font:700 11px "JetBrains Mono",monospace}
+    .recent-chip button.go{cursor:pointer;border:0;background:transparent;padding:5px 8px;font:inherit;color:var(--ink);max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .recent-chip button.go:hover{background:var(--gold)}
+    .recent-chip button.rm{cursor:pointer;border:0;border-left:1.5px solid var(--border);background:transparent;padding:5px 6px;font:inherit;color:var(--muted)}
+    .recent-chip button.rm:hover{background:#f8d7da;color:#b42318}
 
     .crumbs{display:none;flex-wrap:wrap;gap:6px;align-items:center;background:var(--card);border:2px solid var(--border);box-shadow:var(--shadow);padding:8px 12px;margin-bottom:12px;font:700 12px "JetBrains Mono",monospace}
     .crumbs.show{display:flex}
@@ -121,6 +128,7 @@
   </div>
 
   <div id="crumbs" class="crumbs"></div>
+  <div id="recentStrip" class="recent-strip"></div>
 
   <div class="toolbar" id="searchToolbar">
     <div class="batch-search-row" id="batchSearchRow">
@@ -181,6 +189,41 @@
   const getPinKey = () => state.source === 'muftukmall' ? 'mmPinnedBatchesV1' : 'spPinnedBatchesV1';
   const getPinned = () => { try { const a = JSON.parse(localStorage.getItem(getPinKey()) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
   const setPinned = (arr) => { try { localStorage.setItem(getPinKey(), JSON.stringify(arr)); } catch {} };
+  const getRecentKey = () => state.source === 'muftukmall' ? 'mmRecentChaptersV1' : 'spRecentChaptersV1';
+  const getRecent = () => { try { const a = JSON.parse(localStorage.getItem(getRecentKey()) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
+  const setRecent = (arr) => { try { localStorage.setItem(getRecentKey(), JSON.stringify(arr)); } catch {} };
+  function saveRecentChapter(batch, subj, chap) {
+    if (!batch?.batchId || !subj?.batchSubjectId || !chap?.chapterId) return;
+    const id = `${batch.batchId}:${subj.batchSubjectId}:${chap.chapterId}`;
+    const list = getRecent().filter(x => x.id !== id);
+    list.unshift({ id, batch, subj, chap, ts: Date.now() });
+    setRecent(list.slice(0, 4));
+  }
+  function renderRecentStrip() {
+    const el = $('recentStrip');
+    if (!el) return;
+    const list = state.view === 'batches' ? getRecent() : [];
+    if (!list.length) {
+      el.classList.remove('show');
+      el.innerHTML = '';
+      return;
+    }
+    el.classList.add('show');
+    el.innerHTML = `<span style="font:700 11px 'JetBrains Mono',monospace;color:var(--accent);margin-right:2px">⏱ Continue:</span>` +
+      list.map((it, idx) => `<span class="recent-chip"><button type="button" class="go" data-rec-go="${idx}" title="${esc(it.batch.name)} › ${esc(it.subj.name)} › ${esc(it.chap.name)}">${esc(it.batch.name)} › ${esc(it.chap.name)}</button><button type="button" class="rm" data-rec-rm="${idx}" title="Remove">✕</button></span>`).join('');
+    el.querySelectorAll('[data-rec-go]').forEach(b => b.onclick = () => {
+      const it = list[Number(b.dataset.recGo)];
+      if (!it) return;
+      state.activeBatch = it.batch;
+      state.activeSubject = it.subj;
+      openChapter(it.chap, 'LECTURES');
+    });
+    el.querySelectorAll('[data-rec-rm]').forEach(b => b.onclick = () => {
+      const next = getRecent().filter((_, i) => i !== Number(b.dataset.recRm));
+      setRecent(next);
+      renderRecentStrip();
+    });
+  }
 
   let state = {
     source: localStorage.getItem(SRC_KEY) === 'muftukmall' ? 'muftukmall' : 'studypanda',
@@ -327,6 +370,7 @@
   function renderHeaderAndCrumbs() {
     const isMm = state.source === 'muftukmall';
     renderMmSessionBadge();
+    renderRecentStrip();
     $('hdTitle').textContent = isMm ? '⚡ All Batches (MuftukMall)' : '🎓 All Batches (StudyPanda)';
     $('hdSub').textContent = isMm
       ? '4,490+ PW batches with category filters & search — Subjects, Weekly Live, Chapters, Videos, Notes & DPPs'
@@ -766,6 +810,7 @@
 
   async function openChapter(chap, initialTab = 'LECTURES') {
     $('errBox').classList.remove('show');
+    saveRecentChapter(state.activeBatch, state.activeSubject, chap);
     state.view = 'topic';
     state.activeChapter = chap;
     state.topicTab = initialTab;

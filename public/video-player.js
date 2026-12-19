@@ -10,7 +10,7 @@
       .vp-box.vp-max{position:fixed;inset:12px;z-index:99999;margin:0;border-radius:12px;box-shadow:0 0 0 9999px rgba(5,6,10,.82)}
       .vp-bar{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--panel2,#171923);border-bottom:1px solid var(--border,#2f3241);font-size:12px;font-weight:700;color:var(--text,#f0f2f8)}
       .vp-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      .vp-btn{appearance:none;border:1px solid var(--border,#2f3241);background:var(--panel,#11131b);color:var(--text,#f0f2f8);border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;line-height:1.2}
+      .vp-btn{appearance:none;border:1px solid var(--border,#2f3241);background:var(--panel,#11131b);color:var(--text,#f0f2f8);border-radius:6px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer;line-height:1.2;white-space:nowrap;flex-shrink:0}
       .vp-btn:hover{border-color:var(--accent,#ff7a18);color:var(--accent,#ff7a18)}
       .vp-stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;flex:1;min-height:200px}
       .vp-box.vp-max .vp-stage{aspect-ratio:auto;height:100%}
@@ -19,6 +19,9 @@
       .vp-box.vp-clean .vp-btn{background:rgba(14,16,23,.72);backdrop-filter:blur(4px)}
       .vp-box.vp-hide-yt .vp-stage iframe{pointer-events:none}
       .vp-stage iframe,.vp-stage video{position:absolute;inset:0;width:100%;height:100%;border:0}
+      .vp-status-ov{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;background:rgba(10,12,18,.82);color:#f5ebd7;font:600 12px/1.45 'JetBrains Mono',monospace;text-align:center;pointer-events:none}
+      .vp-status-ov.err{background:rgba(45,12,12,.9);color:#ffd4cf;pointer-events:auto}
+      .vp-status-ov[hidden]{display:none}
       #pwDlFab{position:fixed;right:18px;bottom:18px;z-index:99990;width:52px;height:52px;border-radius:12px;border:3px solid #1e1a17;background:#d99a26;color:#1e1a17;box-shadow:4px 4px 0 #1e1a17;display:none;align-items:center;justify-content:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:0;transition:transform .08s}
       #pwDlFab.show{display:flex}
       #pwDlFab:active{cursor:grabbing;transform:translate(1px,1px)}
@@ -132,7 +135,14 @@
     const resolvedUrl = String(url || '').trim();
     let media = toEmbedUrl(resolvedUrl);
     if (!media.src) return;
-    if ((media.kind === 'dash' || media.kind === 'hls') && !isPublicHls(media.src) && !/Key-Pair-Id=/i.test(media.src)) {
+    if (opts.skipPwSign) {
+      media = {
+        ...media,
+        clearKeys: opts.clearKeys || media.clearKeys || null,
+        cookies: opts.cookies || media.cookies || '',
+        proxyBase: opts.proxyBase || ''
+      };
+    } else if ((media.kind === 'dash' || media.kind === 'hls') && !isPublicHls(media.src) && !/Key-Pair-Id=/i.test(media.src)) {
       const headers = getPwHeaders();
       if (!headers) {
         media = { ...media, kind: 'drm_blocked' };
@@ -157,6 +167,7 @@
       }
     }
 
+    container.querySelector('.sp-pre-status')?.remove();
     const existing = container.querySelector('.vp-box');
     if (existing && existing.dataset.vpUrl === url) {
       existing.remove();
@@ -195,20 +206,91 @@
     const maxBtn = document.createElement('button');
     maxBtn.type = 'button';
     maxBtn.className = 'vp-btn vp-hide-on-clean';
-    maxBtn.textContent = '⤢ Maximize';
-    maxBtn.onclick = () => {
-      const isMax = box.classList.toggle('vp-max');
-      maxBtn.textContent = isMax ? '⤡ Restore' : '⤢ Maximize';
+    if (opts.dualFullscreen) {
+      maxBtn.title = 'Maximize inside page';
+      maxBtn.textContent = '⤢';
+      maxBtn.onclick = () => {
+        const isMax = box.classList.toggle('vp-max');
+        maxBtn.textContent = isMax ? '⤡' : '⤢';
+      };
+    } else {
+      maxBtn.textContent = '⤢ Maximize';
+      maxBtn.onclick = async () => {
+        const isFs = document.fullscreenElement === box || document.webkitFullscreenElement === box;
+        const isMax = box.classList.contains('vp-max');
+        if (isFs || isMax) {
+          if (isFs) { try { await (document.exitFullscreen || document.webkitExitFullscreen)?.call(document); } catch {} }
+          box.classList.remove('vp-max');
+          maxBtn.textContent = '⤢ Maximize';
+        } else {
+          box.classList.add('vp-max');
+          maxBtn.textContent = '⤡ Restore';
+          try {
+            const reqFs = box.requestFullscreen || box.webkitRequestFullscreen;
+            if (reqFs) await reqFs.call(box);
+          } catch {}
+        }
+      };
+    }
+
+    const fsBtn = document.createElement('button');
+    fsBtn.type = 'button';
+    fsBtn.className = 'vp-btn vp-hide-on-clean';
+    fsBtn.title = 'Fullscreen (Auto Landscape)';
+    fsBtn.textContent = '⛶';
+    const onFsChange = () => {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      const active = fsEl === box || fsEl === document.documentElement;
+      box.classList.toggle('vp-max', active);
+      fsBtn.textContent = active ? '⤡' : '⛶';
+      if (active) {
+        try { screen.orientation?.lock?.('landscape')?.catch?.(() => {}); } catch {}
+      } else {
+        try { screen.orientation?.unlock?.(); } catch {}
+      }
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+    fsBtn.onclick = () => {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl) {
+        (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch?.(() => {});
+        box.classList.remove('vp-max');
+        fsBtn.textContent = '⛶';
+        try { screen.orientation?.unlock?.(); } catch {}
+        return;
+      }
+      box.classList.add('vp-max');
+      fsBtn.textContent = '⤡';
+      const req = box.requestFullscreen || box.webkitRequestFullscreen || document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+      if (req) {
+        const target = (box.requestFullscreen || box.webkitRequestFullscreen) ? box : document.documentElement;
+        Promise.resolve(req.call(target)).catch(() => {});
+      }
+      try { screen.orientation?.lock?.('landscape')?.catch?.(() => {}); } catch {}
     };
 
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'vp-btn vp-hide-on-clean';
     closeBtn.textContent = '✕ Close';
-    closeBtn.onclick = () => box.remove();
+    closeBtn.onclick = () => {
+      document.removeEventListener('fullscreenchange', onFsChange);
+      document.removeEventListener('webkitfullscreenchange', onFsChange);
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        try { (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch?.(() => {}); } catch {}
+        try { screen.orientation?.unlock?.(); } catch {}
+      }
+      container.querySelector('.sp-pre-status')?.remove();
+      box.remove();
+    };
 
-    bar.append(ttl, focusBtn, maxBtn, closeBtn);
-    if (!isPublicHls(resolvedUrl) && (media.isPwWatch || /cloudfront\.net/i.test(resolvedUrl))) {
+    if (opts.dualFullscreen) {
+      bar.append(ttl, maxBtn, fsBtn, closeBtn);
+    } else {
+      bar.append(ttl, focusBtn, maxBtn, closeBtn);
+    }
+    if (!opts.hideExternalLink && !isPublicHls(resolvedUrl) && (media.isPwWatch || /cloudfront\.net/i.test(resolvedUrl))) {
       const pwLink = document.createElement('a');
       pwLink.className = 'vp-btn vp-hide-on-clean';
       pwLink.href = opts.externalWatchUrl || (/^https:\/\/www\.pw\.live\/watch\//i.test(resolvedUrl)
@@ -236,7 +318,7 @@
       dlBtn.onclick = async () => {
         if (media.kind === 'video') {
           const a = document.createElement('a');
-          a.href = media.src;
+          a.href = media.proxyBase ? `${media.proxyBase}${encodeURIComponent(media.src)}` : media.src;
           a.download = `${(title || 'video').replace(/[^A-Za-z0-9._-]+/g, '_')}.mp4`;
           a.click();
           return;
@@ -394,24 +476,72 @@
       bar.insertBefore(dlBtn, maxBtn);
       bar.insertBefore(speedSel, maxBtn);
       stage.appendChild(v);
+      let setStageStatus = () => {};
+      if (opts.showProgress) {
+        const stOv = document.createElement('div');
+        stOv.className = 'vp-status-ov';
+        stOv.textContent = '📡 Connecting to stream…';
+        stage.appendChild(stOv);
+        setStageStatus = (msg, isErr = false) => {
+          stOv.hidden = false;
+          stOv.classList.toggle('err', Boolean(isErr));
+          stOv.textContent = msg;
+        };
+        const hideStatus = () => { stOv.hidden = true; };
+        v.addEventListener('loadstart', () => setStageStatus('📡 Requesting video stream…'));
+        v.addEventListener('loadedmetadata', () => setStageStatus('🔓 Metadata loaded, buffering first frames…'));
+        v.addEventListener('canplay', hideStatus);
+        v.addEventListener('playing', hideStatus);
+        v.addEventListener('timeupdate', () => { if (v.currentTime > 0 && !v.paused) hideStatus(); });
+        v.addEventListener('waiting', () => {
+          let bufSec = 0;
+          try { if (v.buffered.length) bufSec = Math.max(0, v.buffered.end(v.buffered.length - 1) - v.currentTime); } catch {}
+          setStageStatus(`⏳ Buffering video… (${bufSec.toFixed(1)}s buffered)`);
+        });
+        v.addEventListener('progress', () => {
+          if (!stOv.hidden && !stOv.classList.contains('err')) {
+            try {
+              if (v.buffered.length) {
+                const bufSec = Math.max(0, v.buffered.end(v.buffered.length - 1) - v.currentTime);
+                setStageStatus(`⏳ Buffering video… (${bufSec.toFixed(1)}s buffered)`);
+              }
+            } catch {}
+          }
+        });
+        v.addEventListener('error', () => {
+          const code = v.error?.code;
+          setStageStatus(`❌ Video playback error${code ? ` (code ${code})` : ''}: ${v.error?.message || 'Unable to decode stream'}`, true);
+        });
+      }
       if (media.kind === 'dash') {
+        setStageStatus('⏳ Loading DASH player engine…');
         loadScriptOnce('https://cdn.dashjs.org/v4.7.4/dash.all.min.js')
           .then(() => {
             if (window.dashjs?.MediaPlayer) {
+              setStageStatus(media.clearKeys ? '🔓 Applying ClearKey DRM & fetching manifest…' : '📡 Fetching DASH manifest…');
               const player = window.dashjs.MediaPlayer().create();
+              if (opts.showProgress && window.dashjs.MediaPlayer.events?.ERROR) {
+                player.on(window.dashjs.MediaPlayer.events.ERROR, (ev) => {
+                  const msg = ev?.error?.message || ev?.event?.message || 'DASH stream error';
+                  setStageStatus(`❌ ${msg}`, true);
+                });
+              }
               let signedQs = '';
               try { signedQs = new URL(media.src).search || ''; } catch {}
               player.extend('RequestModifier', () => ({
                 modifyRequestURL(reqUrl) {
                   try {
-                    if (reqUrl.includes('action=dashProxy')) return reqUrl;
+                    if (reqUrl.includes('action=dashProxy') || reqUrl.includes('action=streamProxy')) return reqUrl;
                     let target = reqUrl;
                     if (target.startsWith(window.location.origin)) {
                       target = target.slice(window.location.origin.length).replace(/^\/api\//, '');
                     }
                     const u = new URL(target, media.src);
-                    if (signedQs && !u.searchParams.has('Key-Pair-Id')) {
+                    if (signedQs && !u.searchParams.has('Key-Pair-Id') && !media.proxyBase) {
                       u.search = signedQs;
+                    }
+                    if (media.proxyBase) {
+                      return `${media.proxyBase}${encodeURIComponent(u.toString())}`;
                     }
                     const ckParam = media.cookies ? `&ck=${encodeURIComponent(media.cookies)}` : '';
                     return `/api/all-tests?action=dashProxy&url=${encodeURIComponent(u.toString())}${ckParam}`;
@@ -428,13 +558,18 @@
                 });
               }
               const ckParam = media.cookies ? `&ck=${encodeURIComponent(media.cookies)}` : '';
-              player.initialize(v, `/api/all-tests?action=dashProxy&url=${encodeURIComponent(media.src)}${ckParam}`, true);
+              const initUrl = media.proxyBase
+                ? `${media.proxyBase}${encodeURIComponent(media.src)}`
+                : `/api/all-tests?action=dashProxy&url=${encodeURIComponent(media.src)}${ckParam}`;
+              player.initialize(v, initUrl, true);
             } else { v.src = media.src; }
           })
           .catch(() => { v.src = media.src; });
       } else if (media.kind === 'hls') {
         const ckParam = media.cookies ? `&ck=${encodeURIComponent(media.cookies)}` : '';
-        const hlsSrc = isNeetprepHls(media.src)
+        const hlsSrc = media.proxyBase
+          ? `${media.proxyBase}${encodeURIComponent(media.src)}`
+          : isNeetprepHls(media.src)
           ? `/api/neetprep?action=hlsProxy&url=${encodeURIComponent(media.src)}`
           : isAakashHls(media.src)
             ? media.src
@@ -465,7 +600,7 @@
           })
           .catch(() => { v.src = media.src; });
       } else {
-        v.src = media.src;
+        v.src = media.proxyBase ? `${media.proxyBase}${encodeURIComponent(media.src)}` : media.src;
       }
     } else if (media.kind === 'drm_blocked') {
       const msg = document.createElement('div');

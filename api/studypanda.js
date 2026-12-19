@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -126,6 +127,62 @@ export default async function handler(req, res) {
   const cookie = resolveCookie(body);
 
   try {
+    if (action === "streamProxy") {
+      const targetUrl = String(req.query.url || body.url || "").trim();
+      if (!/^https?:\/\//i.test(targetUrl)) {
+        return res.status(400).json({ error: "Valid stream url required" });
+      }
+      const fwdHeaders = {
+        Origin: SP_BASE,
+        Referer: `${SP_BASE}/`,
+        "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36"
+      };
+      if (req.headers.range) fwdHeaders.Range = req.headers.range;
+      const controller = new AbortController();
+      const connectTimer = setTimeout(() => controller.abort(), 20000);
+      let up;
+      try {
+        up = await fetch(targetUrl, { headers: fwdHeaders, signal: controller.signal });
+      } finally {
+        clearTimeout(connectTimer);
+      }
+      const rawRes = res.raw || res;
+      const outHeaders = { "Access-Control-Allow-Origin": "*" };
+      const ct = up.headers.get("content-type");
+      const cl = up.headers.get("content-length");
+      const cr = up.headers.get("content-range");
+      const ar = up.headers.get("accept-ranges");
+      if (ct) outHeaders["Content-Type"] = ct;
+      if (cl) outHeaders["Content-Length"] = cl;
+      if (cr) outHeaders["Content-Range"] = cr;
+      if (ar) outHeaders["Accept-Ranges"] = ar;
+      rawRes.writeHead(up.status, outHeaders);
+      if (!up.body) return rawRes.end();
+      const reader = up.body.getReader();
+      let closed = false;
+      const onClose = () => {
+        closed = true;
+        try { reader.cancel().catch(() => {}); } catch {}
+        try { controller.abort(); } catch {}
+      };
+      if (typeof rawRes.on === "function") rawRes.on("close", onClose);
+      try {
+        while (!closed) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (!rawRes.write(value)) {
+            await new Promise((resolve) => rawRes.once("drain", resolve));
+          }
+        }
+      } catch {
+        // client aborted or upstream ended mid-stream
+      } finally {
+        try { reader.releaseLock(); } catch {}
+        if (!rawRes.writableEnded) rawRes.end();
+      }
+      return;
+    }
+
     if (action === "allBatches") {
       const page = Math.max(1, Number(body.page || req.query.page || 1));
       const r = await fetchSp(`/api/AllBatches?page=${page}`, cookie);
@@ -194,13 +251,22 @@ export default async function handler(req, res) {
       const r = await fetchSp(`/api/BatchInfo?BatchId=${encodeURIComponent(batchId)}&Type=announcement&page=${page}`, cookie);
       if (!r.ok) return res.status(r.status || 502).json({ error: r.json?.message || `Announcements failed (${r.status})` });
       const raw = Array.isArray(r.json?.data) ? r.json.data : [];
-      const items = raw.map((a) => ({
-        id: String(a?._id || ""),
-        title: String(a?.type || "ANNOUNCEMENT"),
-        text: String(a?.announcement || a?.message || ""),
-        date: a?.createdAt ? String(a.createdAt).slice(0, 10) : "",
-        attachments: a?.attachment ? [{ title: a.attachment.name || "Attachment", url: attachmentUrl(a.attachment) }].filter((x) => x.url) : []
-      }));
+      const items = raw.map((a) => {
+        const attUrl = a?.attachment ? attachmentUrl(a.attachment) : "";
+        return {
+          id: String(a?._id || ""),
+          title: String(a?.type || "ANNOUNCEMENT"),
+          heading: String(a?.heading || "").trim(),
+          text: String(a?.announcement || a?.message || ""),
+          date: a?.createdAt ? String(a.createdAt).slice(0, 10) : "",
+          createdAt: String(a?.createdAt || a?.scheduleTime || ""),
+          attachments: attUrl ? [{
+            title: a.attachment.name || "Attachment",
+            url: attUrl,
+            isImage: /\.(png|jpe?g|webp|gif)(\?|$)/i.test(attUrl)
+          }] : []
+        };
+      });
       return res.status(200).json({ success: true, announcements: items });
     }
 
@@ -335,34 +401,106 @@ export default async function handler(req, res) {
       const rawUrl = String(d.url || d.videoDetails?.videoUrl || d.videoDetails?.embedCode || "").trim();
       const urlType = String(d.urlType || "penpencilvdo");
       const videoId = String(d.videoDetails?._id || d.videoDetails?.id || "");
-      let watchUrl = rawUrl;
-      if (rawUrl && /\.(mpd|m3u8)(\?|$)/i.test(rawUrl) && /cloudfront\.net|pw\.live/i.test(rawUrl)) {
-        const qs = new URLSearchParams({
-          type: urlType,
-          vType: "BATCHES",
-          parentId: batchId,
-          childId: contentId,
-          src: rawUrl
+      const title = String(d.topic || d.videoDetails?.name || "");
+      const attachments = normalizeAttachments(d.homeworkIds);
+
+      if (urlType === "youtube" || /youtu\.be|youtube\.com/i.test(rawUrl)) {
+        return res.status(200).json({
+          success: true,
+          url: rawUrl,
+          clearKeys: null,
+          title,
+          attachments
         });
-        if (videoId) qs.set("videoId", videoId);
-        watchUrl = `https://www.pw.live/watch/?${qs.toString()}`;
       }
-      const spWatchUrl = `${SP_BASE}/watch?${new URLSearchParams({
+
+      const ts = String(Date.now());
+      const nonceBytes = crypto.randomBytes(16);
+      const nonce = nonceBytes.toString("base64url");
+      const ecdh = crypto.createECDH("prime256v1");
+      ecdh.generateKeys();
+      const pubRaw = ecdh.getPublicKey().toString("base64url");
+      const msg = `StudyBeePlayerShield::v2|${batchId}|${contentId}|${ts}|${nonce}|${pubRaw}`;
+      const proof = crypto.createHash("sha256").update(msg).digest().toString("base64url");
+
+      const qs = new URLSearchParams({
         batchId,
-        SubjectId: subjectSlug,
-        ChildId: contentId,
-        Type: urlType,
-        VideoUrl: "",
-        isLocked: "true",
+        subjectId: subjectSlug,
+        childId: contentId,
+        videoId: videoId || contentId,
         topicId: topicSlug
-      }).toString()}`;
+      });
+      if (rawUrl) qs.set("videoUrl", rawUrl);
+
+      const gvHeaders = {
+        Accept: "application/json, text/plain, */*",
+        "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36",
+        Origin: SP_BASE,
+        Referer: `${SP_BASE}/watch`,
+        "X-Player-Key": pubRaw,
+        "X-Player-Ts": ts,
+        "X-Player-Nonce": nonce,
+        "X-Player-Proof": proof
+      };
+      if (cookie) gvHeaders.Cookie = cookie;
+
+      const gvRes = await fetch(`${SP_BASE}/api/get-video-url?${qs.toString()}`, {
+        headers: gvHeaders,
+        signal: AbortSignal.timeout(25000)
+      });
+      const gvJson = await gvRes.json().catch(() => null);
+      if (!gvRes.ok || !gvJson) {
+        const errMsg = gvJson?.message || `StudyPanda get-video-url failed (${gvRes.status})`;
+        return res.status(gvRes.status || 502).json({
+          error: errMsg,
+          needsVerification: Boolean(gvJson?.needsVerification)
+        });
+      }
+
+      let decrypted = gvJson;
+      if (gvJson.encrypted) {
+        if (!gvJson.epk || !gvJson.salt || !gvJson.iv || !gvJson.payload) {
+          return res.status(502).json({ error: "Invalid encrypted StudyPanda stream payload." });
+        }
+        const secret = ecdh.computeSecret(Buffer.from(gvJson.epk, "base64url"));
+        const fullSalt = Buffer.concat([nonceBytes, Buffer.from(gvJson.salt, "base64url")]);
+        const info = Buffer.from(`sb-vdo-v2|${batchId}|${contentId}|${ts}`, "utf8");
+        const aesKey = Buffer.from(crypto.hkdfSync("sha256", secret, fullSalt, info, 32));
+        const payloadBuf = Buffer.from(gvJson.payload, "base64url");
+        const tag = payloadBuf.subarray(payloadBuf.length - 16);
+        const ct = payloadBuf.subarray(0, payloadBuf.length - 16);
+        const decipher = crypto.createDecipheriv("aes-256-gcm", aesKey, Buffer.from(gvJson.iv, "base64url"));
+        decipher.setAAD(info);
+        decipher.setAuthTag(tag);
+        const plain = Buffer.concat([decipher.update(ct), decipher.final()]).toString("utf8");
+        decrypted = JSON.parse(plain);
+      }
+
+      const payloadData = decrypted?.data || decrypted || {};
+      const streamUrl = String(
+        payloadData.streamUrl ||
+        payloadData.url ||
+        payloadData.signedUrl ||
+        decrypted?.streamUrl ||
+        decrypted?.url ||
+        rawUrl
+      ).trim();
+      const signedQs = String(payloadData.signedUrlQuery || decrypted?.signedUrlQuery || "").trim();
+      const finalUrl = signedQs && streamUrl && !streamUrl.includes("?")
+        ? `${streamUrl}${signedQs.startsWith("?") ? signedQs : `?${signedQs}`}`
+        : streamUrl;
+      const clearKeys = payloadData.clearKeys || decrypted?.clearKeys || null;
+
+      if (!finalUrl) {
+        return res.status(502).json({ error: decrypted?.message || "StudyPanda video URL unavailable." });
+      }
+
       return res.status(200).json({
         success: true,
-        url: rawUrl,
-        watchUrl,
-        studyPandaWatchUrl: spWatchUrl,
-        title: String(d.topic || d.videoDetails?.name || ""),
-        attachments: normalizeAttachments(d.homeworkIds)
+        url: finalUrl,
+        clearKeys,
+        title,
+        attachments
       });
     }
 

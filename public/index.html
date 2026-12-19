@@ -2740,8 +2740,8 @@ const CRED_SPECS={
   },
   aakash:{
     num:"07",
-    title:"Aakash Token (ace_token)",
-    subtitle:"Optional · Log in on www.aakash.ac.in/lms and capture ace_token for eBooks, Videos & Quizzes",
+    title:"Aakash LMS (Login / Token / Cookie)",
+    subtitle:"Optional · Direct Mobile/PSID Login, or capture ace_token & Exam Cookie",
     url:"https://www.aakash.ac.in/lms/student/itutor/subject/physics/",
     addr:"https://www.aakash.ac.in/lms",
     siteHost:"www.aakash.ac.in",
@@ -2848,7 +2848,7 @@ function clearCredential(kind){
   if(kind==="neetprep"){localStorage.removeItem("neetprepStudioHeaders");refreshNeetprepFrame();}
   if(kind==="aiguru"){localStorage.removeItem("pwAiGuruHeadersV1");refreshAiguruFrame();}
   if(kind==="studypanda"){localStorage.removeItem("studyPandaCookieV1");}
-  if(kind==="aakash"){localStorage.removeItem("aakashAceTokenV1");try{fetch("/api/vault",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aakashToken:""})}).catch(()=>{});}catch{}refreshAakashFrame();}
+  if(kind==="aakash"){localStorage.removeItem("aakashAceTokenV1");localStorage.removeItem("aakashExamCookieV1");try{fetch("/api/vault",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aakashToken:"",aakashCookie:""})}).catch(()=>{});}catch{}refreshAakashFrame();}
   if(kind==="aakashCookie"){localStorage.removeItem("aakashExamCookieV1");try{fetch("/api/vault",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aakashCookie:""})}).catch(()=>{});}catch{}refreshAakashFrame();}
   updateKeysBadge();
 }
@@ -2924,9 +2924,11 @@ function renderVaultView(){
   const spCk=parseStudyPandaCookie(localStorage.getItem("studyPandaCookieV1")||"");
   const spPreview=spCk?"StudyPanda cookie saved":"Optional — pre-configured in key.env or paste cookie";
   const akTok=parseAakashToken(localStorage.getItem("aakashAceTokenV1")||"");
-  const akPreview=akTok?`ace_token (${akTok.slice(0,12)}…)`:"Optional — log in to Aakash LMS & capture ace_token";
   const akCk=parseAakashCookie(localStorage.getItem("aakashExamCookieV1")||"");
-  const akCkPreview=akCk?`Cookie saved (${akCk.length} chars)`:"Optional — enables Scheduled/Practice on other devices";
+  const akParts=[];
+  if(akTok)akParts.push(`ace_token (${akTok.slice(0,12)}…)`);
+  if(akCk)akParts.push(`Cookie (${akCk.length} chars)`);
+  const akPreview=akParts.length?akParts.join(" · "):"Optional — Direct Login, ace_token & Exam Cookie";
 
   overlay.innerHTML=`<div class="vault-window" role="dialog" aria-modal="true" aria-label="Credential Vault">
     <div class="vault-titlebar">
@@ -2950,25 +2952,7 @@ function renderVaultView(){
         ${card("neetprep",st.neetprep,false,npPreview,true)}
         ${card("aiguru",st.aiguru,false,agPreview,true)}
         ${card("studypanda",st.studypanda,false,spPreview,true)}
-        ${card("aakash",st.aakash,false,akPreview,true)}
-        ${card("aakashCookie",st.aakashCookie,false,akCkPreview,true)}
-      </div>
-      <div style="margin-top:12px;padding:12px;border:2px solid #1e1a17;background:#fff8e8;box-shadow:3px 3px 0 #1e1a17">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-          <span style="font:700 11px 'Space Mono',monospace">🏫 AAKASH DIRECT LOGIN (AUTO-FILLS TOKEN &amp; COOKIE)</span>
-          <span id="vaultAakashLoginStatus" style="font:700 10px 'Space Mono',monospace;color:#6f6458">${st.aakash&&st.aakashCookie?"✓ Token & Cookie saved":"Replaces old token/cookie on login"}</span>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end">
-          <div>
-            <label style="display:block;font-size:10px;font-weight:700;margin-bottom:4px">MOBILE NO / PSID</label>
-            <input id="vaultAakashMobile" type="text" placeholder="e.g. 7352013479" autocomplete="username" style="width:100%;padding:6px 8px;border:2px solid #1e1a17;font:12px 'Space Mono',monospace;background:#fff">
-          </div>
-          <div>
-            <label style="display:block;font-size:10px;font-weight:700;margin-bottom:4px">PASSWORD</label>
-            <input id="vaultAakashPass" type="password" placeholder="Aakash password" autocomplete="current-password" style="width:100%;padding:6px 8px;border:2px solid #1e1a17;font:12px 'Space Mono',monospace;background:#fff">
-          </div>
-          <button class="vault-btn green" type="button" id="vaultAakashLoginBtn" style="padding:7px 12px;white-space:nowrap">🔐 LOGIN</button>
-        </div>
+        ${card("aakash",st.aakash||st.aakashCookie,false,akPreview,true)}
       </div>
       <div style="margin-top:12px;padding:12px;border:2px solid #1e1a17;background:#fffaf0;display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div>
@@ -3026,33 +3010,6 @@ function renderVaultView(){
   syncVaultFromServer();
   $("#vaultGeminiKey")?.addEventListener("input",e=>{const v=e.target.value.trim();try{localStorage.setItem("geminiApiKeyV1",v);}catch{}pushVaultToServer({geminiApiKey:v});});
   $("#vaultGroqKey")?.addEventListener("input",e=>{const v=e.target.value.trim();try{localStorage.setItem("groqApiKeyV1",v);}catch{}pushVaultToServer({groqApiKey:v});});
-  $("#vaultAakashLoginBtn")?.addEventListener("click",async()=>{
-    const btn=$("#vaultAakashLoginBtn");
-    const stEl=$("#vaultAakashLoginStatus");
-    const mobile=($("#vaultAakashMobile")?.value||"").trim();
-    const password=($("#vaultAakashPass")?.value||"").trim();
-    if(!mobile||!password){
-      if(stEl){stEl.style.color="#b42318";stEl.textContent="Enter mobile/PSID & password";}
-      return;
-    }
-    if(btn){btn.disabled=true;btn.textContent="⏳ LOGGING IN…";}
-    if(stEl){stEl.style.color="#6f6458";stEl.textContent="Connecting to Aakash…";}
-    try{
-      const r=await fetch("/api/aakash",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"login",mobile,password,countryCode:"+91",profile:"student"})});
-      const d=await r.json().catch(()=>({}));
-      if(!r.ok||!d.ok||!d.accessToken)throw new Error(d.error||`Login failed (${r.status})`);
-      localStorage.setItem("aakashAceTokenV1",d.accessToken);
-      if(d.cookie)localStorage.setItem("aakashExamCookieV1",d.cookie);
-      updateKeysBadge();
-      refreshAakashFrame();
-      renderVaultView();
-      const s2=$("#vaultAakashLoginStatus");
-      if(s2){s2.style.color="#14532d";s2.textContent=`✓ Logged in! Token & Cookie updated${d.psid?` (${d.psid})`:""}`;}
-    }catch(err){
-      if(stEl){stEl.style.color="#b42318";stEl.textContent=err?.message||"Login failed";}
-      if(btn){btn.disabled=false;btn.textContent="🔐 LOGIN";}
-    }
-  });
   const VAULT_BACKUP_KEYS=["ntaToken","ntaEcdhKeyJwk","pyqStudioHeaders","neetprepStudioHeaders","pwAiGuruHeadersV1","geminiApiKeyV1","groqApiKeyV1","pwBatchTestsCfgV1","studyPandaCookieV1","aakashAceTokenV1","aakashExamCookieV1"];
   $("#vaultExportBtn")?.addEventListener("click",()=>{
     const keys={};
@@ -3120,7 +3077,10 @@ function renderWebviewPane(kind){
   if(!overlay)return;
   const spec=CRED_SPECS[kind];
   const isEcdh=kind==="ecdh";
+  const isAakash=kind==="aakash";
   const currentVal=kind==="nta"?(localStorage.getItem("ntaToken")||""):kind==="ecdh"?(localStorage.getItem("ntaEcdhKeyJwk")||""):kind==="pyq"?(localStorage.getItem("pyqStudioHeaders")||""):kind==="neetprep"?(localStorage.getItem("neetprepStudioHeaders")||""):kind==="studypanda"?(localStorage.getItem("studyPandaCookieV1")||""):kind==="aakash"?(localStorage.getItem("aakashAceTokenV1")||""):kind==="aakashCookie"?(localStorage.getItem("aakashExamCookieV1")||""):(localStorage.getItem("pwAiGuruHeadersV1")||"");
+  const currentAakashCookie=isAakash?(localStorage.getItem("aakashExamCookieV1")||""):"";
+  const akCookieSpec=CRED_SPECS.aakashCookie;
 
   overlay.innerHTML=`<div class="vault-window" role="dialog" aria-modal="true" aria-label="${esc(spec.title)} WebView">
     <div class="vault-titlebar">
@@ -3144,6 +3104,25 @@ function renderWebviewPane(kind){
           <div class="wv-step" id="wvStep4">4. AUTO-FILL &amp; SAVE</div>
         </div>
         <div class="wv-pane">
+          ${isAakash?`
+            <div style="padding:12px;border:2px solid #1e1a17;background:#fff8e8;box-shadow:3px 3px 0 #1e1a17">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+                <span style="font:700 11px 'Space Mono',monospace">🏫 OPTION 1 · AAKASH DIRECT LOGIN (AUTO-FILLS TOKEN &amp; COOKIE)</span>
+                <span id="wvAakashLoginStatus" style="font:700 10px 'Space Mono',monospace;color:#6f6458">${currentVal&&currentAakashCookie?"✓ Token & Cookie saved":"Replaces old token/cookie on login"}</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end">
+                <div>
+                  <label style="display:block;font-size:10px;font-weight:700;margin-bottom:4px">MOBILE NO / PSID</label>
+                  <input id="wvAakashMobile" type="text" placeholder="e.g. 7352013479" autocomplete="username" style="width:100%;padding:6px 8px;border:2px solid #1e1a17;font:12px 'Space Mono',monospace;background:#fff">
+                </div>
+                <div>
+                  <label style="display:block;font-size:10px;font-weight:700;margin-bottom:4px">PASSWORD</label>
+                  <input id="wvAakashPass" type="password" placeholder="Aakash password" autocomplete="current-password" style="width:100%;padding:6px 8px;border:2px solid #1e1a17;font:12px 'Space Mono',monospace;background:#fff">
+                </div>
+                <button class="vault-btn green" type="button" id="wvAakashLoginBtn" style="padding:7px 12px;white-space:nowrap">🔐 LOGIN</button>
+              </div>
+            </div>
+          `:""}
           ${spec.actualLink?`<button class="wv-copy-link" type="button" id="wvActualLinkBtn"><span>Actual link: ${esc(spec.actualLink)}</span><span class="cltag" id="wvActualLinkTag">📋 TAP TO COPY</span></button>`:""}
           <div class="wv-terminal" id="wvLog"></div>
           ${isEcdh?`
@@ -3162,11 +3141,23 @@ function renderWebviewPane(kind){
           `}
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap">
-              <label for="wvValueInput" style="font-size:11px;font-weight:700">CREDENTIAL VALUE (PASTE VALUE &amp; CLICK SAVE &amp; CONTINUE):</label>
+              <label for="wvValueInput" style="font-size:11px;font-weight:700">${isAakash?"OPTION 2 · CREDENTIAL 07 — AAKASH TOKEN (ace_token):":"CREDENTIAL VALUE (PASTE VALUE &amp; CLICK SAVE &amp; CONTINUE):"}</label>
               <button class="vault-btn ghost" type="button" id="wvPasteBtn" style="padding:5px 9px;font-size:10px">📋 PASTE FROM CLIPBOARD</button>
             </div>
             <textarea class="wv-input" id="wvValueInput" placeholder="${esc(spec.placeholder)}">${esc(currentVal)}</textarea>
           </div>
+          ${isAakash?`
+            <div style="border-top:2px dashed #bdb4a2;padding-top:10px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap">
+                <label for="wvAakashCookieInput" style="font-size:11px;font-weight:700">OPTION 3 · CREDENTIAL 08 — AAKASH EXAM COOKIE (Optional):</label>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button class="vault-btn ghost" type="button" id="wvAakashCookieScriptBtn" style="padding:5px 9px;font-size:10px">📋 COPY COOKIE SCRIPT</button>
+                  <button class="vault-btn ghost" type="button" id="wvAakashCookiePasteBtn" style="padding:5px 9px;font-size:10px">📋 PASTE COOKIE</button>
+                </div>
+              </div>
+              <textarea class="wv-input" id="wvAakashCookieInput" placeholder="${esc(akCookieSpec.placeholder)}">${esc(currentAakashCookie)}</textarea>
+            </div>
+          `:""}
           <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">
             <span id="wvStatusMsg" style="font-size:11px;font-weight:700;color:#6b6254"></span>
             <button class="vault-btn green" type="button" id="wvSaveBtn" style="flex:0 0 auto">💾 SAVE &amp; CONTINUE</button>
@@ -3246,7 +3237,87 @@ function renderWebviewPane(kind){
       prompt("Copy this link:",spec.actualLink);
     }
   });
-  $("#wvSaveBtn",overlay).onclick=()=>completeCapture(input.value,"Manual save");
+  $("#wvSaveBtn",overlay).onclick=()=>{
+    if(isAakash){
+      const tokVal=input.value.trim();
+      const ckVal=($("#wvAakashCookieInput",overlay)?.value||"").trim();
+      if(!tokVal&&!ckVal){
+        led.textContent="● INVALID";
+        led.className="vault-pill bad";
+        statusMsg.style.color="var(--red)";
+        statusMsg.textContent="Enter ace_token, Exam Cookie, or use Direct Login above.";
+        return;
+      }
+      try{
+        if(tokVal)saveCredential("aakash",tokVal);
+        if(ckVal)saveCredential("aakashCookie",ckVal);
+        completeCapture(tokVal||ckVal,"Saved Aakash credentials");
+      }catch(err){
+        led.textContent="● INVALID";
+        led.className="vault-pill bad";
+        statusMsg.style.color="var(--red)";
+        statusMsg.textContent=err.message;
+        appendLog(err.message,"err");
+      }
+      return;
+    }
+    completeCapture(input.value,"Manual save");
+  };
+
+  if(isAakash){
+    $("#wvAakashCookieScriptBtn",overlay)?.addEventListener("click",async()=>{
+      try{
+        await navigator.clipboard.writeText(akCookieSpec.consoleScript);
+        appendLog("Copied Aakash Cookie Console JS to clipboard.","warn");
+        statusMsg.style.color="var(--green)";
+        statusMsg.textContent="✓ Cookie Console script copied!";
+      }catch{
+        prompt("Copy Aakash Cookie script:",akCookieSpec.consoleScript);
+      }
+    });
+    $("#wvAakashCookiePasteBtn",overlay)?.addEventListener("click",async()=>{
+      const ckIn=$("#wvAakashCookieInput",overlay);
+      try{
+        const clip=await navigator.clipboard.readText();
+        if(clip.trim()&&ckIn)ckIn.value=clip.trim();
+      }catch{
+        ckIn?.focus();
+      }
+    });
+    $("#wvAakashLoginBtn",overlay)?.addEventListener("click",async()=>{
+      const btn=$("#wvAakashLoginBtn",overlay);
+      const stEl=$("#wvAakashLoginStatus",overlay);
+      const mobile=($("#wvAakashMobile",overlay)?.value||"").trim();
+      const password=($("#wvAakashPass",overlay)?.value||"").trim();
+      if(!mobile||!password){
+        if(stEl){stEl.style.color="#b42318";stEl.textContent="Enter mobile/PSID & password";}
+        return;
+      }
+      if(btn){btn.disabled=true;btn.textContent="⏳ LOGGING IN…";}
+      if(stEl){stEl.style.color="#6f6458";stEl.textContent="Connecting to Aakash…";}
+      try{
+        const r=await fetch("/api/aakash",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"login",mobile,password,countryCode:"+91",profile:"student"})});
+        const d=await r.json().catch(()=>({}));
+        if(!r.ok||!d.ok||!d.accessToken)throw new Error(d.error||`Login failed (${r.status})`);
+        localStorage.setItem("aakashAceTokenV1",d.accessToken);
+        if(d.cookie)localStorage.setItem("aakashExamCookieV1",d.cookie);
+        input.value=d.accessToken;
+        const ckIn=$("#wvAakashCookieInput",overlay);
+        if(ckIn&&d.cookie)ckIn.value=d.cookie;
+        updateKeysBadge();
+        refreshAakashFrame();
+        led.textContent="✓ SAVED";
+        led.className="vault-pill ok";
+        if(stEl){stEl.style.color="#14532d";stEl.textContent=`✓ Logged in! Token & Cookie updated${d.psid?` (${d.psid})`:""}`;}
+        if(btn){btn.disabled=false;btn.textContent="🔐 LOGIN";}
+        appendLog(`Direct Login succeeded${d.psid?` (${d.psid})`:""}: ace_token & Exam Cookie saved!`);
+      }catch(err){
+        if(stEl){stEl.style.color="#b42318";stEl.textContent=err?.message||"Login failed";}
+        if(btn){btn.disabled=false;btn.textContent="🔐 LOGIN";}
+        appendLog(err?.message||"Login failed","err");
+      }
+    });
+  }
 
   $("#wvPasteBtn",overlay).onclick=async()=>{
     try{

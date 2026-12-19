@@ -93,10 +93,10 @@ async function readCookiesForDomain(domain) {
   return Array.from(seen.entries()).map(([k, v]) => `${k}=${v}`).join("; ");
 }
 
-async function execInMatchingTabs(urlPatterns, fn) {
-  const tabs = await chrome.tabs.query({ url: urlPatterns });
+async function execInMatchingTabs(urlRegex, fn) {
+  const tabs = await chrome.tabs.query({});
   for (const t of tabs) {
-    if (!t.id) continue;
+    if (!t.id || !t.url || !urlRegex.test(t.url)) continue;
     try {
       const res = await chrome.scripting.executeScript({ target: { tabId: t.id }, func: fn });
       const val = res?.[0]?.result;
@@ -106,12 +106,46 @@ async function execInMatchingTabs(urlPatterns, fn) {
   return "";
 }
 
+async function generateEcdhJwk() {
+  const keyPair = await crypto.subtle.generateKey(
+    { name: "ECDH", namedCurve: "P-256" },
+    true,
+    ["deriveBits"]
+  );
+  const jwk = await crypto.subtle.exportKey("jwk", keyPair.privateKey);
+  return JSON.stringify(jwk);
+}
+
 async function grabCredential(kind) {
   const { stagedCreds } = await getStore();
   if (kind === "nta") {
-    const tok = await execInMatchingTabs(["https://abhyas.nta.gov.in/*"], () => {
-      return (localStorage.getItem("accessToken@nta") || "").replace(/^"+|"+$/g, "").trim();
+    let tok = await execInMatchingTabs(/nta\.(gov|ac)\.in/i, () => {
+      const clean = (v) => String(v || "").replace(/^"+|"+$/g, "").trim();
+      const direct = clean(localStorage.getItem("accessToken@nta") || sessionStorage.getItem("accessToken@nta"));
+      if (direct) return direct;
+      for (const store of [localStorage, sessionStorage]) {
+        try {
+          for (let i = 0; i < store.length; i++) {
+            const k = store.key(i) || "";
+            if (/token/i.test(k)) {
+              const v = clean(store.getItem(k));
+              if (v.startsWith("eyJ") && v.split(".").length === 3) return v;
+            }
+          }
+        } catch {}
+      }
+      const cm = (document.cookie || "").match(/accessToken[^=]*=([^;]+)/i);
+      return cm ? clean(decodeURIComponent(cm[1])) : "";
     });
+    if (!tok) {
+      for (const dom of ["abhyas.nta.gov.in", "nta.gov.in", "abhyas.nta.ac.in", "nta.ac.in"]) {
+        try {
+          const cookies = await chrome.cookies.getAll({ domain: dom });
+          const c = cookies.find((x) => /accessToken/i.test(x.name) && x.value);
+          if (c) { tok = decodeURIComponent(c.value).replace(/^"+|"+$/g, "").trim(); break; }
+        } catch {}
+      }
+    }
     if (tok) {
       await saveStaged({ ntaToken: tok });
       return { ok: true, found: true, value: tok };
@@ -129,8 +163,8 @@ async function grabCredential(kind) {
   }
 
   if (kind === "aakash") {
-    const tok = await execInMatchingTabs(["https://*.aakash.ac.in/*"], () => {
-      return (localStorage.getItem("ace_token") || "").replace(/^"+|"+$/g, "").trim();
+    const tok = await execInMatchingTabs(/aakash\.ac\.in/i, () => {
+      return (localStorage.getItem("ace_token") || sessionStorage.getItem("ace_token") || "").replace(/^"+|"+$/g, "").trim();
     });
     const ck = await readCookiesForDomain("aakash.ac.in");
     const patch = {};
@@ -146,12 +180,12 @@ async function grabCredential(kind) {
   }
 
   if (kind === "muftukmall") {
-    let sess = await execInMatchingTabs(["https://pw.muftukmall.live/*"], () => {
+    let sess = await execInMatchingTabs(/muftukmall\.live/i, () => {
       const m = (document.cookie || "").match(/mm_turnstile_session=([^;]+)/i);
       return (m ? decodeURIComponent(m[1]) : (localStorage.getItem("mm_turnstile_session") || "")).trim();
     });
     if (!sess) {
-      const cookies = await chrome.cookies.getAll({ domain: "pw.muftukmall.live" });
+      const cookies = await chrome.cookies.getAll({ domain: "muftukmall.live" });
       const found = cookies.find((c) => c.name === "mm_turnstile_session");
       if (found?.value) sess = decodeURIComponent(found.value).trim();
     }
@@ -163,7 +197,7 @@ async function grabCredential(kind) {
   }
 
   if (kind === "aiguru") {
-    const pwTok = await execInMatchingTabs(["https://*.pw.live/*"], () => {
+    const pwTok = await execInMatchingTabs(/pw\.live/i, () => {
       const t = (localStorage.getItem("TOKEN") || localStorage.getItem("token") || "").replace(/^"+|"+$/g, "").trim();
       return t ? JSON.stringify({ Authorization: t.startsWith("Bearer ") ? t : `Bearer ${t}` }) : "";
     });
@@ -192,7 +226,12 @@ async function grabCredential(kind) {
   }
 
   if (kind === "ecdh") {
-    return { ok: true, found: Boolean(stagedCreds.ntaEcdhKeyJwk), value: stagedCreds.ntaEcdhKeyJwk || "" };
+    let cur = stagedCreds.ntaEcdhKeyJwk || "";
+    if (!cur) {
+      cur = await generateEcdhJwk();
+      await saveStaged({ ntaEcdhKeyJwk: cur });
+    }
+    return { ok: true, found: true, value: cur };
   }
 
   return { ok: false, error: "Unknown credential kind" };
@@ -319,6 +358,13 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       return;
     }
 
+    if (msg.type === "GENERATE_ECDH") {
+      const jwk = await generateEcdhJwk();
+      await saveStaged({ ntaEcdhKeyJwk: jwk });
+      sendResponse({ ok: true, value: jwk });
+      return;
+    }
+
     if (msg.type === "GRAB_CRED") {
       sendResponse(await grabCredential(msg.kind));
       return;
@@ -363,7 +409,7 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     }
 
     if (msg.type === "SYNC_ALL_TO_QHUB" || msg.type === "SYNC_TO_ALL_PROFILES") {
-      for (const k of ["nta", "studypanda", "aakash", "muftukmall", "aiguru", "neetprep"]) {
+      for (const k of ["nta", "ecdh", "studypanda", "aakash", "muftukmall", "aiguru", "neetprep"]) {
         await grabCredential(k);
       }
       const { qhubProfiles, qhubUrl, stagedCreds } = await getStore();

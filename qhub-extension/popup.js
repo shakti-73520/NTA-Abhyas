@@ -123,7 +123,7 @@
           <div class="cred-meta">${esc(preview)}</div>
           <div class="cred-actions">
             ${spec.siteUrl ? `<button type="button" class="btn sm blue" data-open-site="${esc(spec.siteUrl)}">🌐 Open</button>` : ""}
-            ${spec.id !== "ecdh" ? `<button type="button" class="btn sm" data-grab="${spec.id}">📥 Grab</button>` : ""}
+            ${spec.id === "ecdh" ? `<button type="button" class="btn sm" id="genEcdhBtn">🔐 ${hasVal ? "Regenerate" : "Generate"}</button>` : `<button type="button" class="btn sm" data-grab="${spec.id}">📥 Grab</button>`}
             <button type="button" class="btn sm gold" data-sync="${spec.id}">⚡ Sync</button>
             ${hasVal ? `<button type="button" class="btn sm" data-copy="${spec.id}" title="Copy">📋</button>` : ""}
             ${hasVal ? `<button type="button" class="btn sm danger" data-clear="${spec.id}" title="Clear everywhere">✕</button>` : ""}
@@ -135,6 +135,15 @@
     $("credList").querySelectorAll("[data-open-site]").forEach((b) => {
       b.onclick = () => chrome.tabs.create({ url: b.dataset.openSite });
     });
+
+    const genBtn = $("genEcdhBtn");
+    if (genBtn) {
+      genBtn.onclick = async () => {
+        const r = await sendBg({ type: "GENERATE_ECDH" });
+        await refreshState();
+        if (r.ok) showToast("🔐 Generated P-256 ECDH Key (tap ⚡ Sync to push)");
+      };
+    }
 
     $("credList").querySelectorAll("[data-grab]").forEach((b) => {
       b.onclick = async () => {

@@ -2,9 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Abhyas AI + PYQ Studio — Pixel Retro</title>
+<title>Q-Hub — Questions Hub</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-512.png">
+<meta name="apple-mobile-web-app-title" content="Q-Hub">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#e0b24a">
@@ -157,8 +159,6 @@ body {
 .loading .spinner { width: 30px; height: 30px; border: 3px solid var(--border); border-top-color: var(--blue); border-radius: 50%; margin: 0 auto 16px; animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media(max-width: 500px) {
-  .topbar { flex-direction: column; align-items: stretch; }
-  .brand { justify-content: center; }
   .backbar { flex-direction: column; align-items: flex-start; }
   .backbar .btn { width: 100%; }
 }
@@ -170,10 +170,35 @@ body {
 }
 *{border-radius:0!important}
 body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg);background-image:linear-gradient(rgba(30,26,23,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(30,26,23,.045) 1px,transparent 1px);background-size:16px 16px;color:var(--text)}
-.topbar{background:#1e1a17;border-top:4px solid #e0b24a;border-bottom:4px solid #e0b24a;backdrop-filter:none;-webkit-backdrop-filter:none}
-.brand h1{color:#fff}
+.topbar{background:linear-gradient(180deg,#201c18 0%,#15120f 100%);border-top:2px solid #e0b24a;border-bottom:2px solid #e0b24a;padding:6px 12px;display:block;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.topbar-row{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;width:100%;min-height:36px}
+.brand{display:flex;align-items:center;gap:7px;flex:none}
+.brand h1{color:#fff;font-size:13px;white-space:nowrap}
+.brand .dot{width:18px;height:18px;background:#e0b24a;box-shadow:2px 2px 0 #000}
+.brand .tag{font-size:10px;padding:1px 6px}
+@media(max-width:920px){.brand .tag{display:none}}
+@media(max-width:520px){.brand h1{display:none}}
+.nav-primary-track{flex:1;min-width:0;display:flex;align-items:center;gap:6px;overflow:hidden;flex-wrap:nowrap}
+.nav-right-pin{flex:none;display:flex;align-items:center;gap:6px;margin-left:auto}
+.nav-overflow-tray{display:none;flex-wrap:wrap;gap:6px;padding-top:8px;margin-top:6px;border-top:1px dashed #4a3d28}
+.nav-overflow-tray.open{display:flex}
+.nav-expand-btn{padding:6px 8px;border:1.5px solid #e0b24a;background:#27201c;color:#e0b24a;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:2px 2px 0 #000;line-height:1}
+.nav-expand-btn svg{width:14px;height:14px;transition:transform .18s ease}
+.nav-expand-btn.open svg{transform:rotate(180deg)}
+.nav-expand-btn.has-active{background:#3a2d15;border-color:#ffd770;color:#ffd770}
+.nav-expand-btn:hover{background:#e0b24a;color:#1e1a17}
+.module-tab.fav-icon-btn{padding:6px 9px;font-size:13px;line-height:1;border:1.5px solid #6b3b4e;background:#26181e;color:#fda4af}
+.module-tab.fav-icon-btn.active{background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;border-color:#fbcfe8}
+.nta-search-wrap{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.nta-search-btn{padding:8px 11px;border:2px solid #1e1a17;background:#fffaf0;color:#1e1a17;box-shadow:3px 3px 0 #1e1a17;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;transition:background .15s,transform .12s}
+.nta-search-btn svg{width:16px;height:16px}
+.nta-search-btn:hover,.nta-search-btn.open{background:#e0b24a;color:#1e1a17}
+.nta-search-box{display:none;align-items:center;gap:6px;flex:1;min-width:160px;max-width:360px;padding:6px 10px;border:2px solid #1e1a17;background:#fffaf0;box-shadow:3px 3px 0 #dcc58f}
+.nta-search-box.open{display:flex}
+.nta-search-box input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#1e1a17;font:13px "Space Mono","Courier New",monospace}
+.nta-search-clear{border:0;background:transparent;color:#6b6254;cursor:pointer;font:700 13px "Space Mono",monospace;padding:0 4px;line-height:1}
+.nta-search-clear:hover{color:#b3261e}
 .backbar h2,.tcard .name,.stat .v{color:#1e1a17}
-.brand .dot{background:#e0b24a;box-shadow:3px 3px 0 #000}
 .brand .tag,.tabs,.stat,.subject,.tcard,.q,.modal,.searchbar,.opt,.exp,.preview-frame{background:#fffaf0;color:#1e1a17;border:2px solid #1e1a17;box-shadow:3px 3px 0 #dcc58f}
 .searchbar{background:#fffaf0}
 .searchbar input{color:#1e1a17}
@@ -193,9 +218,10 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .toggle-row{background:#fffaf0;border:2px solid #1e1a17}
 .switch{border:2px solid #1e1a17;background:#dcc58f}
 .switch.on{background:#2e8b4a}
-.module-tabs{display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:wrap}
-.module-tab{font:700 11px "Space Mono","Courier New",monospace;text-transform:uppercase;letter-spacing:.04em;padding:8px 12px;border:2px solid #e0b24a;background:#27201c;color:#f5ebd7;cursor:pointer;box-shadow:3px 3px 0 #000}
-.module-tab.active{background:#e0b24a;color:#1e1a17}
+.module-tabs{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+.module-tab{font:700 11px "Space Mono","Courier New",monospace;text-transform:uppercase;letter-spacing:.03em;padding:6px 10px;border:1.5px solid #4a3d28;background:#231e19;color:#efe4ce;cursor:pointer;box-shadow:2px 2px 0 #000;white-space:nowrap;flex:none;transition:border-color .15s,background .15s,color .15s}
+.module-tab:hover{border-color:#e0b24a;color:#fff}
+.module-tab.active{background:linear-gradient(180deg,#f0c45c 0%,#d99a26 100%);color:#161310;border-color:#fff2c2;box-shadow:2px 2px 0 #000}
 #pyqPanel{display:none;height:calc(100vh - 70px);min-height:500px}
 #pyqPanel.active{display:block}
 #pyqFrame{width:100%;height:100%;border:0;background:#f5ebd7}
@@ -436,9 +462,9 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
   mjx-container svg{max-width:100%!important;height:auto!important}
   .qlist .qbody.has-x-overflow::after,.qlist .option-content.has-x-overflow::after,.qlist .exp-content.has-x-overflow::after,.exam-question-body.has-x-overflow::after,.exam-directive.has-x-overflow::after,.exam-option span.has-x-overflow::after,.exam-review-question.has-x-overflow::after,.exam-review-choice>span.has-x-overflow::after,.exam-review-explanation>div.has-x-overflow::after,.rich-table-scroll.has-x-overflow::after{display:none!important;content:none!important}
 }
-@media(max-width:700px){.topbar{flex-direction:column;align-items:stretch}.module-tabs{margin:0;justify-content:center}.module-tab{flex:1}}
+@media(max-width:700px){.topbar{padding:6px 8px}.topbar-row{gap:6px}}
 /* Credential Vault & Pixel Retro WebView */
-.keys-btn{font:700 11px "Space Mono","Courier New",monospace;text-transform:uppercase;letter-spacing:.04em;padding:8px 11px;border:2px solid #e0b24a;background:#27201c;color:#e0b24a;cursor:pointer;box-shadow:3px 3px 0 #000;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.keys-btn{font:700 11px "Space Mono","Courier New",monospace;text-transform:uppercase;letter-spacing:.03em;padding:6px 9px;border:1.5px solid #e0b24a;background:#27201c;color:#e0b24a;cursor:pointer;box-shadow:2px 2px 0 #000;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex:none}
 .keys-btn.ready{border-color:#2e8b4a;color:#a7f3d0}
 .keys-btn.missing{border-color:#e0b24a;color:#e0b24a;animation:exam-pulse 1.4s infinite alternate}
 .keys-btn:hover,.keys-btn:focus-visible{background:#e0b24a;color:#1e1a17}
@@ -506,31 +532,33 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
 <script src="/ai-float.js"></script>
 </head>
 <body>
-<div class="topbar">
-  <div class="brand"><div class="dot"></div><h1>Abhyas AI</h1><span class="tag">study</span><button type="button" id="topMaxBtn" title="Toggle Fullscreen" aria-label="Toggle Fullscreen" style="margin-left:8px;padding:3px 8px;font-size:14px;line-height:1;background:#2d2621;color:#e0b24a;border:1.5px solid #e0b24a;cursor:pointer;font-weight:700">⛶</button><button type="button" id="pwaInstallBtn" title="Install App (PWA)" aria-label="Install App" style="margin-left:6px;padding:3px 8px;font-size:14px;line-height:1;background:#2d2621;color:#e0b24a;border:1.5px solid #e0b24a;cursor:pointer;font-weight:700">📲</button></div>
-  <div class="module-tabs" role="tablist" aria-label="App">
-    <button class="module-tab active" type="button" data-module="abhyas">Abhyas AI</button>
-    <button class="module-tab" type="button" data-module="pyq">PYQ</button>
-    <button class="module-tab" type="button" data-module="neetprep">NeetPrep</button>
-    <button class="module-tab" type="button" data-module="pwx">📖 PWX Books</button>
-    <button class="module-tab" type="button" data-module="aiguru">🤖 AI Guru</button>
-    <button class="module-tab" type="button" data-module="infinite">∞ Infinite</button>
-    <button class="module-tab" type="button" data-module="kit">🧰 Kit</button>
-    <button class="module-tab" type="button" data-module="batch-tests">📝 Batch Tests</button>
-    <button class="module-tab" type="button" data-module="all-tests">🏆 ALL TEST</button>
-    <button class="module-tab" type="button" data-module="aakash">🏫 AAKASH</button>
-    <button class="module-tab" type="button" data-module="pw">⚡ PW</button>
-    <button class="module-tab" type="button" data-module="all-batches">🎓 All Batches</button>
-    <button class="module-tab" type="button" data-module="simulations">⚛️ Simulations</button>
-    <button class="module-tab" type="button" data-module="qbank">Question Bank</button>
-    <button class="module-tab" type="button" data-module="cbt">CBT Builder</button>
-    <button class="module-tab" type="button" data-module="favorites">♥ Favorites</button>
-    <button class="keys-btn" type="button" id="keysBtn" title="Manage NTA Token, ECDH Key, PYQ &amp; Optional NeetPrep Login">🔑 KEYS 0/3</button>
+<div class="topbar" id="topbar">
+  <div class="topbar-row" id="topbarRow">
+    <div class="brand"><img src="/favicon.svg" alt="" style="width:22px;height:22px;display:block;flex:none"><h1>Q-Hub</h1><span class="tag">study</span><button type="button" id="topMaxBtn" title="Toggle Fullscreen" aria-label="Toggle Fullscreen" style="margin-left:2px;padding:4px 7px;font-size:13px;line-height:1;background:#2d2621;color:#e0b24a;border:1.5px solid #e0b24a;cursor:pointer;font-weight:700">⛶</button><button type="button" id="pwaInstallBtn" title="Install Q-Hub App (PWA)" aria-label="Install Q-Hub App" style="padding:4px 7px;line-height:1;background:#2d2621;color:#e0b24a;border:1.5px solid #e0b24a;cursor:pointer;display:inline-flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></button></div>
+    <div class="nav-primary-track" id="navPrimaryTrack" role="tablist" aria-label="App">
+      <button class="module-tab" type="button" data-module="aiguru">🤖 AI</button>
+      <button class="module-tab active" type="button" data-module="abhyas">NTA</button>
+      <button class="module-tab" type="button" data-module="pw">⚡ PW</button>
+      <button class="module-tab" type="button" data-module="neetprep">NeetPrep</button>
+      <button class="module-tab" type="button" data-module="pyq">PYQ</button>
+      <button class="module-tab" type="button" data-module="aakash">🏫 AAKASH</button>
+      <button class="module-tab" type="button" data-module="all-batches">🎓 All Batches</button>
+      <button class="module-tab" type="button" data-module="all-tests">🏆 ALL TEST</button>
+      <button class="module-tab" type="button" data-module="batch-tests">📝 Batch Tests</button>
+      <button class="module-tab" type="button" data-module="infinite">∞ Infinite</button>
+      <button class="module-tab" type="button" data-module="kit">🧰 Kit</button>
+      <button class="module-tab" type="button" data-module="pwx">📖 PWX Books</button>
+      <button class="module-tab" type="button" data-module="qbank">Question Bank</button>
+      <button class="module-tab" type="button" data-module="cbt">CBT Builder</button>
+      <button class="module-tab" type="button" data-module="simulations">⚛️ Simulations</button>
+    </div>
+    <div class="nav-right-pin">
+      <button class="module-tab fav-icon-btn" type="button" data-module="favorites" title="Favorites" aria-label="Favorites">♥</button>
+      <button class="keys-btn" type="button" id="keysBtn" title="Manage NTA Token, ECDH Key, PYQ &amp; Optional NeetPrep Login">🔑 KEYS 0/3</button>
+      <button class="nav-expand-btn" type="button" id="navExpandBtn" title="Show all tabs" aria-label="Expand navigation" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button>
+    </div>
   </div>
-  <div class="searchbar">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-    <input id="searchInput" placeholder="Search tests…" autocomplete="off">
-  </div>
+  <div class="nav-overflow-tray" id="navOverflowTray" role="tablist" aria-label="More tabs"></div>
 </div>
 <div class="wrap" id="app"><div class="loading"><div class="spinner"></div>Loading catalog…</div></div>
 <div id="pyqPanel"><iframe id="pyqFrame" title="PYQ Paper Studio" src="/pyq.html" allow="fullscreen" allowfullscreen></iframe></div>
@@ -631,6 +659,30 @@ async function loadCatalog({render=true}={}){
   }
 }
 
+function renderCatalogBodyHtml(full,cw){
+  const q=state.search.toLowerCase();
+  if(state.tab==="full"){
+    const list=full.filter(t=>!q||t.testName.toLowerCase().includes(q));
+    return `<div class="testlist">`+list.map(testCardHtml).join("")+`</div>`+(!list.length?`<div class="loading">No tests match "${esc(state.search)}"</div>`:"");
+  }
+  if(!state.subject){
+    return `<div class="subjects">`+["Biology","Physics","Chemistry"].map(sub=>{
+      const list=cw.filter(t=>t.subject===sub);
+      const c=subColor(sub);
+      return `<div class="subject" data-sub="${sub}">
+        <h3 style="color:${c}">${sub}</h3>
+        <p>${list.length} chapterwise tests</p>
+        <div class="arrow" style="color:${c}">Browse chapters →</div>
+      </div>`;
+    }).join("")+`</div>`;
+  }
+  const list=cw.filter(t=>t.subject===state.subject&&(!q||t.testName.toLowerCase().includes(q)));
+  const c=subColor(state.subject);
+  return `<div class="backbar"><button class="btn ghost" id="backSubjects">← Subjects</button><h2 style="color:${c}">${state.subject} Chapters</h2></div>`+
+    `<div class="testlist">`+list.map(testCardHtml).join("")+`</div>`+
+    (!list.length?`<div class="loading">No tests match "${esc(state.search)}"</div>`:"");
+}
+
 function renderCatalog(){
   if(state.cbt?.timer)clearInterval(state.cbt.timer);
   state.cbt=null;
@@ -640,7 +692,7 @@ function renderCatalog(){
   if(state.module==="abhyas"&&!vaultState.overlay)setAppRoute(r);
   const full=state.catalog.filter(t=>t.category==="full-test");
   const cw=state.catalog.filter(t=>/chapterwise/i.test(t.category||""));
-  const q=state.search.toLowerCase();
+  const searchOpen=Boolean(state.searchOpen||state.search);
   let html=`<div class="stats">
     <div class="stat"><div class="k">Total tests</div><div class="v">${state.catalog.length}</div></div>
     <div class="stat"><div class="k">Full tests</div><div class="v">${full.length}</div></div>
@@ -652,30 +704,18 @@ function renderCatalog(){
       <button class="tab ${state.tab==='full'?'active':''}" data-tab="full">Full Tests <span style="opacity:.6">(${full.length})</span></button>
       <button class="tab ${state.tab==='chapterwise'?'active':''}" data-tab="chapterwise">Chapterwise <span style="opacity:.6">(${cw.length})</span></button>
     </div>
+    <div class="nta-search-wrap">
+      <button type="button" class="nta-search-btn ${searchOpen?'open':''}" id="ntaSearchToggleBtn" title="Search tests" aria-label="Search tests" aria-expanded="${searchOpen}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <div class="nta-search-box ${searchOpen?'open':''}" id="ntaSearchBox">
+        <input id="searchInput" type="search" value="${esc(state.search)}" placeholder="Search tests…" autocomplete="off" />
+        <button type="button" class="nta-search-clear" id="ntaSearchClearBtn" title="Clear search" aria-label="Clear search">✕</button>
+      </div>
+    </div>
     <button class="btn violet" id="zipBtn" style="margin-left:auto;">📦 Download All as ZIP</button>
-  </div>`;
-  if(state.tab==="full"){
-    const list=full.filter(t=>!q||t.testName.toLowerCase().includes(q));
-    html+=`<div class="testlist">`+list.map(testCardHtml).join("")+`</div>`;
-    if(!list.length)html+=`<div class="loading">No tests match "${esc(state.search)}"</div>`;
-  }else{
-    if(!state.subject){
-      html+=`<div class="subjects">`+["Biology","Physics","Chemistry"].map(sub=>{
-        const list=cw.filter(t=>t.subject===sub);
-        const c=subColor(sub);
-        return `<div class="subject" data-sub="${sub}">
-          <h3 style="color:${c}">${sub}</h3>
-          <p>${list.length} chapterwise tests</p>
-          <div class="arrow" style="color:${c}">Browse chapters →</div>
-        </div>`;
-      }).join("")+`</div>`;
-    }else{
-      const list=cw.filter(t=>t.subject===state.subject&&(!q||t.testName.toLowerCase().includes(q)));
-      const c=subColor(state.subject);
-      html+=`<div class="backbar"><button class="btn ghost" id="backSubjects">← Subjects</button><h2 style="color:${c}">${state.subject} Chapters</h2></div>`;
-      html+=`<div class="testlist">`+list.map(testCardHtml).join("")+`</div>`;
-    }
-  }
+  </div>
+  <div id="catalogListWrap">${renderCatalogBodyHtml(full,cw)}</div>`;
   $("#app").innerHTML=html;
   bindCatalog();
 }
@@ -696,8 +736,7 @@ function testCardHtml(t){
   </div>`;
 }
 
-function bindCatalog(){
-  $$(".tab").forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;state.subject=null;renderCatalog();});
+function bindCatalogList(){
   $$(".subject").forEach(c=>c.onclick=()=>{state.subject=c.dataset.sub;renderCatalog();});
   const bs=$("#backSubjects");if(bs)bs.onclick=()=>{state.subject=null;renderCatalog();};
   $$(".tcard").forEach(c=>c.onclick=event=>{
@@ -705,7 +744,46 @@ function bindCatalog(){
     if(printButton){event.stopPropagation();printCatalogTest(c.dataset.xpath,printButton);return;}
     openTest(c.dataset.xpath,event.target.closest("[data-cbt-launch]")!==null);
   });
+}
+
+function bindCatalog(){
+  $$(".tab").forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;state.subject=null;renderCatalog();});
+  bindCatalogList();
   const zb=$("#zipBtn");if(zb)zb.onclick=()=>openZipModal();
+  const st=$("#ntaSearchToggleBtn"),sb=$("#ntaSearchBox"),si=$("#searchInput"),sc=$("#ntaSearchClearBtn");
+  const refreshList=()=>{
+    const wrap=$("#catalogListWrap");
+    if(!wrap)return;
+    const full=state.catalog.filter(t=>t.category==="full-test");
+    const cw=state.catalog.filter(t=>/chapterwise/i.test(t.category||""));
+    wrap.innerHTML=renderCatalogBodyHtml(full,cw);
+    bindCatalogList();
+  };
+  if(st&&sb&&si){
+    st.onclick=()=>{
+      state.searchOpen=!sb.classList.contains("open");
+      sb.classList.toggle("open",state.searchOpen);
+      st.classList.toggle("open",state.searchOpen);
+      st.setAttribute("aria-expanded",String(state.searchOpen));
+      if(state.searchOpen){si.focus();}
+      else if(state.search){state.search="";si.value="";refreshList();}
+    };
+    si.oninput=e=>{
+      state.search=e.target.value;
+      if(state.tab==="chapterwise"&&!state.subject&&state.search.trim()){
+        // Keep subjects view clean or stay on current view
+      }
+      refreshList();
+    };
+  }
+  if(sc&&si){
+    sc.onclick=()=>{
+      state.search="";
+      si.value="";
+      refreshList();
+      si.focus();
+    };
+  }
 }
 
 async function openTest(xpath,cbtMode=false,{filter="all",pdf=false}={}){
@@ -932,7 +1010,7 @@ function renderTestScreen(test,merged,xpath,initialFilter="all",opts={}){
         key,
         aliases:[key,q.question_code].filter(Boolean),
         sourceScreen:isPwHub?"pw":(isAllTests?"all-tests":"abhyas"),
-        sourceLabel:isPwHub?"PW":(isAllTests?"PW All Tests":"Abhyas AI"),
+        sourceLabel:isPwHub?"PW":(isAllTests?"PW All Tests":"Q-Hub"),
         test_name:state.test.test?.testName||"Abhyas Test",
         test_xpath:state.test.xpath||"",
         question_code:q.question_code||"",
@@ -2527,6 +2605,21 @@ function parseStudyPandaCookie(raw){
   if(/accessToken=|anon_id=|refreshToken=/i.test(s)||s.startsWith("eyJ"))return s;
   return "";
 }
+function parseMuftukmallSession(raw){
+  if(!raw)return"";
+  const s=String(raw).trim().replace(/^"+|"+$/g,"");
+  if(!s)return"";
+  const m=s.match(/mm_turnstile_session=([^;\s]+)/i);
+  if(m)return decodeURIComponent(m[1].trim());
+  if(s.startsWith("{")){
+    try{
+      const o=JSON.parse(s);
+      const tok=String(o.session||o.sessionToken||o.mm_turnstile_session||o.token||"").trim();
+      if(tok)return tok;
+    }catch{}
+  }
+  return s.length>=16?s:"";
+}
 function parseAakashToken(raw){
   if(!raw)return"";
   const s=String(raw).trim().replace(/^"+|"+$/g,"");
@@ -2560,6 +2653,7 @@ function getCredentialStatus(){
   const localNeetprep=Boolean(parseNeetprepHeaders(localStorage.getItem("neetprepStudioHeaders")||""));
   const localAiguru=Boolean(parseAiGuruHeaders(localStorage.getItem("pwAiGuruHeadersV1")||""));
   const localStudypanda=Boolean(parseStudyPandaCookie(localStorage.getItem("studyPandaCookieV1")||""));
+  const localMuftukmall=Boolean(parseMuftukmallSession(localStorage.getItem("muftukmallSessionV1")||""));
   const localAakash=Boolean(parseAakashToken(localStorage.getItem("aakashAceTokenV1")||""));
   const localAakashCookie=Boolean(parseAakashCookie(localStorage.getItem("aakashExamCookieV1")||""));
   const nta=serverCreds.serverNtaToken||localNta;
@@ -2568,10 +2662,11 @@ function getCredentialStatus(){
   const neetprep=localNeetprep;
   const aiguru=localAiguru;
   const studypanda=localStudypanda;
+  const muftukmall=localMuftukmall;
   const aakash=localAakash;
   const aakashCookie=localAakashCookie;
   const count=[nta,ecdh,pyq].filter(Boolean).length;
-  return{nta,ecdh,pyq,neetprep,aiguru,studypanda,aakash,aakashCookie,localNta,localEcdh,localPyq,localNeetprep,localAiguru,localStudypanda,localAakash,localAakashCookie,count,total:3,allReady:count===3};
+  return{nta,ecdh,pyq,neetprep,aiguru,studypanda,muftukmall,aakash,aakashCookie,localNta,localEcdh,localPyq,localNeetprep,localAiguru,localStudypanda,localMuftukmall,localAakash,localAakashCookie,count,total:3,allReady:count===3};
 }
 function updateKeysBadge(){
   const st=getCredentialStatus();
@@ -2615,14 +2710,14 @@ const CRED_SPECS={
       'Tap <code>▶ OPEN LOGIN SITE</code> and log in on <code>abhyas.nta.gov.in</code>.',
       'Edit your <code>nta</code> bookmark → <b>Select All &amp; Delete</b> the URL box → paste the bookmarklet URL above <i>(verify the very first letters are <code>javascript:</code>)</i> → <b>Save</b>.',
       'On the logged-in <code>abhyas.nta.gov.in</code> tab, tap the address bar → type <code>nta</code> → tap the <b><code>★ nta</code> bookmark item</b> (the one with the star icon).',
-      'You will immediately see a <code>NTA Token captured (copied):</code> popup (and it auto-sends back to Abhyas AI).',
-      'Switch back to <b>Abhyas AI</b> (or tap <code>📋 PASTE FROM CLIPBOARD</code> if needed) to save.'
+      'You will immediately see a <code>NTA Token captured (copied):</code> popup (and it auto-sends back to Q-Hub).',
+      'Switch back to <b>Q-Hub</b> (or tap <code>📋 PASTE FROM CLIPBOARD</code> if needed) to save.'
     ],
     consoleSteps:[
       'Click <code>▶ OPEN LOGIN SITE</code> and log in on <code>abhyas.nta.gov.in</code>.',
       'Open DevTools Console (<code>F12</code>, or <code>Cmd+Option+J</code> on Mac / <code>Ctrl+Shift+J</code> on Windows).',
       'Paste the Console JS above and press <code>Enter</code> <i>(if prompted once, type <code>allow pasting</code> and press <code>Enter</code> first)</i>.',
-      'It immediately copies &amp; sends your token back to Abhyas AI automatically.'
+      'It immediately copies &amp; sends your token back to Q-Hub automatically.'
     ],
     bookmarkletLabel:"★ nta"
   },
@@ -2653,8 +2748,8 @@ const CRED_SPECS={
       'Edit your <code>pyq</code> bookmark → <b>Select All &amp; Delete</b> the URL box → paste the bookmarklet URL above <i>(verify the very first letters are <code>javascript:</code>)</i> → <b>Save</b>.',
       'On the logged-in <code>app.bewiseclasses.com</code> tab, tap the address bar → type <code>pyq</code> → tap the <b><code>★ pyq</code> bookmark item</b> (the one with the star icon).',
       'You will immediately see <code>PYQ Hook Armed! Now tap any folder or test.</code> → tap <b>OK</b>.',
-      'Tap any folder or test on the Bewise page → a <code>PYQ Headers captured (copied):</code> popup appears (and auto-sends back to Abhyas AI).',
-      'Switch back to <b>Abhyas AI</b> (or tap <code>📋 PASTE FROM CLIPBOARD</code> if needed) to save.'
+      'Tap any folder or test on the Bewise page → a <code>PYQ Headers captured (copied):</code> popup appears (and auto-sends back to Q-Hub).',
+      'Switch back to <b>Q-Hub</b> (or tap <code>📋 PASTE FROM CLIPBOARD</code> if needed) to save.'
     ],
     consoleSteps:[
       'Click <code>▶ OPEN LOGIN SITE</code> and log in on <code>app.bewiseclasses.com</code>.',
@@ -2681,8 +2776,8 @@ const CRED_SPECS={
       'Edit your <code>neetprep</code> bookmark → <b>Select All &amp; Delete</b> the URL box → paste the bookmarklet URL above <i>(verify the very first letters are <code>javascript:</code>)</i> → <b>Save</b>.',
       'On the logged-in <code>www.neetprep.com</code> tab, tap the address bar → type <code>neetprep</code> → tap the <b><code>★ neetprep</code> bookmark item</b> (the one with the star icon).',
       'You will immediately see <code>NeetPrep Hook Armed! Tap any chapter or question now.</code> → tap <b>OK</b>.',
-      'Tap any chapter or question on NeetPrep → a <code>NeetPrep Headers captured (copied):</code> popup appears (and auto-sends back to Abhyas AI).',
-      'Switch back to <b>Abhyas AI</b> (or tap <code>📋 PASTE FROM CLIPBOARD</code> if needed) to save.'
+      'Tap any chapter or question on NeetPrep → a <code>NeetPrep Headers captured (copied):</code> popup appears (and auto-sends back to Q-Hub).',
+      'Switch back to <b>Q-Hub</b> (or tap <code>📋 PASTE FROM CLIPBOARD</code> if needed) to save.'
     ],
     consoleSteps:[
       'Click <code>▶ OPEN LOGIN SITE</code> and log in on <code>www.neetprep.com</code>.',
@@ -2736,6 +2831,31 @@ const CRED_SPECS={
       'Open <code>streampw.studypanda.live/study/batches</code> and log in.',
       'Open DevTools Console, paste the script above, and press <b>Enter</b>.',
       'Paste the copied cookie string below and click Save.'
+    ]
+  },
+  muftukmall:{
+    num:"08",
+    title:"MuftukMall Session",
+    subtitle:"Optional · Enables All Batches (MuftukMall) inline video & PDF playback",
+    url:"https://pw.muftukmall.live",
+    addr:"https://pw.muftukmall.live",
+    loginUrl:"https://pw.muftukmall.live",
+    siteHost:"pw.muftukmall.live",
+    bookmarkName:"muftukmall",
+    winName:"muftukmallSessionWin",
+    bookmarkletLabel:"★ muftukmall",
+    placeholder:"Paste MuftukMall session token (mms1....) or cookie string (mm_turnstile_session=...)",
+    script:`(()=>{try{const m=(document.cookie||'').match(/mm_turnstile_session=([^;]+)/i);const t=(m?decodeURIComponent(m[1]):(localStorage.getItem('mm_turnstile_session')||'')).trim();if(!t){alert('No mm_turnstile_session found — open any video/PDF on pw.muftukmall.live to pass Turnstile first!');return;}try{window.opener&&window.opener.postMessage({type:'MUFTUKMALL_SESSION_CAPTURE',session:t},'*');}catch{}try{navigator.clipboard.writeText(t);}catch{}prompt('MuftukMall Session captured (copied):',t);}catch(e){alert(e.message);}})();`,
+    consoleScript:`(() => {\n  const m = (document.cookie || "").match(/mm_turnstile_session=([^;]+)/i);\n  const t = (m ? decodeURIComponent(m[1]) : (localStorage.getItem("mm_turnstile_session") || "")).trim();\n  if (!t) { alert("No mm_turnstile_session found — open any video/PDF on pw.muftukmall.live to pass Turnstile first!"); return; }\n  try { window.opener && window.opener.postMessage({ type: "MUFTUKMALL_SESSION_CAPTURE", session: t }, "*"); } catch {}\n  try { navigator.clipboard.writeText(t); } catch {}\n  console.log("MuftukMall Session captured:", t);\n  prompt("MuftukMall Session captured (copied):", t);\n})();`,
+    bookmarkSteps:[
+      'Tap <code>▶ OPEN LOGIN SITE</code> to open <code>pw.muftukmall.live</code> and play any video or open any PDF once to complete Cloudflare Turnstile.',
+      'Run the <code>★ muftukmall</code> bookmarklet — it copies your <code>mm_turnstile_session</code> token.',
+      'Switch back to <b>Q-Hub</b> (or paste below) and click <b>Save</b>.'
+    ],
+    consoleSteps:[
+      'Open <code>pw.muftukmall.live</code> and play any video or open any PDF once to pass Cloudflare Turnstile.',
+      'Open DevTools Console, paste the Console JS above, and press <b>Enter</b>.',
+      'Paste the copied <code>mms1....</code> token below and click <b>Save</b>.'
     ]
   },
   aakash:{
@@ -2825,6 +2945,12 @@ function saveCredential(kind,raw){
     if(!ck)throw new Error("Invalid StudyPanda cookie (must include accessToken=...).");
     localStorage.setItem("studyPandaCookieV1",ck);
     try{$("#allBatchesFrame")?.contentWindow?.location?.reload();}catch{}
+  }else if(kind==="muftukmall"){
+    const sess=parseMuftukmallSession(raw);
+    if(!sess)throw new Error("Invalid MuftukMall session token (run capture script after passing Turnstile on pw.muftukmall.live).");
+    localStorage.setItem("muftukmallSessionV1",sess);
+    try{fetch("/api/vault",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({muftukmallSession:sess})}).catch(()=>{});}catch{}
+    try{$("#allBatchesFrame")?.contentWindow?.location?.reload();}catch{}
   }else if(kind==="aakash"){
     const tok=parseAakashToken(raw);
     if(!tok)throw new Error("Invalid Aakash ace_token. Run localStorage.getItem(\"ace_token\") after login.");
@@ -2848,6 +2974,7 @@ function clearCredential(kind){
   if(kind==="neetprep"){localStorage.removeItem("neetprepStudioHeaders");refreshNeetprepFrame();}
   if(kind==="aiguru"){localStorage.removeItem("pwAiGuruHeadersV1");refreshAiguruFrame();}
   if(kind==="studypanda"){localStorage.removeItem("studyPandaCookieV1");}
+  if(kind==="muftukmall"){localStorage.removeItem("muftukmallSessionV1");try{fetch("/api/vault",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({muftukmallSession:""})}).catch(()=>{});}catch{}}
   if(kind==="aakash"){localStorage.removeItem("aakashAceTokenV1");localStorage.removeItem("aakashExamCookieV1");try{fetch("/api/vault",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aakashToken:"",aakashCookie:""})}).catch(()=>{});}catch{}refreshAakashFrame();}
   if(kind==="aakashCookie"){localStorage.removeItem("aakashExamCookieV1");try{fetch("/api/vault",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aakashCookie:""})}).catch(()=>{});}catch{}refreshAakashFrame();}
   updateKeysBadge();
@@ -2923,6 +3050,8 @@ function renderVaultView(){
   const agPreview=agObj?`Authorization saved (AI Guru ready)`:"Optional — add PW Authorization for AI Guru";
   const spCk=parseStudyPandaCookie(localStorage.getItem("studyPandaCookieV1")||"");
   const spPreview=spCk?"StudyPanda cookie saved":"Optional — pre-configured in key.env or paste cookie";
+  const mmSess=parseMuftukmallSession(localStorage.getItem("muftukmallSessionV1")||"");
+  const mmPreview=mmSess?`Session saved (${mmSess.slice(0,14)}…)`:"Optional — pass Turnstile on pw.muftukmall.live & capture";
   const akTok=parseAakashToken(localStorage.getItem("aakashAceTokenV1")||"");
   const akCk=parseAakashCookie(localStorage.getItem("aakashExamCookieV1")||"");
   const akParts=[];
@@ -2952,6 +3081,7 @@ function renderVaultView(){
         ${card("neetprep",st.neetprep,false,npPreview,true)}
         ${card("aiguru",st.aiguru,false,agPreview,true)}
         ${card("studypanda",st.studypanda,false,spPreview,true)}
+        ${card("muftukmall",st.muftukmall,false,mmPreview,true)}
         ${card("aakash",st.aakash||st.aakashCookie,false,akPreview,true)}
       </div>
       <div style="margin-top:12px;padding:12px;border:2px solid #1e1a17;background:#fffaf0;display:grid;grid-template-columns:1fr 1fr;gap:10px">
@@ -3010,7 +3140,7 @@ function renderVaultView(){
   syncVaultFromServer();
   $("#vaultGeminiKey")?.addEventListener("input",e=>{const v=e.target.value.trim();try{localStorage.setItem("geminiApiKeyV1",v);}catch{}pushVaultToServer({geminiApiKey:v});});
   $("#vaultGroqKey")?.addEventListener("input",e=>{const v=e.target.value.trim();try{localStorage.setItem("groqApiKeyV1",v);}catch{}pushVaultToServer({groqApiKey:v});});
-  const VAULT_BACKUP_KEYS=["ntaToken","ntaEcdhKeyJwk","pyqStudioHeaders","neetprepStudioHeaders","pwAiGuruHeadersV1","geminiApiKeyV1","groqApiKeyV1","pwBatchTestsCfgV1","studyPandaCookieV1","aakashAceTokenV1","aakashExamCookieV1"];
+  const VAULT_BACKUP_KEYS=["ntaToken","ntaEcdhKeyJwk","pyqStudioHeaders","neetprepStudioHeaders","pwAiGuruHeadersV1","geminiApiKeyV1","groqApiKeyV1","pwBatchTestsCfgV1","studyPandaCookieV1","muftukmallSessionV1","aakashAceTokenV1","aakashExamCookieV1"];
   $("#vaultExportBtn")?.addEventListener("click",()=>{
     const keys={};
     for(const k of VAULT_BACKUP_KEYS){
@@ -3081,7 +3211,7 @@ function renderWebviewPane(kind){
   const isPyq=kind==="pyq";
   const isStudypanda=kind==="studypanda";
   const isAakash=kind==="aakash";
-  const currentVal=kind==="nta"?(localStorage.getItem("ntaToken")||""):kind==="ecdh"?(localStorage.getItem("ntaEcdhKeyJwk")||""):kind==="pyq"?(localStorage.getItem("pyqStudioHeaders")||""):kind==="neetprep"?(localStorage.getItem("neetprepStudioHeaders")||""):kind==="studypanda"?(localStorage.getItem("studyPandaCookieV1")||""):kind==="aakash"?(localStorage.getItem("aakashAceTokenV1")||""):kind==="aakashCookie"?(localStorage.getItem("aakashExamCookieV1")||""):(localStorage.getItem("pwAiGuruHeadersV1")||"");
+  const currentVal=kind==="nta"?(localStorage.getItem("ntaToken")||""):kind==="ecdh"?(localStorage.getItem("ntaEcdhKeyJwk")||""):kind==="pyq"?(localStorage.getItem("pyqStudioHeaders")||""):kind==="neetprep"?(localStorage.getItem("neetprepStudioHeaders")||""):kind==="studypanda"?(localStorage.getItem("studyPandaCookieV1")||""):kind==="muftukmall"?(localStorage.getItem("muftukmallSessionV1")||""):kind==="aakash"?(localStorage.getItem("aakashAceTokenV1")||""):kind==="aakashCookie"?(localStorage.getItem("aakashExamCookieV1")||""):(localStorage.getItem("pwAiGuruHeadersV1")||"");
   const currentAakashCookie=isAakash?(localStorage.getItem("aakashExamCookieV1")||""):"";
   const akCookieSpec=CRED_SPECS.aakashCookie;
 
@@ -3673,10 +3803,22 @@ window.addEventListener("message",event=>{
     openExternalTest(data.test,data.merged,{returnModule:data.returnModule||"all-tests",xpath:data.xpath});
   }else if(event.origin===location.origin&&data.type==="SWITCH_MODULE"&&data.module){
     selectModule(data.module,{syncUrl:true});
+  }else if(event.origin===location.origin&&data.type==="OPEN_VAULT_KIND"&&data.kind){
+    openVaultModal({initialGate:false});
+    setTimeout(()=>vaultState.overlay?.querySelector(`[data-vault-open="${data.kind}"]`)?.click(),30);
   }else if(event.origin===location.origin&&data.type==="FAVORITES_UPDATED"){
     ["#favoritesFrame","#qbankFrame","#pyqFrame","#neetprepFrame","#pwxFrame","#kitFrame","#infiniteFrame","#allTestsFrame"].forEach(sel=>{
       try{$(sel)?.contentWindow?.postMessage({type:"FAVORITES_UPDATED",key:data.key,active:data.active},location.origin);}catch{}
     });
+  }else if(event.origin==="https://pw.muftukmall.live"&&data.type==="MUFTUKMALL_SESSION_CAPTURE"&&data.session){
+    const sess=parseMuftukmallSession(data.session);
+    if(sess){
+      localStorage.setItem("muftukmallSessionV1",sess);
+      try{fetch("/api/vault",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({muftukmallSession:sess})}).catch(()=>{});}catch{}
+      try{$("#allBatchesFrame")?.contentWindow?.postMessage({type:"MM_SESSION_UPDATED",session:sess},location.origin);}catch{}
+      if(typeof renderVault==="function"&&vaultState?.overlay)renderVault();
+      if(typeof updateVaultBadge==="function")updateVaultBadge();
+    }
   }
 });
 
@@ -3713,9 +3855,9 @@ $("#pwaInstallBtn")?.addEventListener("click",async()=>{
     try{await deferredPwaPrompt.userChoice;}catch{}
     deferredPwaPrompt=null;
   }else if(window.matchMedia?.("(display-mode: standalone)").matches){
-    alert("Abhyas AI is already installed as an app.");
+    alert("Q-Hub is already installed as an app.");
   }else{
-    alert("To install Abhyas AI:\n• Android/Desktop Chrome: Menu (⋮) → Install App / Add to Home Screen\n• iPhone/iPad Safari: Share (⬆) → Add to Home Screen");
+    alert("To install Q-Hub:\n• Android/Desktop Chrome: Menu (⋮) → Install App / Add to Home Screen\n• iPhone/iPad Safari: Share (⬆) → Add to Home Screen");
   }
 });
 
@@ -3982,7 +4124,7 @@ function selectModule(module,{syncUrl=true}={}){
   $("#qbankPanel").classList.toggle("active",module==="qbank");
   $("#cbtPanel").classList.toggle("active",module==="cbt");
   $("#favoritesPanel").classList.toggle("active",module==="favorites");
-  $(".searchbar").style.display=module==="abhyas"?"":"none";
+  updateNavExpandIndicator();
   if(module==="pyq"||module==="neetprep"||module==="pwx"||module==="aiguru"||module==="infinite"||module==="kit"||module==="batch-tests"||module==="all-tests"||module==="aakash"||module==="pw"||module==="all-batches"||module==="simulations"||module==="qbank"||module==="cbt"||module==="favorites")fitPyqPanel();
   if(module==="favorites"){
     try{$("#favoritesFrame")?.contentWindow?.postMessage({type:"FAVORITES_UPDATED"},location.origin);}catch{}
@@ -4008,9 +4150,57 @@ function fitPyqPanel(){
   $("#cbtPanel").style.height=h;
   $("#favoritesPanel").style.height=h;
 }
+const priorityNavTabs=Array.from(document.querySelectorAll("#navPrimaryTrack .module-tab"));
+let navExpanded=false;
+function updateNavExpandIndicator(){
+  const btn=$("#navExpandBtn"),tray=$("#navOverflowTray");
+  if(!btn||!tray)return;
+  const hasOverflow=tray.children.length>0;
+  btn.style.display=hasOverflow?"inline-flex":"none";
+  if(!hasOverflow){
+    navExpanded=false;
+    tray.classList.remove("open");
+  }
+  btn.classList.toggle("open",navExpanded);
+  btn.setAttribute("aria-expanded",String(navExpanded));
+  btn.classList.toggle("has-active",Boolean(tray.querySelector(".module-tab.active")));
+}
+function layoutTopbarTabs(){
+  const track=$("#navPrimaryTrack"),tray=$("#navOverflowTray");
+  if(!track||!tray||!priorityNavTabs.length)return;
+  priorityNavTabs.forEach(t=>track.appendChild(t));
+  const avail=track.clientWidth;
+  let used=0;
+  const overflow=[];
+  priorityNavTabs.forEach((btn,idx)=>{
+    const w=btn.offsetWidth;
+    const gap=idx>0&&used>0?6:0;
+    if(used+gap+w<=avail){
+      used+=gap+w;
+    }else{
+      overflow.push(btn);
+    }
+  });
+  overflow.forEach(btn=>tray.appendChild(btn));
+  updateNavExpandIndicator();
+  fitPyqPanel();
+}
+$("#navExpandBtn")?.addEventListener("click",()=>{
+  navExpanded=!navExpanded;
+  $("#navOverflowTray")?.classList.toggle("open",navExpanded);
+  updateNavExpandIndicator();
+  fitPyqPanel();
+});
 document.querySelectorAll(".module-tab").forEach(button=>button.addEventListener("click",()=>selectModule(button.dataset.module)));
-window.addEventListener("resize",()=>{if(state.module==="pyq"||state.module==="neetprep"||state.module==="pwx"||state.module==="aiguru"||state.module==="qbank"||state.module==="cbt"||state.module==="favorites")fitPyqPanel();});
-$("#searchInput").addEventListener("input",e=>{state.search=e.target.value;renderCatalog();});
+window.addEventListener("resize",()=>{
+  requestAnimationFrame(layoutTopbarTabs);
+  if(state.module==="pyq"||state.module==="neetprep"||state.module==="pwx"||state.module==="aiguru"||state.module==="qbank"||state.module==="cbt"||state.module==="favorites")fitPyqPanel();
+});
+if(typeof ResizeObserver==="function"&&$("#topbarRow")){
+  new ResizeObserver(()=>requestAnimationFrame(layoutTopbarTabs)).observe($("#topbarRow"));
+}
+document.fonts?.ready.then(()=>layoutTopbarTabs());
+layoutTopbarTabs();
 bootApp();
 function updateHorizontalScrollHints(root=document){
   const selector=".qlist .qbody,.qlist .option-content,.qlist .exp-content,.exam-question-body,.exam-directive,.exam-option span,.exam-review-question,.exam-review-choice>span,.exam-review-explanation>div,.rich-table-scroll";

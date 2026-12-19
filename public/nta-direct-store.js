@@ -326,7 +326,7 @@
     const src = String(payload?.sourceScreen || 'abhyas');
     const sourceLabelMap = {
       qbank: 'Question Bank',
-      abhyas: 'Abhyas AI',
+      abhyas: 'Q-Hub (NTA)',
       cbt: 'CBT Exam',
       neetprep: 'NeetPrep',
       pyq: 'PYQ Retro'
@@ -579,7 +579,7 @@
         canReroll: Boolean(canReroll)
       }, location.origin);
     } else {
-      alert('Open inside the main Abhyas AI shell header to use PDF export.');
+      alert('Open inside the main Q-Hub shell header to use PDF export.');
     }
   }
 

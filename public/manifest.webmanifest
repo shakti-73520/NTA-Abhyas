@@ -1,13 +1,20 @@
 {
   "id": "/",
-  "name": "Abhyas AI + PYQ Studio",
-  "short_name": "Abhyas AI",
+  "name": "Q-Hub — Questions Hub",
+  "short_name": "Q-Hub",
+  "description": "Q-Hub — Questions Hub for NTA, PW, NeetPrep, PYQ & CBT Practice",
   "start_url": "/abhyas",
   "scope": "/",
   "display": "standalone",
   "background_color": "#1e1a17",
   "theme_color": "#e0b24a",
   "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
     {
       "src": "/icon-192.png",
       "sizes": "192x192",

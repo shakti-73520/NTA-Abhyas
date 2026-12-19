@@ -1,5 +1,11 @@
-const MM_BASE = "https://api-pw.muftukmall.in";
-const MM_WEB = "https://pw.muftukmall.in";
+import fs from "node:fs";
+import https from "node:https";
+import path from "node:path";
+
+const MM_BASE = "https://api-pw.muftukmall.live";
+const MM_WEB = "https://pw.muftukmall.live";
+const DEFAULT_UA = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36";
+let preferredFamily = 0;
 
 function parseBody(req) {
   if (!req.body) return {};
@@ -9,20 +15,108 @@ function parseBody(req) {
   return req.body;
 }
 
-async function fetchMm(apiPath) {
-  const r = await fetch(`${MM_BASE}${apiPath}`, {
-    headers: {
-      Accept: "application/json, text/plain, */*",
-      Origin: MM_WEB,
-      Referer: `${MM_WEB}/`,
-      "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
-    },
-    signal: AbortSignal.timeout(20000)
+function readSessionFromKeyEnv() {
+  try {
+    const raw = fs.readFileSync(path.join(process.cwd(), "key.env"), "utf8");
+    for (const line of raw.split(/\r?\n/)) {
+      const t = line.trim();
+      if (!t || t.startsWith("#")) continue;
+      if (t.startsWith("MUFTUKMALL_SESSION=")) {
+        let v = t.slice("MUFTUKMALL_SESSION=".length).trim();
+        if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) v = v.slice(1, -1);
+        return v;
+      }
+    }
+  } catch {}
+  return "";
+}
+
+function readSessionFromOverrides() {
+  try {
+    const raw = fs.readFileSync(path.join(process.cwd(), "data", "vault-overrides.json"), "utf8");
+    const parsed = JSON.parse(raw);
+    if (typeof parsed?.muftukmallSession === "string") return parsed.muftukmallSession.trim();
+  } catch {}
+  return "";
+}
+
+function resolveSession(rawOrBody) {
+  let s = typeof rawOrBody === "string"
+    ? rawOrBody.trim()
+    : String(rawOrBody?.turnstileSession || rawOrBody?.session || "").trim();
+  if (!s) s = readSessionFromOverrides();
+  if (!s) s = String(process.env.MUFTUKMALL_SESSION || "").trim();
+  if (!s) s = readSessionFromKeyEnv();
+  if (!s) return "";
+  const m = s.match(/mm_turnstile_session=([^;\s]+)/i);
+  if (m) return decodeURIComponent(m[1].trim());
+  if (s.startsWith("{")) {
+    try {
+      const obj = JSON.parse(s);
+      const tok = String(obj.session || obj.sessionToken || obj.mm_turnstile_session || obj.token || "").trim();
+      if (tok) return tok;
+    } catch {}
+  }
+  return s.replace(/^"+|"+$/g, "").trim();
+}
+
+function httpsText(urlStr, headers, family = 0, timeoutMs = 20000) {
+  return new Promise((resolve, reject) => {
+    const u = new URL(urlStr);
+    const req = https.request({
+      hostname: u.hostname,
+      port: u.port || 443,
+      path: `${u.pathname}${u.search}`,
+      method: "GET",
+      headers,
+      family: family || undefined
+    }, (res) => {
+      const chunks = [];
+      res.on("data", (c) => chunks.push(c));
+      res.on("end", () => {
+        const buf = Buffer.concat(chunks);
+        resolve({
+          ok: res.statusCode >= 200 && res.statusCode < 300,
+          status: res.statusCode || 500,
+          headers: res.headers,
+          buf,
+          text: buf.toString("utf8")
+        });
+      });
+    });
+    req.setTimeout(timeoutMs, () => { req.destroy(new Error("Request timeout")); });
+    req.on("error", reject);
+    req.end();
   });
-  const text = await r.text();
+}
+
+async function fetchMm(apiPath, session = "", ua = DEFAULT_UA) {
+  const headers = {
+    Accept: "application/json, text/plain, */*",
+    Origin: MM_WEB,
+    Referer: `${MM_WEB}/`,
+    "User-Agent": ua || DEFAULT_UA
+  };
+  if (session) {
+    if (session.startsWith("mms1.")) headers["x-turnstile-session"] = session;
+    else headers["cf-turnstile-response"] = session;
+  }
+  const url = `${MM_BASE}${apiPath}`;
+  let r = await httpsText(url, headers, preferredFamily);
+  if (r.status === 403 && session && /mismatch/i.test(r.text)) {
+    const alt = preferredFamily === 6 ? 4 : 6;
+    try {
+      const r2 = await httpsText(url, headers, alt);
+      if (r2.ok) {
+        preferredFamily = alt;
+        r = r2;
+      }
+    } catch {}
+  }
+  const refreshed = String(r.headers["x-turnstile-session"] || "");
   let json = null;
-  try { json = JSON.parse(text); } catch {}
-  return { ok: r.ok, status: r.status, json, text };
+  try { json = JSON.parse(r.text); } catch {}
+  return { ok: r.ok, status: r.status, json, text: r.text, updatedSession: refreshed && refreshed !== session ? refreshed : "" };
 }
 
 function normalizeBatch(b) {
@@ -63,13 +157,179 @@ function extractAttachments(it) {
   return out;
 }
 
+function unwrapStreamUrl(rawUrl) {
+  try {
+    const u = new URL(rawUrl);
+    if (/studywithshahid\.site$/i.test(u.hostname) && u.searchParams.get("url")) {
+      return u.searchParams.get("url");
+    }
+  } catch {}
+  return rawUrl;
+}
+
+function rewriteM3u8(text, baseUrl, sessParam, videoKey = "") {
+  let baseSearch = "";
+  try { baseSearch = new URL(baseUrl).search || ""; } catch {}
+  const resolveAbs = (raw) => {
+    try {
+      const abs = new URL(raw, baseUrl);
+      const unwrapped = unwrapStreamUrl(abs.toString());
+      if (baseSearch && !unwrapped.includes("Signature=") && !unwrapped.includes("/api/videos/")) {
+        const u2 = new URL(unwrapped);
+        if (!u2.search) u2.search = baseSearch;
+        return u2.toString();
+      }
+      return unwrapped;
+    } catch {
+      return raw;
+    }
+  };
+  const toProxy = (raw, isKey = false) => {
+    let target = resolveAbs(raw);
+    if (isKey && videoKey) {
+      target = `${MM_BASE}/api/videos/key?videoKey=${encodeURIComponent(videoKey)}`;
+    }
+    return `/api/muftukmall?action=streamProxy&url=${encodeURIComponent(target)}${sessParam}${videoKey ? `&vk=${encodeURIComponent(videoKey)}` : ""}`;
+  };
+  return text.split(/\r?\n/).map((line) => {
+    const trimmed = line.trim();
+    if (!trimmed) return line;
+    if (trimmed.startsWith("#")) {
+      return line.replace(/URI="([^"]+)"/g, (_, uri) => `URI="${toProxy(uri, trimmed.startsWith("#EXT-X-KEY"))}"`);
+    }
+    return toProxy(trimmed, false);
+  }).join("\n");
+}
+
 export default async function handler(req, res) {
   const action = String(req.query.action || "").trim();
   const body = parseBody(req);
+  const session = resolveSession(body.turnstileSession || body.session || req.query.ts || "");
+  const clientUa = String(req.headers["user-agent"] || DEFAULT_UA);
 
   try {
+    if (action === "streamProxy") {
+      const targetRaw = String(req.query.url || body.url || "").trim();
+      const targetUrl = unwrapStreamUrl(targetRaw);
+      if (!/^https?:\/\//i.test(targetUrl)) {
+        return res.status(400).json({ error: "Valid stream url required" });
+      }
+      const fwdHeaders = {
+        Origin: MM_WEB,
+        Referer: `${MM_WEB}/`,
+        "User-Agent": clientUa
+      };
+      if (session && /muftukmall\.live/i.test(targetUrl)) {
+        if (session.startsWith("mms1.")) fwdHeaders["x-turnstile-session"] = session;
+        else fwdHeaders["cf-turnstile-response"] = session;
+      }
+      if (req.headers.range) fwdHeaders.Range = req.headers.range;
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 20000);
+      let up;
+      if (/muftukmall\.live/i.test(targetUrl) && preferredFamily) {
+        const hr = await httpsText(targetUrl, fwdHeaders, preferredFamily);
+        clearTimeout(timer);
+        const rawRes = res.raw || res;
+        rawRes.writeHead(hr.status, {
+          "Content-Type": String(hr.headers["content-type"] || "application/octet-stream"),
+          "Access-Control-Allow-Origin": "*"
+        });
+        return rawRes.end(hr.buf);
+      }
+      try {
+        up = await fetch(targetUrl, { headers: fwdHeaders, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+      const ct = up.headers.get("content-type") || "";
+      if (up.ok && (/mpegurl/i.test(ct) || /\.m3u8(\?|$)/i.test(targetUrl))) {
+        const m3u8 = await up.text();
+        const sessParam = session ? `&ts=${encodeURIComponent(session)}` : "";
+        let vk = String(req.query.vk || "").trim();
+        if (!vk) {
+          try { vk = new URL(targetUrl).searchParams.get("vk") || ""; } catch {}
+        }
+        const rewritten = rewriteM3u8(m3u8, targetUrl, sessParam, vk);
+        const rawRes = res.raw || res;
+        rawRes.writeHead(200, {
+          "Content-Type": "application/vnd.apple.mpegurl",
+          "Access-Control-Allow-Origin": "*",
+          "Cache-Control": "no-store"
+        });
+        return rawRes.end(rewritten);
+      }
+
+      const rawRes = res.raw || res;
+      const outHeaders = { "Access-Control-Allow-Origin": "*" };
+      const cl = up.headers.get("content-length");
+      const cr = up.headers.get("content-range");
+      const ar = up.headers.get("accept-ranges");
+      if (ct) outHeaders["Content-Type"] = ct;
+      if (cl) outHeaders["Content-Length"] = cl;
+      if (cr) outHeaders["Content-Range"] = cr;
+      if (ar) outHeaders["Accept-Ranges"] = ar;
+      rawRes.writeHead(up.status, outHeaders);
+      if (!up.body) return rawRes.end();
+      const reader = up.body.getReader();
+      let closed = false;
+      const onClose = () => {
+        closed = true;
+        try { reader.cancel().catch(() => {}); } catch {}
+        try { controller.abort(); } catch {}
+      };
+      if (typeof rawRes.on === "function") rawRes.on("close", onClose);
+      try {
+        while (!closed) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (!rawRes.write(value)) {
+            await new Promise((resolve) => rawRes.once("drain", resolve));
+          }
+        }
+      } catch {
+      } finally {
+        try { reader.releaseLock(); } catch {}
+        if (!rawRes.writableEnded) rawRes.end();
+      }
+      return;
+    }
+
+    if (action === "pdfProxy") {
+      const targetUrl = String(req.query.url || body.url || "").trim();
+      if (!/^https?:\/\//i.test(targetUrl)) {
+        return res.status(400).json({ error: "Valid pdf url required" });
+      }
+      const fwdHeaders = {
+        Origin: MM_WEB,
+        Referer: `${MM_WEB}/`,
+        "User-Agent": clientUa
+      };
+      if (session && /muftukmall\.live/i.test(targetUrl)) {
+        if (session.startsWith("mms1.")) fwdHeaders["x-turnstile-session"] = session;
+        else fwdHeaders["cf-turnstile-response"] = session;
+      }
+      const up = await fetch(targetUrl, { headers: fwdHeaders, signal: AbortSignal.timeout(25000) });
+      if (!up.ok) return res.status(up.status || 502).json({ error: `PDF fetch failed (${up.status})` });
+      const buf = Buffer.from(await up.arrayBuffer());
+      const rawRes = res.raw || res;
+      const fname = String(req.query.filename || "document").replace(/[^A-Za-z0-9._ -]+/g, "_").trim() || "document";
+      const outHeaders = {
+        "Content-Type": "application/pdf",
+        "Content-Length": String(buf.length),
+        "Access-Control-Allow-Origin": "*",
+        "Cache-Control": "private, max-age=300"
+      };
+      if (String(req.query.download || "") === "1") {
+        outHeaders["Content-Disposition"] = `attachment; filename="${fname.endsWith(".pdf") ? fname : `${fname}.pdf`}"`;
+      }
+      rawRes.writeHead(200, outHeaders);
+      return rawRes.end(buf);
+    }
+
     if (action === "categories") {
-      const r = await fetchMm("/api/categories");
+      const r = await fetchMm("/api/categories", session, clientUa);
       if (!r.ok) return res.status(r.status || 502).json({ error: r.json?.message || `Categories failed (${r.status})` });
       const raw = Array.isArray(r.json?.data) ? r.json.data : [];
       return res.status(200).json({
@@ -84,7 +344,7 @@ export default async function handler(req, res) {
       const apiPath = category && category !== "All"
         ? `/api/batches/category/${encodeURIComponent(category)}?page=${page}&limit=15`
         : `/api/batches?page=${page}&limit=15`;
-      const r = await fetchMm(apiPath);
+      const r = await fetchMm(apiPath, session, clientUa);
       if (!r.ok) return res.status(r.status || 502).json({ error: r.json?.message || `Batches failed (${r.status})` });
       const raw = Array.isArray(r.json?.data) ? r.json.data : [];
       return res.status(200).json({
@@ -100,7 +360,7 @@ export default async function handler(req, res) {
       const q = String(body.name ?? body.q ?? req.query.name ?? "").trim();
       const page = Math.max(1, Number(body.page || req.query.page || 1));
       if (!q) {
-        const r = await fetchMm(`/api/batches?page=${page}&limit=15`);
+        const r = await fetchMm(`/api/batches?page=${page}&limit=15`, session, clientUa);
         if (!r.ok) return res.status(r.status || 502).json({ error: r.json?.message || `Batches failed (${r.status})` });
         const raw = Array.isArray(r.json?.data) ? r.json.data : [];
         return res.status(200).json({
@@ -111,7 +371,7 @@ export default async function handler(req, res) {
           batches: raw.map(normalizeBatch).filter((b) => b.batchId)
         });
       }
-      const r = await fetchMm(`/api/batches/search?q=${encodeURIComponent(q)}&page=${page}&limit=15`);
+      const r = await fetchMm(`/api/batches/search?q=${encodeURIComponent(q)}&page=${page}&limit=15`, session, clientUa);
       if (!r.ok) return res.status(r.status || 502).json({ error: r.json?.message || `Search failed (${r.status})` });
       const raw = Array.isArray(r.json?.data) ? r.json.data : [];
       return res.status(200).json({
@@ -126,7 +386,7 @@ export default async function handler(req, res) {
     if (action === "batchDetails") {
       const batchId = String(body.batchId || "").trim();
       if (!batchId) return res.status(400).json({ error: "batchId required" });
-      const r = await fetchMm(`/api/batches/${encodeURIComponent(batchId)}/subjects`);
+      const r = await fetchMm(`/api/batches/${encodeURIComponent(batchId)}/subjects`, session, clientUa);
       if (!r.ok) return res.status(r.status || 502).json({ error: r.json?.message || `Subjects failed (${r.status})` });
       const raw = Array.isArray(r.json?.data) ? r.json.data : [];
       const subjects = raw.map((s) => ({
@@ -144,7 +404,7 @@ export default async function handler(req, res) {
       const today = new Date();
       const end = new Date(today.getTime() + 86400000).toISOString().slice(0, 10);
       const start = new Date(today.getTime() - 7 * 86400000).toISOString().slice(0, 10);
-      const r = await fetchMm(`/api/batches/${encodeURIComponent(batchId)}/weekly-schedules?page=1&start_date=${start}&end_date=${end}`);
+      const r = await fetchMm(`/api/batches/${encodeURIComponent(batchId)}/weekly-schedules?page=1&start_date=${start}&end_date=${end}`, session, clientUa);
       if (!r.ok) return res.status(r.status || 502).json({ error: r.json?.message || `Weekly schedule failed (${r.status})` });
       const raw = Array.isArray(r.json?.data) ? r.json.data : [];
       const items = raw.map((it) => {
@@ -156,10 +416,10 @@ export default async function handler(req, res) {
           title: String(it?.topic || it?.name || "Live / Weekly Class").trim(),
           subjectName: String(it?.subjectId?.name || it?.subject || "Class"),
           subjectSlug: subjId,
+          chapterId: chapId,
           tag: String(it?.tag || it?.lectureType || "SCHEDULED"),
           date: it?.date ? String(it.date).slice(0, 10) : (it?.startTime ? String(it.startTime).slice(0, 10) : ""),
           duration: String(it?.duration || ""),
-          playerUrl: `${MM_WEB}/player?${new URLSearchParams({ batchid: batchId, subjectid: subjId, chapterid: chapId, lectureid: sid }).toString()}`,
           attachments: extractAttachments(it)
         };
       });
@@ -172,7 +432,7 @@ export default async function handler(req, res) {
       if (!batchId || !subjectId) return res.status(400).json({ error: "batchId and batchSubjectId required" });
       const all = [];
       for (let p = 1; p <= 15; p++) {
-        const r = await fetchMm(`/api/batches/${encodeURIComponent(batchId)}/subjects/${encodeURIComponent(subjectId)}/chapters?page=${p}&limit=20`);
+        const r = await fetchMm(`/api/batches/${encodeURIComponent(batchId)}/subjects/${encodeURIComponent(subjectId)}/chapters?page=${p}&limit=20`, session, clientUa);
         if (!r.ok) {
           if (p === 1) return res.status(r.status || 502).json({ error: r.json?.message || `Chapters failed (${r.status})` });
           break;
@@ -206,7 +466,7 @@ export default async function handler(req, res) {
       const mmType = typeMap[contentType] || contentType;
       const raw = [];
       for (let skip = 0; skip < 400; skip += 20) {
-        const r = await fetchMm(`/api/batches/${encodeURIComponent(batchId)}/subjects/${encodeURIComponent(subjectId)}/chapters/${encodeURIComponent(chapterId)}/contents?skip=${skip}&limit=20&contentType=${encodeURIComponent(mmType)}`);
+        const r = await fetchMm(`/api/batches/${encodeURIComponent(batchId)}/subjects/${encodeURIComponent(subjectId)}/chapters/${encodeURIComponent(chapterId)}/contents?skip=${skip}&limit=20&contentType=${encodeURIComponent(mmType)}`, session, clientUa);
         if (!r.ok) {
           if (skip === 0) return res.status(r.status || 502).json({ error: r.json?.message || `Contents failed (${r.status})` });
           break;
@@ -215,7 +475,6 @@ export default async function handler(req, res) {
         raw.push(...chunk);
         if (chunk.length < 20) break;
       }
-      const contentsPageUrl = `${MM_WEB}/contents?${new URLSearchParams({ batchid: batchId, subjectid: subjectId, chapterid: chapterId }).toString()}`;
       const items = raw.map((it) => {
         const lid = String(it?.id || it?._id || "");
         return {
@@ -224,12 +483,85 @@ export default async function handler(req, res) {
           date: it?.date ? String(it.date).slice(0, 10) : "",
           duration: String(it?.duration || ""),
           image: String(it?.image || ""),
-          playerUrl: `${MM_WEB}/player?${new URLSearchParams({ batchid: batchId, subjectid: subjectId, chapterid: chapterId, lectureid: lid }).toString()}`,
-          contentsPageUrl,
+          chapterId,
           attachments: extractAttachments(it)
         };
       });
       return res.status(200).json({ success: true, items });
+    }
+
+    if (action === "lectureVideo") {
+      const batchId = String(body.batchId || "").trim();
+      const subjectId = String(body.batchSubjectId || body.subjectId || "").trim();
+      const chapterId = String(body.chapterId || "").trim();
+      const childId = String(body.scheduleId || body.childId || "").trim();
+      if (!batchId || !childId) return res.status(400).json({ error: "batchId and scheduleId required" });
+
+      const qs = new URLSearchParams({ parentId: batchId, childId });
+      if (subjectId) qs.set("subjectId", subjectId);
+      if (chapterId) qs.set("chapterId", chapterId);
+
+      const r = await fetchMm(`/api/videos/video-url-details?${qs.toString()}`, session, clientUa);
+      if (!r.ok || r.json?.turnstileRequired) {
+        return res.status(r.status || 400).json({
+          error: r.json?.message || `MuftukMall video fetch failed (${r.status})`,
+          turnstileRequired: Boolean(r.json?.turnstileRequired || r.status === 400 || r.status === 403),
+          updatedSession: r.updatedSession || ""
+        });
+      }
+      const d = r.json?.data || r.json || {};
+      let streamUrl = String(d.streamUrl || d.url || d.videoUrl || d.hlsUrl || "").trim();
+      if (streamUrl.startsWith("/")) streamUrl = `${MM_BASE}${streamUrl}`;
+      const vk = String(d.videoKey || "").trim();
+      if (vk && streamUrl && !streamUrl.includes("vk=")) {
+        streamUrl += `${streamUrl.includes("?") ? "&" : "?"}vk=${encodeURIComponent(vk)}`;
+      }
+      const clearKeys = d.clearKeys || r.json?.clearKeys || null;
+      if (!streamUrl) {
+        return res.status(502).json({ error: r.json?.message || "MuftukMall video URL unavailable." });
+      }
+      return res.status(200).json({
+        success: true,
+        url: streamUrl,
+        clearKeys,
+        updatedSession: r.updatedSession || ""
+      });
+    }
+
+    if (action === "pdfDetails") {
+      const batchId = String(body.batchId || "").trim();
+      const subjectId = String(body.batchSubjectId || body.subjectId || "").trim();
+      const chapterId = String(body.chapterId || "").trim();
+      const contentId = String(body.scheduleId || body.contentId || "").trim();
+      const contentType = String(body.contentType || "NOTES").toUpperCase() === "DPP_PDF" ? "DPP_PDF" : "NOTES";
+      if (!batchId || !subjectId || !chapterId || !contentId) {
+        return res.status(400).json({ error: "batchId, subjectId, chapterId, and contentId required" });
+      }
+      const qs = new URLSearchParams({ batchId, subjectId, chapterId, contentId, contentType });
+      const r = await fetchMm(`/api/pdf/pdf-details?${qs.toString()}`, session, clientUa);
+      if (!r.ok || r.json?.turnstileRequired) {
+        return res.status(r.status || 400).json({
+          error: r.json?.message || `MuftukMall PDF fetch failed (${r.status})`,
+          turnstileRequired: Boolean(r.json?.turnstileRequired || r.status === 400 || r.status === 403),
+          updatedSession: r.updatedSession || ""
+        });
+      }
+      const d = r.json?.data || r.json || {};
+      const atts = extractAttachments(d);
+      let pdfUrl = String(d.pdfUrl || d.url || atts[0]?.url || "").trim();
+      if (!pdfUrl && d.baseUrl && d.key) {
+        pdfUrl = `${String(d.baseUrl).replace(/\/+$/, "")}/${String(d.key).replace(/^\/+/, "")}`;
+      }
+      if (pdfUrl.startsWith("/")) pdfUrl = `${MM_BASE}${pdfUrl}`;
+      if (!pdfUrl) {
+        return res.status(502).json({ error: r.json?.message || "MuftukMall PDF URL unavailable." });
+      }
+      return res.status(200).json({
+        success: true,
+        url: pdfUrl,
+        title: String(d.name || d.title || body.title || "PDF").trim(),
+        updatedSession: r.updatedSession || ""
+      });
     }
 
     return res.status(400).json({ error: `Unknown action: ${action}` });

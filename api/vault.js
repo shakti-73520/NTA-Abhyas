@@ -61,7 +61,8 @@ const KEYS = [
   ["pwBatchTestsCfg", "PW_BATCH_TESTS_CFG", "pwBatchTestsCfgV1"],
   ["studyPandaCookie", "STUDYPANDA_COOKIE", "studyPandaCookieV1"],
   ["aakashToken", "AAKASH_TOKEN", "aakashAceTokenV1"],
-  ["aakashCookie", "AAKASH_COOKIE", "aakashExamCookieV1"]
+  ["aakashCookie", "AAKASH_COOKIE", "aakashExamCookieV1"],
+  ["muftukmallSession", "MUFTUKMALL_SESSION", "muftukmallSessionV1"]
 ];
 
 function resolvedVault() {

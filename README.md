@@ -1,22 +1,26 @@
-# 📚 Abhyas AI + PYQ Studio — Pixel Retro Study App
+# 📚 Q-Hub — Questions Hub (Pixel Retro Study App)
 
-> **Personal use only.** This is a private deployment for studying NEET mock tests offline. **Do NOT** share, redistribute, or make publicly accessible. Content is copyright of NTA. Violating these terms may result in account bans or legal action.
+> **Personal use only.** This is a private deployment for studying NEET mock tests offline. **Do NOT** share, redistribute, or make publicly accessible. Content is copyright of NTA and respective platforms. Violating these terms may result in account bans or legal action.
 
-A pixel-retro study app that combines NTA Abhyas, PYQ Paper Studio, NeetPrep, PW Hub (Chapter Wise, NEET Modules, Short Notes PDFs, Classes & Batches), PW All Tests, Question Bank, Favorites, and AI Guru in one installable PWA.
+**Q-Hub** is a pixel-retro installable PWA that unifies **NTA Abhyas**, **AI Guru**, **PW Hub**, **NeetPrep**, **PYQ Studio**, **Aakash**, **All Batches (StudyPanda & MuftukMall)**, **PW All Tests**, **Batch Tests**, **Infinite Practice**, **Kit**, **PWX Books**, **Question Bank**, **CBT Builder**, **Simulations**, and **Favorites** in a single compact workspace.
 
 ---
 
 ## ✨ Features
 
-- 📚 **NTA Abhyas Catalog** — 461 tests total (377 full mocks + 84 chapterwise) with AES-GCM decryption (ECDH P-256 + HKDF)
-- ⚡ **PW Hub (`/pw`)** — Includes **Chapter Wise Practice Questions (NEET)**, **Abhyaas Master Series**, **Last 7 Years PYQ**, **Kattar NEET Series**, **NCERT Back Exercises & Exemplar**, **Short Notes (NEET Revision PDFs)** with inline PDF.js viewer + download, and **Classes & Batches** (subjects, chapters, **Study Material**, lectures, Notes PDFs, DPP PDFs, DPP videos & DPP quizzes)
-- 📝 **PW All Tests (`/all-tests`), Kit, Infinite Practice & PWX Books** — Unlocked solutions, Open Test view, CBT mode, and Retro PDF export
-- 🎬 **Inline Video Solution Player ([video-player.js](public/video-player.js))** — Signed HLS (`.m3u8` + `get-hls-key`) playback inside the app with **0.5x–4x speed control** and **in-browser decrypted video download (`⬇`)**
-- ❤️ **Favorites (`/favorites`)** — Save questions across screens (including PW Hub, PW All Tests, CBT, Abhyas AI, Question Bank, NeetPrep, PYQ) with source-screen filters, solve progress, and inline video solution playback
-- 🧪 **CBT Mode & Retro PDF Dialog** — Timers, section tabs, answer palette, review flags, score analysis, and zero-margin Letter PDF export
-- 🔐 **Credential Vault (`Keys 3/3`) & Backup** — Local credential storage with Export / Import / Paste JSON backup
-- 📱 **PWA & Termux Support** — Installable web app (`manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png`) and local server ([server.mjs](server.mjs), [termux-start.sh](termux-start.sh)) on port `3005`
-- 🖼 **Rich Media & LaTeX** — Preserved images, MathJax formulas, and HTML formatting
+- 🧠 **AI Guru (`/aiguru`) & Floating AI Assistant ([ai-float.js](public/ai-float.js))** — Gemini & Groq powered doubt solving across modules
+- 📚 **NTA Abhyas (`/abhyas`)** — 461 tests total (377 full mocks + 84 chapterwise) with AES-GCM decryption (ECDH P-256 + HKDF), inline expandable search next to Chapterwise, and bulk ZIP export
+- ⚡ **PW Hub (`/pw`) & PW Book (`/pw-book`)** — Chapter Wise Practice Questions (NEET), Abhyaas Master Series, Last 7 Years PYQ, Kattar NEET Series, NCERT Back Exercises & Exemplar, Short Notes (PDF.js viewer + download), and Classes & Batches
+- 🎓 **All Batches (`/all-batches`)** — Dual-source **StudyPanda** (OTP login, batch verification, ClearKey DASH/HLS video & PDFs) and **MuftukMall** (Turnstile session `08`, live 2h countdown badge, inline Quick-Refresh bar, inline HLS video & PDF.js viewer)
+- 🏫 **Aakash (`/aakash`)** — Scheduled & Practice tests, Mobile/Password direct login, auto-submit (`Start`/`Resume` → `View Solution`/`Analysis`), and inline video solutions
+- 📝 **PW All Tests (`/all-tests`), Batch Tests (`/batch-tests`), Kit (`/kit`), Infinite (`/infinite`), Pitara (`/pitara`), Concept Lab (`/concept-lab`), PDF Bank (`/pdf-bank`) & PWX Books (`/pwx`)** — Unlocked solutions, Open Test view, CBT mode, and Retro PDF export
+- ⚛️ **Simulations (`/simulations`)** — Interactive physics/chemistry simulations
+- 🎬 **Inline Video Solution Player ([video-player.js](public/video-player.js))** — Signed HLS (`.m3u8`) and ClearKey DASH playback inside the app with **0.5x–4x speed control** and **in-browser decrypted video download (`⬇`)**
+- ❤️ **Favorites (`/favorites`)** — Save questions across screens with source-screen filters, solve progress, and inline video solution playback
+- 🧪 **Question Bank (`/bank`), CBT Builder (`/cbt`) & Retro PDF Dialog** — Timers, section tabs, answer palette, review flags, score analysis, and zero-margin Letter PDF export
+- 🔐 **Credential Vault (`🔑 KEYS 3/3`) & Backup (`/api/vault`)** — Supports credentials `01`–`08` (NTA email/password login, ECDH, PYQ mobile+OTP login, NeetPrep, PW AI Guru, StudyPanda SMS/WhatsApp OTP login, Aakash token/cookie/mobile+password login, MuftukMall session) with Export / Import / Paste JSON backup
+- 📱 **Compact Priority Topbar & PWA** — Collapsed-by-default single-row header with width-aware priority tabs, pinned `♥` + `🔑 KEYS` + `▾` expand tray, custom [favicon.svg](public/favicon.svg), HD `icon-192.png` / `icon-512.png`, and local Node server ([server.mjs](server.mjs), [termux-start.sh](termux-start.sh)) on port `3005` (or `PORT` env var)
+- 🖼 **Rich Media & LaTeX** — Preserved images, MathJax 3 formulas, and HTML formatting
 - ⚡ **Serverless + Local Node** — Runs on Vercel (`api/*.js`) or locally with `node server.mjs`
 
 ---
@@ -25,50 +29,66 @@ A pixel-retro study app that combines NTA Abhyas, PYQ Paper Studio, NeetPrep, PW
 
 ```text
 Browser (PWA) → Vercel Serverless / Local Node (server.mjs) → /api/*
-                  ├── NTA API (catalog.js, test.js, img.js)
-                  ├── Bewise API (pyq.js)
-                  ├── PW APIs (all-tests.js, pw-batches.js, batch-tests.js, kit.js, infinite.js, pwx.js, aiguru.js)
-                  └── NeetPrep & AI (neetprep.js, free-ai.js)
+                  ├── NTA API (catalog.js, test.js, img.js, nta-login.js)
+                  ├── Bewise PYQ (pyq.js, pyq-login.js)
+                  ├── Aakash (aakash.js)
+                  ├── All Batches (studypanda.js, studypanda-login.js, muftukmall.js)
+                  ├── PW APIs (all-tests.js, pw-batches.js, pw-book.js, batch-tests.js, kit.js, infinite.js, pwx.js, aiguru.js, pitara.js, concept-lab.js, pdf-bank.js)
+                  └── NeetPrep, Vault & AI (neetprep.js, vault.js, free-ai.js, status.js)
 ```
 
-The serverless / `server.mjs` routes proxy upstream APIs, avoiding browser CORS restrictions. NTA credentials stay in environment variables (or Keys vault); Bewise/PW/NeetPrep headers are stored in browser `localStorage`.
+The serverless / `server.mjs` routes proxy upstream APIs, avoiding browser CORS restrictions. Credentials can be configured via environment variables (`key.env` / `.env.local`) or saved in the Credential Vault (`localStorage` + `data/vault-overrides.json` via `/api/vault`).
 
 ---
 
-📁 Project Structure
+## 📁 Project Structure
 
 ```text
 NtaAbhyas/
 ├── .gitignore
 ├── .env.example
 ├── README.md
-├── PW_VIDEO_PLAYBACK_FIX.md
 ├── package.json
 ├── server.mjs
 ├── termux-start.sh
 ├── vercel.json
 ├── api/
+│   ├── aakash.js
 │   ├── aiguru.js
 │   ├── all-tests.js
 │   ├── batch-tests.js
 │   ├── catalog.js
+│   ├── concept-lab.js
 │   ├── free-ai.js
 │   ├── img.js
 │   ├── infinite.js
 │   ├── kit.js
+│   ├── muftukmall.js
 │   ├── neetprep.js
+│   ├── nta-login.js
+│   ├── pdf-bank.js
+│   ├── pitara.js
 │   ├── pw-batches.js
+│   ├── pw-book.js
 │   ├── pwx.js
+│   ├── pyq-login.js
 │   ├── pyq.js
 │   ├── status.js
-│   └── test.js
+│   ├── studypanda-login.js
+│   ├── studypanda.js
+│   ├── test.js
+│   └── vault.js
 └── public/
+    ├── aakash.html
     ├── ai-float.js
     ├── aiguru.html
+    ├── all-batches.html
     ├── all-tests.html
     ├── bank.html
     ├── batch-tests.html
     ├── cbt.html
+    ├── concept-lab.html
+    ├── favicon.svg
     ├── favorites.html
     ├── icon-192.png
     ├── icon-512.png
@@ -78,9 +98,13 @@ NtaAbhyas/
     ├── manifest.webmanifest
     ├── neetprep.html
     ├── nta-direct-store.js
+    ├── pdf-bank.html
+    ├── pitara.html
+    ├── pw-book.html
     ├── pw.html
     ├── pwx.html
     ├── pyq.html
+    ├── simulations.html
     ├── sw.js
     └── video-player.js
 ```
@@ -344,7 +368,8 @@ Violating these terms may result in:
 
 · v1.0.0 — Initial release: Retro PDF, ZIP export, Vercel deploy support.
 · v1.1.0 — Added mobile-optimized tabletInterface UI, updated to JSON ECDH key generation, removed terminal dependency, fixed Vercel config errors.
+· v2.0.0 — Rebranded to **Q-Hub** with custom SVG favicon & HD PWA icons, collapsed priority topbar, inline NTA catalog search, Aakash & All Batches (StudyPanda + MuftukMall with live Turnstile countdown), Simulations, and direct credential logins (`01`–`08`).
 
 ---
 
-Last updated: November 2026
+Last updated: December 2026

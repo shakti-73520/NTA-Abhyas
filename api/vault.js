@@ -60,7 +60,8 @@ const KEYS = [
   ["groqApiKey", "GROQ_API_KEY", "groqApiKeyV1"],
   ["pwBatchTestsCfg", "PW_BATCH_TESTS_CFG", "pwBatchTestsCfgV1"],
   ["studyPandaCookie", "STUDYPANDA_COOKIE", "studyPandaCookieV1"],
-  ["aakashToken", "AAKASH_TOKEN", "aakashAceTokenV1"]
+  ["aakashToken", "AAKASH_TOKEN", "aakashAceTokenV1"],
+  ["aakashCookie", "AAKASH_COOKIE", "aakashExamCookieV1"]
 ];
 
 function resolvedVault() {

@@ -2540,6 +2540,19 @@ function parseAakashToken(raw){
   }
   return s.length>=16?s:"";
 }
+function parseAakashCookie(raw){
+  if(!raw)return"";
+  const s=String(raw).trim().replace(/^Cookie:\s*/i,"");
+  if(!s)return"";
+  if(s.startsWith("{")){
+    try{
+      const o=JSON.parse(s);
+      const ck=String(o.cookie||o.Cookie||"").trim();
+      if(ck)return ck;
+    }catch{}
+  }
+  return s.includes("=")&&s.length>=10?s:"";
+}
 function getCredentialStatus(){
   const localNta=isValidNtaToken(localStorage.getItem("ntaToken")||"");
   const localEcdh=Boolean(parseEcdhJwk(localStorage.getItem("ntaEcdhKeyJwk")||""));
@@ -2548,6 +2561,7 @@ function getCredentialStatus(){
   const localAiguru=Boolean(parseAiGuruHeaders(localStorage.getItem("pwAiGuruHeadersV1")||""));
   const localStudypanda=Boolean(parseStudyPandaCookie(localStorage.getItem("studyPandaCookieV1")||""));
   const localAakash=Boolean(parseAakashToken(localStorage.getItem("aakashAceTokenV1")||""));
+  const localAakashCookie=Boolean(parseAakashCookie(localStorage.getItem("aakashExamCookieV1")||""));
   const nta=serverCreds.serverNtaToken||localNta;
   const ecdh=serverCreds.serverEcdhKey||localEcdh;
   const pyq=localPyq;
@@ -2555,8 +2569,9 @@ function getCredentialStatus(){
   const aiguru=localAiguru;
   const studypanda=localStudypanda;
   const aakash=localAakash;
+  const aakashCookie=localAakashCookie;
   const count=[nta,ecdh,pyq].filter(Boolean).length;
-  return{nta,ecdh,pyq,neetprep,aiguru,studypanda,aakash,localNta,localEcdh,localPyq,localNeetprep,localAiguru,localStudypanda,localAakash,count,total:3,allReady:count===3};
+  return{nta,ecdh,pyq,neetprep,aiguru,studypanda,aakash,aakashCookie,localNta,localEcdh,localPyq,localNeetprep,localAiguru,localStudypanda,localAakash,localAakashCookie,count,total:3,allReady:count===3};
 }
 function updateKeysBadge(){
   const st=getCredentialStatus();
@@ -2733,7 +2748,7 @@ const CRED_SPECS={
     bookmarkName:"aakash",
     winName:"aakashLmsLoginWin",
     bookmarkletLabel:"★ aakash",
-    placeholder:"Paste ace_token UUID (e.g. 0ac02415-9601-460e-bee1-077c462e2686) or run the capture script",
+    placeholder:"Paste ace_token UUID (e.g. xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx) or run the capture script",
     script:`(()=>{const t=(localStorage.getItem('ace_token')||'').replace(/^"+|"+$/g,'').trim();if(!t){alert('Please log in to Aakash LMS first, then run again!');return;}try{window.opener&&window.opener.postMessage({type:'AAKASH_TOKEN_CAPTURE',token:t},'*');}catch{}try{navigator.clipboard.writeText(t);}catch{}prompt('Aakash ace_token captured (copied):',t);})();`,
     consoleScript:`(() => {\n  const t = (localStorage.getItem("ace_token") || "").replace(/^"+|"+$/g, "").trim();\n  if (!t) { alert("Please log in to Aakash LMS first, then run again!"); return; }\n  try { window.opener && window.opener.postMessage({ type: "AAKASH_TOKEN_CAPTURE", token: t }, "*"); } catch {}\n  try { navigator.clipboard.writeText(t); } catch {}\n  console.log("Aakash ace_token captured:", t);\n  prompt("Aakash ace_token captured (copied):", t);\n})();`,
     bookmarkSteps:[
@@ -2747,6 +2762,31 @@ const CRED_SPECS={
       'Open DevTools Console (<code>F12</code>, or <code>Cmd+Option+J</code> / <code>Ctrl+Shift+J</code>).',
       'Paste the Console JS above and press <code>Enter</code>.',
       'It immediately copies your <code>ace_token</code> — paste it below and click Save.'
+    ]
+  },
+  aakashCookie:{
+    num:"08",
+    title:"Aakash Exam Cookie",
+    subtitle:"Optional · Enables Scheduled & Practice Tests on other devices without Aakash browser login",
+    url:"https://www.aakash.ac.in/lms/student/test/",
+    addr:"https://www.aakash.ac.in/lms/student/test/",
+    siteHost:"www.aakash.ac.in",
+    bookmarkName:"aakash-cookie",
+    winName:"aakashCookieLoginWin",
+    bookmarkletLabel:"★ aakash-cookie",
+    placeholder:"Paste Cookie header from examplatform-api.aakash.ac.in (or document.cookie)",
+    script:`(()=>{const c=document.cookie||'';if(!c){alert('Log in on www.aakash.ac.in first!');return;}try{window.opener&&window.opener.postMessage({type:'AAKASH_COOKIE_CAPTURE',cookie:c},'*');}catch{}try{navigator.clipboard.writeText(c);}catch{}prompt('Aakash Cookie captured (Note: if examplatform-api uses HttpOnly cookies, copy Cookie header from DevTools Network):',c);})();`,
+    consoleScript:`(() => {\n  const c = document.cookie || "";\n  if (!c) { alert("Log in on www.aakash.ac.in first!"); return; }\n  try { window.opener && window.opener.postMessage({ type: "AAKASH_COOKIE_CAPTURE", cookie: c }, "*"); } catch {}\n  try { navigator.clipboard.writeText(c); } catch {}\n  console.log("Aakash Cookie captured:", c);\n  prompt("Aakash Cookie captured (if HttpOnly session cookie is needed, copy the Cookie request header from examplatform-api.aakash.ac.in/prod/exam-platform/api/v1/exam/init/ in DevTools Network):", c);\n})();`,
+    bookmarkSteps:[
+      'Tap <code>▶ OPEN LOGIN SITE</code> and log in on <code>www.aakash.ac.in/lms</code>.',
+      'Open any Scheduled/Practice test once, or run the <code>★ aakash-cookie</code> bookmarklet to copy cookies.',
+      'If <code>examplatform-api</code> uses an <code>HttpOnly</code> cookie, copy the <code>Cookie:</code> request header from DevTools Network → <code>exam/init/</code>.',
+      'Paste below (or tap <code>📋 PASTE FROM CLIPBOARD</code>) and click Save.'
+    ],
+    consoleSteps:[
+      'Click <code>▶ OPEN LOGIN SITE</code> and log in on <code>www.aakash.ac.in/lms/student/test/</code>.',
+      'Open any Scheduled/Practice test, then in DevTools <b>Network</b> tab click <code>exam/init/</code> and copy its <b>Cookie</b> request header (or run the Console JS above for visible cookies).',
+      'Paste the cookie string below and click Save — now Scheduled &amp; Practice Tests work on any device without logging into Aakash there.'
     ]
   }
 };
@@ -2791,6 +2831,12 @@ function saveCredential(kind,raw){
     localStorage.setItem("aakashAceTokenV1",tok);
     try{fetch("/api/vault",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aakashToken:tok})}).catch(()=>{});}catch{}
     refreshAakashFrame();
+  }else if(kind==="aakashCookie"){
+    const ck=parseAakashCookie(raw);
+    if(!ck)throw new Error("Invalid Aakash Exam Cookie (must be key=value cookie string).");
+    localStorage.setItem("aakashExamCookieV1",ck);
+    try{fetch("/api/vault",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aakashCookie:ck})}).catch(()=>{});}catch{}
+    refreshAakashFrame();
   }
   updateKeysBadge();
 }
@@ -2802,7 +2848,8 @@ function clearCredential(kind){
   if(kind==="neetprep"){localStorage.removeItem("neetprepStudioHeaders");refreshNeetprepFrame();}
   if(kind==="aiguru"){localStorage.removeItem("pwAiGuruHeadersV1");refreshAiguruFrame();}
   if(kind==="studypanda"){localStorage.removeItem("studyPandaCookieV1");}
-  if(kind==="aakash"){localStorage.removeItem("aakashAceTokenV1");refreshAakashFrame();}
+  if(kind==="aakash"){localStorage.removeItem("aakashAceTokenV1");try{fetch("/api/vault",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aakashToken:""})}).catch(()=>{});}catch{}refreshAakashFrame();}
+  if(kind==="aakashCookie"){localStorage.removeItem("aakashExamCookieV1");try{fetch("/api/vault",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aakashCookie:""})}).catch(()=>{});}catch{}refreshAakashFrame();}
   updateKeysBadge();
 }
 
@@ -2878,6 +2925,8 @@ function renderVaultView(){
   const spPreview=spCk?"StudyPanda cookie saved":"Optional — pre-configured in key.env or paste cookie";
   const akTok=parseAakashToken(localStorage.getItem("aakashAceTokenV1")||"");
   const akPreview=akTok?`ace_token (${akTok.slice(0,12)}…)`:"Optional — log in to Aakash LMS & capture ace_token";
+  const akCk=parseAakashCookie(localStorage.getItem("aakashExamCookieV1")||"");
+  const akCkPreview=akCk?`Cookie saved (${akCk.length} chars)`:"Optional — enables Scheduled/Practice on other devices";
 
   overlay.innerHTML=`<div class="vault-window" role="dialog" aria-modal="true" aria-label="Credential Vault">
     <div class="vault-titlebar">
@@ -2902,6 +2951,24 @@ function renderVaultView(){
         ${card("aiguru",st.aiguru,false,agPreview,true)}
         ${card("studypanda",st.studypanda,false,spPreview,true)}
         ${card("aakash",st.aakash,false,akPreview,true)}
+        ${card("aakashCookie",st.aakashCookie,false,akCkPreview,true)}
+      </div>
+      <div style="margin-top:12px;padding:12px;border:2px solid #1e1a17;background:#fff8e8;box-shadow:3px 3px 0 #1e1a17">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <span style="font:700 11px 'Space Mono',monospace">🏫 AAKASH DIRECT LOGIN (AUTO-FILLS TOKEN &amp; COOKIE)</span>
+          <span id="vaultAakashLoginStatus" style="font:700 10px 'Space Mono',monospace;color:#6f6458">${st.aakash&&st.aakashCookie?"✓ Token & Cookie saved":"Replaces old token/cookie on login"}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end">
+          <div>
+            <label style="display:block;font-size:10px;font-weight:700;margin-bottom:4px">MOBILE NO / PSID</label>
+            <input id="vaultAakashMobile" type="text" placeholder="e.g. 7352013479" autocomplete="username" style="width:100%;padding:6px 8px;border:2px solid #1e1a17;font:12px 'Space Mono',monospace;background:#fff">
+          </div>
+          <div>
+            <label style="display:block;font-size:10px;font-weight:700;margin-bottom:4px">PASSWORD</label>
+            <input id="vaultAakashPass" type="password" placeholder="Aakash password" autocomplete="current-password" style="width:100%;padding:6px 8px;border:2px solid #1e1a17;font:12px 'Space Mono',monospace;background:#fff">
+          </div>
+          <button class="vault-btn green" type="button" id="vaultAakashLoginBtn" style="padding:7px 12px;white-space:nowrap">🔐 LOGIN</button>
+        </div>
       </div>
       <div style="margin-top:12px;padding:12px;border:2px solid #1e1a17;background:#fffaf0;display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div>
@@ -2959,7 +3026,34 @@ function renderVaultView(){
   syncVaultFromServer();
   $("#vaultGeminiKey")?.addEventListener("input",e=>{const v=e.target.value.trim();try{localStorage.setItem("geminiApiKeyV1",v);}catch{}pushVaultToServer({geminiApiKey:v});});
   $("#vaultGroqKey")?.addEventListener("input",e=>{const v=e.target.value.trim();try{localStorage.setItem("groqApiKeyV1",v);}catch{}pushVaultToServer({groqApiKey:v});});
-  const VAULT_BACKUP_KEYS=["ntaToken","ntaEcdhKeyJwk","pyqStudioHeaders","neetprepStudioHeaders","pwAiGuruHeadersV1","geminiApiKeyV1","groqApiKeyV1","pwBatchTestsCfgV1","studyPandaCookieV1","aakashAceTokenV1"];
+  $("#vaultAakashLoginBtn")?.addEventListener("click",async()=>{
+    const btn=$("#vaultAakashLoginBtn");
+    const stEl=$("#vaultAakashLoginStatus");
+    const mobile=($("#vaultAakashMobile")?.value||"").trim();
+    const password=($("#vaultAakashPass")?.value||"").trim();
+    if(!mobile||!password){
+      if(stEl){stEl.style.color="#b42318";stEl.textContent="Enter mobile/PSID & password";}
+      return;
+    }
+    if(btn){btn.disabled=true;btn.textContent="⏳ LOGGING IN…";}
+    if(stEl){stEl.style.color="#6f6458";stEl.textContent="Connecting to Aakash…";}
+    try{
+      const r=await fetch("/api/aakash",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"login",mobile,password,countryCode:"+91",profile:"student"})});
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok||!d.ok||!d.accessToken)throw new Error(d.error||`Login failed (${r.status})`);
+      localStorage.setItem("aakashAceTokenV1",d.accessToken);
+      if(d.cookie)localStorage.setItem("aakashExamCookieV1",d.cookie);
+      updateKeysBadge();
+      refreshAakashFrame();
+      renderVaultView();
+      const s2=$("#vaultAakashLoginStatus");
+      if(s2){s2.style.color="#14532d";s2.textContent=`✓ Logged in! Token & Cookie updated${d.psid?` (${d.psid})`:""}`;}
+    }catch(err){
+      if(stEl){stEl.style.color="#b42318";stEl.textContent=err?.message||"Login failed";}
+      if(btn){btn.disabled=false;btn.textContent="🔐 LOGIN";}
+    }
+  });
+  const VAULT_BACKUP_KEYS=["ntaToken","ntaEcdhKeyJwk","pyqStudioHeaders","neetprepStudioHeaders","pwAiGuruHeadersV1","geminiApiKeyV1","groqApiKeyV1","pwBatchTestsCfgV1","studyPandaCookieV1","aakashAceTokenV1","aakashExamCookieV1"];
   $("#vaultExportBtn")?.addEventListener("click",()=>{
     const keys={};
     for(const k of VAULT_BACKUP_KEYS){
@@ -3026,7 +3120,7 @@ function renderWebviewPane(kind){
   if(!overlay)return;
   const spec=CRED_SPECS[kind];
   const isEcdh=kind==="ecdh";
-  const currentVal=kind==="nta"?(localStorage.getItem("ntaToken")||""):kind==="ecdh"?(localStorage.getItem("ntaEcdhKeyJwk")||""):kind==="pyq"?(localStorage.getItem("pyqStudioHeaders")||""):kind==="neetprep"?(localStorage.getItem("neetprepStudioHeaders")||""):kind==="studypanda"?(localStorage.getItem("studyPandaCookieV1")||""):kind==="aakash"?(localStorage.getItem("aakashAceTokenV1")||""):(localStorage.getItem("pwAiGuruHeadersV1")||"");
+  const currentVal=kind==="nta"?(localStorage.getItem("ntaToken")||""):kind==="ecdh"?(localStorage.getItem("ntaEcdhKeyJwk")||""):kind==="pyq"?(localStorage.getItem("pyqStudioHeaders")||""):kind==="neetprep"?(localStorage.getItem("neetprepStudioHeaders")||""):kind==="studypanda"?(localStorage.getItem("studyPandaCookieV1")||""):kind==="aakash"?(localStorage.getItem("aakashAceTokenV1")||""):kind==="aakashCookie"?(localStorage.getItem("aakashExamCookieV1")||""):(localStorage.getItem("pwAiGuruHeadersV1")||"");
 
   overlay.innerHTML=`<div class="vault-window" role="dialog" aria-modal="true" aria-label="${esc(spec.title)} WebView">
     <div class="vault-titlebar">

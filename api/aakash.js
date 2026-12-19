@@ -27,19 +27,44 @@ function readKeyEnvValue(name) {
   return "";
 }
 
-function getAakashToken(req, body) {
-  const fromHdr = String(req.headers["x-aakash-token"] || "").trim();
-  if (fromHdr) return fromHdr;
-  const fromBody = String(body?.token || "").trim();
-  if (fromBody) return fromBody;
-  if (globalThis.__VAULT_OVERRIDES__?.aakashToken) {
-    return String(globalThis.__VAULT_OVERRIDES__.aakashToken).trim();
+function getVaultSecret(directVal, overrideProp, envName) {
+  const direct = String(directVal || "").trim();
+  if (direct) return direct;
+  if (globalThis.__VAULT_OVERRIDES__?.[overrideProp]) {
+    return String(globalThis.__VAULT_OVERRIDES__[overrideProp]).trim();
   }
   try {
     const ov = JSON.parse(fs.readFileSync(OVERRIDE_FILE, "utf8"));
-    if (ov?.aakashToken) return String(ov.aakashToken).trim();
+    if (ov?.[overrideProp]) return String(ov[overrideProp]).trim();
   } catch {}
-  return String(process.env.AAKASH_TOKEN || "").trim() || readKeyEnvValue("AAKASH_TOKEN");
+  return String(process.env[envName] || "").trim() || readKeyEnvValue(envName);
+}
+
+function getAakashToken(req, body) {
+  return getVaultSecret(req.headers["x-aakash-token"] || body?.token, "aakashToken", "AAKASH_TOKEN");
+}
+
+function getAakashCookie(req, body, token = "") {
+  const saved = getVaultSecret(req.headers["x-aakash-cookie"] || body?.cookie, "aakashCookie", "AAKASH_COOKIE");
+  if (saved && /ace-access-token=/i.test(saved)) return saved;
+  if (token) return saved ? `ace-access-token=${token}; ${saved}` : `ace-access-token=${token}`;
+  return saved;
+}
+
+function saveVaultOverrides(patch) {
+  let current = {};
+  if (globalThis.__VAULT_OVERRIDES__ && typeof globalThis.__VAULT_OVERRIDES__ === "object") {
+    current = { ...globalThis.__VAULT_OVERRIDES__ };
+  } else {
+    try { current = JSON.parse(fs.readFileSync(OVERRIDE_FILE, "utf8")) || {}; } catch {}
+  }
+  const next = { ...current, ...patch };
+  globalThis.__VAULT_OVERRIDES__ = next;
+  try {
+    fs.mkdirSync(path.dirname(OVERRIDE_FILE), { recursive: true });
+    fs.writeFileSync(OVERRIDE_FILE, JSON.stringify(next, null, 2), "utf8");
+  } catch {}
+  return next;
 }
 
 function bodyOf(req) {
@@ -234,9 +259,11 @@ function normalizeTest(t, extra = {}) {
       && raw.enable_attempt_cta !== false,
     canResume: String(raw.mode || raw.test_mode || "").toLowerCase() === "online"
       && ["in_progress", "started", "resume"].includes(String(raw.user_state || "").toLowerCase())
-      && !Boolean(raw.show_analytics),
+      && !Boolean(raw.submitted_at),
     canViewAnalysis: String(raw.mode || raw.test_mode || "").toLowerCase() === "online"
-      && (Boolean(raw.show_analytics) || String(raw.user_state || "").toLowerCase() === "completed"),
+      && (Boolean(raw.submitted_at)
+        || String(raw.user_state || "").toLowerCase() === "completed"
+        || (Boolean(raw.show_analytics) && !["in_progress", "started", "resume"].includes(String(raw.user_state || "").toLowerCase()))),
     canViewSolution: String(raw.mode || raw.test_mode || "").toLowerCase() === "offline"
       && (Boolean(raw.result_published) || String(raw.status || "").toLowerCase() === "passed"),
     raw
@@ -337,11 +364,16 @@ async function practiceFetch(path, practiceJwt, { method = "GET", payload = null
   return json ?? { raw: text };
 }
 
-async function examPlatformFetch(path, jwt, { method = "GET", payload = null, deviceId = "", extraHeaders = {} } = {}) {
+async function examPlatformFetch(path, jwt, { method = "GET", payload = null, deviceId = "", extraHeaders = {}, cookie = "" } = {}) {
   const url = path.startsWith("http") ? path : `https://examplatform-api.aakash.ac.in/prod${path}`;
   const res = await fetch(url, {
     method,
-    headers: bearerHeaders(jwt, deviceId, extraHeaders),
+    headers: bearerHeaders(jwt, deviceId, {
+      Origin: "https://testplatform.aakash.ac.in",
+      Referer: "https://testplatform.aakash.ac.in/",
+      ...(cookie ? { cookie } : {}),
+      ...extraHeaders
+    }),
     body: payload ? JSON.stringify(payload) : undefined
   });
   const text = await res.text();
@@ -379,6 +411,17 @@ function decryptExamQuestions(questionsUrl, slug) {
   const decipher = crypto.createDecipheriv("aes-256-gcm", key, iv);
   decipher.setAuthTag(tag);
   return JSON.parse(Buffer.concat([decipher.update(data), decipher.final()]).toString("utf8"));
+}
+
+async function fetchAndDecryptExamQuestions(questionsSource, slug) {
+  let encrypted = String(questionsSource || "").trim();
+  if (/^https?:\/\//i.test(encrypted)) {
+    if (!isAllowedCdnHost(encrypted)) throw new Error("Question payload host is not allowed.");
+    const r = await fetch(encrypted, { redirect: "follow" });
+    if (!r.ok) throw new Error(`Question payload fetch failed (${r.status}).`);
+    encrypted = await r.text();
+  }
+  return decryptExamQuestions(encrypted, slug);
 }
 
 function collectAnswerKeyMap(payload) {
@@ -755,14 +798,14 @@ async function requestTestResultUrl(token, { packageId = 65, testId = "", shortC
   return String(data?.data?.result_url || data?.data?.exam_url || "").trim();
 }
 
-async function fetchExamAttempt(jwt, deviceId, offline = false) {
+async function fetchExamAttempt(jwt, deviceId, offline = false, cookie = "") {
   const paths = offline
     ? ["/exam-actions/api/v1/exam/attempt/", "/exam-platform/api/v1/exam/attempt/"]
     : ["/exam-platform/api/v1/exam/attempt/", "/exam-actions/api/v1/exam/attempt/"];
   let lastError = null;
   for (const path of paths) {
     try {
-      const attempt = await examPlatformFetch(path, jwt, { deviceId });
+      const attempt = await examPlatformFetch(path, jwt, { deviceId, cookie });
       const data = attempt?.data || attempt;
       if (data?.questions_url || data?.questionsUrl || data?.questions) return attempt;
       lastError = new Error("Attempt response did not contain question data.");
@@ -773,12 +816,47 @@ async function fetchExamAttempt(jwt, deviceId, offline = false) {
   throw lastError || new Error("Could not load the test attempt question payload.");
 }
 
-async function fetchExamAnswerKey(jwt, deviceId, offline = false) {
+async function fetchExamVideoAssetUrls(parsed, jwt, deviceId, cookie = "") {
+  const out = {};
+  if (!parsed || !jwt) return out;
+  const ids = new Set();
+  const walk = node => {
+    if (!node || typeof node !== "object") return;
+    if (Array.isArray(node)) { node.forEach(walk); return; }
+    if (Array.isArray(node.video_solutions)) {
+      for (const v of node.video_solutions) {
+        const id = String(v?.asset_id ?? v?.assetId ?? "").trim();
+        if (id) ids.add(id);
+      }
+    }
+    Object.values(node).forEach(walk);
+  };
+  walk(parsed);
+  const assetIds = [...ids].filter(Boolean).slice(0, 300);
+  if (!assetIds.length) return out;
+  let cursor = 0;
+  const worker = async () => {
+    while (cursor < assetIds.length) {
+      const assetId = assetIds[cursor++];
+      try {
+        const data = await examPlatformFetch(`/exam-platform/api/v1/exam/asset/${encodeURIComponent(assetId)}`, jwt, { deviceId, cookie });
+        const hls = String(data?.data?.hls || "").trim();
+        const authToken = String(data?.data?.auth_token || "").trim();
+        if (!hls || !authToken) continue;
+        out[assetId] = `/api/aakash?action=hls-proxy&url=${encodeURIComponent(hls)}&assetId=${encodeURIComponent(assetId)}&authToken=${encodeURIComponent(authToken)}`;
+      } catch {}
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(8, assetIds.length) }, worker));
+  return out;
+}
+
+async function fetchExamAnswerKey(jwt, deviceId, offline = false, cookie = "") {
   const paths = offline
     ? ["/exam-actions/api/v1/exam/analysis/answer-key/", "/exam-platform/api/v1/exam/analysis/answer-key/"]
     : ["/exam-platform/api/v1/exam/analysis/answer-key/", "/exam-actions/api/v1/exam/analysis/answer-key/"];
   for (const path of paths) {
-    try { return await examPlatformFetch(path, jwt, { deviceId }); } catch {}
+    try { return await examPlatformFetch(path, jwt, { deviceId, cookie }); } catch {}
   }
   return null;
 }
@@ -895,6 +973,64 @@ export default async function handler(req, res) {
     const body = bodyOf(req);
     const action = String(body.action || "").trim();
     const token = getAakashToken(req, body);
+
+    if (action === "login") {
+      const mobile = String(body.mobile || body.phone || body.psid_or_mobile || "").trim();
+      const password = String(body.password || "").trim();
+      const countryCode = String(body.countryCode || "+91").trim() || "+91";
+      const profile = String(body.profile || "student").trim().toLowerCase() === "parent" ? "parent" : "student";
+      if (!mobile || !password) {
+        return res.status(400).json({ error: "Mobile number/PSID and password are required." });
+      }
+      const loginRes = await fetch(`${AAKASH_BASE}/sess/api/v2/user/session/`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-client-id": CLIENT_ID,
+          Origin: "https://www.aakash.ac.in",
+          Referer: "https://www.aakash.ac.in/"
+        },
+        body: JSON.stringify({
+          psid_or_mobile: mobile,
+          password,
+          country_code: countryCode,
+          profile
+        })
+      });
+      const setCookies = typeof loginRes.headers.getSetCookie === "function"
+        ? loginRes.headers.getSetCookie()
+        : (loginRes.headers.get("set-cookie") ? [loginRes.headers.get("set-cookie")] : []);
+      const json = await loginRes.json().catch(() => ({}));
+      if (!loginRes.ok || !json?.data?.access_token) {
+        return res.status(loginRes.status || 400).json({ error: json?.message || "Aakash login failed." });
+      }
+      const d = json.data;
+      const accessToken = String(d.access_token || "").trim();
+      const refreshToken = String(d.refresh_token || "").trim();
+      const cookieParts = setCookies
+        .map(c => String(c || "").split(";")[0].trim())
+        .filter(c => c && !/^JSESSIONID=/i.test(c));
+      if (!cookieParts.some(c => /^ace-access-token=/i.test(c))) {
+        cookieParts.unshift(`ace-access-token=${accessToken}`);
+      }
+      if (refreshToken && !cookieParts.some(c => /^ace-refresh-token=/i.test(c))) {
+        cookieParts.push(`ace-refresh-token=${refreshToken}`);
+      }
+      if (d.aakash_login_value && !cookieParts.some(c => /^aakash_login=/i.test(c))) {
+        cookieParts.push(`aakash_login=${d.aakash_login_value}`);
+      }
+      const cookieStr = cookieParts.join("; ");
+      saveVaultOverrides({ aakashToken: accessToken, aakashCookie: cookieStr });
+      return res.status(200).json({
+        ok: true,
+        accessToken,
+        refreshToken,
+        cookie: cookieStr,
+        userId: d.user_id || "",
+        psid: d.psid || "",
+        paidUser: Boolean(d.paid_user)
+      });
+    }
 
     if (action === "status") {
       if (!token) return res.status(200).json({ ok: false, hasToken: false });
@@ -1434,6 +1570,7 @@ export default async function handler(req, res) {
           }
           throw new Error("No practice questions returned by Aakash.");
         }
+        const cookie = getAakashCookie(req, body, token);
         const testNumber = String(body.testNumber || "").trim();
         const isMultiset = Boolean(body.isMultiset);
         const examUrl = resultType
@@ -1457,27 +1594,102 @@ export default async function handler(req, res) {
         if (!examUrl) throw new Error(resultType ? "Result URL not returned by Aakash." : "Exam URL not returned by Aakash.");
         jwt = new URL(examUrl).searchParams.get("token") || "";
         if (!jwt) throw new Error("Exam session token missing.");
-        const init = await examPlatformFetch("/exam-platform/api/v1/exam/init/", jwt, { deviceId });
+        const init = await examPlatformFetch("/exam-platform/api/v1/exam/init/", jwt, { deviceId, cookie });
         jwt = String(init?.data?.token || jwt).trim();
+        const offlineResult = resultType === "scheduled-offline";
+        let attempt;
+        try {
+          attempt = await fetchExamAttempt(jwt, deviceId, offlineResult, cookie);
+        } catch (err) {
+          if (!resultType) {
+            await examPlatformFetch("/exam-platform/api/v1/exam/start/", jwt, { method: "POST", payload: {}, deviceId, cookie });
+            try {
+              const init2 = await examPlatformFetch("/exam-platform/api/v1/exam/init/", new URL(examUrl).searchParams.get("token") || jwt, { deviceId, cookie });
+              jwt = String(init2?.data?.token || jwt).trim();
+            } catch {}
+            attempt = await fetchExamAttempt(jwt, deviceId, offlineResult, cookie);
+          } else {
+            throw err;
+          }
+        }
+        const attemptData = attempt?.data || attempt;
+        const questionsUrl = attemptData?.questions_url ?? attemptData?.questionsUrl ?? "";
+        const parsed = questionsUrl
+          ? await fetchAndDecryptExamQuestions(questionsUrl, attemptData?.slug ?? attemptData?.exam_slug)
+          : (attemptData?.questions ? attemptData : null);
+        if (!parsed) throw new Error("Aakash attempt response did not contain decryptable questions.");
+        const answerPayload = await fetchExamAnswerKey(jwt, deviceId, offlineResult, cookie);
+        const answerKey = collectAnswerKeyMap(answerPayload);
+        const videoAssetUrls = await fetchExamVideoAssetUrls(parsed, jwt, deviceId, cookie);
+        const merged = examPayloadToMerged(parsed, {
+          subject: String(body.subjectName || "").trim(),
+          title: String(body.title || "").trim()
+        }, answerKey, videoAssetUrls);
+        if (!merged.length) throw new Error("No questions returned for this test.");
+        cache[cacheKey] = { merged, questionCount: merged.length, updatedAt: Date.now() };
+        writeTestCache(cache);
+        return res.status(200).json({ ok: true, merged, questionCount: merged.length, cached: false });
       }
+      const cookie = getAakashCookie(req, body, token);
       const offlineResult = resultType === "scheduled-offline";
-      const attempt = await fetchExamAttempt(jwt, deviceId, offlineResult);
+      const attempt = await fetchExamAttempt(jwt, deviceId, offlineResult, cookie);
       const attemptData = attempt?.data || attempt;
       const questionsUrl = attemptData?.questions_url ?? attemptData?.questionsUrl ?? "";
       const parsed = questionsUrl
-        ? decryptExamQuestions(questionsUrl, attemptData?.slug ?? attemptData?.exam_slug)
+        ? await fetchAndDecryptExamQuestions(questionsUrl, attemptData?.slug ?? attemptData?.exam_slug)
         : (attemptData?.questions ? attemptData : null);
       if (!parsed) throw new Error("Aakash attempt response did not contain decryptable questions.");
-      const answerPayload = await fetchExamAnswerKey(jwt, deviceId, offlineResult);
+      const answerPayload = await fetchExamAnswerKey(jwt, deviceId, offlineResult, cookie);
       const answerKey = collectAnswerKeyMap(answerPayload);
+      const videoAssetUrls = await fetchExamVideoAssetUrls(parsed, jwt, deviceId, cookie);
       const merged = examPayloadToMerged(parsed, {
         subject: String(body.subjectName || "").trim(),
         title: String(body.title || "").trim()
-      }, answerKey);
+      }, answerKey, videoAssetUrls);
       if (!merged.length) throw new Error("No questions returned for this test.");
       cache[cacheKey] = { merged, questionCount: merged.length, updatedAt: Date.now() };
       writeTestCache(cache);
       return res.status(200).json({ ok: true, merged, questionCount: merged.length, cached: false });
+    }
+
+    if (action === "submit-test") {
+      if (!token) return res.status(401).json({ error: "Aakash access-token is not configured." });
+      const testId = String(body.testId || "").trim();
+      if (!testId) return res.status(400).json({ error: "testId is required." });
+      const cookie = getAakashCookie(req, body, token);
+      const examUrl = await requestExamUrl(token, {
+        packageId: Number(body.packageId || 65),
+        testId,
+        shortCode: String(body.shortCode || "").trim(),
+        testType: String(body.testType || "Practice Test"),
+        testNumber: String(body.testNumber || "").trim(),
+        isMultiset: Boolean(body.isMultiset)
+      });
+      if (!examUrl) throw new Error("Exam URL not returned by Aakash.");
+      const rawJwt = new URL(examUrl).searchParams.get("token") || "";
+      if (!rawJwt) throw new Error("Exam session token missing.");
+      const deviceId = String(body.deviceId || crypto.randomUUID()).trim();
+      const init = await examPlatformFetch("/exam-platform/api/v1/exam/init/", rawJwt, { deviceId, cookie });
+      let sessionJwt = String(init?.data?.token || rawJwt).trim();
+      let attempt = null;
+      try {
+        attempt = await examPlatformFetch("/exam-platform/api/v1/exam/attempt/", sessionJwt, { deviceId, cookie });
+      } catch {}
+      const attStatus = String(attempt?.data?.status || "").toLowerCase();
+      if (!attempt || attStatus === "not_started" || (!attempt?.data?.questions_url && !attempt?.data?.questionsUrl && !attempt?.data?.questions)) {
+        await examPlatformFetch("/exam-platform/api/v1/exam/start/", sessionJwt, { method: "POST", payload: {}, deviceId, cookie });
+        try {
+          const init2 = await examPlatformFetch("/exam-platform/api/v1/exam/init/", rawJwt, { deviceId, cookie });
+          sessionJwt = String(init2?.data?.token || sessionJwt).trim();
+        } catch {}
+      }
+      const submitted = await examPlatformFetch("/exam-platform/api/v1/exam/submit/", sessionJwt, {
+        method: "POST",
+        payload: { type: "submit" },
+        deviceId,
+        cookie
+      });
+      return res.status(200).json({ ok: true, data: submitted?.data || submitted });
     }
 
     return res.status(400).json({ error: `Unknown action: ${action}` });

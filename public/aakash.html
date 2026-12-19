@@ -56,6 +56,7 @@
     .card-meta{font:11px "JetBrains Mono",monospace;color:var(--muted)}
     .card-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:4px}
     .card-actions.has-webview{grid-template-columns:repeat(5,minmax(0,1fr))}
+    .card-actions.has-submit{grid-template-columns:repeat(3,minmax(0,1fr))}
     .card-actions .btn{padding:6px 4px;font-size:10.5px;justify-content:center;gap:4px;white-space:nowrap;min-width:0}
     .pdf-actions{display:flex;gap:6px;margin-top:4px;align-items:center}
     .pdf-actions .btn.view{flex:1;justify-content:center}
@@ -315,6 +316,7 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
   const LS_TOKEN = 'aakashAceTokenV1';
+  const LS_COOKIE = 'aakashExamCookieV1';
 
   const state = {
     mode: 'itutor', // 'itutor' | 'scheduled' | 'practice' | 'custom' | 'library'
@@ -350,10 +352,26 @@
     return (localStorage.getItem(LS_TOKEN) || '').trim();
   }
 
+  function getSavedCookie() {
+    return (localStorage.getItem(LS_COOKIE) || '').trim();
+  }
+
+  function makeUuid() {
+    if (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function') {
+      return globalThis.crypto.randomUUID();
+    }
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+      const r = (Math.random() * 16) | 0;
+      return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+    });
+  }
+
   async function apiPost(action, payload = {}) {
     const token = getSavedToken();
+    const cookie = getSavedCookie();
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers['x-aakash-token'] = token;
+    if (cookie) headers['x-aakash-cookie'] = cookie;
     const res = await fetch('/api/aakash', {
       method: 'POST',
       headers,
@@ -981,6 +999,11 @@
       t.collectionName || '',
       t.shortCode && t.shortCode !== 'CUSTOM' ? t.shortCode : ''
     ].filter(Boolean).join(' · ');
+    const canSubmit = (mode === 'scheduled' || mode === 'practice')
+      && (t.canStart || t.canResume)
+      && !t.canViewAnalysis
+      && !t.isExhausted
+      && (mode === 'practice' || String(t.mode || '').toLowerCase() === 'online');
     card.innerHTML = `
       <div>
         <div class="card-top">
@@ -991,17 +1014,21 @@
         <div class="card-meta">${esc(meta || 'Aakash test')}</div>
         ${t.subject ? `<div class="card-meta">Subjects: ${esc(t.subject)}</div>` : ''}
       </div>
-      <div class="card-actions${mode === 'scheduled' || mode === 'practice' ? ' has-webview' : ''}">
+      <div class="card-actions${canSubmit ? ' has-submit' : (mode === 'scheduled' || mode === 'practice' ? ' has-webview' : '')}">
         <button type="button" class="btn gold" data-act="open">${esc(mode === 'scheduled' ? (t.canViewAnalysis ? '📊 View Analysis' : t.canViewSolution ? '📊 View Solution' : t.canResume ? '▶️ Resume' : t.canStart ? '🚀 Start Test' : '📖 Test View') : mode === 'practice' ? (t.isExhausted ? '📊 Analysis' : t.canResume ? '▶️ Resume' : t.canStart ? '🚀 Start Test' : '📖 Test View') : '📖 Test View')}</button>
         <button type="button" class="btn green" data-act="cbt">🖥️ CBT</button>
         <button type="button" class="btn blue" data-act="pdf">📄 PDF</button>
         ${mode === 'scheduled' || mode === 'practice' ? '<button type="button" class="btn" data-act="webview" title="Open Aakash test in WebView">🌐 WebView</button>' : ''}
+        ${canSubmit ? '<button type="button" class="btn accent" data-act="submit" title="Auto-submit test to unlock Analysis &amp; Solutions">✅ Submit</button>' : ''}
         <button type="button" class="btn" data-act="info">ℹ️ Info</button>
       </div>
     `;
     card.querySelector('[data-act="open"]').onclick = () => launchTest(t, 'open', mode);
     card.querySelector('[data-act="cbt"]').onclick = () => launchTest(t, 'cbt', mode);
     card.querySelector('[data-act="pdf"]').onclick = () => launchTest(t, 'pdf', mode);
+    if (canSubmit) {
+      card.querySelector('[data-act="submit"]').onclick = e => submitExamTest(t, mode, e.currentTarget);
+    }
     if (mode === 'scheduled' || mode === 'practice') {
       card.querySelector('[data-act="webview"]').onclick = () => {
         if (mode === 'practice' && t.isExhausted) {
@@ -1210,7 +1237,7 @@
     return data;
   }
 
-  async function fetchExamPlatformStart(path, jwt, deviceId) {
+  async function fetchExamPlatformPost(path, jwt, deviceId, payload = {}) {
     const res = await fetch(`https://examplatform-api.aakash.ac.in/prod${path}`, {
       method: 'POST',
       credentials: 'include',
@@ -1220,11 +1247,90 @@
         'x-device-id': deviceId,
         'content-type': 'application/json'
       },
-      body: '{}'
+      body: JSON.stringify(payload)
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.message || `Could not start Aakash test (${res.status}).`);
+    if (!res.ok) throw new Error(data.message || `Exam Platform request failed (${res.status}).`);
     return data;
+  }
+
+  function fetchExamPlatformStart(path, jwt, deviceId) {
+    return fetchExamPlatformPost(path, jwt, deviceId, {});
+  }
+
+  async function submitExamTest(t, mode, btn) {
+    showErr('');
+    const title = t.title || t.name || `Test ${t.id}`;
+    const origText = btn ? btn.textContent : '✅ Submit';
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = '⏳ Submitting…';
+    }
+    $('statusText').textContent = `Submitting ${title} to unlock solutions…`;
+    try {
+      const urlData = await apiPost('exam-url', {
+        packageId: t.packageId || state.packageId,
+        testId: t.id,
+        shortCode: t.shortCode || t.short_code,
+        testType: t.testType || 'Practice Test',
+        testNumber: t.testNumber || t.raw?.number || t.raw?.test_number || '',
+        isMultiset: Boolean(t.isMultiset || t.raw?.is_multiset),
+        latestAttemptId: t.latestAttemptId || ''
+      });
+      const sessionUrl = String(urlData.examUrl || urlData.url || '').trim();
+      if (!sessionUrl) throw new Error('Aakash did not return a Test Platform URL.');
+      const jwt = new URL(sessionUrl).searchParams.get('token') || '';
+      if (!jwt) throw new Error('Aakash Test Platform token is missing.');
+      const deviceId = localStorage.getItem('aakashExamDeviceIdV1') || makeUuid();
+      localStorage.setItem('aakashExamDeviceIdV1', deviceId);
+
+      let usedServerFallback = false;
+      try {
+        const init = await fetchExamPlatformJson('/exam-platform/api/v1/exam/init/', jwt, deviceId);
+        let sessionJwt = String(init?.data?.token || jwt).trim();
+
+        let attempt = null;
+        try {
+          attempt = await fetchExamPlatformJson('/exam-platform/api/v1/exam/attempt/', sessionJwt, deviceId);
+        } catch {}
+        const attStatus = String(attempt?.data?.status || '').toLowerCase();
+        if (!attempt || attStatus === 'not_started' || (!attempt?.data?.questions_url && !attempt?.data?.questionsUrl && !attempt?.data?.questions)) {
+          await fetchExamPlatformStart('/exam-platform/api/v1/exam/start/', sessionJwt, deviceId);
+          try {
+            const init2 = await fetchExamPlatformJson('/exam-platform/api/v1/exam/init/', jwt, deviceId);
+            sessionJwt = String(init2?.data?.token || sessionJwt).trim();
+          } catch {}
+        }
+
+        await fetchExamPlatformPost('/exam-platform/api/v1/exam/submit/', sessionJwt, deviceId, { type: 'submit' });
+      } catch (browserErr) {
+        if (!/session not found|401|failed to fetch|not a function|something went wrong|could not initialize/i.test(String(browserErr?.message || ''))) throw browserErr;
+        usedServerFallback = true;
+        await apiPost('submit-test', {
+          packageId: t.packageId || state.packageId,
+          testId: t.id,
+          shortCode: t.shortCode || t.short_code,
+          testType: t.testType || 'Practice Test',
+          testNumber: t.testNumber || t.raw?.number || t.raw?.test_number || '',
+          isMultiset: Boolean(t.isMultiset || t.raw?.is_multiset),
+          deviceId
+        });
+      }
+
+      if (mode === 'scheduled') {
+        await loadScheduledTests();
+      } else if (mode === 'practice') {
+        if (state.selectedPracticeCollection) await loadPracticeCollection(state.selectedPracticeCollection);
+        else await loadPracticeAll();
+      }
+      $('statusText').textContent = `Submitted ${title}${usedServerFallback ? ' (via server Vault)' : ''} — Analysis & Solutions unlocked!`;
+    } catch (err) {
+      showErr(err?.message || 'Could not submit test.');
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
   }
 
   async function decryptQuestionText(encrypted, slug) {
@@ -1300,12 +1406,23 @@
         isMultiset: Boolean(t.isMultiset || t.raw?.is_multiset)
       });
     } else if (resultType === 'scheduled-analysis') {
-      urlData = await apiPost('scheduled-analysis-url', {
-        testId: t.id,
-        testNumber: t.testNumber || t.raw?.number || t.raw?.test_number || '',
-        shortCode: t.shortCode || t.short_code,
-        isMultiset: Boolean(t.isMultiset || t.raw?.is_multiset)
-      });
+      try {
+        urlData = await apiPost('scheduled-analysis-url', {
+          testId: t.id,
+          testNumber: t.testNumber || t.raw?.number || t.raw?.test_number || '',
+          shortCode: t.shortCode || t.short_code,
+          isMultiset: Boolean(t.isMultiset || t.raw?.is_multiset)
+        });
+      } catch {
+        urlData = await apiPost('exam-url', {
+          packageId: t.packageId || state.packageId,
+          testId: t.id,
+          shortCode: t.shortCode || t.short_code,
+          testType: t.testType || 'Practice Test',
+          testNumber: t.testNumber || t.raw?.number || t.raw?.test_number || '',
+          isMultiset: Boolean(t.isMultiset || t.raw?.is_multiset)
+        });
+      }
     } else if (resultType === 'practice-analysis') {
       urlData = await apiPost('practice-analysis-url', {
         packageId: t.packageId || state.packageId,
@@ -1328,7 +1445,7 @@
     if (!sessionUrl) throw new Error('Aakash did not return a Test Platform URL.');
     const jwt = new URL(sessionUrl).searchParams.get('token') || '';
     if (!jwt) throw new Error('Aakash Test Platform token is missing.');
-    const deviceId = localStorage.getItem('aakashExamDeviceIdV1') || crypto.randomUUID();
+    const deviceId = localStorage.getItem('aakashExamDeviceIdV1') || makeUuid();
     localStorage.setItem('aakashExamDeviceIdV1', deviceId);
 
     let init;
@@ -1412,31 +1529,47 @@
           ? 'practice-analysis'
           : '';
     try {
-      const data = testMode === 'scheduled' || testMode === 'practice'
-        ? await launchTestInSession(t, testMode, resultType)
-        : await apiPost('test-questions', {
-            testId: t.id,
-            packageId: t.packageId || state.packageId,
-            shortCode: t.shortCode || t.short_code,
-            testType: t.testType || 'Practice Test',
-            title: t.title || t.name,
-            subjectName: t.subject,
-            attemptId: t.latestAttemptId || '',
-            resultType,
-            testNumber: t.testNumber || t.raw?.number || t.raw?.test_number || '',
-            isMultiset: Boolean(t.isMultiset || t.raw?.is_multiset),
-            testUrl: t.testUrl || t.raw?.test_url || '',
-            resultUrl: t.resultUrl || t.raw?.result_url || t.raw?.analysis_url || '',
-            examUrl: t.testUrl || t.raw?.test_url || t.resultUrl || t.raw?.result_url || '',
-            mode: t.mode || t.raw?.mode || '',
-            customTest: t.testType === 'Custom Test' ? t.raw || t : null,
-            cls: t.cls || t.class || '12',
-            stream: t.stream || 'SOM',
-            difficulty: t.difficulty || 'M',
-            questionCount: t.questionCount || 5,
-            syllabus: t.syllabus || null,
-            latestAttemptId: t.latestAttemptId || ''
-          });
+      const serverPayload = {
+        testId: t.id,
+        packageId: t.packageId || state.packageId,
+        shortCode: t.shortCode || t.short_code,
+        testType: t.testType || 'Practice Test',
+        title: t.title || t.name,
+        subjectName: t.subject,
+        attemptId: t.latestAttemptId || '',
+        resultType,
+        testNumber: t.testNumber || t.raw?.number || t.raw?.test_number || '',
+        isMultiset: Boolean(t.isMultiset || t.raw?.is_multiset),
+        testUrl: t.testUrl || t.raw?.test_url || '',
+        resultUrl: t.resultUrl || t.raw?.result_url || t.raw?.analysis_url || '',
+        examUrl: t.testUrl || t.raw?.test_url || t.resultUrl || t.raw?.result_url || '',
+        mode: t.mode || t.raw?.mode || '',
+        customTest: t.testType === 'Custom Test' ? t.raw || t : null,
+        cls: t.cls || t.class || '12',
+        stream: t.stream || 'SOM',
+        difficulty: t.difficulty || 'M',
+        questionCount: t.questionCount || 5,
+        syllabus: t.syllabus || null,
+        latestAttemptId: t.latestAttemptId || ''
+      };
+      let data;
+      if (testMode === 'scheduled' || testMode === 'practice') {
+        const canUseBrowserCrypto = Boolean(globalThis.crypto && globalThis.crypto.subtle);
+        if (!canUseBrowserCrypto) {
+          data = await apiPost('test-questions', serverPayload);
+        } else {
+          try {
+            data = await launchTestInSession(t, testMode, resultType);
+          } catch (browserErr) {
+            if (!/session not found|could not initialize aakash test platform|failed to fetch|401|not a function|something went wrong/i.test(String(browserErr?.message || ''))) {
+              throw browserErr;
+            }
+            data = await apiPost('test-questions', serverPayload);
+          }
+        }
+      } else {
+        data = await apiPost('test-questions', serverPayload);
+      }
       const merged = Array.isArray(data.merged) ? data.merged : [];
       if (!merged.length) throw new Error('No questions returned for this test.');
       sendExternalTest(mode, t, merged);
@@ -1647,7 +1780,21 @@
       await loadChapters();
     } catch (err) {
       showErr(err.message);
-      $('statusText').textContent = 'Failed to load Aakash packages.';
+      $('statusText').textContent = 'Aakash login required — open Credential Vault or click 🔑 Token.';
+      $('mainGrid').innerHTML = `
+        <div class="card" style="grid-column:1/-1;max-width:560px">
+          <div class="card-title">🔐 Connect Aakash Account</div>
+          <p class="card-meta" style="margin:4px 0 10px">${esc(err.message)}</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn gold" id="openVaultLoginBtn">🔑 Open Credential Vault</button>
+            <button type="button" class="btn" id="openQuickTokBtn">Paste ace_token</button>
+          </div>
+        </div>
+      `;
+      $('openVaultLoginBtn')?.addEventListener('click', () => {
+        try { window.parent?.document?.getElementById('keysBtn')?.click(); } catch {}
+      });
+      $('openQuickTokBtn')?.addEventListener('click', () => $('tokenBtn')?.click());
     }
   }
 

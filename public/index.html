@@ -2602,7 +2602,7 @@ const CRED_SPECS={
   nta:{
     num:"01",
     title:"NTA Token",
-    subtitle:"Log in on abhyas.nta.gov.in and auto-capture accessToken@nta",
+    subtitle:"Direct Email/Mobile Login, or capture accessToken@nta from abhyas.nta.gov.in",
     url:"https://abhyas.nta.gov.in",
     addr:"https://abhyas.nta.gov.in",
     siteHost:"abhyas.nta.gov.in",
@@ -3077,6 +3077,7 @@ function renderWebviewPane(kind){
   if(!overlay)return;
   const spec=CRED_SPECS[kind];
   const isEcdh=kind==="ecdh";
+  const isNta=kind==="nta";
   const isAakash=kind==="aakash";
   const currentVal=kind==="nta"?(localStorage.getItem("ntaToken")||""):kind==="ecdh"?(localStorage.getItem("ntaEcdhKeyJwk")||""):kind==="pyq"?(localStorage.getItem("pyqStudioHeaders")||""):kind==="neetprep"?(localStorage.getItem("neetprepStudioHeaders")||""):kind==="studypanda"?(localStorage.getItem("studyPandaCookieV1")||""):kind==="aakash"?(localStorage.getItem("aakashAceTokenV1")||""):kind==="aakashCookie"?(localStorage.getItem("aakashExamCookieV1")||""):(localStorage.getItem("pwAiGuruHeadersV1")||"");
   const currentAakashCookie=isAakash?(localStorage.getItem("aakashExamCookieV1")||""):"";
@@ -3104,6 +3105,25 @@ function renderWebviewPane(kind){
           <div class="wv-step" id="wvStep4">4. AUTO-FILL &amp; SAVE</div>
         </div>
         <div class="wv-pane">
+          ${isNta?`
+            <div style="padding:12px;border:2px solid #1e1a17;background:#fff8e8;box-shadow:3px 3px 0 #1e1a17">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+                <span style="font:700 11px 'Space Mono',monospace">🎓 OPTION 1 · NTA DIRECT LOGIN (EMAIL / MOBILE + PASSWORD)</span>
+                <span id="wvNtaLoginStatus" style="font:700 10px 'Space Mono',monospace;color:#6f6458">${currentVal?"✓ NTA Token saved":"Auto-fills & saves accessToken@nta"}</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end">
+                <div>
+                  <label style="display:block;font-size:10px;font-weight:700;margin-bottom:4px">EMAIL / MOBILE NO</label>
+                  <input id="wvNtaLogin" type="text" placeholder="you@example.com or 98..." autocomplete="username" style="width:100%;padding:6px 8px;border:2px solid #1e1a17;font:12px 'Space Mono',monospace;background:#fff">
+                </div>
+                <div>
+                  <label style="display:block;font-size:10px;font-weight:700;margin-bottom:4px">PASSWORD</label>
+                  <input id="wvNtaPass" type="password" placeholder="NTA password" autocomplete="current-password" style="width:100%;padding:6px 8px;border:2px solid #1e1a17;font:12px 'Space Mono',monospace;background:#fff">
+                </div>
+                <button class="vault-btn green" type="button" id="wvNtaLoginBtn" style="padding:7px 12px;white-space:nowrap">🔐 LOGIN</button>
+              </div>
+            </div>
+          `:""}
           ${isAakash?`
             <div style="padding:12px;border:2px solid #1e1a17;background:#fff8e8;box-shadow:3px 3px 0 #1e1a17">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
@@ -3238,7 +3258,40 @@ function renderWebviewPane(kind){
     }
   });
   $("#wvSaveBtn",overlay).onclick=()=>{
-    if(isAakash){
+    if(isNta){
+    $("#wvNtaLoginBtn",overlay)?.addEventListener("click",async()=>{
+      const btn=$("#wvNtaLoginBtn",overlay);
+      const stEl=$("#wvNtaLoginStatus",overlay);
+      const login=($("#wvNtaLogin",overlay)?.value||"").trim();
+      const password=($("#wvNtaPass",overlay)?.value||"").trim();
+      if(!login||!password){
+        if(stEl){stEl.style.color="#b42318";stEl.textContent="Enter email/mobile & password";}
+        return;
+      }
+      if(btn){btn.disabled=true;btn.textContent="⏳ LOGGING IN…";}
+      if(stEl){stEl.style.color="#6f6458";stEl.textContent="Connecting to NTA…";}
+      try{
+        const r=await fetch("/api/nta-login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({login,password})});
+        const d=await r.json().catch(()=>({}));
+        if(!r.ok||!d.ok||!d.accessToken)throw new Error(d.error||`NTA login failed (${r.status})`);
+        saveCredential("nta",d.accessToken);
+        try{fetch("/api/vault",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ntaToken:d.accessToken})}).catch(()=>{});}catch{}
+        input.value=d.accessToken;
+        led.textContent="✓ SAVED";
+        led.className="vault-pill ok";
+        if(stEl){stEl.style.color="#14532d";stEl.textContent=`✓ Logged in! NTA Token saved${d.user?.email?` (${d.user.email})`:""}`;}
+        if(btn){btn.disabled=false;btn.textContent="🔐 LOGIN";}
+        appendLog(`NTA Direct Login succeeded${d.user?.email?` (${d.user.email})`:""}: accessToken@nta saved!`);
+        if(!vaultState.isInitialGate)loadCatalog();
+      }catch(err){
+        if(stEl){stEl.style.color="#b42318";stEl.textContent=err?.message||"NTA login failed";}
+        if(btn){btn.disabled=false;btn.textContent="🔐 LOGIN";}
+        appendLog(err?.message||"NTA login failed","err");
+      }
+    });
+  }
+
+  if(isAakash){
       const tokVal=input.value.trim();
       const ckVal=($("#wvAakashCookieInput",overlay)?.value||"").trim();
       if(!tokVal&&!ckVal){
@@ -3263,6 +3316,39 @@ function renderWebviewPane(kind){
     }
     completeCapture(input.value,"Manual save");
   };
+
+  if(isNta){
+    $("#wvNtaLoginBtn",overlay)?.addEventListener("click",async()=>{
+      const btn=$("#wvNtaLoginBtn",overlay);
+      const stEl=$("#wvNtaLoginStatus",overlay);
+      const login=($("#wvNtaLogin",overlay)?.value||"").trim();
+      const password=($("#wvNtaPass",overlay)?.value||"").trim();
+      if(!login||!password){
+        if(stEl){stEl.style.color="#b42318";stEl.textContent="Enter email/mobile & password";}
+        return;
+      }
+      if(btn){btn.disabled=true;btn.textContent="⏳ LOGGING IN…";}
+      if(stEl){stEl.style.color="#6f6458";stEl.textContent="Connecting to NTA…";}
+      try{
+        const r=await fetch("/api/nta-login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({login,password})});
+        const d=await r.json().catch(()=>({}));
+        if(!r.ok||!d.ok||!d.accessToken)throw new Error(d.error||`NTA login failed (${r.status})`);
+        saveCredential("nta",d.accessToken);
+        try{fetch("/api/vault",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ntaToken:d.accessToken})}).catch(()=>{});}catch{}
+        input.value=d.accessToken;
+        led.textContent="✓ SAVED";
+        led.className="vault-pill ok";
+        if(stEl){stEl.style.color="#14532d";stEl.textContent=`✓ Logged in! NTA Token saved${d.user?.email?` (${d.user.email})`:""}`;}
+        if(btn){btn.disabled=false;btn.textContent="🔐 LOGIN";}
+        appendLog(`NTA Direct Login succeeded${d.user?.email?` (${d.user.email})`:""}: accessToken@nta saved!`);
+        if(!vaultState.isInitialGate)loadCatalog();
+      }catch(err){
+        if(stEl){stEl.style.color="#b42318";stEl.textContent=err?.message||"NTA login failed";}
+        if(btn){btn.disabled=false;btn.textContent="🔐 LOGIN";}
+        appendLog(err?.message||"NTA login failed","err");
+      }
+    });
+  }
 
   if(isAakash){
     $("#wvAakashCookieScriptBtn",overlay)?.addEventListener("click",async()=>{

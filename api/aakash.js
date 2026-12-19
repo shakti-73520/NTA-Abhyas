@@ -448,12 +448,19 @@ function questionImageMarkup(...sources) {
   return markup.join("");
 }
 
-function examVideoUrl(q) {
+function examVideoUrl(q, videoAssetUrls = {}) {
   const source = q?.video_solutions ?? q?.videoSolutions ?? q?.video_solution ?? q?.videoSolution ?? [];
   const videos = Array.isArray(source) ? source : [source];
-  return videos.map(v => typeof v === "string" ? v.trim()
+  const direct = videos.map(v => typeof v === "string" ? v.trim()
     : String(v?.url || v?.video_url || v?.videoUrl || v?.asset_url || v?.assetUrl || "").trim())
-    .find(url => /^https?:\/\//i.test(url)) || String(q?.video_solution_url || q?.videoSolutionUrl || "").trim();
+    .find(url => /^https?:\/\//i.test(url));
+  if (direct) return direct;
+  for (const video of videos) {
+    const assetId = typeof video === "object"
+      ? String(video?.asset_id ?? video?.assetId ?? "").trim() : "";
+    if (assetId && videoAssetUrls[assetId]) return String(videoAssetUrls[assetId]).trim();
+  }
+  return String(q?.video_solution_url || q?.videoSolutionUrl || "").trim();
 }
 
 function flattenQuestionTree(rows) {
@@ -529,7 +536,7 @@ async function fetchAllPracticeQuestions(practiceJwt, deviceId, pageSize = 10) {
   return { details, questions: rows, declaredTotal };
 }
 
-function practicePayloadToMerged(payload, titles = {}) {
+function practicePayloadToMerged(payload, titles = {}, videoAssetUrls = {}) {
   const sourceRows = Array.isArray(payload) ? payload : getPracticeQuestionRows(payload);
   const rows = flattenQuestionTree(sourceRows);
   return rows.map((q, idx) => {
@@ -569,13 +576,13 @@ function practicePayloadToMerged(payload, titles = {}) {
       ].filter(Boolean).join("<br>\n"),
       aakashSolution: solution,
       aakashHints: buildHintExplanation(q),
-      videoUrl: examVideoUrl(q),
+      videoUrl: examVideoUrl(q, videoAssetUrls),
       answers
     };
   });
 }
 
-function examPayloadToMerged(payload, titles = {}, answerKey = new Map()) {
+function examPayloadToMerged(payload, titles = {}, answerKey = new Map(), videoAssetUrls = {}) {
   const sectionQuestions = Array.isArray(payload?.sections)
     ? payload.sections.flatMap(section => Array.isArray(section?.questions) ? section.questions : [])
     : [];
@@ -660,7 +667,7 @@ function examPayloadToMerged(payload, titles = {}, answerKey = new Map()) {
       ].filter(Boolean).join("<br>\n"),
       aakashSolution: solution,
       aakashHints: buildHintExplanation(q),
-      videoUrl: examVideoUrl(q),
+      videoUrl: examVideoUrl(q, videoAssetUrls),
       answers
     };
   });
@@ -1350,10 +1357,12 @@ export default async function handler(req, res) {
       }
       const parsed = decryptExamQuestions(encrypted, slug);
       const answerKey = collectAnswerKeyMap(body.answerKey || {});
+      const videoAssetUrls = body.videoAssetUrls && typeof body.videoAssetUrls === "object"
+        ? body.videoAssetUrls : {};
       const merged = examPayloadToMerged(parsed, {
         subject: String(body.subjectName || "").trim(),
         title: String(body.title || "Test").trim()
-      }, answerKey);
+      }, answerKey, videoAssetUrls);
       if (!merged.length) throw new Error("No questions returned for this test.");
       const resultType = String(body.resultType || "").trim();
       const cacheKey = `${testId}:${resultType || "exam"}`;

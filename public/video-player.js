@@ -107,6 +107,12 @@
         }
       } catch {}
     }
+    try {
+      const parsed = new URL(s, window.location.origin);
+      if (parsed.pathname === '/api/aakash' && parsed.searchParams.get('action') === 'hls-proxy') {
+        return { kind: 'hls', src: s };
+      }
+    } catch {}
     if (/\.mpd(\?|$)/i.test(s)) return { kind: 'dash', src: s };
     if (/\.m3u8(\?|$)/i.test(s)) return { kind: 'hls', src: s };
     if (/\.(mp4|webm|ogg)(\?|$)/i.test(s)) return { kind: 'video', src: s };
@@ -114,13 +120,19 @@
   }
 
   const isNeetprepHls = (u) => /neetprep/i.test(String(u || '')) || /d1rhszi3q7ul2h\.cloudfront\.net/i.test(String(u || ''));
+  const isAakashHls = (u) => {
+    const value = String(u || '');
+    return /\/api\/aakash\?/.test(value) && /action=hls-proxy/.test(value)
+      || /d3vo8rtp78h2dc\.cloudfront\.net/i.test(value);
+  };
+  const isPublicHls = (u) => isNeetprepHls(u) || isAakashHls(u);
 
   window.openInlineVideoPlayer = async function (container, url, title, opts = {}) {
     if (!container) return;
     const resolvedUrl = String(url || '').trim();
     let media = toEmbedUrl(resolvedUrl);
     if (!media.src) return;
-    if ((media.kind === 'dash' || media.kind === 'hls') && !isNeetprepHls(media.src) && !/Key-Pair-Id=/i.test(media.src)) {
+    if ((media.kind === 'dash' || media.kind === 'hls') && !isPublicHls(media.src) && !/Key-Pair-Id=/i.test(media.src)) {
       const headers = getPwHeaders();
       if (!headers) {
         media = { ...media, kind: 'drm_blocked' };
@@ -196,7 +208,7 @@
     closeBtn.onclick = () => box.remove();
 
     bar.append(ttl, focusBtn, maxBtn, closeBtn);
-    if (!isNeetprepHls(resolvedUrl) && (media.isPwWatch || /cloudfront\.net/i.test(resolvedUrl))) {
+    if (!isPublicHls(resolvedUrl) && (media.isPwWatch || /cloudfront\.net/i.test(resolvedUrl))) {
       const pwLink = document.createElement('a');
       pwLink.className = 'vp-btn vp-hide-on-clean';
       pwLink.href = opts.externalWatchUrl || (/^https:\/\/www\.pw\.live\/watch\//i.test(resolvedUrl)
@@ -424,7 +436,9 @@
         const ckParam = media.cookies ? `&ck=${encodeURIComponent(media.cookies)}` : '';
         const hlsSrc = isNeetprepHls(media.src)
           ? `/api/neetprep?action=hlsProxy&url=${encodeURIComponent(media.src)}`
-          : (media.useAllTestsProxy || /cloudfront\.net|pw\.live/i.test(media.src))
+          : isAakashHls(media.src)
+            ? media.src
+            : (media.useAllTestsProxy || /cloudfront\.net|pw\.live/i.test(media.src))
             ? `/api/all-tests?action=dashProxy&url=${encodeURIComponent(media.src)}${ckParam}`
             : media.src;
         loadScriptOnce('https://cdn.jsdelivr.net/npm/hls.js@latest')

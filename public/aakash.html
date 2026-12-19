@@ -1210,6 +1210,86 @@
     return data;
   }
 
+  async function fetchExamPlatformStart(path, jwt, deviceId) {
+    const res = await fetch(`https://examplatform-api.aakash.ac.in/prod${path}`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        authorization: `Bearer ${jwt}`,
+        'x-client-id': 'a6fbf1d2-27c3-46e1-b149-0380e506b763',
+        'x-device-id': deviceId,
+        'content-type': 'application/json'
+      },
+      body: '{}'
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || `Could not start Aakash test (${res.status}).`);
+    return data;
+  }
+
+  async function decryptQuestionText(encrypted, slug) {
+    const bytes = Uint8Array.from(atob(String(encrypted).trim()), ch => ch.charCodeAt(0));
+    const keyBytes = Uint8Array.from(atob(String(slug).trim()), ch => ch.charCodeAt(0));
+    const key = await crypto.subtle.importKey('raw', keyBytes, { name: 'AES-GCM' }, false, ['decrypt']);
+    const plain = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: bytes.slice(0, 12) }, key, bytes.slice(12)
+    );
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+
+  async function fetchAakashVideoAssetUrls(questionsUrl, slug, jwt, deviceId) {
+    const out = {};
+    if (!questionsUrl || !slug) return out;
+    try {
+      const encrypted = await (await fetch(questionsUrl)).text();
+      const parsed = await decryptQuestionText(encrypted, slug);
+      const ids = new Set();
+      const collect = video => {
+        const id = String(video?.asset_id ?? video?.assetId ?? '').trim();
+        if (id) ids.add(id);
+      };
+      const walk = node => {
+        if (!node || typeof node !== 'object') return;
+        if (Array.isArray(node)) {
+          node.forEach(walk);
+          return;
+        }
+        if (Array.isArray(node.video_solutions)) node.video_solutions.forEach(collect);
+        Object.values(node).forEach(walk);
+      };
+      walk(parsed);
+      const assetIds = [...ids].filter(Boolean).slice(0, 300);
+      if (!assetIds.length) return out;
+      const headers = {
+        authorization: `Bearer ${jwt}`,
+        'x-client-id': 'a6fbf1d2-27c3-46e1-b149-0380e506b763',
+        'x-device-id': deviceId,
+        'content-type': 'application/json'
+      };
+      let cursor = 0;
+      const worker = async () => {
+        while (cursor < assetIds.length) {
+          const assetId = assetIds[cursor++];
+          try {
+            const res = await fetch(
+              `https://examplatform-api.aakash.ac.in/prod/exam-platform/api/v1/exam/asset/${encodeURIComponent(assetId)}`,
+              { credentials: 'include', headers }
+            );
+            if (!res.ok) continue;
+            const data = await res.json();
+            const hls = String(data?.data?.hls || '').trim();
+            const authToken = String(data?.data?.auth_token || '').trim();
+            if (!hls || !authToken) continue;
+            const proxy = `/api/aakash?action=hls-proxy&url=${encodeURIComponent(hls)}&assetId=${encodeURIComponent(assetId)}&authToken=${encodeURIComponent(authToken)}`;
+            out[assetId] = proxy;
+          } catch {}
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(8, assetIds.length) }, worker));
+    } catch {}
+    return out;
+  }
+
   async function launchTestInSession(t, testMode, resultType = '') {
     let urlData;
     if (resultType === 'scheduled-offline') {
@@ -1257,18 +1337,34 @@
     } catch (error) {
       throw new Error(`Could not initialize Aakash Test Platform: ${error.message}`);
     }
-    const sessionJwt = String(init?.data?.token || jwt).trim();
+    let sessionJwt = String(init?.data?.token || jwt).trim();
     const attemptPaths = resultType === 'scheduled-offline'
       ? ['/exam-actions/api/v1/exam/attempt/', '/exam-platform/api/v1/exam/attempt/']
       : ['/exam-platform/api/v1/exam/attempt/', '/exam-actions/api/v1/exam/attempt/'];
-    let attempt = null;
-    let attemptError = null;
-    for (const path of attemptPaths) {
+    const loadAttempt = async () => {
+      let found = null;
+      let error = null;
+      for (const path of attemptPaths) {
+        try {
+          const value = await fetchExamPlatformJson(path, sessionJwt, deviceId);
+          if (value?.data?.questions_url || value?.data?.questionsUrl || value?.data?.questions) {
+            found = value;
+            break;
+          }
+        } catch (err) { error = err; }
+      }
+      return { found, error };
+    };
+    let { found: attempt, error: attemptError } = await loadAttempt();
+    if (!attempt && !resultType && (t.canStart || t.canResume || t.userState === 'not_started')) {
+      await fetchExamPlatformStart('/exam-platform/api/v1/exam/start/', sessionJwt, deviceId);
       try {
-        attempt = await fetchExamPlatformJson(path, sessionJwt, deviceId);
-        if (attempt?.data?.questions_url || attempt?.data?.questionsUrl || attempt?.data?.questions) break;
-        attempt = null;
-      } catch (error) { attemptError = error; }
+        init = await fetchExamPlatformJson('/exam-platform/api/v1/exam/init/', jwt, deviceId);
+        sessionJwt = String(init?.data?.token || sessionJwt).trim();
+      } catch {}
+      const retry = await loadAttempt();
+      attempt = retry.found;
+      attemptError = retry.error;
     }
     if (!attempt) throw new Error(`Could not retrieve test questions${attemptError ? `: ${attemptError.message}` : '.'}`);
 
@@ -1284,12 +1380,16 @@
     }
 
     const attemptData = attempt.data || attempt;
+    const questionsUrl = attemptData.questions_url || attemptData.questionsUrl || '';
+    const slug = attemptData.slug || attemptData.exam_slug || '';
+    const videoAssetUrls = await fetchAakashVideoAssetUrls(questionsUrl, slug, sessionJwt, deviceId);
     const normalized = await apiPost('normalize-test-questions', {
       testId: t.id,
       resultType,
-      questionsUrl: attemptData.questions_url || attemptData.questionsUrl || '',
-      slug: attemptData.slug || attemptData.exam_slug || '',
+      questionsUrl,
+      slug,
       answerKey,
+      videoAssetUrls,
       title: t.title || t.name || 'Aakash Test',
       subjectName: t.subject || ''
     });

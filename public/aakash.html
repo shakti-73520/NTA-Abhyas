@@ -448,7 +448,7 @@
           return;
         }
         for (const t of tests) grid.appendChild(renderTestCard(t, 'scheduled'));
-        hydrateQuestionCounts(tests);
+        hydrateQuestionCounts(tests, 'scheduled');
         return;
       }
 
@@ -502,7 +502,7 @@
           return;
         }
         for (const t of tests) grid.appendChild(renderTestCard(t, 'practice'));
-        hydrateQuestionCounts(tests);
+        hydrateQuestionCounts(tests, 'practice');
         return;
       }
 
@@ -526,7 +526,7 @@
       $('gridCreateTestBtn').onclick = openCustomGenerator;
       $('statusText').textContent = `Showing ${tests.length} custom test(s)`;
       for (const t of tests) grid.appendChild(renderTestCard(t, 'custom'));
-      hydrateQuestionCounts(tests);
+      hydrateQuestionCounts(tests, 'custom');
       return;
     }
 
@@ -999,24 +999,19 @@
         <button type="button" class="btn" data-act="info">ℹ️ Info</button>
       </div>
     `;
+    card.querySelector('[data-act="open"]').onclick = () => launchTest(t, 'open', mode);
+    card.querySelector('[data-act="cbt"]').onclick = () => launchTest(t, 'cbt', mode);
+    card.querySelector('[data-act="pdf"]').onclick = () => launchTest(t, 'pdf', mode);
     if (mode === 'scheduled' || mode === 'practice') {
-      const noop = e => { e.preventDefault(); e.stopPropagation(); };
-      card.querySelector('[data-act="open"]').onclick = noop;
-      card.querySelector('[data-act="cbt"]').onclick = noop;
-      card.querySelector('[data-act="pdf"]').onclick = noop;
       card.querySelector('[data-act="webview"]').onclick = () => {
         if (mode === 'practice' && t.isExhausted) {
           openPracticeAnalysis(t).catch(err => showErr(err.message));
         } else if (mode === 'practice') {
           openExamTest(t).catch(err => showErr(err.message));
         } else {
-          launchTest(t, 'open');
+          openScheduledWebView(t).catch(err => showErr(err.message));
         }
       };
-    } else {
-      card.querySelector('[data-act="open"]').onclick = () => launchTest(t, 'open');
-      card.querySelector('[data-act="cbt"]').onclick = () => launchTest(t, 'cbt');
-      card.querySelector('[data-act="pdf"]').onclick = () => launchTest(t, 'pdf');
     }
     card.querySelector('[data-act="info"]').onclick = () => showTestInfo(t, mode);
     return card;
@@ -1056,21 +1051,22 @@
     $('infoOverlay').classList.add('open');
   }
 
-  function hydrateQuestionCounts(tests) {
+  function hydrateQuestionCounts(tests, mode) {
     for (const t of tests.slice(0, 8)) {
+      const resultType = mode === 'scheduled' && t.canViewSolution
+        ? 'scheduled-offline'
+        : mode === 'scheduled' && t.canViewAnalysis
+          ? 'scheduled-analysis'
+          : mode === 'practice' && t.isExhausted
+            ? 'practice-analysis' : '';
+      // Do not initialize untouched scheduled/practice tests just to discover their question count.
+      if (!resultType) continue;
       const id = String(t.id || t.title);
-      if (!id || Number(t.questionCount) > 0 || state.countAttempted.has(id)) continue;
-      state.countAttempted.add(id);
-      apiPost('test-questions', {
-        testId: t.id,
-        packageId: state.packageId,
-        shortCode: t.shortCode,
-        testType: t.testType,
-        title: t.title,
-        subjectName: t.subject,
-        attemptId: t.latestAttemptId || ''
-      }).then(data => {
-        const n = Number(data.questionCount || 0);
+      const cacheKey = `${mode}:${id}:${t.mode || ''}:${t.userState || t.status || ''}:${resultType}`;
+      if (!id || Number(t.questionCount) > 0 || state.countAttempted.has(cacheKey)) continue;
+      state.countAttempted.add(cacheKey);
+      launchTestInSession(t, mode, resultType).then(data => {
+        const n = Number(data.questionCount || data.merged?.length || 0);
         if (n > 0) {
           t.questionCount = n;
           renderMain();
@@ -1105,6 +1101,43 @@
     $('examFrame').src = data.url;
     $('examOverlay').classList.add('open');
     $('statusText').textContent = `Opened ${t.title || 'Practice Test'} analysis`;
+  }
+
+  async function openScheduledWebView(t) {
+    if (t.canViewSolution && String(t.mode).toLowerCase() === 'offline') {
+      const data = await apiPost('scheduled-solution', {
+        testId: t.id,
+        testNumber: t.testNumber || t.raw?.number || t.raw?.test_number || '',
+        shortCode: t.shortCode || t.short_code,
+        isMultiset: Boolean(t.isMultiset || t.raw?.is_multiset)
+      });
+      if (!data.url) throw new Error('Scheduled solution URL was not returned by Aakash.');
+      $('examTitle').textContent = `📊 ${t.title || 'Scheduled Test'} Solution`;
+      $('examFrame').src = data.url;
+      $('examOverlay').classList.add('open');
+      $('statusText').textContent = `Opened ${t.title || 'scheduled test'} solution`;
+      return;
+    }
+    if (t.canViewAnalysis && String(t.mode).toLowerCase() === 'online') {
+      await openScheduledAnalysis(t);
+      return;
+    }
+    if ((t.canResume || t.canStart) && String(t.mode).toLowerCase() === 'online') {
+      const data = await apiPost('exam-url', {
+        testId: t.id,
+        testNumber: t.testNumber || t.raw?.number || t.raw?.test_number || '',
+        shortCode: t.shortCode || t.short_code,
+        testType: t.testType,
+        isMultiset: Boolean(t.isMultiset || t.raw?.is_multiset)
+      });
+      if (!data.examUrl) throw new Error('Aakash test URL was not returned.');
+      $('examTitle').textContent = `📝 ${t.title || 'Scheduled Test'}`;
+      $('examFrame').src = data.examUrl;
+      $('examOverlay').classList.add('open');
+      $('statusText').textContent = `${t.canResume ? 'Resumed' : 'Started'} ${t.title || 'scheduled test'}`;
+      return;
+    }
+    await openExamTest(t);
   }
 
   async function openExamTest(t) {
@@ -1160,111 +1193,156 @@
     }
   }
 
-  async function launchTest(t, mode) {
+  async function fetchExamPlatformJson(path, jwt, deviceId) {
+    const url = `https://examplatform-api.aakash.ac.in/prod${path}`;
+    const res = await fetch(url, {
+      method: 'GET',
+      credentials: 'include',
+      headers: {
+        authorization: `Bearer ${jwt}`,
+        'x-client-id': 'a6fbf1d2-27c3-46e1-b149-0380e506b763',
+        'x-device-id': deviceId,
+        'content-type': 'application/json'
+      }
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || `Exam Platform request failed (${res.status}).`);
+    return data;
+  }
+
+  async function launchTestInSession(t, testMode, resultType = '') {
+    let urlData;
+    if (resultType === 'scheduled-offline') {
+      urlData = await apiPost('scheduled-solution', {
+        testId: t.id,
+        testNumber: t.testNumber || t.raw?.number || t.raw?.test_number || '',
+        shortCode: t.shortCode || t.short_code,
+        isMultiset: Boolean(t.isMultiset || t.raw?.is_multiset)
+      });
+    } else if (resultType === 'scheduled-analysis') {
+      urlData = await apiPost('scheduled-analysis-url', {
+        testId: t.id,
+        testNumber: t.testNumber || t.raw?.number || t.raw?.test_number || '',
+        shortCode: t.shortCode || t.short_code,
+        isMultiset: Boolean(t.isMultiset || t.raw?.is_multiset)
+      });
+    } else if (resultType === 'practice-analysis') {
+      urlData = await apiPost('practice-analysis-url', {
+        packageId: t.packageId || state.packageId,
+        testId: t.id,
+        shortCode: t.shortCode || t.short_code,
+        testType: t.testType || 'Practice Test'
+      });
+    } else {
+      urlData = await apiPost('exam-url', {
+        packageId: t.packageId || state.packageId,
+        testId: t.id,
+        shortCode: t.shortCode || t.short_code,
+        testType: t.testType || 'Practice Test',
+        testNumber: t.testNumber || t.raw?.number || t.raw?.test_number || '',
+        isMultiset: Boolean(t.isMultiset || t.raw?.is_multiset)
+      });
+    }
+
+    const sessionUrl = String(urlData.url || urlData.resultUrl || urlData.examUrl || '').trim();
+    if (!sessionUrl) throw new Error('Aakash did not return a Test Platform URL.');
+    const jwt = new URL(sessionUrl).searchParams.get('token') || '';
+    if (!jwt) throw new Error('Aakash Test Platform token is missing.');
+    const deviceId = localStorage.getItem('aakashExamDeviceIdV1') || crypto.randomUUID();
+    localStorage.setItem('aakashExamDeviceIdV1', deviceId);
+
+    let init;
+    try {
+      init = await fetchExamPlatformJson('/exam-platform/api/v1/exam/init/', jwt, deviceId);
+    } catch (error) {
+      throw new Error(`Could not initialize Aakash Test Platform: ${error.message}`);
+    }
+    const sessionJwt = String(init?.data?.token || jwt).trim();
+    const attemptPaths = resultType === 'scheduled-offline'
+      ? ['/exam-actions/api/v1/exam/attempt/', '/exam-platform/api/v1/exam/attempt/']
+      : ['/exam-platform/api/v1/exam/attempt/', '/exam-actions/api/v1/exam/attempt/'];
+    let attempt = null;
+    let attemptError = null;
+    for (const path of attemptPaths) {
+      try {
+        attempt = await fetchExamPlatformJson(path, sessionJwt, deviceId);
+        if (attempt?.data?.questions_url || attempt?.data?.questionsUrl || attempt?.data?.questions) break;
+        attempt = null;
+      } catch (error) { attemptError = error; }
+    }
+    if (!attempt) throw new Error(`Could not retrieve test questions${attemptError ? `: ${attemptError.message}` : '.'}`);
+
+    let answerKey = null;
+    const answerPaths = resultType === 'scheduled-offline'
+      ? ['/exam-actions/api/v1/exam/analysis/answer-key/', '/exam-platform/api/v1/exam/analysis/answer-key/']
+      : ['/exam-platform/api/v1/exam/analysis/answer-key/', '/exam-actions/api/v1/exam/analysis/answer-key/'];
+    for (const path of answerPaths) {
+      try {
+        answerKey = await fetchExamPlatformJson(path, sessionJwt, deviceId);
+        if (answerKey?.data) break;
+      } catch {}
+    }
+
+    const attemptData = attempt.data || attempt;
+    const normalized = await apiPost('normalize-test-questions', {
+      testId: t.id,
+      resultType,
+      questionsUrl: attemptData.questions_url || attemptData.questionsUrl || '',
+      slug: attemptData.slug || attemptData.exam_slug || '',
+      answerKey,
+      title: t.title || t.name || 'Aakash Test',
+      subjectName: t.subject || ''
+    });
+    return normalized;
+  }
+
+  async function launchTest(t, mode, testMode = t.testType === 'Custom Test' ? 'custom' : 'practice') {
     showErr('');
-    if (mode === 'open' && t.canViewSolution && String(t.mode).toLowerCase() === 'offline') {
-      try {
-        const solution = await apiPost('scheduled-solution', {
-          packageId: t.packageId || state.packageId,
-          testId: t.id,
-          shortCode: t.shortCode,
-          testType: t.testType,
-          testNumber: t.testNumber || t.raw?.number || t.raw?.test_number || '',
-          isMultiset: Boolean(t.isMultiset || t.raw?.is_multiset)
-        });
-        if (!solution.url) throw new Error('Offline solution URL was not returned.');
-        $('examTitle').textContent = `📊 ${t.title || 'Aakash Test'} Solution`;
-        $('examFrame').src = solution.url;
-        $('examOverlay').classList.add('open');
-        $('statusText').textContent = `Opened ${t.title || 'scheduled test'} solution`;
-        return;
-      } catch (err) {
-        showErr(err.message);
-        return;
-      }
-    }
-    if (mode === 'open' && t.canViewAnalysis && String(t.mode).toLowerCase() === 'online') {
-      try {
-        await openScheduledAnalysis(t);
-      } catch (err) {
-        showErr(err.message);
-      }
-      return;
-    }
-    if (mode === 'open' && (t.canResume || t.canStart) && String(t.mode).toLowerCase() === 'online') {
-      try {
-        const exam = await apiPost('exam-url', {
-          packageId: t.packageId || state.packageId,
-          testId: t.id,
-          shortCode: t.shortCode,
-          testType: t.testType || 'Practice Test',
-          testNumber: t.testNumber || t.raw?.number || t.raw?.test_number || '',
-          isMultiset: Boolean(t.isMultiset || t.raw?.is_multiset)
-        });
-        if (!exam.examUrl) throw new Error('Aakash did not return the online test URL.');
-        $('examTitle').textContent = `📝 ${t.title || 'Aakash Test'}`;
-        $('examFrame').src = exam.examUrl;
-        $('examOverlay').classList.add('open');
-        $('statusText').textContent = `${t.canResume ? 'Resumed' : 'Started'} ${t.title || 'scheduled test'} in app`;
-        return;
-      } catch (err) {
-        showErr(err.message);
-        return;
-      }
-    }
-    if (mode === 'open' && t.canViewSolution && t.resultUrl) {
-      $('examTitle').textContent = `📊 ${t.title || 'Aakash Test'} Results`;
-      $('examFrame').src = t.resultUrl;
-      $('examOverlay').classList.add('open');
-      $('statusText').textContent = `Opened ${t.title || 'scheduled test'} results`;
-      return;
-    }
     if (t.testType === 'Custom Test') {
       if (mode === 'open' || mode === 'cbt' || mode === 'pdf') {
         $('statusText').textContent = `Loading custom test ${t.title || ''}…`;
       }
     }
     $('statusText').textContent = `Loading ${t.title || 'test'} for ${mode === 'open' ? 'Test View' : mode.toUpperCase()}…`;
+    const resultType = testMode === 'scheduled' && t.canViewSolution
+      ? 'scheduled-offline'
+      : testMode === 'scheduled' && t.canViewAnalysis
+        ? 'scheduled-analysis'
+        : testMode === 'practice' && t.isExhausted
+          ? 'practice-analysis'
+          : '';
     try {
-      const data = await apiPost('test-questions', {
-        testId: t.id,
-        packageId: t.packageId || state.packageId,
-        shortCode: t.shortCode || t.short_code,
-        testType: t.testType || 'Practice Test',
-        title: t.title || t.name,
-        subjectName: t.subject,
-        attemptId: t.latestAttemptId || '',
-        testUrl: t.testUrl || t.raw?.test_url || '',
-        resultUrl: t.resultUrl || t.raw?.result_url || t.raw?.analysis_url || '',
-        examUrl: t.testUrl || t.raw?.test_url || t.resultUrl || t.raw?.result_url || '',
-        mode: t.mode || t.raw?.mode || '',
-        customTest: t.testType === 'Custom Test' ? t.raw || t : null,
-        cls: t.cls || t.class || '12',
-        stream: t.stream || 'SOM',
-        difficulty: t.difficulty || 'M',
-        questionCount: t.questionCount || 5,
-        syllabus: t.syllabus || null,
-        latestAttemptId: t.latestAttemptId || ''
-      });
+      const data = testMode === 'scheduled' || testMode === 'practice'
+        ? await launchTestInSession(t, testMode, resultType)
+        : await apiPost('test-questions', {
+            testId: t.id,
+            packageId: t.packageId || state.packageId,
+            shortCode: t.shortCode || t.short_code,
+            testType: t.testType || 'Practice Test',
+            title: t.title || t.name,
+            subjectName: t.subject,
+            attemptId: t.latestAttemptId || '',
+            resultType,
+            testNumber: t.testNumber || t.raw?.number || t.raw?.test_number || '',
+            isMultiset: Boolean(t.isMultiset || t.raw?.is_multiset),
+            testUrl: t.testUrl || t.raw?.test_url || '',
+            resultUrl: t.resultUrl || t.raw?.result_url || t.raw?.analysis_url || '',
+            examUrl: t.testUrl || t.raw?.test_url || t.resultUrl || t.raw?.result_url || '',
+            mode: t.mode || t.raw?.mode || '',
+            customTest: t.testType === 'Custom Test' ? t.raw || t : null,
+            cls: t.cls || t.class || '12',
+            stream: t.stream || 'SOM',
+            difficulty: t.difficulty || 'M',
+            questionCount: t.questionCount || 5,
+            syllabus: t.syllabus || null,
+            latestAttemptId: t.latestAttemptId || ''
+          });
       const merged = Array.isArray(data.merged) ? data.merged : [];
       if (!merged.length) throw new Error('No questions returned for this test.');
       sendExternalTest(mode, t, merged);
       $('statusText').textContent = `Loaded ${merged.length} Qs for ${t.title || 'test'}`;
     } catch (err) {
-      if (t.testType === 'Custom Test') {
-        showErr(err.message);
-        return;
-      }
-      if (t.canViewSolution && String(t.mode).toLowerCase() === 'offline') {
-        showErr('Offline solution is opened by the Aakash scheduled-test action, not by /exam/url.');
-        return;
-      }
-      try {
-        await openExamTest(t);
-        $('statusText').textContent = `${err.message} · Opened Aakash test view`;
-      } catch (err2) {
-        showErr(`${err.message} · ${err2.message}`);
-      }
+      showErr(err.message);
     }
   }
 

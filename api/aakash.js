@@ -80,7 +80,7 @@ function richText(value) {
   if (value == null) return "";
   if (typeof value === "string") return value.trim();
   if (typeof value === "object") {
-    for (const key of ["html", "text", "description", "solution", "value", "title", "message"]) {
+    for (const key of ["html", "text", "description", "solution", "solution_html", "explanation", "explanation_html", "content", "value", "title", "message", "en", "english"]) {
       const v = value?.[key];
       if (typeof v === "string" && v.trim()) return v.trim();
     }
@@ -91,8 +91,8 @@ function richText(value) {
 function collectSolution(q) {
   const parts = [];
   const candidates = [
-    q?.solution, q?.solutionText, q?.solution_text, q?.solutionDescription,
-    q?.solution_description, q?.explanation, q?.explanationText,
+    q?.solution, q?.solutionText, q?.solution_text, q?.solution_html, q?.solutionHtml,
+    q?.solutionDescription, q?.solution_description, q?.explanation, q?.explanationText,
     q?.detailed_solution, q?.detailedSolution
   ];
   for (const c of candidates) {
@@ -122,8 +122,11 @@ function collectSolution(q) {
 function buildHintExplanation(q) {
   const hints = Array.isArray(q?.ai_hints) ? q.ai_hints : [];
   const items = hints
-    .filter(h => h?.text)
-    .map(h => `<li><b>${String(h.hint_type || "Hint").replace(/_ai$/i, "").replace(/_/g, " ")}:</b> ${richText(h.text)}</li>`);
+    .filter(h => h?.text || h?.image || h?.images || h?.image_url)
+    .map(h => {
+      const image = questionImageMarkup(h?.images, h?.image, h?.image_url, h?.imageUrl);
+      return `<li><b>${String(h.hint_type || "Hint").replace(/_ai$/i, "").replace(/_/g, " ")}:</b> ${richText(h.text)}${image ? `<br>${image}` : ""}</li>`;
+    });
   if (!items.length) return "";
   return `<div class="aakash-hints"><b>Hints:</b><ul>${items.join("")}</ul></div>`;
 }
@@ -379,27 +382,156 @@ function decryptExamQuestions(questionsUrl, slug) {
 }
 
 function collectAnswerKeyMap(payload) {
-  const out = new Map();
-  const rows = Array.isArray(payload) ? payload
-    : Array.isArray(payload?.data) ? payload.data
-    : Array.isArray(payload?.data?.questions) ? payload.data.questions
+  let data = payload?.data ?? payload;
+  for (let depth = 0; depth < 3 && data?.data && typeof data.data === "object"; depth += 1) data = data.data;
+  let rows = Array.isArray(data) ? data
+    : Array.isArray(data?.answerKey) ? data.answerKey
+    : Array.isArray(data?.answerKeys) ? data.answerKeys
+    : Array.isArray(data?.answer_key) ? data.answer_key
+    : Array.isArray(data?.answer_keys) ? data.answer_keys
+    : Array.isArray(data?.questions) ? data.questions
     : Array.isArray(payload?.questions) ? payload.questions
-    : [];
+    : null;
+  if (!rows) {
+    const keyed = data?.answerKey ?? data?.answerKeys ?? data?.answer_key ?? data?.questions;
+    if (keyed && typeof keyed === "object" && !Array.isArray(keyed)) {
+      rows = Object.entries(keyed).map(([key, value]) => ({
+        ...(value && typeof value === "object" ? value : { answer: value }),
+        question_id: value?.question_id ?? value?.questionId ?? key
+      }));
+    }
+  }
+  rows ||= [];
+  const out = new Map();
   for (const row of rows) {
-    const key = String(row?.question_id ?? row?.id ?? row?.external_id ?? "").trim();
-    if (!key) continue;
-    out.set(key, row);
+    const aliases = [
+      row?.question_id, row?.questionId, row?.questionID, row?.external_id,
+      row?.question_code, row?.id
+    ].map(x => String(x ?? "").trim()).filter(Boolean);
+    for (const key of aliases) out.set(key, row);
+    if (row?.sequence != null) out.set(`sequence:${String(row.sequence).trim()}`, row);
   }
   return out;
 }
 
-function practicePayloadToMerged(payload, titles = {}) {
-  const rows = Array.isArray(payload)
-    ? payload
-    : Array.isArray(payload?.data?.questions) ? payload.data.questions
-    : Array.isArray(payload?.data) ? payload.data
+function answerKeyValues(value) {
+  const raw = Array.isArray(value) ? value : value == null ? [] : [value];
+  return raw.flatMap(item => {
+    if (item && typeof item === "object") {
+      return [item.choice_id, item.choiceId, item.option_id, item.optionId, item.id, item.label, item.answer]
+        .filter(x => x != null).map(x => String(x).trim().toUpperCase());
+    }
+    const text = String(item).trim().toUpperCase();
+    return text.split(/[;,|\s]+/).filter(Boolean);
+  });
+}
+
+function answerMatchesChoice(values, choice, index, label) {
+  const aliases = [label, choice?.choice_id, choice?.choiceId, choice?.id, choice?.key,
+    String(index + 1), String.fromCharCode(65 + index)]
+    .filter(x => x != null).map(x => String(x).trim().toUpperCase());
+  return values.some(value => aliases.includes(String(value).trim().toUpperCase()));
+}
+
+function questionImageMarkup(...sources) {
+  const items = sources.flatMap(source => Array.isArray(source) ? source : source == null ? [] : [source]);
+  const markup = [];
+  for (const item of items) {
+    const url = typeof item === "string" ? item.trim()
+      : String(item?.image_url ?? item?.imageUrl ?? item?.src ?? item?.url ?? item?.path ?? "").trim();
+    if (!url || !/^https?:\/\//i.test(url) && !url.startsWith("/") && !/^data:image\//i.test(url)) continue;
+    const alt = typeof item === "object" ? String(item?.alt ?? item?.title ?? "Question image") : "Question image";
+    const safeUrl = url.replace(/&/g, "&amp;").replace(/\"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const safeAlt = alt.replace(/&/g, "&amp;").replace(/\"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    if (!markup.includes(safeUrl)) markup.push(`<img src=\"${safeUrl}\" alt=\"${safeAlt}\"/>`);
+  }
+  return markup.join("");
+}
+
+function examVideoUrl(q) {
+  const source = q?.video_solutions ?? q?.videoSolutions ?? q?.video_solution ?? q?.videoSolution ?? [];
+  const videos = Array.isArray(source) ? source : [source];
+  return videos.map(v => typeof v === "string" ? v.trim()
+    : String(v?.url || v?.video_url || v?.videoUrl || v?.asset_url || v?.assetUrl || "").trim())
+    .find(url => /^https?:\/\//i.test(url)) || String(q?.video_solution_url || q?.videoSolutionUrl || "").trim();
+}
+
+function flattenQuestionTree(rows) {
+  const out = [];
+  const questionText = q => {
+    const langData = q?.language_data || q?.languageData || {};
+    const lang = langData.en || langData[Object.keys(langData)[0]] || {};
+    return [
+      richText(lang.text ?? lang.question ?? q?.text ?? q?.question ?? q?.question_text),
+      questionImageMarkup(q?.images, q?.image, q?.question_images, q?.question_image, q?.image_url, lang?.images, lang?.image, lang?.image_url)
+    ].filter(Boolean).join("<br>\n");
+  };
+  const append = (q, fallbackId, parentDirective = "") => {
+    if (!q || typeof q !== "object") return;
+    const children = Array.isArray(q.child_questions) ? q.child_questions
+      : Array.isArray(q.childQuestions) ? q.childQuestions : [];
+    if (children.length) {
+      const directive = [parentDirective, questionText(q)].filter(Boolean).join("<br>\n");
+      children.forEach((child, i) => append(child, `${fallbackId}.${i + 1}`, directive));
+      return;
+    }
+    out.push({ ...q, __questionId: q.external_id ?? q.question_id ?? q.questionId ?? q.id ?? fallbackId, __parentDirective: parentDirective });
+  };
+  (Array.isArray(rows) ? rows : []).forEach((q, i) => append(q, `question-${i + 1}`));
+  return out;
+}
+
+function getPracticeQuestionRows(payload) {
+  const data = payload?.data ?? payload;
+  return Array.isArray(data?.questions) ? data.questions
+    : Array.isArray(data?.results) ? data.results
     : Array.isArray(payload?.questions) ? payload.questions
-    : [];
+    : Array.isArray(data) ? data : [];
+}
+
+function findPracticeQuestionTotal(payload) {
+  const roots = [payload?.data, payload];
+  const keys = ["total_questions", "totalQuestions", "question_count", "questionCount", "total_count", "totalCount"];
+  for (const root of roots) {
+    if (!root || typeof root !== "object") continue;
+    for (const obj of [root, root.pagination, root.meta, root.test, root.details]) {
+      if (!obj || typeof obj !== "object") continue;
+      for (const key of keys) {
+        const value = Number(obj[key]);
+        if (Number.isFinite(value) && value > 0) return value;
+      }
+    }
+  }
+  return 0;
+}
+
+async function fetchAllPracticeQuestions(practiceJwt, deviceId, pageSize = 10) {
+  const details = await practiceFetch("/details/", practiceJwt, { deviceId }).catch(() => null);
+  const declaredTotal = findPracticeQuestionTotal(details);
+  const rows = [];
+  const seen = new Set();
+  let offset = 0;
+  let page = 0;
+  while (page++ < 100) {
+    const params = new URLSearchParams({ feature: "", limit: String(pageSize), offset: String(offset) });
+    const payload = await practiceFetch("/questions/", practiceJwt, { deviceId, params });
+    const batch = getPracticeQuestionRows(payload);
+    for (const q of batch) {
+      const id = String(q?.external_id ?? q?.question_id ?? q?.id ?? `${offset + rows.length}`);
+      if (seen.has(id)) continue;
+      seen.add(id);
+      rows.push(q);
+    }
+    if (!batch.length) break;
+    offset += batch.length;
+    if ((declaredTotal && offset >= declaredTotal) || batch.length < pageSize) break;
+  }
+  return { details, questions: rows, declaredTotal };
+}
+
+function practicePayloadToMerged(payload, titles = {}) {
+  const sourceRows = Array.isArray(payload) ? payload : getPracticeQuestionRows(payload);
+  const rows = flattenQuestionTree(sourceRows);
   return rows.map((q, idx) => {
     const langData = q?.language_data || q?.languageData || {};
     const lang = langData.en || langData[Object.keys(langData)[0]] || {};
@@ -407,74 +539,128 @@ function practicePayloadToMerged(payload, titles = {}) {
       : Array.isArray(q?.choices) ? q.choices
       : Array.isArray(q?.options) ? q.options
       : Array.isArray(q?.answers) ? q.answers : [];
+    const practiceCorrectValues = answerKeyValues(q?.correct_answer ?? q?.answer_key ?? q?.answer ?? q?.correctAnswer ?? "");
     const answers = choices.map((c, i) => {
-      const label = String(c?.choice_id ?? c?.id ?? c?.key ?? String.fromCharCode(65 + i)).toUpperCase();
+      const label = String(c?.choice_id ?? c?.choiceId ?? c?.id ?? c?.key ?? String.fromCharCode(65 + i)).toUpperCase();
+      const choiceText = richText(c?.text ?? c?.choice_text ?? c?.value ?? c?.body);
+      const choiceImages = questionImageMarkup(c?.images, c?.image, c?.image_url, c?.imageUrl);
       return {
         label,
-        body: richText(c?.text ?? c?.choice_text ?? c?.value ?? c?.body) || `Option ${label}`,
-        correct: Boolean(c?.is_answer || c?.isAnswer || c?.correct),
+        body: [choiceText, choiceImages].filter(Boolean).join("<br>\n") || `Option ${label}`,
+        correct: answerMatchesChoice(practiceCorrectValues, c, i, label)
+          || Boolean(c?.is_answer || c?.isAnswer || c?.correct),
         explanation: richText(c?.explanation ?? c?.solution ?? c?.solution_text)
       };
     });
-    const solution = collectSolution(q);
+    const solution = collectSolution(q) || richText(lang.solution ?? lang.explanation ?? lang.detailed_solution);
     const correct = answers.find(a => a.correct);
     if (correct && solution && !correct.explanation) correct.explanation = solution;
-    const videoSolutions = Array.isArray(q?.video_solutions) ? q.video_solutions : [];
     return {
-      question_code: String(q?.external_id ?? q?.question_id ?? q?.id ?? `practice-${idx + 1}`),
+      question_code: String(q?.external_id ?? q?.question_id ?? q?.id ?? q?.__questionId ?? `practice-${idx + 1}`),
+      directive: q?.__parentDirective || "",
       section: String(q?.subjects?.[0]?.name ?? titles.subject ?? "Test"),
       category: String(q?.question_type ?? q?.type ?? "SCMCQ"),
       chapter: String(q?.chapters?.[0]?.name ?? titles.title ?? "Test"),
       pmarks: Number(q?.marks ?? q?.positive_marks ?? 4) || 4,
       nmarks: Number(q?.negative_marks ?? 1) || 1,
-      body: richText(lang.text ?? lang.question ?? q?.text ?? q?.question),
+      body: [
+        richText(lang.text ?? lang.question ?? q?.text ?? q?.question ?? q?.question_text),
+        questionImageMarkup(q?.images, q?.image, q?.question_images, q?.question_image, q?.image_url, lang?.images, lang?.image, lang?.image_url)
+      ].filter(Boolean).join("<br>\n"),
       aakashSolution: solution,
       aakashHints: buildHintExplanation(q),
-      videoUrl: videoSolutions.map(v => String(v?.url || v?.video_url || v?.videoUrl || "").trim()).find(Boolean) || "",
+      videoUrl: examVideoUrl(q),
       answers
     };
   });
 }
 
 function examPayloadToMerged(payload, titles = {}, answerKey = new Map()) {
-  const questions = payload?.questions || {};
-  const entries = Array.isArray(questions)
+  const sectionQuestions = Array.isArray(payload?.sections)
+    ? payload.sections.flatMap(section => Array.isArray(section?.questions) ? section.questions : [])
+    : [];
+  const questions = payload?.questions || (sectionQuestions.length ? sectionQuestions : {});
+  const sourceEntries = Array.isArray(questions)
     ? questions.map((q, i) => [String(q?.id ?? q?.question_id ?? i), q])
     : Object.entries(questions);
+  const entries = [];
+  const questionText = q => {
+    const langData = q?.language_data || q?.languageData || {};
+    const lang = langData.en || langData[Object.keys(langData)[0]] || {};
+    return [
+      richText(lang.text ?? lang.question ?? q?.text ?? q?.question ?? q?.question_text),
+      questionImageMarkup(q?.images, q?.image, q?.question_images, q?.question_image, q?.image_url, lang?.images, lang?.image, lang?.image_url)
+    ].filter(Boolean).join("<br>\n");
+  };
+  const appendQuestion = (qid, q, parentDirective = "") => {
+    const children = Array.isArray(q?.child_questions) ? q.child_questions
+      : Array.isArray(q?.childQuestions) ? q.childQuestions : [];
+    if (children.length) {
+      const directive = [parentDirective, questionText(q)].filter(Boolean).join("<br>\n");
+      children.forEach((child, i) => appendQuestion(
+        String(child?.id ?? child?.question_id ?? `${qid}.${i + 1}`), child, directive
+      ));
+      return;
+    }
+    entries.push([String(qid), { ...q, __parentDirective: parentDirective }]);
+  };
+  for (const [qid, q] of sourceEntries) appendQuestion(qid, q);
   const merged = entries.map(([qid, q], idx) => {
-    const langData = q?.language_data || {};
+    const langData = q?.language_data || q?.languageData || {};
     const lang = langData.en || langData[Object.keys(langData)[0]] || {};
     const choicesSrc = Array.isArray(lang.choices) ? lang.choices
       : Array.isArray(q?.choices) ? q.choices
       : Array.isArray(q?.options) ? q.options : [];
-    const keyRow = answerKey.get(String(qid)) || answerKey.get(String(q?.external_id || "")) || {};
-    const correctRaw = keyRow.correct_answer ?? keyRow.answer ?? keyRow.correctAnswer ?? "";
-    const correctVals = Array.isArray(correctRaw) ? correctRaw : String(correctRaw || "").split(/[,\s]+/).filter(Boolean);
+    const keyRow = answerKey.get(String(qid))
+      || answerKey.get(String(q?.external_id || ""))
+      || (q?.sequence != null ? answerKey.get(`sequence:${String(q.sequence).trim()}`) : null)
+      || {};
+    const correctRaw = q?.correct_answer ?? q?.correctAnswer ?? q?.correct_option ?? q?.correctOption
+      ?? q?.correct_options ?? q?.answer_key ?? q?.answerKey
+      ?? keyRow.correct_answer ?? keyRow.correctAnswer ?? keyRow.correct_option ?? keyRow.correctOption
+      ?? keyRow.correct_options ?? keyRow.correct_choices ?? keyRow.answer_key
+      ?? keyRow.answerKey ?? keyRow.answer ?? keyRow.response
+      ?? ((keyRow.is_correct || keyRow.isCorrect) ? (keyRow.choice_id ?? keyRow.choiceId ?? keyRow.option_id ?? keyRow.optionId ?? keyRow.id) : "");
+    const correctVals = answerKeyValues(correctRaw);
     const answers = choicesSrc.map((c, i) => {
-      const label = String(c?.choice_id ?? c?.id ?? c?.key ?? String.fromCharCode(65 + i)).toUpperCase();
+      const label = String(c?.choice_id ?? c?.choiceId ?? c?.id ?? c?.key ?? String.fromCharCode(65 + i)).toUpperCase();
       const exp = richText(c?.explanation ?? c?.solution ?? c?.solution_text);
+      const choiceText = richText(c?.text ?? c?.choice_text ?? c?.value ?? c?.body);
+      const choiceImages = questionImageMarkup(c?.images, c?.image, c?.image_url, c?.imageUrl);
       return {
         label,
-        body: richText(c?.text ?? c?.choice_text ?? c?.value ?? c?.body) || `Option ${label}`,
-        correct: correctVals.some(v => String(v).toUpperCase() === label) || Boolean(c?.is_answer || c?.isAnswer || c?.correct),
+        body: [choiceText, choiceImages].filter(Boolean).join("<br>\n") || `Option ${label}`,
+        correct: answerMatchesChoice(correctVals, c, i, label)
+          || Boolean(c?.is_answer || c?.isAnswer || c?.correct),
         explanation: exp
       };
     });
-    const solution = collectSolution(q) || richText(keyRow.solution ?? keyRow.explanation ?? keyRow.detailed_solution);
+    const answerLangData = keyRow.language_data || keyRow.languageData || {};
+    const answerLang = answerLangData.en || answerLangData[Object.keys(answerLangData)[0]] || {};
+    const langSolution = richText(
+      answerLang.solution ?? answerLang.explanation ?? answerLang.detailed_solution
+      ?? lang.solution ?? lang.explanation ?? lang.detailed_solution
+    );
+    const solution = collectSolution(q)
+      || richText(keyRow.solution ?? keyRow.solution_text ?? keyRow.explanation ?? keyRow.detailed_solution)
+      || langSolution;
     const correct = answers.find(a => a.correct);
     if (correct && solution && !correct.explanation) correct.explanation = solution;
-    const videoSolutions = Array.isArray(q?.video_solutions) ? q.video_solutions : [];
     return {
-      question_code: String(q?.external_id ?? qid ?? `exam-${idx + 1}`),
+      question_code: String(q?.external_id ?? q?.question_id ?? qid ?? `exam-${idx + 1}`),
+      directive: q?.__parentDirective || "",
       section: String(q?.subjects?.[0]?.name ?? titles.subject ?? "Test"),
       category: String(q?.question_type ?? q?.type ?? "SCMCQ"),
       chapter: String(q?.chapters?.[0]?.name ?? titles.title ?? "Test"),
       pmarks: Number(q?.marks ?? q?.positive_marks ?? 4) || 4,
       nmarks: Number(q?.negative_marks ?? 1) || 1,
-      body: richText(lang.text ?? lang.question ?? q?.text ?? q?.question),
+      body: [
+        richText(lang.text ?? lang.question ?? q?.text ?? q?.question ?? q?.question_text),
+        questionImageMarkup(q?.images, q?.image, q?.question_images, q?.question_image, q?.image_url, lang?.images, lang?.image, lang?.image_url)
+      ].filter(Boolean).join("<br>\n"),
       aakashSolution: solution,
       aakashHints: buildHintExplanation(q),
-      videoUrl: videoSolutions.map(v => String(v?.url || v?.video_url || v?.videoUrl || "").trim()).find(Boolean) || "",
+      videoUrl: examVideoUrl(q),
       answers
     };
   });
@@ -539,6 +725,55 @@ async function requestExamUrl(token, { packageId = 65, testId = "", shortCode = 
   const qs = new URLSearchParams(params);
   const data = await aakashFetch(`/lms/api/v2/exam/url?${qs.toString()}`, token);
   return String(data?.data?.exam_url || "").trim();
+}
+
+async function requestTestResultUrl(token, { packageId = 65, testId = "", shortCode = "", testType = "Practice Test", testNumber = "", isMultiset = false, resultType = "result" } = {}) {
+  const params = testNumber
+    ? {
+        event_type: resultType,
+        is_multiset: String(Boolean(isMultiset)),
+        test_id: String(testId),
+        test_number: String(testNumber),
+        test_short_code: String(shortCode)
+      }
+    : {
+        event_type: resultType,
+        package_id: String(packageId),
+        test_id: String(testId),
+        test_short_code: String(shortCode),
+        test_type: String(testType)
+      };
+  const qs = new URLSearchParams(params);
+  const data = await aakashFetch(`/lms/api/v2/exam/url?${qs.toString()}`, token);
+  return String(data?.data?.result_url || data?.data?.exam_url || "").trim();
+}
+
+async function fetchExamAttempt(jwt, deviceId, offline = false) {
+  const paths = offline
+    ? ["/exam-actions/api/v1/exam/attempt/", "/exam-platform/api/v1/exam/attempt/"]
+    : ["/exam-platform/api/v1/exam/attempt/", "/exam-actions/api/v1/exam/attempt/"];
+  let lastError = null;
+  for (const path of paths) {
+    try {
+      const attempt = await examPlatformFetch(path, jwt, { deviceId });
+      const data = attempt?.data || attempt;
+      if (data?.questions_url || data?.questionsUrl || data?.questions) return attempt;
+      lastError = new Error("Attempt response did not contain question data.");
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError || new Error("Could not load the test attempt question payload.");
+}
+
+async function fetchExamAnswerKey(jwt, deviceId, offline = false) {
+  const paths = offline
+    ? ["/exam-actions/api/v1/exam/analysis/answer-key/", "/exam-platform/api/v1/exam/analysis/answer-key/"]
+    : ["/exam-platform/api/v1/exam/analysis/answer-key/", "/exam-actions/api/v1/exam/analysis/answer-key/"];
+  for (const path of paths) {
+    try { return await examPlatformFetch(path, jwt, { deviceId }); } catch {}
+  }
+  return null;
 }
 
 async function fetchAllCollectionTests(token, collectionId, pageSize = 100) {
@@ -1095,15 +1330,50 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true, examUrl });
     }
 
+    if (action === "normalize-test-questions") {
+      if (!token) return res.status(401).json({ error: "Aakash access-token is not configured." });
+      const testId = String(body.testId || "").trim();
+      const questionSource = String(body.questionsUrl || "").trim();
+      const slug = String(body.slug || "").trim();
+      if (!testId || !questionSource || !slug) {
+        return res.status(400).json({ error: "testId, questionsUrl, and slug are required." });
+      }
+      let encrypted = questionSource;
+      if (/^https?:\/\//i.test(questionSource)) {
+        if (!isAllowedCdnHost(questionSource)) return res.status(400).json({ error: "Question payload host is not allowed." });
+        const sourceResponse = await fetch(questionSource, { redirect: "follow" });
+        if (!sourceResponse.ok) throw new Error(`Question payload fetch failed (${sourceResponse.status}).`);
+        const length = Number(sourceResponse.headers.get("content-length") || 0);
+        if (length > 20 * 1024 * 1024) throw new Error("Question payload is larger than the allowed limit.");
+        encrypted = await sourceResponse.text();
+        if (encrypted.length > 25 * 1024 * 1024) throw new Error("Question payload is larger than the allowed limit.");
+      }
+      const parsed = decryptExamQuestions(encrypted, slug);
+      const answerKey = collectAnswerKeyMap(body.answerKey || {});
+      const merged = examPayloadToMerged(parsed, {
+        subject: String(body.subjectName || "").trim(),
+        title: String(body.title || "Test").trim()
+      }, answerKey);
+      if (!merged.length) throw new Error("No questions returned for this test.");
+      const resultType = String(body.resultType || "").trim();
+      const cacheKey = `${testId}:${resultType || "exam"}`;
+      const cache = readTestCache();
+      cache[cacheKey] = { merged, questionCount: merged.length, updatedAt: Date.now() };
+      writeTestCache(cache);
+      return res.status(200).json({ ok: true, merged, questionCount: merged.length, cached: false });
+    }
+
     if (action === "test-questions") {
       const testId = String(body.testId || "").trim();
       if (!testId) return res.status(400).json({ error: "testId is required" });
+      const resultType = String(body.resultType || "").trim();
+      const cacheKey = `${testId}:${resultType || (body.testType === "Custom Test" ? "custom" : "exam")}`;
       const cache = readTestCache();
-      if (Array.isArray(cache?.[testId]?.merged) && cache[testId].merged.length) {
+      if (Array.isArray(cache?.[cacheKey]?.merged) && cache[cacheKey].merged.length) {
         return res.status(200).json({
           ok: true,
-          merged: cache[testId].merged,
-          questionCount: cache[testId].merged.length,
+          merged: cache[cacheKey].merged,
+          questionCount: cache[cacheKey].merged.length,
           cached: true
         });
       }
@@ -1143,47 +1413,60 @@ export default async function handler(req, res) {
             || "";
           if (!jwt) throw new Error("Saved custom test practice token missing.");
 
-          try {
-            await practiceFetch("/details/", jwt, { deviceId });
-          } catch {}
-          const qs = new URLSearchParams({ feature: "", limit: "10", offset: "0" });
-          const practicePayload = await practiceFetch("/questions/", jwt, { deviceId, params: qs });
-          const practiceMerged = practicePayloadToMerged(practicePayload, {
+          const practicePayload = await fetchAllPracticeQuestions(jwt, deviceId, 10);
+          const practiceMerged = practicePayloadToMerged(practicePayload.questions, {
             subject: String(body.subjectName || "").trim(),
             title: String(body.title || "Custom Practice Test").trim()
           });
           if (practiceMerged.length) {
-            cache[testId] = { merged: practiceMerged, questionCount: practiceMerged.length, updatedAt: Date.now() };
+            cache[cacheKey] = { merged: practiceMerged, questionCount: practiceMerged.length, updatedAt: Date.now() };
             writeTestCache(cache);
             return res.status(200).json({ ok: true, merged: practiceMerged, questionCount: practiceMerged.length, cached: false, practiceUrl: examUrl });
           }
           throw new Error("No practice questions returned by Aakash.");
         }
-        const examUrl = await requestExamUrl(token, {
-          packageId: Number(body.packageId || 65),
-          testId,
-          shortCode: String(body.shortCode || "").trim(),
-          testType
-        });
-        if (!examUrl) throw new Error("Exam URL not returned by Aakash.");
+        const testNumber = String(body.testNumber || "").trim();
+        const isMultiset = Boolean(body.isMultiset);
+        const examUrl = resultType
+          ? await requestTestResultUrl(token, {
+              packageId: Number(body.packageId || 65),
+              testId,
+              shortCode: String(body.shortCode || "").trim(),
+              testType: String(body.testType || "Practice Test"),
+              testNumber,
+              isMultiset,
+              resultType: resultType === "scheduled-offline" ? "offline_result" : "result"
+            })
+          : await requestExamUrl(token, {
+              packageId: Number(body.packageId || 65),
+              testId,
+              shortCode: String(body.shortCode || "").trim(),
+              testType: String(body.testType || "Practice Test"),
+              testNumber,
+              isMultiset
+            });
+        if (!examUrl) throw new Error(resultType ? "Result URL not returned by Aakash." : "Exam URL not returned by Aakash.");
         jwt = new URL(examUrl).searchParams.get("token") || "";
         if (!jwt) throw new Error("Exam session token missing.");
         const init = await examPlatformFetch("/exam-platform/api/v1/exam/init/", jwt, { deviceId });
         jwt = String(init?.data?.token || jwt).trim();
       }
-      const attempt = await examPlatformFetch("/exam-platform/api/v1/exam/attempt/", jwt, { deviceId });
-      const parsed = decryptExamQuestions(attempt?.data?.questions_url, attempt?.data?.slug);
-      let answerKey = new Map();
-      try {
-        const keyRes = await examPlatformFetch("/exam-platform/api/v1/exam/analysis/answer-key/", jwt, { deviceId });
-        answerKey = collectAnswerKeyMap(keyRes);
-      } catch {}
+      const offlineResult = resultType === "scheduled-offline";
+      const attempt = await fetchExamAttempt(jwt, deviceId, offlineResult);
+      const attemptData = attempt?.data || attempt;
+      const questionsUrl = attemptData?.questions_url ?? attemptData?.questionsUrl ?? "";
+      const parsed = questionsUrl
+        ? decryptExamQuestions(questionsUrl, attemptData?.slug ?? attemptData?.exam_slug)
+        : (attemptData?.questions ? attemptData : null);
+      if (!parsed) throw new Error("Aakash attempt response did not contain decryptable questions.");
+      const answerPayload = await fetchExamAnswerKey(jwt, deviceId, offlineResult);
+      const answerKey = collectAnswerKeyMap(answerPayload);
       const merged = examPayloadToMerged(parsed, {
         subject: String(body.subjectName || "").trim(),
         title: String(body.title || "").trim()
       }, answerKey);
       if (!merged.length) throw new Error("No questions returned for this test.");
-      cache[testId] = { merged, questionCount: merged.length, updatedAt: Date.now() };
+      cache[cacheKey] = { merged, questionCount: merged.length, updatedAt: Date.now() };
       writeTestCache(cache);
       return res.status(200).json({ ok: true, merged, questionCount: merged.length, cached: false });
     }

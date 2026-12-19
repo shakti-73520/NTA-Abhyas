@@ -256,6 +256,8 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .qlist .exp{margin:0 14px 14px;padding:0;border:1px solid #1e1a17;border-left:4px solid #d9a93a;background:#fcf1cf;box-shadow:none}
 .qlist .exp h4{margin:0;padding:5px 9px;background:#1e1a17;color:#e0b24a;font:700 11px "Pixelify Sans","Courier New",monospace}
 .qlist .exp-content{min-width:0;width:100%;max-width:100%;padding:9px 11px;font-size:13px;line-height:1.55;overflow-wrap:normal;word-break:normal}
+.qlist .exp.aakash-hints{border-left-color:#28559a;background:#edf3ff}
+.qlist .exp.aakash-hints h4{background:#17345c;color:#fff}
 .qlist .question-meta{margin:0 14px 12px;padding-top:7px;border-top:1px dotted #b9b09c;color:#6b6254;font-size:10px}
 .answer-last-toggle{display:inline-flex;align-items:center;gap:7px;padding:8px 10px;background:#27201c;border:2px solid #e0b24a;color:#e0b24a;box-shadow:3px 3px #000;font:700 10px "Space Mono","Courier New",monospace;cursor:pointer;white-space:nowrap}
 .answer-last-toggle input{width:15px;height:15px;margin:0;accent-color:#2e8b4a}
@@ -1001,7 +1003,10 @@ function renderQuestions(){
       return `<div class="${classes.join(" ")}${retroOrder?" answer-choice":""}" ${attrs}><span class="lab">${esc(lab)}</span><div class="option-content">${inlineImgs(answer.body)}</div>${mark}</div>`;
     }).join("");
     const vidTarget=q.pwWatchUrl||q.videoUrl;
-    const exp=(!retroOrder||answered)&&(correct?.explanation||vidTarget)?`<div class="exp"><h4>DETAILED SOLUTION</h4><div class="exp-content">${correct?.explanation?inlineImgs(correct.explanation):""}${vidTarget?`<div style="margin-top:8px"><button type="button" class="btn" data-abhyas-vid="${esc(vidTarget)}" data-abhyas-vidx="${idx}">▶ Watch Video Solution</button></div><div id="abhyasVidMount_${idx}"></div>`:""}</div></div>`:"";
+    const solution=correct?.explanation||q.aakashSolution||"";
+    const revealExplanation=!retroOrder||answered;
+    const exp=revealExplanation&&(solution||vidTarget)?`<div class="exp"><h4>DETAILED SOLUTION</h4><div class="exp-content">${solution?inlineImgs(solution):""}${vidTarget?`<div style="margin-top:8px"><button type="button" class="btn" data-abhyas-vid="${esc(vidTarget)}" data-abhyas-vidx="${idx}">▶ Watch Video Solution</button></div><div id="abhyasVidMount_${idx}"></div>`:""}</div></div>`:"";
+    const hints=revealExplanation&&q.aakashHints?`<div class="exp aakash-hints"><h4>AAKASH HINTS</h4><div class="exp-content">${inlineImgs(q.aakashHints)}</div></div>`:"";
     const favKey=`${state.test.xpath}#${q.question_code||idx}`;
     const isFav=window.NtaDirectStore?.isFavorited(favKey,q.question_code);
     return `<article class="q" data-sec="${esc(q.section)}">
@@ -1016,9 +1021,11 @@ function renderQuestions(){
         <button class="fav-q-btn${isFav?" active":""}" type="button" data-abhyas-fav="${idx-1}" title="${isFav?"Remove from favorites":"Add to favorites"}" aria-label="Toggle favorite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg></button>
         <button class="fav-q-btn" type="button" data-ask-ai title="Ask AI Guru">🤖</button>
       </header>
+      ${q.directive?`<div class="exam-directive">${inlineImgs(q.directive)}</div>`:""}
       <div class="qbody">${inlineImgs(q.body)}</div>
       <div class="opts">${opts}</div>
       ${exp}
+      ${hints}
       <div class="question-meta">Section: ${esc(q.section||"—")} · Marks: +${esc(q.pmarks||0)} / −${esc(q.nmarks||0)}${q.chapter?` · ${esc(q.chapter)}`:""}</div>
     </article>`;
   }).join("");
@@ -1460,9 +1467,11 @@ function renderCbtResults(){
     }).join("");
     const status=selected===null?"UNANSWERED":question.answers?.[selected]?.correct?"CORRECT":"INCORRECT";
     const directive=question.directive?`<div class="exam-directive">${inlineImgs(question.directive)}</div>`:"";
+    const solution=answer?.explanation||question.aakashSolution||"";
+    const hints=question.aakashHints?`<section class="exam-review-explanation aakash-hints"><h4>AAKASH HINTS</h4><div>${inlineImgs(question.aakashHints)}</div></section>`:"";
     const fk=question.id||`${cbt.xpath||cbt.test.testName}#${question.question_code||(index+1)}`;
     const isFav=window.NtaDirectStore?.isFavorited(fk,question.question_code);
-    return`<article class="exam-review-card"><header class="qhd"><span class="qn">Q${String(index+1).padStart(2,"0")}</span><span class="qs">${esc(question.section||"General")} › ${esc(cbt.test.testName)}</span><span class="tg red">${esc(status)}</span>${cbt.marked.has(index)?'<span class="tg">REVIEW</span>':""}<span class="tg">+${esc(question.pmarks||0)} / −${esc(question.nmarks||0)}</span><button class="fav-q-btn${isFav?" active":""}" type="button" data-exam-action="toggle-review-fav" data-rev-idx="${index}" title="${isFav?"Remove from favorites":"Add to favorites"}" aria-label="Toggle favorite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg></button><button class="fav-q-btn" type="button" data-ask-ai title="Ask AI Guru">🤖</button></header><div class="exam-review-body">${directive}<div class="exam-review-question">${inlineImgs(question.body)}</div><ul class="exam-review-options">${choices}</ul>${(answer?.explanation||question.pwWatchUrl||question.videoUrl)?`<section class="exam-review-explanation"><h4>▶ DETAILED SOLUTION</h4><div>${answer?.explanation?inlineImgs(answer.explanation):""}${(question.pwWatchUrl||question.videoUrl)?`<div style="margin-top:8px"><button type="button" class="btn" data-cbt-vid="${esc(question.pwWatchUrl||question.videoUrl)}" data-cbt-vidx="${index}">▶ Watch Video Solution</button></div><div id="cbtVidMount_${index}"></div>`:""}</div></section>`:""}</div></article>`;
+    return`<article class="exam-review-card"><header class="qhd"><span class="qn">Q${String(index+1).padStart(2,"0")}</span><span class="qs">${esc(question.section||"General")} › ${esc(cbt.test.testName)}</span><span class="tg red">${esc(status)}</span>${cbt.marked.has(index)?'<span class="tg">REVIEW</span>':""}<span class="tg">+${esc(question.pmarks||0)} / −${esc(question.nmarks||0)}</span><button class="fav-q-btn${isFav?" active":""}" type="button" data-exam-action="toggle-review-fav" data-rev-idx="${index}" title="${isFav?"Remove from favorites":"Add to favorites"}" aria-label="Toggle favorite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg></button><button class="fav-q-btn" type="button" data-ask-ai title="Ask AI Guru">🤖</button></header><div class="exam-review-body">${directive}<div class="exam-review-question">${inlineImgs(question.body)}</div><ul class="exam-review-options">${choices}</ul>${(solution||question.pwWatchUrl||question.videoUrl)?`<section class="exam-review-explanation"><h4>▶ DETAILED SOLUTION</h4><div>${solution?inlineImgs(solution):""}${(question.pwWatchUrl||question.videoUrl)?`<div style="margin-top:8px"><button type="button" class="btn" data-cbt-vid="${esc(question.pwWatchUrl||question.videoUrl)}" data-cbt-vidx="${index}">▶ Watch Video Solution</button></div><div id="cbtVidMount_${index}"></div>`:""}</div></section>`:""}${hints}</div></article>`;
   }).join("");
   $("#app").innerHTML=`<main class="exam-screen">
     <header class="exam-top"><h2>CBT RESULT · ${esc(cbt.test.testName)}</h2><span class="cbt-muted">${cbt.expired?"TIME EXPIRED":"TEST SUBMITTED"}</span><button class="btn ghost exam-no-print" data-exam-action="print">▤ Print / Save PDF</button><button class="btn green exam-no-print" data-exam-action="back">Back to tests</button></header>
@@ -1736,6 +1745,7 @@ function buildBodyWeb(merged,test,settings){
   const qHTML=merged.map((q,i)=>{
     const qNum=q.__pdfNum||i+1;
     const pick=settings.showMyPicks&&q.__cbtPick?q.__cbtPick:null;
+    const directive=q.directive?`<div class="exam-directive">${body(q.directive)}</div>`:"";
     const answers=q.answers||[];
     const correct=answers.find(a=>a.correct);
     const cls=subClass(q.section);
@@ -1761,6 +1771,7 @@ function buildBodyWeb(merged,test,settings){
         <span class="badge code">${esc(q.question_code||"")}</span>`:pickBadge;
     return `<div class="q blk">
       <div class="qhead"><span class="qnum">Q${qNum}.</span>${meta}</div>
+      ${directive}
       <div class="qbody">${body(q.body)}</div>
       <div class="opts">${opts}</div>
       ${exp}
@@ -1801,6 +1812,7 @@ function buildBodyRetro(merged,test,settings){
   const qHTML=merged.map((q,i)=>{
     const qNum=q.__pdfNum||i+1;
     const pick=settings.showMyPicks&&q.__cbtPick?q.__cbtPick:null;
+    const directive=q.directive?`<div class="exam-directive">${body(q.directive)}</div>`:"";
     const answers=q.answers||[];
     const correctAns=answers.find(a=>a.correct);
     const options=answers.map((answer,index)=>{
@@ -1827,7 +1839,7 @@ function buildBodyRetro(merged,test,settings){
         ${settings.showMeta?`<span class="tg">+${esc(q.pmarks||0)} / −${esc(q.nmarks||0)}</span>`:""}
         ${answerTag}
       </header>
-      <div class="qb"><div class="qt">${body(q.body)}</div><ul class="o">${options}</ul>${explanation}${meta}</div>
+      <div class="qb">${directive}<div class="qt">${body(q.body)}</div><ul class="o">${options}</ul>${explanation}${meta}</div>
     </article>`;
   }).join("");
 
@@ -1853,11 +1865,13 @@ function buildBodyRetro(merged,test,settings){
 }
 
 function pdfExpHtml(question,correct,bodyFn){
-  const expHtml=correct?.explanation?bodyFn(correct.explanation):"";
+  const solution=correct?.explanation||question?.aakashSolution||"";
+  const expHtml=solution?bodyFn(solution):"";
+  const hints=question?.aakashHints?`<div class="aakash-pdf-hints" style="margin-top:10px;padding:8px 10px;border-left:3px solid #28559a;background:#edf3ff"><b>AAKASH HINTS</b><div style="margin-top:4px">${bodyFn(question.aakashHints)}</div></div>`:"";
   const vUrl=String(question?.videoUrl||"").trim();
   const hasVid=vUrl&&expHtml.includes(vUrl);
   const vidHtml=(vUrl&&!hasVid)?`<div style="margin-top:6px;font-size:11px">▶ Video Solution: <a href="${esc(vUrl)}" target="_blank" rel="noopener">${esc(vUrl)}</a></div>`:"";
-  return `${expHtml}${vidHtml}`;
+  return `${expHtml}${vidHtml}${hints}`;
 }
 
 function answerLabel(question){

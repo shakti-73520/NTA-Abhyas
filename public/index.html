@@ -2638,7 +2638,7 @@ const CRED_SPECS={
   pyq:{
     num:"03",
     title:"PYQ Login Header",
-    subtitle:"Log in on app.bewiseclasses.com & tap any folder/test to capture headers",
+    subtitle:"Direct Mobile + OTP Login, or capture headers from app.bewiseclasses.com",
     url:"https://app.bewiseclasses.com",
     addr:"https://app.bewiseclasses.com",
     actualLink:"https://app.bewiseclasses.com/new-courses/107-free-neet-previous-year-papers-online-cbt-mode-100-free-practice-tests",
@@ -2721,7 +2721,7 @@ const CRED_SPECS={
   studypanda:{
     num:"06",
     title:"StudyPanda Cookie",
-    subtitle:"Optional · Enables All Batches (StudyPanda) 10,000+ batch search & content",
+    subtitle:"Optional · Direct Mobile + OTP (SMS / WhatsApp) Login, or capture cookie",
     addr:"https://streampw.studypanda.live/study/batches",
     loginUrl:"https://streampw.studypanda.live/study/batches",
     placeholder:"Paste StudyPanda cookie string (anon_id=...; accessToken=...; refreshToken=...) or accessToken JWT",
@@ -3078,6 +3078,8 @@ function renderWebviewPane(kind){
   const spec=CRED_SPECS[kind];
   const isEcdh=kind==="ecdh";
   const isNta=kind==="nta";
+  const isPyq=kind==="pyq";
+  const isStudypanda=kind==="studypanda";
   const isAakash=kind==="aakash";
   const currentVal=kind==="nta"?(localStorage.getItem("ntaToken")||""):kind==="ecdh"?(localStorage.getItem("ntaEcdhKeyJwk")||""):kind==="pyq"?(localStorage.getItem("pyqStudioHeaders")||""):kind==="neetprep"?(localStorage.getItem("neetprepStudioHeaders")||""):kind==="studypanda"?(localStorage.getItem("studyPandaCookieV1")||""):kind==="aakash"?(localStorage.getItem("aakashAceTokenV1")||""):kind==="aakashCookie"?(localStorage.getItem("aakashExamCookieV1")||""):(localStorage.getItem("pwAiGuruHeadersV1")||"");
   const currentAakashCookie=isAakash?(localStorage.getItem("aakashExamCookieV1")||""):"";
@@ -3121,6 +3123,49 @@ function renderWebviewPane(kind){
                   <input id="wvNtaPass" type="password" placeholder="NTA password" autocomplete="current-password" style="width:100%;padding:6px 8px;border:2px solid #1e1a17;font:12px 'Space Mono',monospace;background:#fff">
                 </div>
                 <button class="vault-btn green" type="button" id="wvNtaLoginBtn" style="padding:7px 12px;white-space:nowrap">🔐 LOGIN</button>
+              </div>
+            </div>
+          `:""}
+          ${isPyq?`
+            <div style="padding:12px;border:2px solid #1e1a17;background:#fff8e8;box-shadow:3px 3px 0 #1e1a17">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+                <span style="font:700 11px 'Space Mono',monospace">🎓 OPTION 1 · PYQ DIRECT LOGIN (MOBILE + OTP)</span>
+                <span id="wvPyqLoginStatus" style="font:700 10px 'Space Mono',monospace;color:#6f6458">${currentVal?"✓ PYQ Headers saved":"Auto-fills & saves pyqStudioHeaders"}</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr auto 1fr auto;gap:8px;align-items:end">
+                <div>
+                  <label style="display:block;font-size:10px;font-weight:700;margin-bottom:4px">MOBILE NO / EMAIL</label>
+                  <input id="wvPyqPhone" type="text" placeholder="e.g. 7352013479" autocomplete="tel" style="width:100%;padding:6px 8px;border:2px solid #1e1a17;font:12px 'Space Mono',monospace;background:#fff">
+                </div>
+                <button class="vault-btn" type="button" id="wvPyqSendOtpBtn" style="padding:7px 10px;white-space:nowrap">📲 SEND OTP</button>
+                <div>
+                  <label style="display:block;font-size:10px;font-weight:700;margin-bottom:4px">OTP</label>
+                  <input id="wvPyqOtp" type="text" inputmode="numeric" placeholder="Enter OTP" autocomplete="one-time-code" style="width:100%;padding:6px 8px;border:2px solid #1e1a17;font:12px 'Space Mono',monospace;background:#fff">
+                </div>
+                <button class="vault-btn green" type="button" id="wvPyqVerifyBtn" style="padding:7px 12px;white-space:nowrap">🔐 VERIFY &amp; LOGIN</button>
+              </div>
+            </div>
+          `:""}
+          ${isStudypanda?`
+            <div style="padding:12px;border:2px solid #1e1a17;background:#fff8e8;box-shadow:3px 3px 0 #1e1a17">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+                <span style="font:700 11px 'Space Mono',monospace">🐼 OPTION 1 · STUDYPANDA DIRECT LOGIN (SMS / WHATSAPP OTP)</span>
+                <span id="wvSpLoginStatus" style="font:700 10px 'Space Mono',monospace;color:#6f6458">${currentVal?"✓ StudyPanda Cookie saved":"Auto-fills & saves studyPandaCookieV1"}</span>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:end;margin-bottom:8px">
+                <div>
+                  <label style="display:block;font-size:10px;font-weight:700;margin-bottom:4px">MOBILE NO (10 DIGITS)</label>
+                  <input id="wvSpPhone" type="text" placeholder="e.g. 6203650671" autocomplete="tel" style="width:100%;padding:6px 8px;border:2px solid #1e1a17;font:12px 'Space Mono',monospace;background:#fff">
+                </div>
+                <button class="vault-btn" type="button" id="wvSpSmsBtn" style="padding:7px 10px;white-space:nowrap">📲 SMS OTP</button>
+                <button class="vault-btn" type="button" id="wvSpWaBtn" style="padding:7px 10px;white-space:nowrap;background:#dcfce7">💬 WHATSAPP OTP</button>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end">
+                <div>
+                  <label style="display:block;font-size:10px;font-weight:700;margin-bottom:4px">6-DIGIT OTP</label>
+                  <input id="wvSpOtp" type="text" inputmode="numeric" placeholder="Enter 6-digit OTP" autocomplete="one-time-code" style="width:100%;padding:6px 8px;border:2px solid #1e1a17;font:12px 'Space Mono',monospace;background:#fff">
+                </div>
+                <button class="vault-btn green" type="button" id="wvSpVerifyBtn" style="padding:7px 12px;white-space:nowrap">🔐 VERIFY &amp; LOGIN</button>
               </div>
             </div>
           `:""}
@@ -3258,39 +3303,6 @@ function renderWebviewPane(kind){
     }
   });
   $("#wvSaveBtn",overlay).onclick=()=>{
-    if(isNta){
-    $("#wvNtaLoginBtn",overlay)?.addEventListener("click",async()=>{
-      const btn=$("#wvNtaLoginBtn",overlay);
-      const stEl=$("#wvNtaLoginStatus",overlay);
-      const login=($("#wvNtaLogin",overlay)?.value||"").trim();
-      const password=($("#wvNtaPass",overlay)?.value||"").trim();
-      if(!login||!password){
-        if(stEl){stEl.style.color="#b42318";stEl.textContent="Enter email/mobile & password";}
-        return;
-      }
-      if(btn){btn.disabled=true;btn.textContent="⏳ LOGGING IN…";}
-      if(stEl){stEl.style.color="#6f6458";stEl.textContent="Connecting to NTA…";}
-      try{
-        const r=await fetch("/api/nta-login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({login,password})});
-        const d=await r.json().catch(()=>({}));
-        if(!r.ok||!d.ok||!d.accessToken)throw new Error(d.error||`NTA login failed (${r.status})`);
-        saveCredential("nta",d.accessToken);
-        try{fetch("/api/vault",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ntaToken:d.accessToken})}).catch(()=>{});}catch{}
-        input.value=d.accessToken;
-        led.textContent="✓ SAVED";
-        led.className="vault-pill ok";
-        if(stEl){stEl.style.color="#14532d";stEl.textContent=`✓ Logged in! NTA Token saved${d.user?.email?` (${d.user.email})`:""}`;}
-        if(btn){btn.disabled=false;btn.textContent="🔐 LOGIN";}
-        appendLog(`NTA Direct Login succeeded${d.user?.email?` (${d.user.email})`:""}: accessToken@nta saved!`);
-        if(!vaultState.isInitialGate)loadCatalog();
-      }catch(err){
-        if(stEl){stEl.style.color="#b42318";stEl.textContent=err?.message||"NTA login failed";}
-        if(btn){btn.disabled=false;btn.textContent="🔐 LOGIN";}
-        appendLog(err?.message||"NTA login failed","err");
-      }
-    });
-  }
-
   if(isAakash){
       const tokVal=input.value.trim();
       const ckVal=($("#wvAakashCookieInput",overlay)?.value||"").trim();
@@ -3346,6 +3358,123 @@ function renderWebviewPane(kind){
         if(stEl){stEl.style.color="#b42318";stEl.textContent=err?.message||"NTA login failed";}
         if(btn){btn.disabled=false;btn.textContent="🔐 LOGIN";}
         appendLog(err?.message||"NTA login failed","err");
+      }
+    });
+  }
+
+  if(isPyq){
+    $("#wvPyqSendOtpBtn",overlay)?.addEventListener("click",async()=>{
+      const btn=$("#wvPyqSendOtpBtn",overlay);
+      const stEl=$("#wvPyqLoginStatus",overlay);
+      const phone=($("#wvPyqPhone",overlay)?.value||"").trim();
+      if(!phone){
+        if(stEl){stEl.style.color="#b42318";stEl.textContent="Enter mobile number or email first";}
+        return;
+      }
+      if(btn){btn.disabled=true;btn.textContent="⏳ SENDING…";}
+      if(stEl){stEl.style.color="#6f6458";stEl.textContent="Sending OTP…";}
+      try{
+        const r=await fetch("/api/pyq-login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"send-otp",phone})});
+        const d=await r.json().catch(()=>({}));
+        if(!r.ok||!d.ok)throw new Error(d.error||`Send OTP failed (${r.status})`);
+        if(stEl){stEl.style.color="#14532d";stEl.textContent=`✓ OTP sent to ${phone}. Enter OTP & click VERIFY.`;}
+        appendLog(`PYQ OTP sent to ${phone}`);
+        $("#wvPyqOtp",overlay)?.focus();
+      }catch(err){
+        if(stEl){stEl.style.color="#b42318";stEl.textContent=err?.message||"Send OTP failed";}
+        appendLog(err?.message||"Send OTP failed","err");
+      }finally{
+        if(btn){btn.disabled=false;btn.textContent="📲 SEND OTP";}
+      }
+    });
+
+    $("#wvPyqVerifyBtn",overlay)?.addEventListener("click",async()=>{
+      const btn=$("#wvPyqVerifyBtn",overlay);
+      const stEl=$("#wvPyqLoginStatus",overlay);
+      const phone=($("#wvPyqPhone",overlay)?.value||"").trim();
+      const otp=($("#wvPyqOtp",overlay)?.value||"").trim();
+      if(!phone||!otp){
+        if(stEl){stEl.style.color="#b42318";stEl.textContent="Enter mobile/email and OTP";}
+        return;
+      }
+      if(btn){btn.disabled=true;btn.textContent="⏳ VERIFYING…";}
+      if(stEl){stEl.style.color="#6f6458";stEl.textContent="Verifying OTP…";}
+      try{
+        const r=await fetch("/api/pyq-login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"verify-otp",phone,otp})});
+        const d=await r.json().catch(()=>({}));
+        if(!r.ok||!d.ok||!d.headers)throw new Error(d.error||`Verify OTP failed (${r.status})`);
+        saveCredential("pyq",d.headers);
+        const hdrJson=JSON.stringify(d.headers);
+        try{fetch("/api/vault",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pyqHeaders:hdrJson})}).catch(()=>{});}catch{}
+        input.value=JSON.stringify(d.headers,null,2);
+        led.textContent="✓ SAVED";
+        led.className="vault-pill ok";
+        if(stEl){stEl.style.color="#14532d";stEl.textContent=`✓ Logged in! PYQ Headers saved${d.user?.userid?` (User ${d.user.userid})`:""}`;}
+        appendLog(`PYQ Direct Login succeeded${d.user?.userid?` (User ${d.user.userid})`:""}: pyqStudioHeaders saved!`);
+      }catch(err){
+        if(stEl){stEl.style.color="#b42318";stEl.textContent=err?.message||"PYQ OTP verify failed";}
+        appendLog(err?.message||"PYQ OTP verify failed","err");
+      }finally{
+        if(btn){btn.disabled=false;btn.textContent="🔐 VERIFY & LOGIN";}
+      }
+    });
+  }
+
+  if(isStudypanda){
+    const sendSpOtp=async(channel,btn,origLabel)=>{
+      const stEl=$("#wvSpLoginStatus",overlay);
+      const phone=($("#wvSpPhone",overlay)?.value||"").trim();
+      if(!phone){
+        if(stEl){stEl.style.color="#b42318";stEl.textContent="Enter 10-digit mobile number first";}
+        return;
+      }
+      if(btn){btn.disabled=true;btn.textContent="⏳ SENDING…";}
+      if(stEl){stEl.style.color="#6f6458";stEl.textContent=`Sending ${channel==="whatsapp"?"WhatsApp":"SMS"} OTP…`;}
+      try{
+        const r=await fetch("/api/studypanda-login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"send-otp",phone,channel})});
+        const d=await r.json().catch(()=>({}));
+        if(!r.ok||!d.ok)throw new Error(d.error||`Send OTP failed (${r.status})`);
+        if(stEl){stEl.style.color="#14532d";stEl.textContent=`✓ ${channel==="whatsapp"?"WhatsApp":"SMS"} OTP sent to ${phone}. Enter OTP & click VERIFY.`;}
+        appendLog(`StudyPanda ${channel.toUpperCase()} OTP sent to ${phone}`);
+        $("#wvSpOtp",overlay)?.focus();
+      }catch(err){
+        if(stEl){stEl.style.color="#b42318";stEl.textContent=err?.message||"Send OTP failed";}
+        appendLog(err?.message||"Send OTP failed","err");
+      }finally{
+        if(btn){btn.disabled=false;btn.textContent=origLabel;}
+      }
+    };
+    $("#wvSpSmsBtn",overlay)?.addEventListener("click",()=>sendSpOtp("sms",$("#wvSpSmsBtn",overlay),"📲 SMS OTP"));
+    $("#wvSpWaBtn",overlay)?.addEventListener("click",()=>sendSpOtp("whatsapp",$("#wvSpWaBtn",overlay),"💬 WHATSAPP OTP"));
+
+    $("#wvSpVerifyBtn",overlay)?.addEventListener("click",async()=>{
+      const btn=$("#wvSpVerifyBtn",overlay);
+      const stEl=$("#wvSpLoginStatus",overlay);
+      const phone=($("#wvSpPhone",overlay)?.value||"").trim();
+      const otp=($("#wvSpOtp",overlay)?.value||"").trim();
+      if(!phone||!otp){
+        if(stEl){stEl.style.color="#b42318";stEl.textContent="Enter mobile number and 6-digit OTP";}
+        return;
+      }
+      if(btn){btn.disabled=true;btn.textContent="⏳ VERIFYING…";}
+      if(stEl){stEl.style.color="#6f6458";stEl.textContent="Verifying OTP…";}
+      try{
+        const r=await fetch("/api/studypanda-login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"verify-otp",phone,otp})});
+        const d=await r.json().catch(()=>({}));
+        if(!r.ok||!d.ok||!d.cookie)throw new Error(d.error||`Verify OTP failed (${r.status})`);
+        saveCredential("studypanda",d.cookie);
+        try{fetch("/api/vault",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({studyPandaCookie:d.cookie})}).catch(()=>{});}catch{}
+        input.value=d.cookie;
+        led.textContent="✓ SAVED";
+        led.className="vault-pill ok";
+        const uName=d.user?.name?` (${d.user.name.trim()})`:"";
+        if(stEl){stEl.style.color="#14532d";stEl.textContent=`✓ Logged in! Cookie saved${uName}`;}
+        appendLog(`StudyPanda Direct Login succeeded${uName}: studyPandaCookieV1 saved!`);
+      }catch(err){
+        if(stEl){stEl.style.color="#b42318";stEl.textContent=err?.message||"StudyPanda OTP verify failed";}
+        appendLog(err?.message||"StudyPanda OTP verify failed","err");
+      }finally{
+        if(btn){btn.disabled=false;btn.textContent="🔐 VERIFY & LOGIN";}
       }
     });
   }

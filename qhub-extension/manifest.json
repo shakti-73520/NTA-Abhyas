@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "Q-Hub Companion",
+  "short_name": "Q-Hub Ext",
+  "version": "1.0.0",
+  "description": "Dedicated Q-Hub Credential Vault & Quick Launcher for Lemur Browser",
+  "permissions": [
+    "cookies",
+    "storage",
+    "tabs",
+    "scripting",
+    "webRequest"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost/*",
+        "http://127.0.0.1/*",
+        "https://*.vercel.app/*",
+        "https://*.up.railway.app/*"
+      ],
+      "js": ["content-qhub.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Q-Hub Companion",
+    "default_icon": {
+      "192": "icons/icon-192.png",
+      "512": "icons/icon-512.png"
+    }
+  },
+  "icons": {
+    "192": "icons/icon-192.png",
+    "512": "icons/icon-512.png"
+  }
+}

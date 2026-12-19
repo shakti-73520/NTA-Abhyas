@@ -3903,6 +3903,10 @@ window.addEventListener("message",event=>{
       if(typeof renderVault==="function"&&vaultState?.overlay)renderVault();
       if(typeof updateVaultBadge==="function")updateVaultBadge();
     }
+  }else if(event.origin===location.origin&&data.type==="QHUB_EXT_SYNC"){
+    try{updateVaultBadge();}catch{}
+    if(vaultState?.overlay&&typeof renderVaultView==="function")try{renderVaultView();}catch{}
+    try{$("#allBatchesFrame")?.contentWindow?.postMessage({type:"MM_SESSION_UPDATED"},location.origin);}catch{}
   }
 });
 

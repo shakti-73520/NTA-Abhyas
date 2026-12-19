@@ -1,0 +1,456 @@
+const DEFAULT_PROFILES = [
+  { id: "local", label: "Local", url: "http://localhost:3005" }
+];
+
+const CRED_MAP = {
+  nta: { lsKey: "ntaToken", vaultProp: "ntaToken" },
+  ecdh: { lsKey: "ntaEcdhKeyJwk", vaultProp: "ecdhKeyJwk" },
+  pyq: { lsKey: "pyqStudioHeaders", vaultProp: "pyqHeaders" },
+  neetprep: { lsKey: "neetprepStudioHeaders", vaultProp: "neetprepHeaders" },
+  aiguru: { lsKey: "pwAiGuruHeadersV1", vaultProp: "pwHeaders" },
+  studypanda: { lsKey: "studyPandaCookieV1", vaultProp: "studyPandaCookie" },
+  aakashToken: { lsKey: "aakashAceTokenV1", vaultProp: "aakashToken" },
+  aakashCookie: { lsKey: "aakashExamCookieV1", vaultProp: "aakashCookie" },
+  muftukmall: { lsKey: "muftukmallSessionV1", vaultProp: "muftukmallSession" },
+  gemini: { lsKey: "geminiApiKeyV1", vaultProp: "geminiApiKey" },
+  groq: { lsKey: "groqApiKeyV1", vaultProp: "groqApiKey" }
+};
+
+async function getStore() {
+  const res = await chrome.storage.local.get(["qhubProfiles", "activeProfileId", "qhubUrl", "stagedCreds"]);
+  let profiles = Array.isArray(res.qhubProfiles) && res.qhubProfiles.length ? res.qhubProfiles : [...DEFAULT_PROFILES];
+  if (!res.qhubProfiles && res.qhubUrl) {
+    const clean = String(res.qhubUrl).replace(/\/+$/, "");
+    if (clean && !profiles.some((p) => p.url === clean)) {
+      profiles.push({ id: "custom1", label: "Custom", url: clean });
+    }
+  }
+  const activeProfileId = profiles.some((p) => p.id === res.activeProfileId) ? res.activeProfileId : profiles[0].id;
+  const active = profiles.find((p) => p.id === activeProfileId) || profiles[0];
+  return {
+    qhubProfiles: profiles,
+    activeProfileId,
+    qhubUrl: active.url.replace(/\/+$/, ""),
+    stagedCreds: res.stagedCreds && typeof res.stagedCreds === "object" ? res.stagedCreds : {}
+  };
+}
+
+async function saveStaged(patch) {
+  const { stagedCreds } = await getStore();
+  const next = { ...stagedCreds };
+  for (const [k, v] of Object.entries(patch)) {
+    if (v) next[k] = v;
+    else delete next[k];
+  }
+  await chrome.storage.local.set({ stagedCreds: next });
+  return next;
+}
+
+// Passively stage request headers locally ONLY (never auto-sends to Q-Hub)
+chrome.webRequest.onBeforeSendHeaders.addListener(
+  (details) => {
+    try {
+      const url = details.url || "";
+      const raw = {};
+      for (const h of details.requestHeaders || []) {
+        if (!h.name || !h.value) continue;
+        const ln = h.name.toLowerCase();
+        if (ln === "content-type" || ln === "content-length" || ln === "user-agent" || ln === "origin" || ln === "referer") continue;
+        raw[h.name] = h.value;
+      }
+      if (url.includes("bewiseeduplusprivatelimitedapi.akamai.net.in")) {
+        if (raw.Authorization || raw.authorization) {
+          saveStaged({ pyqStudioHeaders: JSON.stringify(raw) });
+        }
+      } else if (url.includes("neetprep.com") && url.includes("/graphql")) {
+        if (raw.Authorization || raw.authorization || raw["x-app-id"] || raw["X-App-Id"]) {
+          saveStaged({ neetprepStudioHeaders: JSON.stringify(raw) });
+        }
+      } else if (url.includes("api.penpencil.co")) {
+        if (raw.Authorization || raw.authorization) {
+          saveStaged({ pwAiGuruHeadersV1: JSON.stringify(raw) });
+        }
+      }
+    } catch {}
+  },
+  {
+    urls: [
+      "https://bewiseeduplusprivatelimitedapi.akamai.net.in/*",
+      "https://*.neetprep.com/*",
+      "https://api.penpencil.co/*"
+    ]
+  },
+  ["requestHeaders", "extraHeaders"]
+);
+
+async function readCookiesForDomain(domain) {
+  const cookies = await chrome.cookies.getAll({ domain });
+  if (!cookies || !cookies.length) return "";
+  const seen = new Map();
+  for (const c of cookies) {
+    if (c.name && c.value !== undefined) seen.set(c.name, c.value);
+  }
+  return Array.from(seen.entries()).map(([k, v]) => `${k}=${v}`).join("; ");
+}
+
+async function execInMatchingTabs(urlPatterns, fn) {
+  const tabs = await chrome.tabs.query({ url: urlPatterns });
+  for (const t of tabs) {
+    if (!t.id) continue;
+    try {
+      const res = await chrome.scripting.executeScript({ target: { tabId: t.id }, func: fn });
+      const val = res?.[0]?.result;
+      if (val) return val;
+    } catch {}
+  }
+  return "";
+}
+
+async function grabCredential(kind) {
+  const { stagedCreds } = await getStore();
+  if (kind === "nta") {
+    const tok = await execInMatchingTabs(["https://abhyas.nta.gov.in/*"], () => {
+      return (localStorage.getItem("accessToken@nta") || "").replace(/^"+|"+$/g, "").trim();
+    });
+    if (tok) {
+      await saveStaged({ ntaToken: tok });
+      return { ok: true, found: true, value: tok };
+    }
+    return { ok: true, found: Boolean(stagedCreds.ntaToken), value: stagedCreds.ntaToken || "" };
+  }
+
+  if (kind === "studypanda") {
+    const ck = await readCookiesForDomain("studypanda.live");
+    if (ck) {
+      await saveStaged({ studyPandaCookieV1: ck });
+      return { ok: true, found: true, value: ck };
+    }
+    return { ok: true, found: Boolean(stagedCreds.studyPandaCookieV1), value: stagedCreds.studyPandaCookieV1 || "" };
+  }
+
+  if (kind === "aakash") {
+    const tok = await execInMatchingTabs(["https://*.aakash.ac.in/*"], () => {
+      return (localStorage.getItem("ace_token") || "").replace(/^"+|"+$/g, "").trim();
+    });
+    const ck = await readCookiesForDomain("aakash.ac.in");
+    const patch = {};
+    if (tok) patch.aakashAceTokenV1 = tok;
+    if (ck) patch.aakashExamCookieV1 = ck;
+    if (Object.keys(patch).length) await saveStaged(patch);
+    return {
+      ok: true,
+      found: Boolean(tok || ck || stagedCreds.aakashAceTokenV1 || stagedCreds.aakashExamCookieV1),
+      token: tok || stagedCreds.aakashAceTokenV1 || "",
+      cookie: ck || stagedCreds.aakashExamCookieV1 || ""
+    };
+  }
+
+  if (kind === "muftukmall") {
+    let sess = await execInMatchingTabs(["https://pw.muftukmall.live/*"], () => {
+      const m = (document.cookie || "").match(/mm_turnstile_session=([^;]+)/i);
+      return (m ? decodeURIComponent(m[1]) : (localStorage.getItem("mm_turnstile_session") || "")).trim();
+    });
+    if (!sess) {
+      const cookies = await chrome.cookies.getAll({ domain: "pw.muftukmall.live" });
+      const found = cookies.find((c) => c.name === "mm_turnstile_session");
+      if (found?.value) sess = decodeURIComponent(found.value).trim();
+    }
+    if (sess) {
+      await saveStaged({ muftukmallSessionV1: sess });
+      return { ok: true, found: true, value: sess };
+    }
+    return { ok: true, found: Boolean(stagedCreds.muftukmallSessionV1), value: stagedCreds.muftukmallSessionV1 || "" };
+  }
+
+  if (kind === "aiguru") {
+    const pwTok = await execInMatchingTabs(["https://*.pw.live/*"], () => {
+      const t = (localStorage.getItem("TOKEN") || localStorage.getItem("token") || "").replace(/^"+|"+$/g, "").trim();
+      return t ? JSON.stringify({ Authorization: t.startsWith("Bearer ") ? t : `Bearer ${t}` }) : "";
+    });
+    if (pwTok) {
+      await saveStaged({ pwAiGuruHeadersV1: pwTok });
+      return { ok: true, found: true, value: pwTok };
+    }
+    return { ok: true, found: Boolean(stagedCreds.pwAiGuruHeadersV1), value: stagedCreds.pwAiGuruHeadersV1 || "" };
+  }
+
+  if (kind === "neetprep") {
+    const ck = await readCookiesForDomain("neetprep.com");
+    let cur = stagedCreds.neetprepStudioHeaders || "";
+    if (ck) {
+      let obj = {};
+      try { obj = cur ? JSON.parse(cur) : {}; } catch {}
+      if (!obj.Cookie && !obj.cookie) obj.Cookie = ck;
+      cur = JSON.stringify(obj);
+      await saveStaged({ neetprepStudioHeaders: cur });
+    }
+    return { ok: true, found: Boolean(cur), value: cur };
+  }
+
+  if (kind === "pyq") {
+    return { ok: true, found: Boolean(stagedCreds.pyqStudioHeaders), value: stagedCreds.pyqStudioHeaders || "" };
+  }
+
+  if (kind === "ecdh") {
+    return { ok: true, found: Boolean(stagedCreds.ntaEcdhKeyJwk), value: stagedCreds.ntaEcdhKeyJwk || "" };
+  }
+
+  return { ok: false, error: "Unknown credential kind" };
+}
+
+async function ensureBridgeAndSend(tabId, message) {
+  try {
+    await chrome.scripting.executeScript({ target: { tabId }, files: ["content-qhub.js"] });
+  } catch {}
+  return await chrome.tabs.sendMessage(tabId, message);
+}
+
+async function pushUpdatesToQhub(qhubUrl, lsUpdates, vaultPatch) {
+  const cleanUrl = String(qhubUrl || "").replace(/\/+$/, "");
+  if (!cleanUrl) return { ok: false, tabCount: 0, serverOk: false };
+  let tabCount = 0;
+  try {
+    const u = new URL(cleanUrl);
+    const tabs = await chrome.tabs.query({ url: `${u.origin}/*` });
+    for (const t of tabs) {
+      if (!t.id) continue;
+      try {
+        await ensureBridgeAndSend(t.id, { type: "APPLY_QHUB_VAULT", updates: lsUpdates });
+        tabCount++;
+      } catch {}
+    }
+  } catch {}
+
+  let serverOk = false;
+  try {
+    const r = await fetch(`${cleanUrl}/api/vault`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(vaultPatch)
+    });
+    serverOk = r.ok;
+  } catch {}
+
+  return { ok: tabCount > 0 || serverOk, tabCount, serverOk };
+}
+
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+  (async () => {
+    if (!msg || typeof msg !== "object") return sendResponse({ ok: false });
+
+    if (msg.type === "GET_STATE") {
+      const store = await getStore();
+      sendResponse({ ok: true, ...store });
+      return;
+    }
+
+    if (msg.type === "ADD_PROFILE") {
+      const { qhubProfiles } = await getStore();
+      const label = String(msg.label || "Custom").trim().slice(0, 24);
+      const url = String(msg.url || "").trim().replace(/\/+$/, "");
+      if (!/^https?:\/\//i.test(url)) return sendResponse({ ok: false, error: "Enter valid http:// or https:// URL" });
+      const id = `p_${Date.now().toString(36)}`;
+      const next = [...qhubProfiles, { id, label: label || "Site", url }];
+      await chrome.storage.local.set({ qhubProfiles: next, activeProfileId: id });
+      sendResponse({ ok: true, qhubProfiles: next, activeProfileId: id, qhubUrl: url });
+      return;
+    }
+
+    if (msg.type === "SELECT_PROFILE") {
+      const { qhubProfiles } = await getStore();
+      const found = qhubProfiles.find((p) => p.id === msg.id);
+      if (!found) return sendResponse({ ok: false });
+      await chrome.storage.local.set({ activeProfileId: found.id });
+      sendResponse({ ok: true, activeProfileId: found.id, qhubUrl: found.url });
+      return;
+    }
+
+    if (msg.type === "REMOVE_PROFILE") {
+      const { qhubProfiles, activeProfileId } = await getStore();
+      if (qhubProfiles.length <= 1) return sendResponse({ ok: false, error: "Keep at least 1 deployment" });
+      const next = qhubProfiles.filter((p) => p.id !== msg.id);
+      const nextActive = next.some((p) => p.id === activeProfileId) ? activeProfileId : next[0].id;
+      await chrome.storage.local.set({ qhubProfiles: next, activeProfileId: nextActive });
+      sendResponse({ ok: true, qhubProfiles: next, activeProfileId: nextActive });
+      return;
+    }
+
+    if (msg.type === "DETECT_OPEN_QHUB") {
+      const tabs = await chrome.tabs.query({});
+      const found = [];
+      for (const t of tabs) {
+        if (!t.url || !/^https?:\/\//i.test(t.url)) continue;
+        const title = String(t.title || "");
+        if (/Q-Hub/i.test(title) || /localhost:\d+/i.test(t.url) || /127\.0\.0\.1:\d+/i.test(t.url)) {
+          try {
+            const origin = new URL(t.url).origin;
+            if (!found.some((x) => x.url === origin)) {
+              const u = new URL(origin);
+              const label = (u.hostname === "localhost" || u.hostname === "127.0.0.1") ? `Local:${u.port || 80}` : u.hostname.split(".")[0];
+              found.push({ label, url: origin, isQhub: /Q-Hub/i.test(title) });
+            }
+          } catch {}
+        }
+      }
+      found.sort((a, b) => Number(b.isQhub) - Number(a.isQhub));
+      if (!found.length) return sendResponse({ ok: false, error: "No open Q-Hub / localhost tab found" });
+      const pick = found[0];
+      const { qhubProfiles } = await getStore();
+      let existing = qhubProfiles.find((p) => p.url === pick.url);
+      let next = qhubProfiles;
+      if (!existing) {
+        existing = { id: `p_${Date.now().toString(36)}`, label: pick.label, url: pick.url };
+        next = [...qhubProfiles, existing];
+      }
+      await chrome.storage.local.set({ qhubProfiles: next, activeProfileId: existing.id });
+      sendResponse({ ok: true, qhubProfiles: next, activeProfileId: existing.id, qhubUrl: existing.url, picked: existing });
+      return;
+    }
+
+    if (msg.type === "PING_QHUB") {
+      const clean = String(msg.qhubUrl || "").trim().replace(/\/+$/, "");
+      try {
+        const r = await fetch(`${clean}/api/status`);
+        const d = await r.json().catch(() => null);
+        sendResponse({ ok: r.ok, status: r.status, data: d });
+      } catch (e) {
+        sendResponse({ ok: false, error: e.message });
+      }
+      return;
+    }
+
+    if (msg.type === "GRAB_CRED") {
+      sendResponse(await grabCredential(msg.kind));
+      return;
+    }
+
+    if (msg.type === "SAVE_STAGED_DIRECT") {
+      const next = await saveStaged(msg.patch || {});
+      sendResponse({ ok: true, stagedCreds: next });
+      return;
+    }
+
+    if (msg.type === "SYNC_CRED_TO_QHUB") {
+      await grabCredential(msg.kind);
+      const { qhubUrl, stagedCreds } = await getStore();
+      const targetUrl = msg.qhubUrl || qhubUrl;
+      const lsUpdates = {};
+      const vaultPatch = {};
+
+      const addPair = (mapEntry) => {
+        if (!mapEntry) return;
+        const val = stagedCreds[mapEntry.lsKey];
+        if (val) {
+          lsUpdates[mapEntry.lsKey] = val;
+          vaultPatch[mapEntry.vaultProp] = val;
+        }
+      };
+
+      if (msg.kind === "aakash") {
+        addPair(CRED_MAP.aakashToken);
+        addPair(CRED_MAP.aakashCookie);
+      } else {
+        addPair(CRED_MAP[msg.kind]);
+      }
+
+      if (!Object.keys(lsUpdates).length) {
+        sendResponse({ ok: false, error: "Nothing captured yet — open site & log in first." });
+        return;
+      }
+      const res = await pushUpdatesToQhub(targetUrl, lsUpdates, vaultPatch);
+      sendResponse(res);
+      return;
+    }
+
+    if (msg.type === "SYNC_ALL_TO_QHUB" || msg.type === "SYNC_TO_ALL_PROFILES") {
+      for (const k of ["nta", "studypanda", "aakash", "muftukmall", "aiguru", "neetprep"]) {
+        await grabCredential(k);
+      }
+      const { qhubProfiles, qhubUrl, stagedCreds } = await getStore();
+      const lsUpdates = {};
+      const vaultPatch = {};
+      for (const entry of Object.values(CRED_MAP)) {
+        const val = stagedCreds[entry.lsKey];
+        if (val) {
+          lsUpdates[entry.lsKey] = val;
+          vaultPatch[entry.vaultProp] = val;
+        }
+      }
+      const targets = msg.type === "SYNC_TO_ALL_PROFILES" ? qhubProfiles.map((p) => p.url) : [msg.qhubUrl || qhubUrl];
+      let totalTabs = 0;
+      let serverOkCount = 0;
+      for (const u of targets) {
+        const r = await pushUpdatesToQhub(u, lsUpdates, vaultPatch);
+        totalTabs += r.tabCount;
+        if (r.serverOk) serverOkCount++;
+      }
+      sendResponse({
+        ok: totalTabs > 0 || serverOkCount > 0,
+        tabCount: totalTabs,
+        serverOkCount,
+        targetCount: targets.length,
+        syncedCount: Object.keys(lsUpdates).length
+      });
+      return;
+    }
+
+    if (msg.type === "CLEAR_CRED_EVERYWHERE") {
+      const { qhubProfiles, qhubUrl } = await getStore();
+      const targetUrl = msg.qhubUrl || qhubUrl;
+      const lsUpdates = {};
+      const vaultPatch = {};
+      const stageClear = {};
+      const clearPair = (entry) => {
+        if (!entry) return;
+        lsUpdates[entry.lsKey] = "";
+        vaultPatch[entry.vaultProp] = "";
+        stageClear[entry.lsKey] = "";
+      };
+      if (msg.kind === "aakash") {
+        clearPair(CRED_MAP.aakashToken);
+        clearPair(CRED_MAP.aakashCookie);
+      } else {
+        clearPair(CRED_MAP[msg.kind]);
+      }
+      await saveStaged(stageClear);
+      const targets = msg.allProfiles ? qhubProfiles.map((p) => p.url) : [targetUrl];
+      let tabCount = 0;
+      for (const u of targets) {
+        const r = await pushUpdatesToQhub(u, lsUpdates, vaultPatch);
+        tabCount += r.tabCount;
+      }
+      sendResponse({ ok: true, tabCount });
+      return;
+    }
+
+    if (msg.type === "PULL_FROM_QHUB") {
+      const { qhubUrl } = await getStore();
+      const clean = (msg.qhubUrl || qhubUrl).replace(/\/+$/, "");
+      const merged = {};
+      try {
+        const u = new URL(clean);
+        const tabs = await chrome.tabs.query({ url: `${u.origin}/*` });
+        for (const t of tabs) {
+          if (!t.id) continue;
+          try {
+            const r = await ensureBridgeAndSend(t.id, { type: "READ_QHUB_VAULT" });
+            if (r?.ok && r.keys) Object.assign(merged, r.keys);
+          } catch {}
+        }
+      } catch {}
+      try {
+        const r = await fetch(`${clean}/api/vault`);
+        const d = await r.json();
+        if (d?.storageMap) {
+          for (const [prop, lsKey] of Object.entries(d.storageMap)) {
+            if (d[prop] && !merged[lsKey]) merged[lsKey] = String(d[prop]);
+          }
+        }
+      } catch {}
+      const next = await saveStaged(merged);
+      sendResponse({ ok: true, count: Object.keys(merged).length, stagedCreds: next });
+      return;
+    }
+  })();
+  return true;
+});

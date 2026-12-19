@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Q-Hub Companion</title>
+<style>
+  :root{
+    --bg:#13110e;--card:#1c1915;--card2:#25211b;--ink:#f6eee0;--muted:#a99e8d;
+    --gold:#e0b24a;--gold2:#f5cf70;--green:#2e8b4a;--red:#d9534f;--blue:#3b82f6;--border:#3a3226;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;width:372px;min-height:460px;max-height:600px;overflow-y:auto;
+    background:var(--bg);color:var(--ink);
+    font:12px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,monospace;
+  }
+  .hd{
+    position:sticky;top:0;z-index:20;
+    background:linear-gradient(180deg,#211d17 0%,#15120e 100%);
+    border-bottom:2px solid var(--gold);padding:10px 12px;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+  }
+  .brand{display:flex;align-items:center;gap:8px;min-width:0}
+  .brand img{width:24px;height:24px;border:1px solid var(--gold);flex:none}
+  .brand-txt b{display:block;font-size:14px;color:var(--gold);letter-spacing:.02em}
+  .brand-txt span{display:block;font-size:10px;color:var(--muted)}
+  .hd-actions{display:flex;gap:6px;align-items:center;flex:none}
+  .btn{
+    cursor:pointer;border:1.5px solid var(--border);background:var(--card2);color:var(--ink);
+    font:700 11px monospace;padding:6px 9px;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    transition:border-color .15s,background .15s,transform .1s;white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--gold)}
+  .btn:active{transform:translateY(1px)}
+  .btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#14120e;border-color:#fff2c2}
+  .btn.green{background:#1b432a;border-color:var(--green);color:#9ef5ba}
+  .btn.blue{background:#182c4d;border-color:var(--blue);color:#b7d4ff}
+  .btn.danger{background:#3b1818;border-color:#9b2c2c;color:#fda4af}
+  .btn.sm{padding:4px 7px;font-size:10.5px}
+
+  .server-bar{
+    background:var(--card);border-bottom:1px solid var(--border);padding:8px 12px;
+    display:flex;flex-direction:column;gap:6px;
+  }
+  .server-row{display:flex;gap:6px;align-items:center}
+  .profile-pills{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+  .prof-pill{
+    display:inline-flex;align-items:center;border:1.5px solid var(--border);background:#12100d;color:var(--muted);
+    font:700 10.5px monospace;
+  }
+  .prof-pill.active{border-color:var(--gold);background:#2a2214;color:var(--gold2)}
+  .prof-pill button{cursor:pointer;border:0;background:transparent;color:inherit;font:inherit;padding:4px 7px}
+  .prof-pill button.rm{border-left:1px solid var(--border);padding:4px 5px;color:#a99e8d}
+  .prof-pill button.rm:hover{color:#ff9b9b}
+  .add-prof-form{display:none;gap:5px;flex-wrap:wrap;padding-top:4px}
+  .add-prof-form.open{display:flex}
+  .add-prof-form input{
+    padding:5px 7px;border:1.5px solid var(--border);background:#100e0c;color:var(--ink);font:11px monospace;outline:none;
+  }
+  .add-prof-form input:focus{border-color:var(--gold)}
+  .status-dot{
+    font:700 10px monospace;padding:3px 7px;border:1px solid var(--border);background:#100e0c;color:var(--muted);white-space:nowrap;
+  }
+  .status-dot.ok{border-color:var(--green);color:#8ef0ab;background:#132a1b}
+  .status-dot.bad{border-color:var(--red);color:#ff9b9b;background:#2f1414}
+
+  .nav-tabs{
+    display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--border);background:#181511;
+  }
+  .nav-tab{
+    cursor:pointer;border:0;border-bottom:2px solid transparent;background:transparent;
+    color:var(--muted);font:700 11px monospace;padding:8px 6px;text-align:center;
+  }
+  .nav-tab.active{color:var(--gold);border-bottom-color:var(--gold);background:#201c16}
+
+  .pane{display:none;padding:10px 12px 14px}
+  .pane.active{display:block}
+
+  .sync-banner{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    background:linear-gradient(90deg,#261f12,#1c1915);border:1.5px solid #6b5324;padding:8px 10px;margin-bottom:10px;
+  }
+  .sync-banner span{font-size:10.5px;color:#dfd4c3}
+
+  .cred-list{display:flex;flex-direction:column;gap:8px}
+  .cred-card{
+    background:var(--card);border:1.5px solid var(--border);padding:9px 10px;
+    display:flex;flex-direction:column;gap:6px;
+  }
+  .cred-card.ready{border-color:#325c41}
+  .cred-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .cred-title{font:700 12px monospace;color:#fff;display:flex;align-items:center;gap:6px}
+  .cred-num{font-size:10px;color:var(--gold);background:#2b2316;border:1px solid #594622;padding:1px 5px}
+  .pill{font:700 9.5px monospace;padding:2px 6px;border:1px solid var(--border);color:var(--muted);background:#12100d;white-space:nowrap}
+  .pill.ok{border-color:var(--green);color:#8ef0ab;background:#132a1b}
+  .pill.warn{border-color:var(--gold);color:#ffd67a;background:#302510}
+  .pill.bad{border-color:var(--red);color:#ff9b9b;background:#2f1414}
+  .cred-meta{font:10.5px monospace;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cred-actions{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+
+  .field{margin-bottom:9px}
+  .field label{display:block;font:700 10.5px monospace;color:var(--gold);margin-bottom:4px}
+  .field input{width:100%;padding:7px 8px;border:1.5px solid var(--border);background:#100e0c;color:var(--ink);font:11.5px monospace}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+
+  .toast{
+    position:fixed;left:10px;right:10px;bottom:10px;z-index:50;
+    background:#172b1e;border:1.5px solid var(--green);color:#b7ffd0;
+    padding:8px 10px;font:700 11px monospace;display:none;box-shadow:0 4px 16px rgba(0,0,0,.6);
+  }
+  .toast.err{background:#341515;border-color:var(--red);color:#ffb4b4}
+  .toast.show{display:block}
+</style>
+</head>
+<body>
+  <header class="hd">
+    <div class="brand">
+      <img src="icons/icon-192.png" alt="Q-Hub">
+      <div class="brand-txt">
+        <b>Q-Hub Companion</b>
+        <span>Lemur MV3 · Manual 1-Tap Sync</span>
+      </div>
+    </div>
+    <div class="hd-actions">
+      <button type="button" class="btn gold sm" id="openQhubBtn" title="Open Q-Hub App">🚀 Open App</button>
+    </div>
+  </header>
+
+  <section class="server-bar">
+    <div class="server-row" style="justify-content:space-between">
+      <div id="profilePills" class="profile-pills"></div>
+      <div style="display:flex;gap:4px;align-items:center;flex:none">
+        <button type="button" class="btn sm" id="detectQhubBtn" title="Auto-detect open Q-Hub tab & port">🎯 Detect</button>
+        <button type="button" class="btn sm" id="toggleAddProfileBtn">+ Link</button>
+        <span id="serverStatusDot" class="status-dot">Checking…</span>
+      </div>
+    </div>
+    <div id="addProfileForm" class="add-prof-form">
+      <input id="newProfLabel" type="text" placeholder="Label (e.g. Railway)" style="width:96px" />
+      <input id="newProfUrl" type="url" placeholder="https://your-app.up.railway.app" style="flex:1;min-width:140px" />
+      <button type="button" class="btn gold sm" id="saveNewProfBtn">Add</button>
+    </div>
+  </section>
+
+  <nav class="nav-tabs">
+    <button type="button" class="nav-tab active" data-pane="vault">🔑 Vault (01–08)</button>
+    <button type="button" class="nav-tab" data-pane="backup">✨ AI &amp; Backup</button>
+    <button type="button" class="nav-tab" data-pane="launch">🚀 Quick Jump</button>
+  </nav>
+
+  <main id="pane-vault" class="pane active">
+    <div class="sync-banner">
+      <span>Manual 1-tap sync to <b id="activeTargetLabel" style="color:var(--gold)">Local</b>.</span>
+      <div style="display:flex;gap:5px;flex:none">
+        <button type="button" class="btn gold sm" id="syncAllBtn">⚡ Sync Active</button>
+        <button type="button" class="btn green sm" id="syncAllSitesBtn" title="Push keys to ALL saved deployments">🌐 All Sites</button>
+      </div>
+    </div>
+    <div id="credList" class="cred-list"></div>
+  </main>
+
+  <main id="pane-backup" class="pane">
+    <div class="field">
+      <label>✨ GOOGLE GEMINI API KEY</label>
+      <input id="geminiKeyInput" type="password" placeholder="AIza..." />
+    </div>
+    <div class="field">
+      <label>⚡ GROQ API KEY</label>
+      <input id="groqKeyInput" type="password" placeholder="gsk_..." />
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:14px">
+      <button type="button" class="btn gold" id="syncAiKeysBtn" style="flex:1">⚡ Save &amp; Sync AI Keys to Q-Hub</button>
+    </div>
+
+    <div style="border-top:1px dashed var(--border);padding-top:12px">
+      <div style="font:700 11px monospace;color:var(--gold);margin-bottom:8px">📦 VAULT BACKUP &amp; SYNC</div>
+      <div class="grid-2">
+        <button type="button" class="btn blue" id="pullQhubBtn">🔄 Pull from Q-Hub</button>
+        <button type="button" class="btn" id="copyJsonBtn">📋 Copy Backup JSON</button>
+        <button type="button" class="btn" id="exportJsonBtn">📤 Export .json</button>
+        <button type="button" class="btn" id="importJsonBtn">📥 Import .json</button>
+      </div>
+      <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
+    </div>
+  </main>
+
+  <main id="pane-launch" class="pane">
+    <div style="font:700 11px monospace;color:var(--muted);margin-bottom:8px">Open any Q-Hub module directly:</div>
+    <div class="grid-2" id="launchGrid"></div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <script src="popup.js"></script>
+</body>
+</html>

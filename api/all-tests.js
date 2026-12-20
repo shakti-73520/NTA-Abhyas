@@ -478,9 +478,14 @@ export default async function handler(req, res) {
     if (clearKeys) {
       const firstKey = Object.values(clearKeys).find((v) => typeof v === "string" && v.trim());
       if (firstKey) {
-        const b64 = firstKey.replace(/-/g, "+").replace(/_/g, "/");
-        const pad = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
-        keyHex = Buffer.from(pad, "base64").toString("hex");
+        const cleanHex = firstKey.trim().replace(/-/g, "");
+        if (/^[0-9a-f]{32}$/i.test(cleanHex)) {
+          keyHex = cleanHex.toLowerCase();
+        } else {
+          const b64 = firstKey.replace(/-/g, "+").replace(/_/g, "/");
+          const pad = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+          keyHex = Buffer.from(pad, "base64").toString("hex");
+        }
       }
     }
 function getWritableTmpDir() {

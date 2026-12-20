@@ -697,10 +697,20 @@
             if (window.dashjs?.MediaPlayer) {
               setStageStatus(media.clearKeys ? '🔓 Applying ClearKey DRM & fetching manifest…' : '📡 Fetching DASH manifest…');
               const player = window.dashjs.MediaPlayer().create();
-              if (opts.showProgress && window.dashjs.MediaPlayer.events?.ERROR) {
+              let useDirectDash = false;
+              let triedDirectDash = false;
+              if (window.dashjs.MediaPlayer.events?.ERROR) {
                 player.on(window.dashjs.MediaPlayer.events.ERROR, (ev) => {
+                  const status = ev?.error?.data?.response?.status || ev?.event?.status || 0;
                   const msg = ev?.error?.message || ev?.event?.message || 'DASH stream error';
-                  setStageStatus(`❌ ${msg}`, true);
+                  if (media.proxyBase && !triedDirectDash && (status === 403 || status >= 400 || /download|manifest|403|network/i.test(String(msg)))) {
+                    triedDirectDash = true;
+                    useDirectDash = true;
+                    setStageStatus('🔄 Proxy blocked — retrying direct DASH stream…');
+                    player.attachSource(media.src);
+                    return;
+                  }
+                  if (opts.showProgress) setStageStatus(`❌ ${msg}`, true);
                 });
               }
               let signedQs = '';
@@ -718,7 +728,7 @@
                       u.search = signedQs;
                     }
                     if (media.proxyBase) {
-                      return `${media.proxyBase}${encodeURIComponent(u.toString())}`;
+                      return useDirectDash ? u.toString() : `${media.proxyBase}${encodeURIComponent(u.toString())}`;
                     }
                     const ckParam = media.cookies ? `&ck=${encodeURIComponent(media.cookies)}` : '';
                     return `/api/all-tests?action=dashProxy&url=${encodeURIComponent(u.toString())}${ckParam}`;
@@ -728,9 +738,23 @@
                 }
               }), true);
               if (media.clearKeys) {
+                const toB64u = (val) => {
+                  const s = String(val || '').trim();
+                  const hex = s.replace(/-/g, '');
+                  if (/^[0-9a-f]{32}$/i.test(hex)) {
+                    let bin = '';
+                    for (let i = 0; i < 32; i += 2) bin += String.fromCharCode(parseInt(hex.slice(i, i + 2), 16));
+                    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+                  }
+                  return s.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+                };
+                const normKeys = {};
+                for (const [k, kv] of Object.entries(media.clearKeys)) {
+                  if (k && kv) normKeys[toB64u(k)] = toB64u(kv);
+                }
                 player.setProtectionData({
                   'org.w3.clearkey': {
-                    clearkeys: media.clearKeys
+                    clearkeys: normKeys
                   }
                 });
               }

@@ -633,13 +633,18 @@ export default async function handler(req, res) {
         }
       }
 
-      let verified = false;
-      if (batchId) {
+      let urlBatchId = "";
+      if (/^https?:\/\//i.test(rawInput)) {
+        try { urlBatchId = new URL(rawInput).searchParams.get("batchId") || ""; } catch {}
+      }
+      let verified = /verified successfully/i.test(toastMsg);
+      for (const bid of [batchId, urlBatchId].filter((v, i, a) => v && a.indexOf(v) === i)) {
+        if (verified) break;
         const chk = await fetchSp("/api/auth/check-verification", curCookie, {
           method: "POST",
-          body: { batchId }
+          body: { batchId: bid }
         });
-        verified = Boolean(chk.json?.verified || chk.json?.success);
+        if (chk.json?.verified || chk.json?.success) verified = true;
       }
 
       return res.status(200).json({

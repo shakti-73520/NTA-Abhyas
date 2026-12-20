@@ -166,6 +166,10 @@ export default async function handler(req, res) {
       if (cl) outHeaders["Content-Length"] = cl;
       if (cr) outHeaders["Content-Range"] = cr;
       if (ar) outHeaders["Accept-Ranges"] = ar;
+      if (String(req.query.download || "") === "1") {
+        const fn = String(req.query.filename || "video").replace(/[^A-Za-z0-9._-]+/g, "_");
+        outHeaders["Content-Disposition"] = `attachment; filename="${fn.endsWith(".mp4") ? fn : `${fn}.mp4`}"`;
+      }
       rawRes.writeHead(up.status, outHeaders);
       if (!up.body) return rawRes.end();
       const reader = up.body.getReader();

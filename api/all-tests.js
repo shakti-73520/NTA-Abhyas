@@ -471,7 +471,8 @@ export default async function handler(req, res) {
     let parsed;
     try { parsed = new URL(streamUrl); } catch { return res.status(400).json({ error: "Invalid streamUrl" }); }
     const host = parsed.hostname.toLowerCase();
-    if (parsed.protocol !== "https:" || !(host.endsWith(".cloudfront.net") || host.endsWith(".pw.live"))) {
+    const isStreamVideo = host === "streamvideo.co.in" || host.endsWith(".streamvideo.co.in");
+    if (parsed.protocol !== "https:" || !(host.endsWith(".cloudfront.net") || host.endsWith(".pw.live") || isStreamVideo)) {
       return res.status(403).json({ error: "Host not allowed" });
     }
     let keyHex = "";
@@ -576,6 +577,63 @@ function getWritableTmpDir() {
 
       const donePromise = (async () => {
         try {
+        if (kind === "video") {
+          const tryOrigins = isStreamVideo
+            ? [String(body.refererOrigin || "https://pwx.pages.dev"), "https://streampw.studypanda.live", ""]
+            : [""];
+          let resp = null;
+          for (const orig of tryOrigins) {
+            const hdrs = { "User-Agent": "Mozilla/5.0", ...(cookies ? { Cookie: cookies } : {}), ...(orig ? { Origin: orig, Referer: `${orig}/` } : {}) };
+            const r = await fetch(streamUrl, { headers: hdrs });
+            if (r.ok && r.body) { resp = r; break; }
+            resp = r;
+            if (r.status !== 401 && r.status !== 403) break;
+          }
+          if (!resp || !resp.ok || !resp.body) {
+            throw new Error(`Video HTTP ${resp?.status || 502}`);
+          }
+          const total = Number(resp.headers.get("content-length") || 0);
+          const ws = fs.createWriteStream(tmpOut);
+          let wsErr = null;
+          ws.on("error", (err) => { wsErr = err; });
+          const reader = resp.body.getReader();
+          let received = 0;
+          try {
+            while (true) {
+              if (wsErr) throw wsErr;
+              if (job.status === "cancelled" || ws.destroyed || ws.writableEnded) {
+                try { await reader.cancel(); } catch {}
+                if (job.status === "cancelled") throw new Error("Cancelled");
+                break;
+              }
+              const { done, value } = await reader.read();
+              if (done) break;
+              if (wsErr || ws.destroyed || ws.writableEnded) break;
+              if (!ws.write(value)) {
+                await new Promise((ok, fail) => {
+                  const onDrain = () => { ws.off("error", onErr); ok(); };
+                  const onErr = (e) => { ws.off("drain", onDrain); fail(e); };
+                  ws.once("drain", onDrain);
+                  ws.once("error", onErr);
+                });
+              }
+              received += value.byteLength;
+              job.sizeBytes = received;
+              if (total > 0) job.percent = Math.min(99, Math.round((received / total) * 100));
+            }
+            if (!ws.destroyed && !ws.writableEnded) {
+              await new Promise((ok, fail) => { ws.once("finish", ok); ws.once("error", fail); ws.end(); });
+            }
+            if (wsErr) throw wsErr;
+            job.percent = 100;
+            job.status = "downloaded";
+          } catch (e) {
+            try { await reader.cancel(); } catch {}
+            try { ws.destroy(); } catch {}
+            throw e;
+          }
+          return;
+        }
         if (useNodeHlsDownload) {
           const nodeCrypto = await import("node:crypto");
           const hlsHeaders = { "User-Agent": "Mozilla/5.0", ...(cookies ? { Cookie: cookies } : {}) };

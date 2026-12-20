@@ -142,8 +142,8 @@ function streamProxyHttps(targetUrl, req, res) {
   const fwdHeaders = {
     "User-Agent": DEFAULT_UA,
     Accept: "*/*",
-    Origin: u.hostname.includes("streamvideo.co.in") ? "https://streampw.studypanda.live" : PWX_ORIGIN,
-    Referer: u.hostname.includes("streamvideo.co.in") ? "https://streampw.studypanda.live/" : `${PWX_ORIGIN}/`
+    Origin: PWX_ORIGIN,
+    Referer: `${PWX_ORIGIN}/`
   };
   if (req.headers.range) fwdHeaders.Range = req.headers.range;
 
@@ -154,9 +154,14 @@ function streamProxyHttps(targetUrl, req, res) {
     method: "GET",
     headers: fwdHeaders
   }, (upRes) => {
+    upReq.setTimeout(0);
     const outHeaders = { "Access-Control-Allow-Origin": "*" };
     for (const h of ["content-type", "content-length", "content-range", "accept-ranges"]) {
       if (upRes.headers[h]) outHeaders[h] = upRes.headers[h];
+    }
+    if (String(req.query.download || "") === "1") {
+      const fn = String(req.query.filename || "video").replace(/[^A-Za-z0-9._-]+/g, "_");
+      outHeaders["Content-Disposition"] = `attachment; filename="${fn.endsWith(".mp4") ? fn : `${fn}.mp4`}"`;
     }
     rawRes.writeHead(upRes.statusCode || 200, outHeaders);
     upRes.pipe(rawRes);

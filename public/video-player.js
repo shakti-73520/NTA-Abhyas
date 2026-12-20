@@ -317,59 +317,63 @@
       dlBtn.textContent = '⬇';
       dlBtn.onclick = async () => {
         if (media.kind === 'video') {
+          const safeName = `${(title || 'video').replace(/[^A-Za-z0-9._-]+/g, '_')}.mp4`;
+          const origTxt = dlBtn.textContent;
+          dlBtn.disabled = true;
+          dlBtn.textContent = '⬇ …';
+          try {
+            const mp4Res = await fetch('/api/all-tests?action=startDownloadMp4', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                streamUrl: media.src,
+                kind: 'video',
+                cookies: media.cookies || '',
+                title: title || 'video'
+              })
+            });
+            if (mp4Res.ok) {
+              const { jobId } = await mp4Res.json();
+              if (window.__pwDlManager) {
+                window.__pwDlManager.addJob({
+                  jobId,
+                  title: title || 'Video',
+                  filename: safeName,
+                  status: 'running',
+                  percent: 0,
+                  sizeBytes: 0,
+                  createdAt: Date.now(),
+                  autoSaved: false,
+                  hlsFallback: null
+                }, dlBtn);
+              }
+              dlBtn.textContent = '⬇ 0%';
+              return;
+            }
+          } catch {}
+          dlBtn.disabled = false;
+          dlBtn.textContent = origTxt;
           const proxiedUrl = media.proxyBase ? `${media.proxyBase}${encodeURIComponent(media.src)}` : media.src;
           let dlUrl = proxiedUrl;
           if (media.proxyBase) {
             try {
               const hr = await fetch(proxiedUrl, { method: 'HEAD' });
-              if (hr.status === 403 || !hr.ok) dlUrl = media.src;
+              if (hr.status === 403 || hr.status === 401 || !hr.ok) dlUrl = media.src;
             } catch {}
           }
-          const origTxt = dlBtn.textContent;
-          dlBtn.disabled = true;
-          dlBtn.textContent = '⬇ …';
-          try {
-            const resp = await fetch(dlUrl);
-            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-            const total = Number(resp.headers.get('content-length') || 0);
-            const reader = resp.body?.getReader?.();
-            let blob;
-            if (reader) {
-              const parts = [];
-              let received = 0;
-              while (true) {
-                const { done, value } = await reader.read();
-                if (done) break;
-                parts.push(value);
-                received += value.byteLength;
-                if (total > 0) dlBtn.textContent = `⬇ ${Math.min(99, Math.round((received / total) * 100))}%`;
-                else dlBtn.textContent = `⬇ ${Math.round(received / 1048576)}MB`;
-              }
-              blob = new Blob(parts, { type: resp.headers.get('content-type') || 'video/mp4' });
-            } else {
-              blob = await resp.blob();
-            }
-            const burl = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = burl;
-            a.download = `${(title || 'video').replace(/[^A-Za-z0-9._-]+/g, '_')}.mp4`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(burl), 15000);
-          } catch {
-            const a = document.createElement('a');
+          const a = document.createElement('a');
+          if (dlUrl.startsWith('/api/')) {
+            const sep = dlUrl.includes('?') ? '&' : '?';
+            a.href = `${dlUrl}${sep}download=1&filename=${encodeURIComponent(safeName)}`;
+          } else {
             a.href = dlUrl;
             a.target = '_blank';
             a.rel = 'noopener';
-            a.download = `${(title || 'video').replace(/[^A-Za-z0-9._-]+/g, '_')}.mp4`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-          } finally {
-            dlBtn.disabled = false;
-            dlBtn.textContent = origTxt;
           }
+          a.download = safeName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
           return;
         }
         if (media.kind !== 'hls' && media.kind !== 'dash') return;
@@ -385,20 +389,21 @@
               return `${media.proxyBase}${encodeURIComponent(abs)}`;
             };
             let hlsUrl = media.kind === 'hls' ? media.src : '';
-            if (media.kind === 'dash') {
+            if (media.kind === 'dash' || media.kind === 'hls') {
               let usedServerMp4 = false;
               try {
                 const uHost = new URL(media.src).hostname.toLowerCase();
                 if (uHost.endsWith('.cloudfront.net') || uHost.endsWith('.pw.live')) {
+                  const pwHdrs = getPwHeaders();
                   const mp4Res = await fetch('/api/all-tests?action=startDownloadMp4', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                       streamUrl: media.src,
-                      kind: 'dash',
+                      kind: media.kind,
                       clearKeys: media.clearKeys || null,
                       cookies: media.cookies || '',
-                      auth: '',
+                      auth: pwHdrs?.Authorization || '',
                       title: title || 'batch_video'
                     })
                   });
@@ -422,7 +427,9 @@
                 }
               } catch {}
               if (usedServerMp4) return;
-              hlsUrl = String(media.src || '').replace(/\/master\.mpd(\?.*)?$/i, '/master.m3u8$1');
+              if (media.kind === 'dash') {
+                hlsUrl = String(media.src || '').replace(/\/master\.mpd(\?.*)?$/i, '/master.m3u8$1');
+              }
             }
             if (!hlsUrl) throw new Error('Stream URL unavailable for download.');
             dlBtn.textContent = '⬇ 0%';
@@ -449,7 +456,14 @@
             if (keyLine) {
               const km = keyLine.match(/URI="([^"]+)"/);
               if (km) {
-                const kr = await fetch(toProxy(km[1], plAbsUrl));
+                let kr = await fetch(toProxy(km[1], plAbsUrl));
+                if ((kr.status === 401 || kr.status === 403) && !kr.ok) {
+                  const pwHdrs = getPwHeaders();
+                  if (pwHdrs?.Authorization) {
+                    const keyAbs = new URL(km[1], plAbsUrl).href;
+                    kr = await fetch(`/api/all-tests?action=dashProxy&url=${encodeURIComponent(keyAbs)}&auth=${encodeURIComponent(pwHdrs.Authorization)}`);
+                  }
+                }
                 if (!kr.ok) throw new Error(`Key HTTP ${kr.status}`);
                 const keyBytes = await kr.arrayBuffer();
                 cryptoKey = await crypto.subtle.importKey('raw', keyBytes, { name: 'AES-CBC' }, false, ['decrypt']);

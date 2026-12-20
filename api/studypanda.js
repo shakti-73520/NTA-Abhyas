@@ -98,16 +98,26 @@ async function fetchSp(apiPath, cookie, opts = {}) {
   };
   if (cookie) headers.Cookie = cookie;
   if (opts.body) headers["Content-Type"] = "application/json";
-  const r = await fetch(`${SP_BASE}${apiPath}`, {
-    method: opts.method || "GET",
-    headers,
-    body: opts.body ? JSON.stringify(opts.body) : undefined,
-    signal: AbortSignal.timeout(20000)
-  });
-  const text = await r.text();
-  let json = null;
-  try { json = JSON.parse(text); } catch {}
-  return { ok: r.ok, status: r.status, json, text };
+  let lastErr = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const r = await fetch(`${SP_BASE}${apiPath}`, {
+        method: opts.method || "GET",
+        headers,
+        body: opts.body ? JSON.stringify(opts.body) : undefined,
+        signal: AbortSignal.timeout(60000)
+      });
+      const text = await r.text();
+      let json = null;
+      try { json = JSON.parse(text); } catch {}
+      return { ok: r.ok, status: r.status, json, text };
+    } catch (e) {
+      lastErr = e;
+      if (attempt === 0 && /timeout|abort/i.test(String(e?.message || e?.name || ""))) continue;
+      throw e;
+    }
+  }
+  throw lastErr;
 }
 
 function normalizeBatch(b) {
@@ -139,7 +149,7 @@ export default async function handler(req, res) {
       };
       if (req.headers.range) fwdHeaders.Range = req.headers.range;
       const controller = new AbortController();
-      const connectTimer = setTimeout(() => controller.abort(), 20000);
+      const connectTimer = setTimeout(() => controller.abort(), 60000);
       let up;
       try {
         up = await fetch(targetUrl, { headers: fwdHeaders, signal: controller.signal });
@@ -444,10 +454,19 @@ export default async function handler(req, res) {
       };
       if (cookie) gvHeaders.Cookie = cookie;
 
-      const gvRes = await fetch(`${SP_BASE}/api/get-video-url?${qs.toString()}`, {
-        headers: gvHeaders,
-        signal: AbortSignal.timeout(25000)
-      });
+      let gvRes;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          gvRes = await fetch(`${SP_BASE}/api/get-video-url?${qs.toString()}`, {
+            headers: gvHeaders,
+            signal: AbortSignal.timeout(60000)
+          });
+          break;
+        } catch (e) {
+          if (attempt === 0 && /timeout|abort/i.test(String(e?.message || e?.name || ""))) continue;
+          throw e;
+        }
+      }
       const gvJson = await gvRes.json().catch(() => null);
       if (!gvRes.ok || !gvJson) {
         const errMsg = gvJson?.message || `StudyPanda get-video-url failed (${gvRes.status})`;
@@ -516,7 +535,7 @@ export default async function handler(req, res) {
           ...(effectiveCookie ? { Cookie: effectiveCookie } : {}),
           "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36"
         },
-        signal: AbortSignal.timeout(20000)
+        signal: AbortSignal.timeout(60000)
       });
       const html = await r.text();
       let servers = [];
@@ -594,7 +613,7 @@ export default async function handler(req, res) {
                 "User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36"
               },
               redirect: "manual",
-              signal: AbortSignal.timeout(20000)
+              signal: AbortSignal.timeout(60000)
             });
             if (typeof vr.headers.getSetCookie === "function") {
               curCookie = mergeCookies(curCookie, vr.headers.getSetCookie());

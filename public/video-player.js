@@ -26,7 +26,7 @@
       #pwDlFab.show{display:flex}
       #pwDlFab:active{cursor:grabbing;transform:translate(1px,1px)}
       #pwDlFab svg{width:26px;height:26px;pointer-events:none}
-      #pwDlFabBadge{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;border:2px solid #1e1a17;background:#2e8b4a;color:#fff;font:700 10px/16px 'JetBrains Mono',monospace;text-align:center;display:none}
+      #pwDlFabBadge{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;border:2px solid #1e1a17;background:#2e8b4a;color:#fff;font:700 10px/16px 'JetBrains Mono',monospace;text-align:center;display:none;pointer-events:none}
       #pwDlFabBadge.show{display:block}
       #pwDlFabBadge.active{background:#c65424}
       #pwDlModal{position:fixed;inset:0;z-index:99995;background:rgba(16,13,10,.65);display:none;align-items:center;justify-content:center;padding:14px}
@@ -328,6 +328,125 @@
         const orig = dlBtn.textContent;
         try {
           dlBtn.textContent = '⬇ …';
+          if (media.proxyBase) {
+            const toProxy = (u, baseUrl) => {
+              const s = String(u || '').trim();
+              if (s.startsWith('/api/')) return s;
+              const abs = baseUrl ? new URL(s, baseUrl).href : s;
+              return `${media.proxyBase}${encodeURIComponent(abs)}`;
+            };
+            let hlsUrl = media.kind === 'hls' ? media.src : '';
+            if (media.kind === 'dash') {
+              let usedServerMp4 = false;
+              try {
+                const uHost = new URL(media.src).hostname.toLowerCase();
+                if (uHost.endsWith('.cloudfront.net') || uHost.endsWith('.pw.live')) {
+                  const mp4Res = await fetch('/api/all-tests?action=startDownloadMp4', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      streamUrl: media.src,
+                      kind: 'dash',
+                      clearKeys: media.clearKeys || null,
+                      cookies: media.cookies || '',
+                      auth: '',
+                      title: title || 'batch_video'
+                    })
+                  });
+                  if (mp4Res.ok) {
+                    const { jobId } = await mp4Res.json();
+                    const safeName = `${(title || 'batch_video').replace(/[^A-Za-z0-9._-]+/g, '_')}.mp4`;
+                    window.__pwDlManager?.addJob({
+                      jobId,
+                      title: title || 'Batch Video',
+                      filename: safeName,
+                      status: 'running',
+                      percent: 0,
+                      sizeBytes: 0,
+                      createdAt: Date.now(),
+                      autoSaved: false,
+                      hlsFallback: null
+                    }, dlBtn);
+                    dlBtn.textContent = '⬇ 0%';
+                    usedServerMp4 = true;
+                  }
+                }
+              } catch {}
+              if (usedServerMp4) return;
+              hlsUrl = String(media.src || '').replace(/\/master\.mpd(\?.*)?$/i, '/master.m3u8$1');
+            }
+            if (!hlsUrl) throw new Error('Stream URL unavailable for download.');
+            dlBtn.textContent = '⬇ 0%';
+            const fetchText = async (u) => {
+              const r = await fetch(u);
+              if (!r.ok) throw new Error(`HTTP ${r.status}`);
+              return r.text();
+            };
+            let plAbsUrl = hlsUrl;
+            let plText = await fetchText(toProxy(hlsUrl, hlsUrl));
+            if (plText.includes('#EXT-X-STREAM-INF')) {
+              const vLines = plText.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+              const variants = vLines.filter(l => !l.startsWith('#'));
+              const best = variants[variants.length - 1];
+              if (best) {
+                if (!best.startsWith('/api/')) plAbsUrl = new URL(best, hlsUrl).href;
+                plText = await fetchText(toProxy(best, hlsUrl));
+              }
+            }
+            const lines = plText.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+            const keyLine = lines.find(l => l.startsWith('#EXT-X-KEY'));
+            let cryptoKey = null;
+            let ivBase = null;
+            if (keyLine) {
+              const km = keyLine.match(/URI="([^"]+)"/);
+              if (km) {
+                const kr = await fetch(toProxy(km[1], plAbsUrl));
+                if (!kr.ok) throw new Error(`Key HTTP ${kr.status}`);
+                const keyBytes = await kr.arrayBuffer();
+                cryptoKey = await crypto.subtle.importKey('raw', keyBytes, { name: 'AES-CBC' }, false, ['decrypt']);
+                const ivm = keyLine.match(/IV=0x([0-9a-fA-F]+)/);
+                if (ivm) {
+                  const hex = ivm[1].padStart(32, '0').slice(-32);
+                  ivBase = new Uint8Array(hex.match(/.{2}/g).map(h => parseInt(h, 16)));
+                }
+              }
+            }
+            const segs = lines.filter(l => !l.startsWith('#'));
+            if (!segs.length) throw new Error('No video segments found');
+            const chunks = new Array(segs.length);
+            let doneCount = 0;
+            const BATCH = 4;
+            for (let start = 0; start < segs.length; start += BATCH) {
+              const slice = segs.slice(start, start + BATCH);
+              await Promise.all(slice.map(async (seg, off) => {
+                const idx = start + off;
+                const sr = await fetch(toProxy(seg, plAbsUrl));
+                if (!sr.ok) throw new Error(`Seg ${idx} HTTP ${sr.status}`);
+                let buf = await sr.arrayBuffer();
+                if (cryptoKey) {
+                  const iv = ivBase || (() => {
+                    const b = new Uint8Array(16);
+                    new DataView(b.buffer).setUint32(12, idx, false);
+                    return b;
+                  })();
+                  buf = await crypto.subtle.decrypt({ name: 'AES-CBC', iv }, cryptoKey, buf);
+                }
+                chunks[idx] = buf;
+                doneCount++;
+                dlBtn.textContent = `⬇ ${Math.round((doneCount / segs.length) * 100)}%`;
+              }));
+            }
+            const blob = new Blob(chunks, { type: 'video/mp2t' });
+            const burl = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = burl;
+            a.download = `${(title || 'batch_video').replace(/[^A-Za-z0-9._-]+/g, '_')}.ts`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(burl), 10000);
+            return;
+          }
           const pwHdrs = getPwHeaders();
           const mp4Res = await fetch('/api/all-tests?action=startDownloadMp4', {
             method: 'POST',
@@ -902,43 +1021,80 @@
           }
         });
 
-        let dragging = false, moved = false, startX = 0, startY = 0, origL = 0, origT = 0;
-        fab.addEventListener('pointerdown', (e) => {
+        const openDlModal = () => {
+          modal.classList.add('open');
+          renderHistoryList(document.getElementById('pwDlList'), readJobs());
+          ensurePolling();
+        };
+
+        let dragging = false, moved = false, suppressClick = false, startX = 0, startY = 0, origL = 0, origT = 0;
+        const beginDrag = (cx, cy) => {
           dragging = true;
           moved = false;
-          startX = e.clientX;
-          startY = e.clientY;
+          startX = cx;
+          startY = cy;
           const rect = fab.getBoundingClientRect();
           origL = rect.left;
           origT = rect.top;
-          fab.setPointerCapture?.(e.pointerId);
-        });
-        fab.addEventListener('pointermove', (e) => {
-          if (!dragging) return;
-          const dx = e.clientX - startX;
-          const dy = e.clientY - startY;
-          if (!moved && Math.hypot(dx, dy) < 6) return;
+        };
+        const moveDrag = (cx, cy) => {
+          if (!dragging) return false;
+          const dx = cx - startX;
+          const dy = cy - startY;
+          if (!moved && Math.hypot(dx, dy) < 10) return false;
           moved = true;
           const p = clampPos(origL + dx, origT + dy);
           fab.style.left = `${p.left}px`;
           fab.style.top = `${p.top}px`;
           fab.style.right = 'auto';
           fab.style.bottom = 'auto';
-        });
-        const finishDrag = (e) => {
+          return true;
+        };
+        const endDrag = (openIfTap) => {
           if (!dragging) return;
           dragging = false;
-          fab.releasePointerCapture?.(e.pointerId);
           if (moved) {
+            suppressClick = true;
+            setTimeout(() => { suppressClick = false; }, 350);
             try { localStorage.setItem(FAB_POS_KEY, JSON.stringify({ left: parseFloat(fab.style.left), top: parseFloat(fab.style.top) })); } catch {}
-          } else {
-            modal.classList.add('open');
-            renderHistoryList(document.getElementById('pwDlList'), readJobs());
-            ensurePolling();
+          } else if (openIfTap) {
+            suppressClick = true;
+            setTimeout(() => { suppressClick = false; }, 350);
+            openDlModal();
           }
         };
-        fab.addEventListener('pointerup', finishDrag);
+
+        fab.addEventListener('touchstart', (e) => {
+          const t = e.touches?.[0];
+          if (t) beginDrag(t.clientX, t.clientY);
+        }, { passive: true });
+        fab.addEventListener('touchmove', (e) => {
+          const t = e.touches?.[0];
+          if (t && moveDrag(t.clientX, t.clientY)) e.preventDefault();
+        }, { passive: false });
+        fab.addEventListener('touchend', () => endDrag(true), { passive: true });
+        fab.addEventListener('touchcancel', () => { dragging = false; }, { passive: true });
+
+        fab.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'touch') return;
+          beginDrag(e.clientX, e.clientY);
+          fab.setPointerCapture?.(e.pointerId);
+        });
+        fab.addEventListener('pointermove', (e) => {
+          if (e.pointerType === 'touch') return;
+          moveDrag(e.clientX, e.clientY);
+        });
+        fab.addEventListener('pointerup', (e) => {
+          if (e.pointerType === 'touch') return;
+          fab.releasePointerCapture?.(e.pointerId);
+          endDrag(true);
+        });
         fab.addEventListener('pointercancel', () => { dragging = false; });
+        fab.addEventListener('click', (e) => {
+          e.preventDefault();
+          if (suppressClick) { suppressClick = false; return; }
+          openDlModal();
+        });
 
         document.getElementById('pwDlCloseBtn').onclick = () => modal.classList.remove('open');
         document.getElementById('pwDlClearBtn').onclick = clearFinished;

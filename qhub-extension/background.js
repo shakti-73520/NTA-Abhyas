@@ -423,6 +423,32 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       return;
     }
 
+    if (msg.type === "NEETPREP_GQL_PROXY") {
+      try {
+        const hdrs = { "Content-Type": "application/json", Accept: "application/json" };
+        if (msg.headers && typeof msg.headers === "object") {
+          for (const [k, v] of Object.entries(msg.headers)) {
+            if (!k || v == null) continue;
+            const lk = k.toLowerCase();
+            if (lk === "cookie" || lk === "origin" || lk === "referer" || lk === "host" || lk === "content-length") continue;
+            hdrs[k] = String(v);
+          }
+        }
+        const r = await fetch("https://www.neetprep.com/graphql", {
+          method: "POST",
+          credentials: "include",
+          headers: hdrs,
+          body: JSON.stringify({ query: msg.query, variables: msg.variables || {} })
+        });
+        const j = await r.json().catch(() => null);
+        if (!j) return sendResponse({ ok: false, status: r.status, error: `HTTP ${r.status} non-JSON from NeetPrep` });
+        sendResponse({ ok: r.ok, status: r.status, json: j });
+      } catch (e) {
+        sendResponse({ ok: false, error: e?.message || "NeetPrep extension fetch failed" });
+      }
+      return;
+    }
+
     if (msg.type === "PING_QHUB") {
       const clean = String(msg.qhubUrl || "").trim().replace(/\/+$/, "");
       try {

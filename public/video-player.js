@@ -22,7 +22,7 @@
       .vp-status-ov{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;background:rgba(10,12,18,.82);color:#f5ebd7;font:600 12px/1.45 'JetBrains Mono',monospace;text-align:center;pointer-events:none}
       .vp-status-ov.err{background:rgba(45,12,12,.9);color:#ffd4cf;pointer-events:auto}
       .vp-status-ov[hidden]{display:none}
-      #pwDlFab{position:fixed;right:18px;bottom:18px;z-index:99990;width:52px;height:52px;border-radius:12px;border:3px solid #1e1a17;background:#d99a26;color:#1e1a17;box-shadow:4px 4px 0 #1e1a17;display:none;align-items:center;justify-content:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:0;transition:transform .08s}
+      #pwDlFab{position:fixed;right:18px;bottom:18px;z-index:99990;width:52px;height:52px;border-radius:12px;border:3px solid #1e1a17;background:#d99a26;color:#1e1a17;box-shadow:4px 4px 0 #1e1a17;display:none;align-items:center;justify-content:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;padding:0;transition:transform .08s}
       #pwDlFab.show{display:flex}
       #pwDlFab:active{cursor:grabbing;transform:translate(1px,1px)}
       #pwDlFab svg{width:26px;height:26px;pointer-events:none}
@@ -317,10 +317,20 @@
       dlBtn.textContent = '⬇';
       dlBtn.onclick = async () => {
         if (media.kind === 'video') {
+          const proxiedUrl = media.proxyBase ? `${media.proxyBase}${encodeURIComponent(media.src)}` : media.src;
+          let dlUrl = proxiedUrl;
+          if (media.proxyBase) {
+            try {
+              const hr = await fetch(proxiedUrl, { method: 'HEAD' });
+              if (hr.status === 403 || !hr.ok) dlUrl = media.src;
+            } catch {}
+          }
           const a = document.createElement('a');
-          a.href = media.proxyBase ? `${media.proxyBase}${encodeURIComponent(media.src)}` : media.src;
+          a.href = dlUrl;
           a.download = `${(title || 'video').replace(/[^A-Za-z0-9._-]+/g, '_')}.mp4`;
+          document.body.appendChild(a);
           a.click();
+          a.remove();
           return;
         }
         if (media.kind !== 'hls' && media.kind !== 'dash') return;
@@ -627,7 +637,16 @@
             } catch {}
           }
         });
+        let triedDirectFallback = false;
         v.addEventListener('error', () => {
+          if (media.kind === 'video' && media.proxyBase && !triedDirectFallback) {
+            triedDirectFallback = true;
+            setStageStatus('🔄 Proxy blocked — retrying direct stream…');
+            v.src = media.src;
+            v.load();
+            v.play?.().catch(() => {});
+            return;
+          }
           const code = v.error?.code;
           setStageStatus(`❌ Video playback error${code ? ` (code ${code})` : ''}: ${v.error?.message || 'Unable to decode stream'}`, true);
         });
@@ -1041,7 +1060,7 @@
           if (!dragging) return false;
           const dx = cx - startX;
           const dy = cy - startY;
-          if (!moved && Math.hypot(dx, dy) < 10) return false;
+          if (!moved && Math.hypot(dx, dy) < 14) return false;
           moved = true;
           const p = clampPos(origL + dx, origT + dy);
           fab.style.left = `${p.left}px`;
@@ -1064,16 +1083,32 @@
           }
         };
 
+        fab.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!moved) {
+            dragging = false;
+            openDlModal();
+          }
+        });
         fab.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
           const t = e.touches?.[0];
           if (t) beginDrag(t.clientX, t.clientY);
-        }, { passive: true });
-        fab.addEventListener('touchmove', (e) => {
-          const t = e.touches?.[0];
-          if (t && moveDrag(t.clientX, t.clientY)) e.preventDefault();
         }, { passive: false });
-        fab.addEventListener('touchend', () => endDrag(true), { passive: true });
-        fab.addEventListener('touchcancel', () => { dragging = false; }, { passive: true });
+        fab.addEventListener('touchmove', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const t = e.touches?.[0];
+          if (t) moveDrag(t.clientX, t.clientY);
+        }, { passive: false });
+        fab.addEventListener('touchend', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          endDrag(true);
+        }, { passive: false });
+        fab.addEventListener('touchcancel', () => endDrag(true), { passive: true });
 
         fab.addEventListener('pointerdown', (e) => {
           if (e.pointerType === 'touch') return;

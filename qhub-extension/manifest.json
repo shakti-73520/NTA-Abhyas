@@ -7,11 +7,21 @@
   "permissions": [
     "alarms",
     "cookies",
+    "declarativeNetRequest",
     "storage",
     "tabs",
     "scripting",
     "webRequest"
   ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "qhub_stream_rules",
+        "enabled": true,
+        "path": "rules.json"
+      }
+    ]
+  },
   "host_permissions": [
     "http://*/*",
     "https://*/*"
@@ -28,6 +38,7 @@
         "https://*.up.railway.app/*"
       ],
       "js": ["content-qhub.js"],
+      "all_frames": true,
       "run_at": "document_idle"
     }
   ],

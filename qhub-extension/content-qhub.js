@@ -60,4 +60,12 @@
       return true;
     }
   });
+
+  window.addEventListener("message", (ev) => {
+    if (ev.origin !== location.origin || !ev.data || ev.data.type !== "QHUB_EXT_NEETPREP_GQL") return;
+    const { reqId, query, variables, headers } = ev.data;
+    chrome.runtime.sendMessage({ type: "NEETPREP_GQL_PROXY", query, variables, headers }, (res) => {
+      window.postMessage({ type: "QHUB_EXT_NEETPREP_GQL_RES", reqId, ...(res || { ok: false, error: "Extension unavailable" }) }, location.origin);
+    });
+  });
 })();

@@ -663,15 +663,43 @@ window.MathJax = {
   const dbAll = async () => { const db = await openDB(); return new Promise((res, rej) => { const tx = db.transaction(DB_STORE, 'readonly'); const r = tx.objectStore(DB_STORE).getAll(); r.onsuccess = () => res(r.result); r.onerror = e => rej(e.target.error); }); };
   const dbClear = async () => { const db = await openDB(); return new Promise((res, rej) => { const tx = db.transaction(DB_STORE, 'readwrite'); tx.objectStore(DB_STORE).clear(); tx.oncomplete = () => res(); tx.onerror = e => rej(e.target.error); }); };
 
+  const extGqlFallback = (query, headers) => new Promise((resolve, reject) => {
+    const reqId = `np_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    let done = false;
+    const timer = setTimeout(() => {
+      if (done) return;
+      done = true;
+      window.removeEventListener('message', onMsg);
+      reject(new Error('HTTP 202 WAF block on Railway (install/enable Q-Hub Companion extension in Lemur Browser to load NeetPrep on Railway)'));
+    }, 8000);
+    const onMsg = (ev) => {
+      if (ev.origin !== location.origin || ev.data?.type !== 'QHUB_EXT_NEETPREP_GQL_RES' || ev.data?.reqId !== reqId) return;
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      window.removeEventListener('message', onMsg);
+      if (ev.data.json) resolve(ev.data.json);
+      else reject(new Error(ev.data.error || 'NeetPrep extension proxy failed'));
+    };
+    window.addEventListener('message', onMsg);
+    window.postMessage({ type: 'QHUB_EXT_NEETPREP_GQL', reqId, query, variables: {}, headers }, location.origin);
+  });
+
   const gql = async (op, query) => {
+    const hdrs = getHeaders();
     const r = await fetch(`/api/neetprep?op=${encodeURIComponent(op)}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: J({ query, variables: {}, headers: getHeaders() })
+      body: J({ query, variables: {}, headers: hdrs })
     });
-    let j; try { j = await r.json(); } catch(e) { throw new Error('HTTP ' + r.status + ' non-JSON'); }
-    if (!r.ok && j?.error) throw new Error(j.error);
-    if (j.errors?.length) throw new Error(j.errors.map(e => e.message).join(' | '));
+    let j; try { j = await r.json(); } catch(e) { j = null; }
+    if (r.status === 202 || /202 non-JSON/i.test(j?.error || '')) {
+      j = await extGqlFallback(query, hdrs);
+    } else if (!j) {
+      throw new Error('HTTP ' + r.status + ' non-JSON');
+    }
+    if (j?.error) throw new Error(j.error);
+    if (j?.errors?.length) throw new Error(j.errors.map(e => e.message).join(' | '));
     return j.data;
   };
 

@@ -1,0 +1,48 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        {
+          "header": "Referer",
+          "operation": "set",
+          "value": "https://streampw.studypanda.live/"
+        },
+        {
+          "header": "Origin",
+          "operation": "set",
+          "value": "https://streampw.studypanda.live"
+        }
+      ]
+    },
+    "condition": {
+      "urlFilter": "||streamvideo.co.in/",
+      "resourceTypes": ["media", "xmlhttprequest", "other"]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        {
+          "header": "Origin",
+          "operation": "set",
+          "value": "https://www.neetprep.com"
+        },
+        {
+          "header": "Referer",
+          "operation": "set",
+          "value": "https://www.neetprep.com/"
+        }
+      ]
+    },
+    "condition": {
+      "urlFilter": "||neetprep.com/graphql",
+      "resourceTypes": ["xmlhttprequest", "other"]
+    }
+  }
+]

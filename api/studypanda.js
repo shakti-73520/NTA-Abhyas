@@ -286,6 +286,33 @@ export default async function handler(req, res) {
       const r = await fetchSp("/api/todays-schedule", cookie, { method: "POST", body: { batchId } });
       if (!r.ok) return res.status(r.status || 502).json({ error: r.json?.message || `todays-schedule failed (${r.status})` });
       const raw = Array.isArray(r.json?.data) ? r.json.data : [];
+      if (spType === "notes" || spType === "DppNotes") {
+        const items = [];
+        for (const it of raw) {
+          const sid = String(it?._id || "");
+          const dt = it?.date ? String(it.date).slice(0, 10) : (it?.startTime ? String(it.startTime).slice(0, 10) : "");
+          const atts = normalizeAttachments(it?.homeworkIds);
+          if (atts.length) {
+            for (const att of atts) {
+              items.push({
+                scheduleId: sid,
+                title: String(att.title || it?.topic || "PDF").trim(),
+                date: dt,
+                attachments: [att]
+              });
+            }
+          } else {
+            items.push({
+              scheduleId: sid,
+              title: String(it?.topic || "PDF").trim(),
+              date: dt,
+              attachments: []
+            });
+          }
+        }
+        return res.status(200).json({ success: true, items });
+      }
+
       const items = raw.map((it) => {
         const vd = it?.videoDetails || {};
         const startIso = String(it?.startTime || "");
@@ -379,6 +406,33 @@ export default async function handler(req, res) {
           }
         }
         return res.status(200).json({ success: true, exercises });
+      }
+
+      if (spType === "notes" || spType === "DppNotes") {
+        const items = [];
+        for (const it of raw) {
+          const sid = String(it?._id || "");
+          const dt = it?.date ? String(it.date).slice(0, 10) : (it?.startTime ? String(it.startTime).slice(0, 10) : "");
+          const atts = normalizeAttachments(it?.homeworkIds);
+          if (atts.length) {
+            for (const att of atts) {
+              items.push({
+                scheduleId: sid,
+                title: String(att.title || it?.topic || "PDF").trim(),
+                date: dt,
+                attachments: [att]
+              });
+            }
+          } else {
+            items.push({
+              scheduleId: sid,
+              title: String(it?.topic || "PDF").trim(),
+              date: dt,
+              attachments: []
+            });
+          }
+        }
+        return res.status(200).json({ success: true, items });
       }
 
       const items = raw.map((it) => {

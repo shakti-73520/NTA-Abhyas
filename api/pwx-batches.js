@@ -385,20 +385,73 @@ export default async function handler(req, res) {
       );
 
       if (tab === "EXERCISES") {
-        const exercises = raw.map((it) => {
-          const ex = Array.isArray(it?.exerciseIds) && it.exerciseIds[0] ? it.exerciseIds[0] : (it?.exercise || it);
-          const testId = String(ex?._id || ex?.exerciseId || it?.testId || it?._id || "");
-          return {
-            scheduleId: String(it?._id || testId),
-            exerciseId: testId,
-            title: String(it?.topic || ex?.title || "DPP Quiz").trim(),
-            totalQuestions: Number(ex?.totalQuestions || 0),
-            totalMarks: Number(ex?.totalMarks || 0),
-            maxDuration: Number(ex?.maxDuration || 0),
-            url: testId ? `https://rarestudy.in/get-dpp-quiz?batchId=${encodeURIComponent(batchId)}&scheduleId=${encodeURIComponent(String(it?._id || ""))}&testId=${encodeURIComponent(testId)}&tag=${encodeURIComponent(chap)}&isFreeTest=false` : ""
-          };
-        });
+        const exercises = [];
+        for (const it of raw) {
+          const exList = Array.isArray(it?.exerciseIds) && it.exerciseIds.length ? it.exerciseIds : [it?.exercise || it];
+          for (const ex of exList) {
+            const testId = String(ex?._id || ex?.exerciseId || it?.testId || it?._id || "");
+            if (!testId) continue;
+            exercises.push({
+              scheduleId: String(it?._id || testId),
+              batchScheduleId: String(it?._id || ""),
+              exerciseId: testId,
+              title: String((exList.length > 1 ? ex?.title : it?.topic) || ex?.title || it?.topic || "DPP Quiz").trim(),
+              date: String(it?.date || it?.startTime || "").slice(0, 10),
+              totalQuestions: Number(ex?.totalQuestions || 0),
+              totalMarks: Number(ex?.totalMarks || 0),
+              maxDuration: Number(ex?.maxDuration || 0),
+              url: `https://rarestudy.in/get-dpp-quiz?batchId=${encodeURIComponent(batchId)}&scheduleId=${encodeURIComponent(String(it?._id || ""))}&testId=${encodeURIComponent(testId)}&tag=${encodeURIComponent(chap)}&isFreeTest=false`
+            });
+          }
+        }
         return res.status(200).json({ success: true, exercises });
+      }
+
+      if (tab === "NOTES" || tab === "DPP_PDF") {
+        const items = [];
+        for (const it of raw) {
+          const sid = String(it?._id || "");
+          const dt = String(it?.date || it?.startTime || "").slice(0, 10);
+          const hws = Array.isArray(it?.homeworkIds) ? it.homeworkIds : [];
+          if (hws.length) {
+            for (const hw of hws) {
+              const atts = Array.isArray(hw?.attachmentIds) ? hw.attachmentIds : (Array.isArray(hw?.attachments) ? hw.attachments : []);
+              if (atts.length) {
+                for (const att of atts) {
+                  const norm = normalizeAttachments([{ ...hw, attachmentIds: [att] }]);
+                  items.push({
+                    scheduleId: sid,
+                    title: String((atts.length > 1 ? att?.name : hw?.topic) || att?.name || hw?.topic || it?.topic || "PDF").trim(),
+                    date: dt,
+                    homeworkId: String(hw?._id || ""),
+                    attachmentId: String(att?._id || ""),
+                    attachments: norm
+                  });
+                }
+              } else {
+                items.push({
+                  scheduleId: sid,
+                  title: String(hw?.topic || hw?.note || it?.topic || "PDF").trim(),
+                  date: dt,
+                  homeworkId: String(hw?._id || ""),
+                  attachmentId: "",
+                  attachments: []
+                });
+              }
+            }
+          } else {
+            const norm = normalizeAttachments(it?.attachmentIds || (it?.urls || []));
+            items.push({
+              scheduleId: sid,
+              title: String(it?.topic || it?.name || norm[0]?.title || "PDF").trim(),
+              date: dt,
+              homeworkId: "",
+              attachmentId: String(it?.attachmentIds?.[0]?._id || ""),
+              attachments: norm
+            });
+          }
+        }
+        return res.status(200).json({ success: true, items });
       }
 
       const items = raw.map((it) => {
@@ -433,11 +486,29 @@ export default async function handler(req, res) {
 
       const r = await fetchJson(`${PW_WORKER}/v1/batches/${encodeURIComponent(batchId)}/subject/${encodeURIComponent(subj)}/schedule/${encodeURIComponent(scheduleId)}/schedule-details`);
       const sd = r.json?.data || {};
-      const atts = [
-        ...normalizeAttachments(sd.homeworkIds),
-        ...normalizeAttachments(sd.dpp?.homeworkIds),
-        ...normalizeAttachments(sd.attachmentIds)
-      ];
+      const matchAtt = (hwArr) => {
+        if (!Array.isArray(hwArr)) return [];
+        const matched = [];
+        for (const hw of hwArr) {
+          if (homeworkId && String(hw?._id || "") !== homeworkId) continue;
+          const list = Array.isArray(hw?.attachmentIds) ? hw.attachmentIds : (Array.isArray(hw?.attachments) ? hw.attachments : []);
+          for (const a of list) {
+            if (attachmentId && String(a?._id || "") !== attachmentId) continue;
+            matched.push(...normalizeAttachments([{ ...hw, attachmentIds: [a] }]));
+          }
+        }
+        return matched;
+      };
+      let atts = (homeworkId || attachmentId)
+        ? [...matchAtt(sd.homeworkIds), ...matchAtt(sd.dpp?.homeworkIds)]
+        : [];
+      if (!atts.length) {
+        atts = [
+          ...normalizeAttachments(sd.homeworkIds),
+          ...normalizeAttachments(sd.dpp?.homeworkIds),
+          ...normalizeAttachments(sd.attachmentIds)
+        ];
+      }
       if (!atts.length && Array.isArray(sd.urls)) {
         for (const u of sd.urls) {
           if (u?.url) atts.push({ title: String(u.name || body.title || "PDF"), url: String(u.url) });

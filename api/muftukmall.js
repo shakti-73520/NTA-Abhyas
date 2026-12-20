@@ -407,6 +407,35 @@ export default async function handler(req, res) {
       const r = await fetchMm(`/api/batches/${encodeURIComponent(batchId)}/weekly-schedules?page=1&start_date=${start}&end_date=${end}`, session, clientUa);
       if (!r.ok) return res.status(r.status || 502).json({ error: r.json?.message || `Weekly schedule failed (${r.status})` });
       const raw = Array.isArray(r.json?.data) ? r.json.data : [];
+      if (contentType === "NOTES" || contentType === "DPP_PDF") {
+        const items = [];
+        for (const it of raw) {
+          const lid = String(it?.id || it?._id || "");
+          const dt = it?.date ? String(it.date).slice(0, 10) : "";
+          const atts = extractAttachments(it);
+          if (atts.length > 1) {
+            for (const att of atts) {
+              items.push({
+                scheduleId: lid,
+                title: String(att.title || it?.name || it?.topic || "PDF").trim(),
+                date: dt,
+                chapterId,
+                attachments: [att]
+              });
+            }
+          } else {
+            items.push({
+              scheduleId: lid,
+              title: String(it?.name || it?.topic || atts[0]?.title || "Item").trim(),
+              date: dt,
+              chapterId,
+              attachments: atts
+            });
+          }
+        }
+        return res.status(200).json({ success: true, items });
+      }
+
       const items = raw.map((it) => {
         const sid = String(it?.id || it?._id || "");
         const subjId = String(it?.subjectId?._id || it?.subjectId || "");
@@ -475,6 +504,35 @@ export default async function handler(req, res) {
         raw.push(...chunk);
         if (chunk.length < 20) break;
       }
+      if (contentType === "NOTES" || contentType === "DPP_PDF") {
+        const items = [];
+        for (const it of raw) {
+          const lid = String(it?.id || it?._id || "");
+          const dt = it?.date ? String(it.date).slice(0, 10) : "";
+          const atts = extractAttachments(it);
+          if (atts.length > 1) {
+            for (const att of atts) {
+              items.push({
+                scheduleId: lid,
+                title: String(att.title || it?.name || it?.topic || "PDF").trim(),
+                date: dt,
+                chapterId,
+                attachments: [att]
+              });
+            }
+          } else {
+            items.push({
+              scheduleId: lid,
+              title: String(it?.name || it?.topic || atts[0]?.title || "Item").trim(),
+              date: dt,
+              chapterId,
+              attachments: atts
+            });
+          }
+        }
+        return res.status(200).json({ success: true, items });
+      }
+
       const items = raw.map((it) => {
         const lid = String(it?.id || it?._id || "");
         return {

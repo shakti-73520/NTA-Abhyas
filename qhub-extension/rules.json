@@ -15,6 +15,18 @@
           "operation": "set",
           "value": "https://streampw.studypanda.live"
         }
+      ],
+      "responseHeaders": [
+        {
+          "header": "Access-Control-Allow-Origin",
+          "operation": "set",
+          "value": "*"
+        },
+        {
+          "header": "Access-Control-Allow-Methods",
+          "operation": "set",
+          "value": "GET, HEAD, OPTIONS"
+        }
       ]
     },
     "condition": {
@@ -43,6 +55,54 @@
     "condition": {
       "urlFilter": "||neetprep.com/graphql",
       "resourceTypes": ["xmlhttprequest", "other"]
+    }
+  },
+  {
+    "id": 3,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        {
+          "header": "Origin",
+          "operation": "set",
+          "value": "https://www.neetprep.com"
+        },
+        {
+          "header": "Referer",
+          "operation": "set",
+          "value": "https://www.neetprep.com/"
+        }
+      ],
+      "responseHeaders": [
+        {
+          "header": "Access-Control-Allow-Origin",
+          "operation": "set",
+          "value": "*"
+        }
+      ]
+    },
+    "condition": {
+      "urlFilter": "||d1rhszi3q7ul2h.cloudfront.net/",
+      "resourceTypes": ["media", "xmlhttprequest", "other"]
+    }
+  },
+  {
+    "id": 4,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "responseHeaders": [
+        {
+          "header": "Access-Control-Allow-Origin",
+          "operation": "set",
+          "value": "*"
+        }
+      ]
+    },
+    "condition": {
+      "urlFilter": "||neetprep.com/",
+      "resourceTypes": ["media", "xmlhttprequest", "other"]
     }
   }
 ]

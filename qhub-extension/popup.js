@@ -411,6 +411,15 @@
     }
   };
 
+  const params = new URLSearchParams(location.search);
+  const isFullTab = params.get("full") === "1";
+  if (isFullTab) document.body.classList.add("full-tab");
+  const initTab = params.get("tab");
+  if (initTab && $(`pane-${initTab}`)) {
+    document.querySelectorAll(".nav-tab").forEach((x) => x.classList.toggle("active", x.dataset.pane === initTab));
+    document.querySelectorAll(".pane").forEach((x) => x.classList.toggle("active", x.id === `pane-${initTab}`));
+  }
+
   $("exportJsonBtn").onclick = () => {
     const blob = new Blob([buildBackupJson()], { type: "application/json" });
     const a = document.createElement("a");
@@ -420,16 +429,54 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
   };
 
-  $("importJsonBtn").onclick = () => $("importFileInput").click();
+  async function applyBackupJsonText(rawText) {
+    const data = JSON.parse(String(rawText || "").trim());
+    const keys = data?.keys && typeof data.keys === "object" && !Array.isArray(data.keys) ? data.keys : data;
+    if (!keys || typeof keys !== "object") throw new Error("Invalid backup object");
+    await sendBg({ type: "SAVE_STAGED_DIRECT", patch: keys });
+    await refreshState();
+    return Object.keys(keys).filter((k) => String(keys[k] || "").trim()).length;
+  }
+
+  $("pasteJsonBtn").onclick = () => {
+    const box = $("pasteBackupBox");
+    const open = box.style.display !== "flex";
+    box.style.display = open ? "flex" : "none";
+    if (open) $("pasteBackupInput").focus();
+  };
+  $("pasteBackupCloseBtn").onclick = () => { $("pasteBackupBox").style.display = "none"; };
+  $("pasteBackupClipBtn").onclick = async () => {
+    try {
+      const txt = (await navigator.clipboard.readText()).trim();
+      if (txt) { $("pasteBackupInput").value = txt; showToast("📋 Pasted into box"); }
+    } catch {
+      showToast("Clipboard blocked — paste manually", true);
+    }
+  };
+  $("pasteBackupApplyBtn").onclick = async () => {
+    try {
+      const count = await applyBackupJsonText($("pasteBackupInput").value);
+      $("pasteBackupInput").value = "";
+      $("pasteBackupBox").style.display = "none";
+      showToast(`✓ Loaded ${count} keys! Tap ⚡ Sync Active / All Sites to push`);
+    } catch {
+      showToast("Invalid Backup JSON", true);
+    }
+  };
+
+  $("importJsonBtn").onclick = () => {
+    if (!isFullTab) {
+      chrome.tabs.create({ url: chrome.runtime.getURL("popup.html?tab=backup&full=1") });
+      return;
+    }
+    $("importFileInput").click();
+  };
   $("importFileInput").onchange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const data = JSON.parse(await file.text());
-      const keys = data?.keys && typeof data.keys === "object" ? data.keys : data;
-      await sendBg({ type: "SAVE_STAGED_DIRECT", patch: keys });
-      await refreshState();
-      showToast("📥 Imported! Tap ⚡ Sync All to push to Q-Hub");
+      const count = await applyBackupJsonText(await file.text());
+      showToast(`📥 Imported ${count} keys! Tap ⚡ Sync Active / All Sites to push`);
     } catch {
       showToast("Invalid JSON file", true);
     }

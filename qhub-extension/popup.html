@@ -15,6 +15,7 @@
     background:var(--bg);color:var(--ink);
     font:12px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,monospace;
   }
+  body.full-tab{width:min(540px,100%);margin:0 auto;max-height:none;min-height:100vh;border-left:1px solid var(--border);border-right:1px solid var(--border)}
   .hd{
     position:sticky;top:0;z-index:20;
     background:linear-gradient(180deg,#211d17 0%,#15120e 100%);
@@ -192,10 +193,20 @@
       <div class="grid-2">
         <button type="button" class="btn blue" id="pullQhubBtn">🔄 Pull from Q-Hub</button>
         <button type="button" class="btn" id="copyJsonBtn">📋 Copy Backup JSON</button>
+        <button type="button" class="btn" id="pasteJsonBtn">📥 Paste Backup JSON</button>
         <button type="button" class="btn" id="exportJsonBtn">📤 Export .json</button>
-        <button type="button" class="btn" id="importJsonBtn">📥 Import .json</button>
+        <button type="button" class="btn" id="importJsonBtn" style="grid-column:1 / -1">📂 Import .json File (SAF)</button>
       </div>
-      <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
+      <div id="pasteBackupBox" style="display:none;flex-direction:column;gap:6px;margin-top:10px;padding:9px;border:1.5px solid var(--gold);background:#181511">
+        <label for="pasteBackupInput" style="font:700 10.5px monospace;color:var(--gold)">PASTE BACKUP JSON</label>
+        <textarea id="pasteBackupInput" placeholder='{"app":"Q-Hub","keys":{...}}' style="width:100%;min-height:74px;resize:vertical;padding:6px 8px;border:1.5px solid var(--border);background:#100e0c;color:var(--ink);font:11px monospace;outline:none"></textarea>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn sm" id="pasteBackupClipBtn">📋 Paste Clipboard</button>
+          <button type="button" class="btn sm green" id="pasteBackupApplyBtn" style="flex:1">✓ Apply Backup Keys</button>
+          <button type="button" class="btn sm" id="pasteBackupCloseBtn">✕</button>
+        </div>
+      </div>
+      <input type="file" id="importFileInput" accept="*/*" style="position:fixed;left:-9999px;opacity:0" />
     </div>
   </main>
 

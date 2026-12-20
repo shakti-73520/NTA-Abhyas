@@ -325,12 +325,51 @@
               if (hr.status === 403 || !hr.ok) dlUrl = media.src;
             } catch {}
           }
-          const a = document.createElement('a');
-          a.href = dlUrl;
-          a.download = `${(title || 'video').replace(/[^A-Za-z0-9._-]+/g, '_')}.mp4`;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
+          const origTxt = dlBtn.textContent;
+          dlBtn.disabled = true;
+          dlBtn.textContent = '⬇ …';
+          try {
+            const resp = await fetch(dlUrl);
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            const total = Number(resp.headers.get('content-length') || 0);
+            const reader = resp.body?.getReader?.();
+            let blob;
+            if (reader) {
+              const parts = [];
+              let received = 0;
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                parts.push(value);
+                received += value.byteLength;
+                if (total > 0) dlBtn.textContent = `⬇ ${Math.min(99, Math.round((received / total) * 100))}%`;
+                else dlBtn.textContent = `⬇ ${Math.round(received / 1048576)}MB`;
+              }
+              blob = new Blob(parts, { type: resp.headers.get('content-type') || 'video/mp4' });
+            } else {
+              blob = await resp.blob();
+            }
+            const burl = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = burl;
+            a.download = `${(title || 'video').replace(/[^A-Za-z0-9._-]+/g, '_')}.mp4`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(burl), 15000);
+          } catch {
+            const a = document.createElement('a');
+            a.href = dlUrl;
+            a.target = '_blank';
+            a.rel = 'noopener';
+            a.download = `${(title || 'video').replace(/[^A-Za-z0-9._-]+/g, '_')}.mp4`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+          } finally {
+            dlBtn.disabled = false;
+            dlBtn.textContent = origTxt;
+          }
           return;
         }
         if (media.kind !== 'hls' && media.kind !== 'dash') return;
@@ -728,6 +767,20 @@
                   }
                 }
               });
+              let triedDirectHls = false;
+              if (window.Hls.Events?.ERROR) {
+                hls.on(window.Hls.Events.ERROR, (_ev, data) => {
+                  if (!data?.fatal) return;
+                  if (isNeetprepHls(media.src) && !triedDirectHls && hlsSrc !== media.src) {
+                    triedDirectHls = true;
+                    setStageStatus('🔄 Proxy blocked — retrying direct stream…');
+                    hls.loadSource(media.src);
+                    hls.startLoad();
+                    return;
+                  }
+                  setStageStatus(`❌ Stream error (${data.details || data.type || 'fatal'})`, true);
+                });
+              }
               hls.loadSource(hlsSrc);
               hls.attachMedia(v);
             } else if (v.canPlayType('application/vnd.apple.mpegurl')) {

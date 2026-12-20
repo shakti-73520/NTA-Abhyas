@@ -536,7 +536,7 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
 <body>
 <div class="topbar" id="topbar">
   <div class="topbar-row" id="topbarRow">
-    <div class="brand"><img src="/favicon.svg" alt="" style="width:22px;height:22px;display:block;flex:none"><h1>Q-Hub</h1><span class="tag">study</span><button type="button" id="topMaxBtn" title="Toggle Fullscreen" aria-label="Toggle Fullscreen" style="margin-left:2px;padding:4px 7px;font-size:13px;line-height:1;background:#2d2621;color:#e0b24a;border:1.5px solid #e0b24a;cursor:pointer;font-weight:700">⛶</button><button type="button" id="pwaInstallBtn" title="Install Q-Hub App (PWA)" aria-label="Install Q-Hub App" style="padding:4px 7px;line-height:1;background:#2d2621;color:#e0b24a;border:1.5px solid #e0b24a;cursor:pointer;display:inline-flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></button></div>
+    <div class="brand"><img src="/favicon.svg" alt="" style="width:22px;height:22px;display:block;flex:none"><h1>Q-Hub</h1><span class="tag">study</span><button type="button" id="topMaxBtn" title="Toggle Fullscreen" aria-label="Toggle Fullscreen" style="margin-left:2px;padding:4px 7px;font-size:13px;line-height:1;background:#2d2621;color:#e0b24a;border:1.5px solid #e0b24a;cursor:pointer;font-weight:700">⛶</button><button type="button" id="extInstallBtn" title="Install Q-Hub Companion Extension" aria-label="Install Q-Hub Companion Extension" style="display:none;padding:4px 7px;line-height:1;background:#2d2621;color:#e0b24a;border:1.5px solid #e0b24a;cursor:pointer;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.4 13a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/><circle cx="12" cy="12" r="2.5"/></svg></button><button type="button" id="pwaInstallBtn" title="Install Q-Hub App (PWA)" aria-label="Install Q-Hub App" style="padding:4px 7px;line-height:1;background:#2d2621;color:#e0b24a;border:1.5px solid #e0b24a;cursor:pointer;display:inline-flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></button></div>
     <div class="nav-primary-track" id="navPrimaryTrack" role="tablist" aria-label="App">
       <button class="module-tab" type="button" data-module="aiguru">🤖 AI</button>
       <button class="module-tab active" type="button" data-module="abhyas">NTA</button>
@@ -3909,6 +3909,9 @@ window.addEventListener("message",event=>{
       if(typeof renderVault==="function"&&vaultState?.overlay)renderVault();
       if(typeof updateVaultBadge==="function")updateVaultBadge();
     }
+  }else if(event.origin===location.origin&&data.type==="QHUB_EXT_PRESENT"){
+    const eb=$("#extInstallBtn");
+    if(eb&&eb.style.display!=="none"){eb.style.display="none";if(typeof layoutTopbarTabs==="function")layoutTopbarTabs();}
   }else if(event.origin===location.origin&&data.type==="QHUB_EXT_SYNC"){
     try{updateVaultBadge();}catch{}
     if(vaultState?.overlay&&typeof renderVaultView==="function")try{renderVaultView();}catch{}
@@ -3940,6 +3943,52 @@ $("#topMaxBtn")?.addEventListener("click",async()=>{
   if(document.fullscreenElement){try{await document.exitFullscreen()}catch{}}
   else if(document.documentElement.requestFullscreen){try{await document.documentElement.requestFullscreen()}catch{}}
 });
+(() => {
+  const eb = $("#extInstallBtn");
+  if (!eb) return;
+  const syncExtBtn = () => {
+    const installed = document.documentElement.dataset.qhubExt === "1";
+    const nextDisp = installed ? "none" : "inline-flex";
+    if (eb.style.display !== nextDisp) {
+      eb.style.display = nextDisp;
+      if (typeof layoutTopbarTabs === "function") layoutTopbarTabs();
+    }
+  };
+  setTimeout(syncExtBtn, 450);
+  eb.addEventListener("click", () => {
+    let ov = $("#extInstallModal");
+    if (!ov) {
+      ov = document.createElement("div");
+      ov.id = "extInstallModal";
+      ov.className = "vault-overlay";
+      ov.innerHTML = `<div class="vault-window" role="dialog" aria-modal="true" aria-label="Install Q-Hub Companion Extension" style="max-width:520px">
+        <div class="vault-titlebar">
+          <div class="vault-dots"><i></i><i></i><i></i></div>
+          <h2>Q-HUB COMPANION EXTENSION</h2>
+          <button class="vault-btn ghost" type="button" id="extModalCloseBtn" style="padding:5px 9px;font-size:10px">✕ CLOSE</button>
+        </div>
+        <div class="vault-body" style="font-size:12.5px;line-height:1.55">
+          <p style="margin:0 0 12px">Install the dedicated <b>Q-Hub Companion (MV3)</b> extension in <b>Lemur Browser</b> (or desktop Chrome/Edge) for 1-tap Credential Vault sync &amp; Railway stream/NeetPrep support.</p>
+          <a href="/qhub-extension.zip" download="qhub-extension.zip" class="vault-btn green" style="display:flex;justify-content:center;text-decoration:none;margin-bottom:14px;padding:10px 14px;font-size:12px">⬇ Download qhub-extension.zip (~134 KB)</a>
+          <div style="padding:10px 12px;border:2px solid #1e1a17;background:#fffaf0">
+            <div style="font-weight:700;margin-bottom:6px">📋 Lemur Browser Install Steps:</div>
+            <ol style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">
+              <li>Tap <b>Download qhub-extension.zip</b> above.</li>
+              <li>Open <b>Lemur Browser → Extensions</b> and enable <b>Developer mode</b>.</li>
+              <li>Tap <b>+ (from .zip / .crx)</b> and select <code>qhub-extension.zip</code>.</li>
+              <li>Reload <b>Q-Hub</b> — this icon disappears automatically once active.</li>
+            </ol>
+          </div>
+        </div>
+      </div>`;
+      document.body.appendChild(ov);
+      ov.addEventListener("click", (e) => { if (e.target === ov) ov.style.display = "none"; });
+      ov.querySelector("#extModalCloseBtn").onclick = () => { ov.style.display = "none"; };
+    }
+    ov.style.display = "flex";
+  });
+})();
+
 if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(()=>{});}
 let deferredPwaPrompt=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPwaPrompt=e;});

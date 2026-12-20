@@ -1,4 +1,8 @@
 (() => {
+  try {
+    document.documentElement.dataset.qhubExt = "1";
+    window.postMessage({ type: "QHUB_EXT_PRESENT" }, location.origin);
+  } catch {}
   if (window.__qhubExtBridgeLoaded) return;
   window.__qhubExtBridgeLoaded = true;
 

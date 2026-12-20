@@ -125,8 +125,21 @@
             ${spec.siteUrl ? `<button type="button" class="btn sm blue" data-open-site="${esc(spec.siteUrl)}">🌐 Open</button>` : ""}
             ${spec.id === "ecdh" ? `<button type="button" class="btn sm" id="genEcdhBtn">🔐 ${hasVal ? "Regenerate" : "Generate"}</button>` : `<button type="button" class="btn sm" data-grab="${spec.id}">📥 Grab</button>`}
             <button type="button" class="btn sm gold" data-sync="${spec.id}">⚡ Sync</button>
+            <button type="button" class="btn sm" data-edit="${spec.id}" title="View / Edit / Paste">✏️</button>
             ${hasVal ? `<button type="button" class="btn sm" data-copy="${spec.id}" title="Copy">📋</button>` : ""}
             ${hasVal ? `<button type="button" class="btn sm danger" data-clear="${spec.id}" title="Clear everywhere">✕</button>` : ""}
+          </div>
+          <div class="cred-edit-box" id="edit-box-${spec.id}">
+            ${spec.id === "aakash"
+              ? `<label>ace_token</label><textarea id="edit-ta1-${spec.id}" placeholder="Paste ace_token…">${esc(v1)}</textarea>
+                 <label>Exam Cookie</label><textarea id="edit-ta2-${spec.id}" placeholder="Paste Aakash Cookie…">${esc(v2)}</textarea>`
+              : `<label>Raw ${esc(spec.title)}</label><textarea id="edit-ta1-${spec.id}" placeholder="Paste ${esc(spec.title)}…">${esc(v1)}</textarea>`}
+            <div style="display:flex;gap:5px;flex-wrap:wrap">
+              <button type="button" class="btn sm" data-edit-paste="${spec.id}">📋 Paste</button>
+              <button type="button" class="btn sm green" data-edit-save="${spec.id}">💾 Save Local</button>
+              <button type="button" class="btn sm gold" data-edit-sync="${spec.id}">⚡ Save &amp; Sync</button>
+              <button type="button" class="btn sm" data-edit-close="${spec.id}">✕</button>
+            </div>
           </div>
         </article>
       `;
@@ -192,8 +205,51 @@
       };
     });
 
-    $("geminiKeyInput").value = creds.geminiApiKeyV1 || "";
-    $("groqKeyInput").value = creds.groqApiKeyV1 || "";
+    $("credList").querySelectorAll("[data-edit]").forEach((b) => {
+      b.onclick = () => {
+        const box = $(`edit-box-${b.dataset.edit}`);
+        if (!box) return;
+        box.classList.toggle("open");
+        if (box.classList.contains("open")) $(`edit-ta1-${b.dataset.edit}`)?.focus();
+      };
+    });
+    $("credList").querySelectorAll("[data-edit-close]").forEach((b) => {
+      b.onclick = () => $(`edit-box-${b.dataset.editClose}`)?.classList.remove("open");
+    });
+    $("credList").querySelectorAll("[data-edit-paste]").forEach((b) => {
+      b.onclick = async () => {
+        try {
+          const txt = (await navigator.clipboard.readText()).trim();
+          const ta = $(`edit-ta1-${b.dataset.editPaste}`);
+          if (ta && txt) { ta.value = txt; showToast("📋 Pasted into editor"); }
+        } catch {
+          showToast("Clipboard paste blocked — paste manually", true);
+        }
+      };
+    });
+    const saveEditCard = async (kind, alsoSync) => {
+      const spec = CRED_SPECS.find((x) => x.id === kind);
+      if (!spec) return;
+      const v1 = ($(`edit-ta1-${kind}`)?.value || "").trim();
+      const patch = { [spec.lsKey]: v1 };
+      if (spec.lsKey2) patch[spec.lsKey2] = ($(`edit-ta2-${kind}`)?.value || "").trim();
+      await sendBg({ type: "SAVE_STAGED_DIRECT", patch });
+      if (alsoSync) {
+        const r = await sendBg({ type: "SYNC_CRED_TO_QHUB", kind, qhubUrl: appState.qhubUrl });
+        await refreshState();
+        if (r.ok) showToast(`⚡ Saved & Synced ${spec.title}`);
+        else showToast(r.error || "Saved locally; sync failed", true);
+      } else {
+        await refreshState();
+        showToast(`💾 Saved ${spec.title} locally`);
+      }
+    };
+    $("credList").querySelectorAll("[data-edit-save]").forEach((b) => {
+      b.onclick = () => saveEditCard(b.dataset.editSave, false);
+    });
+    $("credList").querySelectorAll("[data-edit-sync]").forEach((b) => {
+      b.onclick = () => saveEditCard(b.dataset.editSync, true);
+    });
   }
 
   function renderLaunchers() {
@@ -246,6 +302,9 @@
       appState.activeProfileId = res.activeProfileId || "local";
       appState.qhubUrl = res.qhubUrl || "http://localhost:3006";
       appState.stagedCreds = res.stagedCreds || {};
+      const gEl = $("geminiKeyInput"), qEl = $("groqKeyInput");
+      if (gEl && document.activeElement !== gEl) gEl.value = appState.stagedCreds.geminiApiKeyV1 || "";
+      if (qEl && document.activeElement !== qEl) qEl.value = appState.stagedCreds.groqApiKeyV1 || "";
       renderProfiles();
       renderCreds();
     }
@@ -302,6 +361,20 @@
     if (r.ok) showToast(`🌐 Synced ${r.syncedCount || 0} keys to ${r.targetCount} sites (${r.tabCount} tabs, ${r.serverOkCount} servers)`);
     else showToast("No saved deployments responded", true);
   };
+
+  $("openGeminiKeySiteBtn").onclick = () => chrome.tabs.create({ url: "https://aistudio.google.com/apikey" });
+  $("openGroqKeySiteBtn").onclick = () => chrome.tabs.create({ url: "https://console.groq.com/keys" });
+
+  $("geminiKeyInput").addEventListener("input", () => {
+    const v = $("geminiKeyInput").value.trim();
+    appState.stagedCreds.geminiApiKeyV1 = v;
+    sendBg({ type: "SAVE_STAGED_DIRECT", patch: { geminiApiKeyV1: v } });
+  });
+  $("groqKeyInput").addEventListener("input", () => {
+    const v = $("groqKeyInput").value.trim();
+    appState.stagedCreds.groqApiKeyV1 = v;
+    sendBg({ type: "SAVE_STAGED_DIRECT", patch: { groqApiKeyV1: v } });
+  });
 
   $("syncAiKeysBtn").onclick = async () => {
     const geminiApiKeyV1 = $("geminiKeyInput").value.trim();

@@ -43,8 +43,85 @@ async function saveStaged(patch) {
     else delete next[k];
   }
   await chrome.storage.local.set({ stagedCreds: next });
+  updateExtensionBadge(next);
   return next;
 }
+
+function decodeTokenExpMs(raw, kind) {
+  const s = String(raw || "").trim();
+  if (!s) return null;
+  let tok = s;
+  if (kind === "aiguru") {
+    try {
+      const obj = JSON.parse(s);
+      const k = Object.keys(obj).find((x) => x.toLowerCase() === "authorization");
+      tok = k ? String(obj[k] || "").replace(/^Bearer\s+/i, "").trim() : "";
+    } catch {
+      tok = s.replace(/^Bearer\s+/i, "").trim();
+    }
+  }
+  const parts = tok.split(".");
+  if (parts.length < 2) return null;
+  try {
+    const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const pad = b64.length % 4 ? "=".repeat(4 - (b64.length % 4)) : "";
+    const payload = JSON.parse(atob(b64 + pad));
+    const expRaw = Number(payload?.exp);
+    if (!Number.isFinite(expRaw) || expRaw <= 0) return null;
+    return expRaw < 1e12 ? expRaw * 1000 : expRaw;
+  } catch {
+    return null;
+  }
+}
+
+async function updateExtensionBadge(credsOverride = null) {
+  try {
+    const creds = credsOverride || (await getStore()).stagedCreds || {};
+    const watched = [
+      [creds.ntaToken, "nta"],
+      [creds.muftukmallSessionV1, "muftukmall"],
+      [creds.aakashAceTokenV1, "aakash"],
+      [creds.pwAiGuruHeadersV1, "aiguru"]
+    ];
+    let hasAny = Object.values(creds).some((v) => String(v || "").trim().length > 0);
+    let hasExpired = false;
+    let hasWarn = false;
+    const now = Date.now();
+    for (const [val, kind] of watched) {
+      if (!val) continue;
+      const expMs = decodeTokenExpMs(val, kind);
+      if (!expMs) continue;
+      const rem = expMs - now;
+      if (rem <= 0) hasExpired = true;
+      else if (rem <= 15 * 60 * 1000) hasWarn = true;
+    }
+    if (hasExpired) {
+      await chrome.action.setBadgeText({ text: "!" });
+      await chrome.action.setBadgeBackgroundColor({ color: "#d9534f" });
+    } else if (hasWarn) {
+      await chrome.action.setBadgeText({ text: "!" });
+      await chrome.action.setBadgeBackgroundColor({ color: "#e0b24a" });
+    } else if (hasAny) {
+      await chrome.action.setBadgeText({ text: "✓" });
+      await chrome.action.setBadgeBackgroundColor({ color: "#2e8b4a" });
+    } else {
+      await chrome.action.setBadgeText({ text: "" });
+    }
+  } catch {}
+}
+
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.alarms.create("qhubBadgeTick", { periodInMinutes: 1 });
+  updateExtensionBadge();
+});
+chrome.runtime.onStartup.addListener(() => {
+  chrome.alarms.create("qhubBadgeTick", { periodInMinutes: 1 });
+  updateExtensionBadge();
+});
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm?.name === "qhubBadgeTick") updateExtensionBadge();
+});
+updateExtensionBadge();
 
 // Passively stage request headers locally ONLY (never auto-sends to Q-Hub)
 chrome.webRequest.onBeforeSendHeaders.addListener(

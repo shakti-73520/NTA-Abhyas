@@ -3142,11 +3142,17 @@ function renderVaultView(){
       </div>
       <div style="margin-top:12px;padding:12px;border:2px solid #1e1a17;background:#fffaf0;display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <div>
-          <label style="display:block;font-size:10px;font-weight:700;margin-bottom:4px">✨ GOOGLE GEMINI API KEY (FREE)</label>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px">
+            <label for="vaultGeminiKey" style="font-size:10px;font-weight:700">✨ GOOGLE GEMINI API KEY (FREE)</label>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="vault-btn" style="padding:2px 6px;font-size:9px;text-decoration:none" title="Open Google AI Studio to get Gemini API key">🌐 Open</a>
+          </div>
           <input id="vaultGeminiKey" type="password" value="${esc(localStorage.getItem("geminiApiKeyV1")||"")}" placeholder="AIza..." style="width:100%;padding:6px 8px;border:2px solid #1e1a17;font:12px 'Space Mono',monospace">
         </div>
         <div>
-          <label style="display:block;font-size:10px;font-weight:700;margin-bottom:4px">⚡ GROQ API KEY (FREE)</label>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px">
+            <label for="vaultGroqKey" style="font-size:10px;font-weight:700">⚡ GROQ API KEY (FREE)</label>
+            <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer" class="vault-btn" style="padding:2px 6px;font-size:9px;text-decoration:none" title="Open Groq Console to get Groq API key">🌐 Open</a>
+          </div>
           <input id="vaultGroqKey" type="password" value="${esc(localStorage.getItem("groqApiKeyV1")||"")}" placeholder="gsk_..." style="width:100%;padding:6px 8px;border:2px solid #1e1a17;font:12px 'Space Mono',monospace">
         </div>
       </div>

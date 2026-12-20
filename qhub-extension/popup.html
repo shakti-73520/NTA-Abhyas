@@ -98,6 +98,14 @@
   .pill.bad{border-color:var(--red);color:#ff9b9b;background:#2f1414}
   .cred-meta{font:10.5px monospace;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cred-actions{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+  .cred-edit-box{display:none;flex-direction:column;gap:6px;margin-top:4px;padding-top:6px;border-top:1px dashed var(--border)}
+  .cred-edit-box.open{display:flex}
+  .cred-edit-box label{font:700 10px monospace;color:var(--gold)}
+  .cred-edit-box textarea{
+    width:100%;min-height:58px;resize:vertical;padding:6px 7px;
+    border:1.5px solid var(--border);background:#100e0c;color:var(--ink);font:10.5px/1.35 monospace;outline:none;
+  }
+  .cred-edit-box textarea:focus{border-color:var(--gold)}
 
   .field{margin-bottom:9px}
   .field label{display:block;font:700 10.5px monospace;color:var(--gold);margin-bottom:4px}
@@ -162,11 +170,17 @@
 
   <main id="pane-backup" class="pane">
     <div class="field">
-      <label>✨ GOOGLE GEMINI API KEY</label>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px">
+        <label for="geminiKeyInput" style="margin:0">✨ GOOGLE GEMINI API KEY</label>
+        <button type="button" class="btn sm blue" id="openGeminiKeySiteBtn" title="Get Gemini API Key">🌐 Open</button>
+      </div>
       <input id="geminiKeyInput" type="password" placeholder="AIza..." />
     </div>
     <div class="field">
-      <label>⚡ GROQ API KEY</label>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px">
+        <label for="groqKeyInput" style="margin:0">⚡ GROQ API KEY</label>
+        <button type="button" class="btn sm blue" id="openGroqKeySiteBtn" title="Get Groq API Key">🌐 Open</button>
+      </div>
       <input id="groqKeyInput" type="password" placeholder="gsk_..." />
     </div>
     <div style="display:flex;gap:6px;margin-bottom:14px">

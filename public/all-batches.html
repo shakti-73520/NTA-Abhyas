@@ -83,9 +83,10 @@
     .card-title{font:700 14.5px/1.35 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);margin:2px 0}
     .card-meta{font:11px "JetBrains Mono",monospace;color:var(--muted)}
     .card-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:4px}
-    .card-actions.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .card-actions.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+    @media(min-width:520px){.card-actions.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
     .card-actions.one{grid-template-columns:1fr}
-    .card-actions .btn{padding:6px 6px;font-size:11px;justify-content:center;gap:4px;white-space:nowrap;min-width:0}
+    .card-actions .btn{padding:6px 6px;font-size:11px;justify-content:center;gap:4px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 
     .overlay{position:fixed;inset:0;z-index:2200;background:rgba(20,16,14,.86);display:none;align-items:center;justify-content:center;padding:12px}
     .overlay.open{display:flex}
@@ -110,6 +111,7 @@
       <div class="src-toggle" role="group" aria-label="Batch Source">
         <button type="button" class="src-btn active" data-src="studypanda">🐼 StudyPanda</button>
         <button type="button" class="src-btn" data-src="muftukmall">⚡ MuftukMall</button>
+        <button type="button" class="src-btn" data-src="pwx">🌀 PWX</button>
       </div>
       <button type="button" id="mmSessionBadge" class="mm-sess-badge" title="MuftukMall Turnstile session status (click to update in Keys)"></button>
       <button type="button" class="btn" id="backBtn" style="display:none">← Back</button>
@@ -186,10 +188,10 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const SRC_KEY = 'allBatchesSourceV1';
-  const getPinKey = () => state.source === 'muftukmall' ? 'mmPinnedBatchesV1' : 'spPinnedBatchesV1';
+  const getPinKey = () => state.source === 'muftukmall' ? 'mmPinnedBatchesV1' : (state.source === 'pwx' ? 'pwxPinnedBatchesV1' : 'spPinnedBatchesV1');
   const getPinned = () => { try { const a = JSON.parse(localStorage.getItem(getPinKey()) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
   const setPinned = (arr) => { try { localStorage.setItem(getPinKey(), JSON.stringify(arr)); } catch {} };
-  const getRecentKey = () => state.source === 'muftukmall' ? 'mmRecentChaptersV1' : 'spRecentChaptersV1';
+  const getRecentKey = () => state.source === 'muftukmall' ? 'mmRecentChaptersV1' : (state.source === 'pwx' ? 'pwxRecentChaptersV1' : 'spRecentChaptersV1');
   const getRecent = () => { try { const a = JSON.parse(localStorage.getItem(getRecentKey()) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
   const setRecent = (arr) => { try { localStorage.setItem(getRecentKey(), JSON.stringify(arr)); } catch {} };
   function saveRecentChapter(batch, subj, chap) {
@@ -225,8 +227,9 @@
     });
   }
 
+  const savedSrc = localStorage.getItem(SRC_KEY);
   let state = {
-    source: localStorage.getItem(SRC_KEY) === 'muftukmall' ? 'muftukmall' : 'studypanda',
+    source: (savedSrc === 'muftukmall' || savedSrc === 'pwx') ? savedSrc : 'studypanda',
     view: 'batches', // 'batches' | 'batch' | 'chapters' | 'topic'
     batches: [],
     categories: [],
@@ -236,10 +239,15 @@
     totalItems: 0,
     batchQuery: '',
     activeBatch: null,
-    batchTab: 'SUBJECTS', // 'SUBJECTS' | 'LIVE' | 'ANNOUNCEMENTS'
+    batchDetails: null,
+    batchTab: 'SUBJECTS', // 'SUBJECTS' | 'LIVE' | 'ANNOUNCEMENTS' | 'TESTS' | 'CALENDAR'
     subjects: [],
     todays: [],
     announcements: [],
+    batchTests: [],
+    batchTestFilter: 'all',
+    calendarItems: [],
+    calendarDate: '',
     activeSubject: null,
     chapters: [],
     activeChapter: null,
@@ -346,11 +354,12 @@
 
   async function spPost(action, extra = {}) {
     const isMm = state.source === 'muftukmall';
-    const endpoint = isMm ? '/api/muftukmall' : '/api/studypanda';
+    const isPwx = state.source === 'pwx';
+    const endpoint = isMm ? '/api/muftukmall' : (isPwx ? '/api/pwx-batches' : '/api/studypanda');
     const res = await fetch(`${endpoint}?action=${encodeURIComponent(action)}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(isMm ? { turnstileSession: getMmSession(), ...extra } : { cookie: getCookie(), ...extra })
+      body: JSON.stringify(isMm ? { turnstileSession: getMmSession(), ...extra } : (isPwx ? extra : { cookie: getCookie(), ...extra }))
     });
     const data = await res.json().catch(() => null);
     if (isMm && data?.updatedSession) {
@@ -369,11 +378,14 @@
 
   function renderHeaderAndCrumbs() {
     const isMm = state.source === 'muftukmall';
+    const isPwx = state.source === 'pwx';
     renderMmSessionBadge();
     renderRecentStrip();
-    $('hdTitle').textContent = isMm ? '⚡ All Batches (MuftukMall)' : '🎓 All Batches (StudyPanda)';
+    $('hdTitle').textContent = isMm ? '⚡ All Batches (MuftukMall)' : (isPwx ? '🌀 All Batches (PWX)' : '🎓 All Batches (StudyPanda)');
     $('hdSub').textContent = isMm
       ? '4,490+ PW batches with category filters & search — Subjects, Weekly Live, Chapters, Videos, Notes & DPPs'
+      : isPwx
+      ? 'PWX Free Batches — Search, Categories, Live/Today Classes, Chapters, Videos, Notes, DPPs & Quizzes'
       : 'All 10,000+ PW batches · Live/Today Classes, Subjects, Chapters, Lectures, Notes & DPPs';
     document.querySelectorAll('.src-btn').forEach(b => b.classList.toggle('active', b.dataset.src === state.source));
 
@@ -384,7 +396,7 @@
     $('filterInput').style.display = isBatches ? 'none' : 'block';
     $('filterInput').value = state.filterText;
 
-    const showCats = isBatches && isMm && state.categories.length > 0 && !state.batchQuery;
+    const showCats = isBatches && (isMm || isPwx) && state.categories.length > 0 && !state.batchQuery;
     $('catPills').classList.toggle('show', showCats);
     if (showCats) {
       const allCats = ['All', ...state.categories];
@@ -393,7 +405,7 @@
 
     const crumbs = [];
     if (!isBatches) {
-      crumbs.push(`<button type="button" class="crumb-btn" data-nav="batches">${isMm ? '⚡ All Batches' : '🎓 All Batches'}</button>`);
+      crumbs.push(`<button type="button" class="crumb-btn" data-nav="batches">${isMm ? '⚡ All Batches' : (isPwx ? '🌀 All Batches' : '🎓 All Batches')}</button>`);
       if (state.activeBatch) {
         if (state.view === 'batch') {
           crumbs.push(`<span>›</span><span class="crumb-cur">${esc(state.activeBatch.name)}</span>`);
@@ -419,10 +431,18 @@
   function renderSubTabs() {
     const isMm = state.source === 'muftukmall';
     if (state.view === 'batch') {
+      const isPwx = state.source === 'pwx';
       const tabs = isMm
         ? [
             { id: 'SUBJECTS', label: '📚 Subjects' },
             { id: 'LIVE', label: '🔴 Live / Weekly' }
+          ]
+        : isPwx
+        ? [
+            { id: 'SUBJECTS', label: '📚 Subjects' },
+            { id: 'LIVE', label: '🔴 Today Classes' },
+            { id: 'TESTS', label: '📝 Tests' },
+            { id: 'CALENDAR', label: '📅 Calendar' }
           ]
         : [
             { id: 'SUBJECTS', label: '📚 Subjects' },
@@ -434,11 +454,19 @@
       return;
     }
     if (state.view === 'topic') {
+      const isPwx = state.source === 'pwx';
       const tabs = isMm
         ? [
             { id: 'LECTURES', label: '🎬 Videos' },
             { id: 'NOTES', label: '📄 Notes' },
             { id: 'DPP_PDF', label: '📑 DPP PDF' }
+          ]
+        : isPwx
+        ? [
+            { id: 'LECTURES', label: '🎬 Videos' },
+            { id: 'NOTES', label: '📄 Notes PDF' },
+            { id: 'DPP_PDF', label: '📑 DPP PDF' },
+            { id: 'EXERCISES', label: '📝 DPP Quiz' }
           ]
         : [
             { id: 'LECTURES', label: '🎬 Lectures' },
@@ -509,26 +537,116 @@
 
     if (state.view === 'batch') {
       if (state.batchTab === 'SUBJECTS') {
-        const list = state.subjects.filter(s => !q || s.name.toLowerCase().includes(q));
+        const list = state.subjects.filter(s => !q || `${s.name} ${s.teacherName || ''}`.toLowerCase().includes(q));
         $('statusText').textContent = `${list.length} of ${state.subjects.length} subjects`;
         if (!list.length) {
           $('cardsGrid').innerHTML = `<div class="card"><b>No subjects found.</b></div>`;
           return;
         }
-        $('cardsGrid').innerHTML = list.map((s, i) => `
+        const bd = state.source === 'pwx' ? state.batchDetails : null;
+        const pwxBanner = bd ? `
+          <div class="card" style="grid-column:1/-1;background:linear-gradient(135deg,#fffaf0 0%,#f5ebd7 100%);border-color:var(--accent)">
+            <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
+              <div style="display:flex;gap:12px;align-items:center;min-width:0;flex:1">
+                ${bd.previewImage ? `<img src="${esc(bd.previewImage)}" alt="${esc(bd.name)}" style="width:72px;height:44px;object-fit:cover;border-radius:6px;border:1.5px solid var(--border);flex-shrink:0">` : ''}
+                <div style="min-width:0">
+                  <div style="font:700 14px 'JetBrains Mono',monospace;line-height:1.25">${esc(bd.name)}</div>
+                  <div class="card-meta" style="margin-top:3px">${esc([bd.byName, bd.exam, bd.language, bd.startDate && bd.endDate ? `${bd.startDate} → ${bd.endDate}` : bd.startDate].filter(Boolean).join(' · '))}</div>
+                </div>
+              </div>
+              ${bd.batchPdfUrl ? `<button type="button" class="btn gold" data-pdf-act="view" data-pdf-url="${esc(bd.batchPdfUrl)}" data-pdf-title="${esc(bd.name)} Schedule">📄 Batch Schedule PDF</button>` : ''}
+            </div>
+          </div>` : '';
+        $('cardsGrid').innerHTML = pwxBanner + list.map((s, i) => `
           <div class="card clickable" data-open-subj="${esc(s.batchSubjectId)}">
             <div>
               <div class="card-top">
                 <span class="badge Available">SUBJECT</span>
-                <span class="card-meta">${s.lectureCount ? `${s.lectureCount} Lectures` : ''}</span>
+                <span class="card-meta">${esc([s.lectureCount ? `${s.lectureCount} Lectures` : '', s.tagCount ? `${s.tagCount} Chapters` : ''].filter(Boolean).join(' · '))}</span>
               </div>
-              <div class="card-title">${esc(s.name)}</div>
+              <div style="display:flex;gap:10px;align-items:center;margin-top:6px">
+                ${state.source === 'pwx' && s.image ? `<img src="${esc(s.image)}" alt="${esc(s.name)}" loading="lazy" onerror="this.style.display='none'" style="width:54px;height:54px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);background:#efe4ce;flex-shrink:0">` : ''}
+                <div style="min-width:0;flex:1">
+                  <div class="card-title">${esc(s.name)}</div>
+                  ${s.teacherName ? `<div class="card-meta" style="margin-top:3px">👨‍🏫 ${esc(s.teacherName)}</div>` : ''}
+                </div>
+              </div>
             </div>
-            <div class="card-actions one">
+            <div class="card-actions ${state.source === 'pwx' && s.pdfUrl ? '' : 'one'}">
               <button type="button" class="btn gold">Open Chapters →</button>
+              ${state.source === 'pwx' && s.pdfUrl ? `<button type="button" class="btn blue" data-subj-pdf="${esc(s.pdfUrl)}" data-subj-pdf-title="${esc(s.name)} Planner">📄 Planner PDF</button>` : ''}
             </div>
           </div>
         `).join('');
+        return;
+      }
+
+      if (state.batchTab === 'TESTS') {
+        const allTests = state.batchTests || [];
+        const matchStatus = (t, f) => {
+          const st = `${t.tag1 || ''} ${t.testActivityStatus || ''}`.toLowerCase();
+          if (f === 'attempted') return st.includes('attempt') || st.includes('submit') || st.includes('complet');
+          if (f === 'missed') return st.includes('missed') || st.includes('expir');
+          if (f === 'available') return !st.includes('missed') && !st.includes('attempt') && !st.includes('submit');
+          return true;
+        };
+        const counts = {
+          all: allTests.length,
+          available: allTests.filter(t => matchStatus(t, 'available')).length,
+          attempted: allTests.filter(t => matchStatus(t, 'attempted')).length,
+          missed: allTests.filter(t => matchStatus(t, 'missed')).length
+        };
+        const filtered = allTests.filter(t => matchStatus(t, state.batchTestFilter) && (!q || `${t.name} ${t.type}`.toLowerCase().includes(q)));
+        $('statusText').textContent = `${filtered.length} of ${allTests.length} batch tests`;
+        const pillsHtml = `
+          <div style="grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            ${['all', 'available', 'attempted', 'missed'].map(f => `<button type="button" class="cat-pill ${state.batchTestFilter === f ? 'active' : ''}" data-pwx-test-filter="${f}">${f.charAt(0).toUpperCase() + f.slice(1)} (${counts[f]})</button>`).join('')}
+          </div>`;
+        if (!filtered.length) {
+          $('cardsGrid').innerHTML = pillsHtml + `<div class="card"><b>No tests found in this filter.</b></div>`;
+          return;
+        }
+        $('cardsGrid').innerHTML = pillsHtml + filtered.map(t => {
+          const st = t.tag1 || t.testActivityStatus || 'Test';
+          const badgeCls = /attempt|complet/i.test(st) ? 'Attempted' : (/missed/i.test(st) ? 'Live' : 'Available');
+          return `
+            <div class="card">
+              <div>
+                <div class="card-top">
+                  <span class="badge ${badgeCls}">${esc(st)}</span>
+                  <span class="card-meta">${esc([t.type, t.startTime].filter(Boolean).join(' · '))}</span>
+                </div>
+                <div class="card-title">${esc(t.name)}</div>
+                <div class="card-meta">${t.totalQuestions} Qs · ${t.totalMarks} Marks · ${t.maxDuration} Mins</div>
+              </div>
+              <div class="card-actions four">
+                <button type="button" class="btn gold" data-pwx-test-act="open" data-pwx-test-id="${esc(t.testId)}">📖 Test View</button>
+                <button type="button" class="btn green" data-pwx-test-act="cbt" data-pwx-test-id="${esc(t.testId)}">🖥️ CBT</button>
+                <button type="button" class="btn blue" data-pwx-test-act="pdf" data-pwx-test-id="${esc(t.testId)}">📄 PDF</button>
+                <button type="button" class="btn" data-pwx-test-act="syllabus" data-pwx-test-id="${esc(t.testId)}">📋 Syllabus</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        return;
+      }
+
+      if (state.batchTab === 'CALENDAR') {
+        const allCal = state.calendarItems || [];
+        const dates = [...new Set(allCal.map(x => x.date).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+        if (!state.calendarDate || !dates.includes(state.calendarDate)) state.calendarDate = dates[0] || '';
+        const list = allCal.filter(it => (!state.calendarDate || it.date === state.calendarDate) && (!q || `${it.title} ${it.subjectName}`.toLowerCase().includes(q)));
+        $('statusText').textContent = `${list.length} classes${state.calendarDate ? ` on ${state.calendarDate}` : ''}`;
+        const datePills = dates.length ? `
+          <div style="grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <span style="font:700 11px 'JetBrains Mono',monospace;color:var(--muted)">📅 Date:</span>
+            ${dates.slice(0, 20).map(d => `<button type="button" class="cat-pill ${state.calendarDate === d ? 'active' : ''}" data-cal-date="${esc(d)}">${esc(d)}</button>`).join('')}
+          </div>` : '';
+        if (!list.length) {
+          $('cardsGrid').innerHTML = datePills + `<div class="card"><b>No classes found for this date.</b></div>`;
+          return;
+        }
+        $('cardsGrid').innerHTML = datePills + list.map(it => renderLectureCard(it, it.subjectSlug || '')).join('');
         return;
       }
 
@@ -664,9 +782,9 @@
               ${pdfUrl ? `<div class="card-actions">
                 <button type="button" class="btn gold" data-pdf-act="view" data-pdf-url="${esc(pdfUrl)}" data-pdf-title="${esc(pdfTitle)}">👁 View PDF</button>
                 <a class="btn green" href="/api/all-tests?action=pdfProxy&url=${encodeURIComponent(pdfUrl)}&download=1&filename=${encodeURIComponent(pdfTitle)}" download="${esc(pdfTitle)}.pdf">⬇ Download</a>
-              </div>` : state.source === 'muftukmall' ? `<div class="card-actions">
-                <button type="button" class="btn gold" data-mm-pdf-act="view" data-mm-pdf-id="${esc(it.scheduleId)}" data-mm-pdf-title="${esc(pdfTitle)}">👁 View PDF</button>
-                <button type="button" class="btn green" data-mm-pdf-act="download" data-mm-pdf-id="${esc(it.scheduleId)}" data-mm-pdf-title="${esc(pdfTitle)}">⬇ Download</button>
+              </div>` : (state.source === 'muftukmall' || state.source === 'pwx') ? `<div class="card-actions">
+                <button type="button" class="btn gold" data-mm-pdf-act="view" data-mm-pdf-id="${esc(it.scheduleId)}" data-mm-pdf-title="${esc(pdfTitle)}" data-mm-pdf-hw="${esc(it.homeworkId || '')}" data-mm-pdf-att="${esc(it.attachmentId || '')}">👁 View PDF</button>
+                <button type="button" class="btn green" data-mm-pdf-act="download" data-mm-pdf-id="${esc(it.scheduleId)}" data-mm-pdf-title="${esc(pdfTitle)}" data-mm-pdf-hw="${esc(it.homeworkId || '')}" data-mm-pdf-att="${esc(it.attachmentId || '')}">⬇ Download</button>
               </div>
               <div class="mm-pdf-mount"></div>` : `<div class="card-actions"><button type="button" class="btn" disabled>PDF unavailable</button></div>`}
             </div>
@@ -739,7 +857,7 @@
     renderSubTabs();
     $('statusText').textContent = state.batchQuery ? `Searching batches for "${state.batchQuery}"…` : `Loading all batches (page ${state.batchPage})…`;
     try {
-      if (state.source === 'muftukmall' && !state.categories.length) {
+      if ((state.source === 'muftukmall' || state.source === 'pwx') && !state.categories.length) {
         spPost('categories').then(cRes => {
           if (Array.isArray(cRes.categories)) { state.categories = cRes.categories; renderHeaderAndCrumbs(); }
         }).catch(() => {});
@@ -766,6 +884,10 @@
     state.activeSubject = state.activeChapter = null;
     state.batchTab = initialTab;
     state.filterText = '';
+    state.batchDetails = null;
+    state.batchTests = [];
+    state.calendarItems = [];
+    state.calendarDate = '';
     renderHeaderAndCrumbs();
     renderSubTabs();
     $('statusText').textContent = `Loading ${batch.name}…`;
@@ -774,11 +896,21 @@
         spPost('batchDetails', { batchId: batch.batchId }),
         spPost('todaysSchedule', { batchId: batch.batchId }).catch(() => ({ items: [] }))
       ]);
+      state.batchDetails = detRes.batch || null;
       state.subjects = Array.isArray(detRes.subjects) ? detRes.subjects : [];
       state.todays = Array.isArray(liveRes.items) ? liveRes.items : [];
       if (state.batchTab === 'ANNOUNCEMENTS') {
         const annRes = await spPost('announcements', { batchId: batch.batchId, page: 1 });
         state.announcements = Array.isArray(annRes.announcements) ? annRes.announcements : [];
+      } else if (state.batchTab === 'TESTS') {
+        const tRes = await spPost('batchTests', { batchId: batch.batchId });
+        state.batchTests = Array.isArray(tRes.tests) ? tRes.tests : [];
+      } else if (state.batchTab === 'CALENDAR') {
+        const cRes = await spPost('calendar', {
+          batchId: batch.batchId,
+          subjects: state.subjects.map(s => ({ slug: s.batchSubjectId, name: s.name }))
+        });
+        state.calendarItems = Array.isArray(cRes.items) ? cRes.items : [];
       }
       $('syncTime').textContent = `Updated: ${new Date().toLocaleTimeString()}`;
       renderView();
@@ -1039,6 +1171,29 @@
       state.filterText = '';
       if (btab === 'ANNOUNCEMENTS' && !state.announcements.length) {
         await openBatch(state.activeBatch, 'ANNOUNCEMENTS');
+      } else if (btab === 'TESTS' && !state.batchTests.length) {
+        $('statusText').textContent = 'Loading batch tests…';
+        try {
+          const tRes = await spPost('batchTests', { batchId: state.activeBatch.batchId });
+          state.batchTests = Array.isArray(tRes.tests) ? tRes.tests : [];
+        } catch (err) {
+          $('errBox').textContent = err.message;
+          $('errBox').classList.add('show');
+        }
+        renderView();
+      } else if (btab === 'CALENDAR' && !state.calendarItems.length) {
+        $('statusText').textContent = 'Loading batch calendar…';
+        try {
+          const cRes = await spPost('calendar', {
+            batchId: state.activeBatch.batchId,
+            subjects: state.subjects.map(s => ({ slug: s.batchSubjectId, name: s.name }))
+          });
+          state.calendarItems = Array.isArray(cRes.items) ? cRes.items : [];
+        } catch (err) {
+          $('errBox').textContent = err.message;
+          $('errBox').classList.add('show');
+        }
+        renderView();
       } else {
         renderView();
       }
@@ -1071,6 +1226,42 @@
       if (b) openBatch(b);
       return;
     }
+    const subjPdfBtn = e.target.closest('[data-subj-pdf]');
+    if (subjPdfBtn) {
+      e.stopPropagation();
+      openPdfDialog(subjPdfBtn.dataset.subjPdf, subjPdfBtn.dataset.subjPdfTitle || 'Subject Planner');
+      return;
+    }
+    const tfBtn = e.target.closest('[data-pwx-test-filter]');
+    if (tfBtn) {
+      state.batchTestFilter = tfBtn.dataset.pwxTestFilter || 'all';
+      renderView();
+      return;
+    }
+    const calBtn = e.target.closest('[data-cal-date]');
+    if (calBtn) {
+      state.calendarDate = calBtn.dataset.calDate || '';
+      renderView();
+      return;
+    }
+    const pwxTestBtn = e.target.closest('[data-pwx-test-act]');
+    if (pwxTestBtn) {
+      const act = pwxTestBtn.dataset.pwxTestAct;
+      const tid = pwxTestBtn.dataset.pwxTestId;
+      const t = (state.batchTests || []).find(x => x.testId === tid);
+      if (!t) return;
+      if (act === 'syllabus') {
+        showPwxTestSyllabus(t);
+      } else {
+        launchExercise({
+          exerciseId: t.testId,
+          title: t.name,
+          maxDuration: t.maxDuration,
+          totalMarks: t.totalMarks
+        }, act);
+      }
+      return;
+    }
     const sEl = e.target.closest('[data-open-subj]');
     if (sEl) {
       const s = state.subjects.find(x => x.batchSubjectId === sEl.dataset.openSubj);
@@ -1090,7 +1281,7 @@
       const chapId = watchBtn.dataset.lecChap || state.activeChapter?.chapterId || '';
       const cardEl = watchBtn.closest('.card');
       const mount = cardEl?.querySelector('.lec-vid-mount');
-      const list = state.view === 'batch' ? state.todays : state.items;
+      const list = state.view === 'batch' ? (state.batchTab === 'CALENDAR' ? state.calendarItems : state.todays) : state.items;
       const item = list.find(x => x.scheduleId === sid);
       if (!mount || !item) return;
       watchBtn.disabled = true;
@@ -1098,8 +1289,9 @@
       watchBtn.textContent = 'Loading…';
       const isSp = state.source === 'studypanda';
       const isMm = state.source === 'muftukmall';
-      if (isSp || isMm) {
-        mount.innerHTML = `<div class="sp-pre-status" style="margin-top:10px;padding:14px;border:2px solid #1e1a17;border-radius:10px;background:#0e1017;color:#f5ebd7;font:600 12px/1.5 'JetBrains Mono',monospace;text-align:center">🔐 1/3 Fetching ${isMm ? 'MuftukMall' : 'StudyPanda'} stream details…</div>`;
+      const isPwx = state.source === 'pwx';
+      if (isSp || isMm || isPwx) {
+        mount.innerHTML = `<div class="sp-pre-status" style="margin-top:10px;padding:14px;border:2px solid #1e1a17;border-radius:10px;background:#0e1017;color:#f5ebd7;font:600 12px/1.5 'JetBrains Mono',monospace;text-align:center">🔐 1/3 Fetching ${isMm ? 'MuftukMall' : (isPwx ? 'PWX' : 'StudyPanda')} stream details…</div>`;
       }
       try {
         const vRes = await spPost('lectureVideo', {
@@ -1109,17 +1301,17 @@
           scheduleId: sid
         });
         const watchUrl = vRes.watchUrl || vRes.url || '';
-        if (isSp || isMm) {
+        if (isSp || isMm || isPwx) {
           const pre = mount.querySelector('.sp-pre-status');
           if (pre) pre.textContent = `🔓 2/3 Stream URL ready${vRes.clearKeys ? ' + ClearKey' : ''} — starting player…`;
         }
         if (watchUrl && window.openInlineVideoPlayer) {
           const mmSess = isMm ? getMmSession() : '';
           const mmProxy = `/api/muftukmall?action=streamProxy${mmSess ? `&ts=${encodeURIComponent(mmSess)}` : ''}&url=`;
-          await window.openInlineVideoPlayer(mount, watchUrl, item.title, (isSp || isMm) ? {
+          await window.openInlineVideoPlayer(mount, watchUrl, item.title, (isSp || isMm || isPwx) ? {
             skipPwSign: true,
             clearKeys: vRes.clearKeys || null,
-            proxyBase: isMm ? mmProxy : '/api/studypanda?action=streamProxy&url=',
+            proxyBase: isMm ? mmProxy : (isPwx ? '/api/pwx-batches?action=streamProxy&url=' : '/api/studypanda?action=streamProxy&url='),
             hideExternalLink: true,
             showProgress: true,
             dualFullscreen: true
@@ -1244,13 +1436,18 @@
         const pRes = await spPost('pdfDetails', {
           batchId: state.activeBatch?.batchId || '',
           batchSubjectId: state.activeSubject?.batchSubjectId || '',
+          subjectId: state.activeSubject?.subjectId || '',
           chapterId: state.activeChapter?.chapterId || '',
           scheduleId: cid,
+          homeworkId: mmPdfBtn.dataset.mmPdfHw || '',
+          attachmentId: mmPdfBtn.dataset.mmPdfAtt || '',
           contentType: state.topicTab,
           title: pTitle
         });
-        const mmSess = getMmSession();
-        const proxyUrl = `/api/muftukmall?action=pdfProxy&url=${encodeURIComponent(pRes.url)}&filename=${encodeURIComponent(pRes.title || pTitle)}${mmSess ? `&ts=${encodeURIComponent(mmSess)}` : ''}`;
+        const mmSess = state.source === 'muftukmall' ? getMmSession() : '';
+        const proxyUrl = state.source === 'muftukmall'
+          ? `/api/muftukmall?action=pdfProxy&url=${encodeURIComponent(pRes.url)}&filename=${encodeURIComponent(pRes.title || pTitle)}${mmSess ? `&ts=${encodeURIComponent(mmSess)}` : ''}`
+          : `/api/all-tests?action=pdfProxy&url=${encodeURIComponent(pRes.url)}&filename=${encodeURIComponent(pRes.title || pTitle)}`;
         if (act === 'view') {
           openPdfDialog(proxyUrl, pRes.title || pTitle);
         } else {
@@ -1265,6 +1462,8 @@
             <div style="color:#b42318;margin-bottom:6px">🛡️ MuftukMall Turnstile session required</div>
             <button type="button" class="btn gold" data-open-mm-key="1">🔑 Open MuftukMall Session in Keys</button>
           </div>`;
+        } else if (pMount) {
+          pMount.innerHTML = `<div style="margin-top:6px;padding:7px 9px;border:1.5px solid #b42318;border-radius:6px;background:#fde8e4;color:#7a1c13;font:600 11px 'JetBrains Mono',monospace">⚠️ ${esc(err.message)}</div>`;
         } else {
           $('errBox').textContent = err.message;
           $('errBox').classList.add('show');
@@ -1324,9 +1523,39 @@
       }
       renderView();
     } catch (err) {
-      $('errBox').textContent = err.message;
+      if (/PW authorization required/i.test(err.message || '')) {
+        $('errBox').innerHTML = `${esc(err.message)} <button type="button" class="btn gold" style="margin-left:8px;padding:4px 9px;font-size:11px" data-open-pw-key="1">🔑 Open Keys</button>`;
+        const kBtn = $('errBox').querySelector('[data-open-pw-key]');
+        if (kBtn) kBtn.onclick = () => { try { window.parent?.postMessage({ type: 'OPEN_VAULT_KIND', kind: 'pw' }, location.origin); } catch {} };
+      } else {
+        $('errBox').textContent = err.message;
+      }
       $('errBox').classList.add('show');
       renderView();
+    }
+  }
+
+  async function showPwxTestSyllabus(t) {
+    $('infoTitle').textContent = `Syllabus · ${t.name}`;
+    $('infoBody').innerHTML = 'Loading syllabus…';
+    $('infoOverlay').classList.add('open');
+    try {
+      const res = await spPost('testInstructions', { testId: t.testId });
+      const syl = res.syllabus || {};
+      const hasHi = Boolean(syl.hi);
+      const renderLang = (lang) => {
+        const html = syl[lang] || syl.en || syl.hi || '';
+        const tabs = hasHi ? `<div style="display:flex;gap:6px;margin-bottom:10px">
+          <button type="button" class="btn ${lang === 'en' ? 'gold' : ''}" data-syl-lang="en">English</button>
+          <button type="button" class="btn ${lang === 'hi' ? 'gold' : ''}" data-syl-lang="hi">हिन्दी</button>
+        </div>` : '';
+        const meta = `<p style="font:700 12px JetBrains Mono,monospace;margin-top:0">${t.totalQuestions} Qs · ${t.totalMarks} Marks · ${t.maxDuration} Mins</p>`;
+        $('infoBody').innerHTML = `${meta}${tabs}${html || '<p>No syllabus available for this test.</p>'}`;
+        $('infoBody').querySelectorAll('[data-syl-lang]').forEach(b => b.onclick = () => renderLang(b.dataset.sylLang));
+      };
+      renderLang('en');
+    } catch (err) {
+      $('infoBody').textContent = err.message;
     }
   }
 

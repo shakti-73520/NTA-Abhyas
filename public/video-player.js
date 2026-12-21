@@ -620,12 +620,27 @@
             : (useProxy || /cloudfront\.net|pw\.live/i.test(hlsSrc)
               ? `/api/all-tests?action=dashProxy&url=${encodeURIComponent(hlsSrc)}${ckParam}`
               : hlsSrc);
-          let plText = await fetchProxyText(masterUrl);
+          let plText = '';
+          let dlBaseUrl = masterUrl;
+          try {
+            plText = await fetchProxyText(masterUrl);
+          } catch (dlErr) {
+            if (opts.allowDirectFallback && masterUrl !== hlsSrc) {
+              dlBaseUrl = hlsSrc;
+              plText = await fetchProxyText(hlsSrc);
+            } else {
+              throw dlErr;
+            }
+          }
           if (plText.includes('#EXT-X-STREAM-INF')) {
             const lines = plText.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
             const variants = lines.filter(l => !l.startsWith('#'));
             const best = variants[variants.length - 1];
-            if (best) plText = await fetchProxyText(best);
+            if (best) {
+              const absBest = /^https?:\/\//i.test(best) || best.startsWith('/') ? best : new URL(best, dlBaseUrl).toString();
+              dlBaseUrl = absBest;
+              plText = await fetchProxyText(absBest);
+            }
           }
           const lines = plText.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
           const keyLine = lines.find(l => l.startsWith('#EXT-X-KEY'));
@@ -850,7 +865,7 @@
               if (window.Hls.Events?.ERROR) {
                 hls.on(window.Hls.Events.ERROR, (_ev, data) => {
                   if (!data?.fatal) return;
-                  if (isNeetprepHls(media.src) && !triedDirectHls && hlsSrc !== media.src) {
+                  if ((isNeetprepHls(media.src) || opts.allowDirectFallback) && !triedDirectHls && hlsSrc !== media.src) {
                     triedDirectHls = true;
                     setStageStatus('🔄 Proxy blocked — retrying direct stream…');
                     hls.loadSource(media.src);

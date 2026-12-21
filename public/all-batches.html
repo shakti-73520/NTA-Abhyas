@@ -2021,6 +2021,7 @@
           await window.openInlineVideoPlayer(mount, watchUrl, item.title, (isSp || isMm || isPwx || isSr) ? {
             skipPwSign: true,
             forceKind: isSr && !/\.mpd(\?|$)/i.test(watchUrl) ? 'hls' : undefined,
+            allowDirectFallback: isSr,
             clearKeys: vRes.clearKeys || null,
             proxyBase: isMm ? mmProxy : (isPwx ? '/api/pwx-batches?action=streamProxy&url=' : (isSr ? '/api/studyrays?action=streamProxy&url=' : '/api/studypanda?action=streamProxy&url=')),
             useProxyForDownload: isSr,

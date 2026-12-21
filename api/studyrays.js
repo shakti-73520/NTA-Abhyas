@@ -1,4 +1,6 @@
-import https from "node:https";
+import { Readable } from "node:stream";
+import crypto from "node:crypto";
+import vm from "node:vm";
 
 const SR_BASE = "https://streamfiles.eu.org";
 const ARMANI_BASE = `${SR_BASE}/armani6`;
@@ -144,7 +146,22 @@ function formatDuration(sec) {
     : `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-function streamProxyHttps(targetUrl, req, res) {
+function rewriteM3u8Text(text, baseUrl) {
+  const mkProxy = (abs) => `/api/studyrays?action=streamProxy&url=${encodeURIComponent(abs)}`;
+  const resolveAbs = (raw) => {
+    try { return new URL(raw, baseUrl).toString(); } catch { return raw; }
+  };
+  return String(text || "").split(/\r?\n/).map((line) => {
+    const trimmed = line.trim();
+    if (!trimmed) return line;
+    if (trimmed.startsWith("#")) {
+      return line.replace(/URI="([^"]+)"/g, (_, uri) => `URI="${mkProxy(resolveAbs(uri))}"`);
+    }
+    return mkProxy(resolveAbs(trimmed));
+  }).join("\n");
+}
+
+async function streamProxyHttps(targetUrl, req, res) {
   const rawRes = res.raw || res;
   const u = new URL(targetUrl);
   const fwdHeaders = {
@@ -155,34 +172,91 @@ function streamProxyHttps(targetUrl, req, res) {
   };
   if (req.headers.range) fwdHeaders.Range = req.headers.range;
 
-  const upReq = https.request({
-    hostname: u.hostname,
-    port: u.port || 443,
-    path: `${u.pathname}${u.search}`,
-    method: "GET",
-    headers: fwdHeaders
-  }, (upRes) => {
-    upReq.setTimeout(0);
+  const ac = new AbortController();
+  const connectTimer = setTimeout(() => ac.abort(new Error("Stream connect timeout")), 25000);
+  try {
+    const upRes = await fetch(targetUrl, {
+      method: "GET",
+      headers: fwdHeaders,
+      signal: ac.signal
+    });
+    clearTimeout(connectTimer);
+    const ct = String(upRes.headers.get("content-type") || "").toLowerCase();
+    const cl = Number(upRes.headers.get("content-length") || 0);
+    const isSmallOrPlaylist = ct.includes("mpegurl") || ct.includes("text") || (
+      /\.(m3u8|docx|pdf|jpeg|jpg|png|txt|html)(\?|$)/i.test(u.pathname) && (!cl || cl < 524288)
+    );
+    if (isSmallOrPlaylist && upRes.ok && upRes.body) {
+      const reader = upRes.body.getReader();
+      const first = await reader.read();
+      const firstBuf = first.value ? Buffer.from(first.value) : Buffer.alloc(0);
+      const head = firstBuf.slice(0, 32).toString("utf8").trimStart();
+      if (head.startsWith("#EXTM3U")) {
+        const rest = [firstBuf];
+        while (true) {
+          const nxt = await reader.read();
+          if (nxt.done) break;
+          if (nxt.value) rest.push(Buffer.from(nxt.value));
+        }
+        const outText = rewriteM3u8Text(Buffer.concat(rest).toString("utf8"), targetUrl);
+        rawRes.writeHead(upRes.status || 200, {
+          "Access-Control-Allow-Origin": "*",
+          "Content-Type": "application/vnd.apple.mpegurl; charset=utf-8",
+          "Cache-Control": "no-store"
+        });
+        rawRes.end(outText);
+        return;
+      }
+      // Not a playlist — stream firstBuf + remaining chunks directly without buffering
+      const outHeaders = { "Access-Control-Allow-Origin": "*" };
+      for (const h of ["content-type", "content-length", "content-range", "accept-ranges"]) {
+        const val = upRes.headers.get(h);
+        if (val) outHeaders[h] = val;
+      }
+      rawRes.writeHead(upRes.status || 200, outHeaders);
+      if (firstBuf.length) rawRes.write(firstBuf);
+      if (first.done) { rawRes.end(); return; }
+      (async () => {
+        try {
+          while (true) {
+            const nxt = await reader.read();
+            if (nxt.done) break;
+            if (nxt.value && !rawRes.writableEnded) rawRes.write(Buffer.from(nxt.value));
+          }
+        } catch {} finally {
+          if (!rawRes.writableEnded) rawRes.end();
+        }
+      })();
+      if (typeof rawRes.on === "function") {
+        rawRes.on("close", () => { try { reader.cancel(); } catch {} });
+      }
+      return;
+    }
+
     const outHeaders = { "Access-Control-Allow-Origin": "*" };
     for (const h of ["content-type", "content-length", "content-range", "accept-ranges"]) {
-      if (upRes.headers[h]) outHeaders[h] = upRes.headers[h];
+      const val = upRes.headers.get(h);
+      if (val) outHeaders[h] = val;
     }
     if (String(req.query.download || "") === "1") {
       const fn = String(req.query.filename || "video").replace(/[^A-Za-z0-9._-]+/g, "_");
       outHeaders["Content-Disposition"] = `attachment; filename="${fn.endsWith(".mp4") ? fn : `${fn}.mp4`}"`;
     }
-    rawRes.writeHead(upRes.statusCode || 200, outHeaders);
-    upRes.pipe(rawRes);
-  });
-  upReq.setTimeout(60000, () => upReq.destroy(new Error("Stream timeout")));
-  upReq.on("error", (err) => {
+    rawRes.writeHead(upRes.status || 200, outHeaders);
+    if (!upRes.body) {
+      rawRes.end();
+      return;
+    }
+    const nodeStream = Readable.fromWeb(upRes.body);
+    if (typeof rawRes.on === "function") {
+      rawRes.on("close", () => { try { nodeStream.destroy(); } catch {} });
+    }
+    nodeStream.pipe(rawRes);
+  } catch (err) {
+    clearTimeout(connectTimer);
     if (!rawRes.headersSent) rawRes.writeHead(502, { "Content-Type": "application/json" });
     if (!rawRes.writableEnded) rawRes.end(JSON.stringify({ error: err?.message || "Stream proxy error" }));
-  });
-  if (typeof rawRes.on === "function") {
-    rawRes.on("close", () => { try { upReq.destroy(); } catch {} });
   }
-  upReq.end();
 }
 
 export default async function handler(req, res) {
@@ -664,27 +738,193 @@ export default async function handler(req, res) {
       const subjId = String(body.batchSubjectId || "").trim();
       const topicId = String(body.chapterId || "").trim();
       const scheduleId = String(body.scheduleId || "").trim();
-      const videoId = scheduleId;
+      const altVideoId = String(body.videoId || "").trim();
       if (!batchId || !scheduleId) return res.status(400).json({ error: "batchId and scheduleId required" });
 
-      const playUrl = `${SR_BASE}/play.php?${new URLSearchParams({
-        video_url: "",
-        title: String(body.title || "Lecture"),
-        poster: String(body.poster || ""),
-        video_id: videoId,
-        video_key: videoId,
-        batch_id: batchId,
-        subject_id: subjId,
-        video_type: "pw",
-        urlType: String(body.urlType || "penpencilvdo"),
-        subject_id_original: subjId,
-        topic_id: topicId,
-        subject_slug: String(body.subjectSlug || ""),
-        topic_slug: String(body.topicSlug || "")
-      }).toString()}`;
-      return res.status(200).json({
-        success: true,
-        iframeUrl: playUrl
+      const candidates = [scheduleId, ...(altVideoId && altVideoId !== scheduleId ? [altVideoId] : [])];
+      let lastErr = "StreamFiles stream config rejected";
+      let lastPlayUrl = "";
+
+      for (const videoId of candidates) {
+        const playUrl = `${SR_BASE}/play.php?${new URLSearchParams({
+          video_url: "",
+          title: String(body.title || "Lecture"),
+          poster: String(body.poster || ""),
+          video_id: videoId,
+          video_key: videoId,
+          batch_id: batchId,
+          subject_id: subjId || "[object Object]",
+          video_type: "pw",
+          urlType: String(body.urlType || "penpencilvdo"),
+          subject_id_original: subjId,
+          topic_id: topicId,
+          subject_slug: String(body.subjectSlug || ""),
+          topic_slug: String(body.topicSlug || "")
+        }).toString()}`;
+        lastPlayUrl = playUrl;
+
+        const jar = new Map();
+        const userCookie = String(body.cookie || body.sessionCookie || "").trim();
+        if (userCookie) {
+          for (const part of userCookie.split(";")) {
+            const eq = part.indexOf("=");
+            if (eq > 0) jar.set(part.slice(0, eq).trim(), part.slice(eq + 1).trim());
+          }
+        }
+        const cookieHeader = () => Array.from(jar.entries()).map(([k, v]) => `${k}=${v}`).join("; ");
+        const absorbCookies = (resp) => {
+          const sc = typeof resp.headers.getSetCookie === "function"
+            ? resp.headers.getSetCookie()
+            : (resp.headers.get("set-cookie") ? [resp.headers.get("set-cookie")] : []);
+          for (const line of sc) {
+            const first = String(line || "").split(";")[0];
+            const eq = first.indexOf("=");
+            if (eq > 0) jar.set(first.slice(0, eq).trim(), first.slice(eq + 1).trim());
+          }
+        };
+
+        const fetchWithJar = async (url, opts = {}) => {
+          const hdrs = srHeaders({
+            ...(opts.headers || {}),
+            ...(cookieHeader() ? { Cookie: cookieHeader() } : {})
+          });
+          const r = await fetch(url, { ...opts, headers: hdrs, signal: AbortSignal.timeout(25000) });
+          absorbCookies(r);
+          return r;
+        };
+
+        const solveChallenge = (html) => {
+          const m = html.match(/var\s+_p\s*=\s*\[\];([\s\S]*?)var\s+_x\s*=/);
+          const seq = m ? m[1] : "";
+          const re = /document\.getElementById\('([^']+)'\)\.(innerHTML|getAttribute\('([^']+)'\))/g;
+          const parts = [];
+          let mm;
+          while ((mm = re.exec(seq))) {
+            const elId = mm[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const attrName = mm[3];
+            const tagRe = new RegExp(`<([a-z0-9]+)[^>]*\\bid=["']${elId}["'][^>]*>([\\s\\S]*?)<\\/\\1>`, "i");
+            const tm = html.match(tagRe);
+            if (!tm) { parts.push(""); continue; }
+            if (attrName) {
+              const aRe = new RegExp(`\\b${attrName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}=["']([^"']*)["']`, "i");
+              const am = tm[0].match(aRe);
+              parts.push(am ? am[1] : "");
+            } else {
+              parts.push(tm[2] || "");
+            }
+          }
+          const cookie = parts.join("");
+          if (!cookie) throw new Error("StreamFiles security challenge parse failed");
+          jar.set("_pw_sec_chk", cookie);
+          return cookie;
+        };
+
+        const inputVal = (html, id) => {
+          const eid = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          const m = html.match(new RegExp(`<input[^>]*\\bid=["']${eid}["'][^>]*>`, "i"));
+          if (!m) return "";
+          const vm2 = m[0].match(/\bvalue=["']([^"']*)["']/i);
+          return vm2 ? vm2[1] : "";
+        };
+
+        let html = await (await fetchWithJar(playUrl, { headers: { Accept: "text/html" } })).text();
+        if (html.includes("var _p")) {
+          solveChallenge(html);
+          html = await (await fetchWithJar(playUrl, { headers: { Accept: "text/html" } })).text();
+        }
+        if (html.includes("var _p")) {
+          solveChallenge(html);
+          html = await (await fetchWithJar(playUrl, { headers: { Accept: "text/html" } })).text();
+        }
+
+        const token = inputVal(html, "data-jwt-token");
+        const trcId = inputVal(html, "sys-trc-id");
+        const prefix = inputVal(html, "sys-auth-lvl");
+        const powB64 = inputVal(html, "sys-x-func");
+        if (!token || !trcId || !prefix || !powB64) {
+          lastErr = "StudyRays player config unavailable";
+          continue;
+        }
+
+        const makeCryptoJsHash = (alg) => (s) => {
+          const hex = crypto.createHash(alg).update(String(s)).digest("hex");
+          return { toString: () => hex };
+        };
+        const vmSandbox = {
+          CryptoJS: {
+            SHA256: makeCryptoJsHash("sha256"),
+            SHA1: makeCryptoJsHash("sha1"),
+            SHA512: makeCryptoJsHash("sha512"),
+            MD5: makeCryptoJsHash("md5"),
+            enc: { Hex: { toString: (w) => String(w) } }
+          }
+        };
+        const powSrc = Buffer.from(powB64, "base64").toString("utf8");
+        const powFn = vm.runInNewContext(`(${powSrc})`, vmSandbox);
+        const envSig = "env_1_ok";
+        const fullSeed = `${trcId}_${envSig}`;
+        let nonce = 0;
+        while (!String(powFn(fullSeed, nonce)).startsWith(prefix)) {
+          nonce++;
+          if (nonce > 5000000) throw new Error("StreamFiles proof-of-work failed");
+        }
+
+        const cfgResp = await fetchWithJar(`${SR_BASE}/api/video-url-details.php`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token, v_stamp: nonce, env_sig: envSig })
+        });
+        const cfgData = await cfgResp.json().catch(() => null);
+        if (!cfgData?.success || !cfgData?.enc_payload) {
+          lastErr = cfgData?.error || "StreamFiles stream config rejected";
+          continue;
+        }
+
+        const secCookie = jar.get("_pw_sec_chk") || "";
+        const aesKey = crypto.createHash("sha256").update(`${nonce}${secCookie}pw_secure_resp`).digest();
+        const aesIv = crypto.createHash("md5").update(`${secCookie}${nonce}pw_secure_iv`).digest();
+        const decryptPayload = (b64) => {
+          const decipher = crypto.createDecipheriv("aes-256-cbc", aesKey, aesIv);
+          const out = Buffer.concat([decipher.update(Buffer.from(b64, "base64")), decipher.final()]).toString("utf8");
+          return JSON.parse(out);
+        };
+
+        let cfg = decryptPayload(cfgData.enc_payload);
+        if (cfg.job_id && !cfg.video_url) {
+          for (let i = 0; i < 6 && !cfg.video_url; i++) {
+            await new Promise((ok) => setTimeout(ok, 1500));
+            const pollResp = await fetchWithJar(`${SR_BASE}/api/video-url-details.php`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ token, v_stamp: nonce, env_sig: envSig, job_id: cfg.job_id })
+            });
+            const pollData = await pollResp.json().catch(() => null);
+            if (pollData?.enc_payload) {
+              try {
+                const j = decryptPayload(pollData.enc_payload);
+                if (j.video_url) cfg.video_url = j.video_url;
+              } catch {}
+            }
+          }
+        }
+
+        const signedUrl = String(cfg.video_url || "").trim();
+        if (!signedUrl) {
+          lastErr = "No stream URL in StreamFiles config";
+          continue;
+        }
+
+        return res.status(200).json({
+          success: true,
+          watchUrl: signedUrl,
+          externalWatchUrl: playUrl,
+          clearKeys: cfg.clearKeys || null
+        });
+      }
+
+      return res.status(502).json({
+        error: lastErr,
+        externalWatchUrl: lastPlayUrl
       });
     }
 

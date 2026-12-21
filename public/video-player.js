@@ -134,6 +134,7 @@
     if (!container) return;
     const resolvedUrl = String(url || '').trim();
     let media = toEmbedUrl(resolvedUrl);
+    if (opts.forceKind) media = { ...media, kind: opts.forceKind };
     if (!media.src) return;
     if (opts.skipPwSign) {
       media = {
@@ -546,11 +547,14 @@
             return;
           }
           const pwHdrs = getPwHeaders();
+          const dlStreamUrl = (opts.useProxyForDownload && media.proxyBase)
+            ? `${window.location.origin}${media.proxyBase}${encodeURIComponent(media.src)}`
+            : media.src;
           const mp4Res = await fetch('/api/all-tests?action=startDownloadMp4', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              streamUrl: media.src,
+              streamUrl: dlStreamUrl,
               kind: media.kind,
               clearKeys: media.clearKeys || null,
               cookies: media.cookies || '',
@@ -611,9 +615,11 @@
             return r.text();
           };
           const ckParam = hlsCookies ? `&ck=${encodeURIComponent(hlsCookies)}` : '';
-          const masterUrl = useProxy || /cloudfront\.net|pw\.live/i.test(hlsSrc)
-            ? `/api/all-tests?action=dashProxy&url=${encodeURIComponent(hlsSrc)}${ckParam}`
-            : hlsSrc;
+          const masterUrl = (opts.useProxyForDownload && media.proxyBase)
+            ? `${media.proxyBase}${encodeURIComponent(hlsSrc)}`
+            : (useProxy || /cloudfront\.net|pw\.live/i.test(hlsSrc)
+              ? `/api/all-tests?action=dashProxy&url=${encodeURIComponent(hlsSrc)}${ckParam}`
+              : hlsSrc);
           let plText = await fetchProxyText(masterUrl);
           if (plText.includes('#EXT-X-STREAM-INF')) {
             const lines = plText.split(/\r?\n/).map(s => s.trim()).filter(Boolean);

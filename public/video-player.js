@@ -310,6 +310,41 @@
       v.controls = true;
       v.autoplay = true;
       v.playsInline = true;
+      try {
+        const PROG_KEY = 'qhubVideoProgressV1';
+        const vKey = String(opts.progressKey || title || String(media.src || '').split('?')[0] || '').slice(0, 140);
+        if (vKey) {
+          let lastSaved = 0;
+          let restored = false;
+          const readMap = () => { try { const o = JSON.parse(localStorage.getItem(PROG_KEY) || '{}'); return o && typeof o === 'object' ? o : {}; } catch { return {}; } };
+          const saveTime = (t) => {
+            if (!Number.isFinite(t) || t < 5) return;
+            try {
+              const m = readMap();
+              m[vKey] = { t: Math.floor(t), ts: Date.now() };
+              const keys = Object.keys(m);
+              if (keys.length > 80) {
+                keys.sort((a, b) => (m[a]?.ts || 0) - (m[b]?.ts || 0));
+                for (const k of keys.slice(0, keys.length - 80)) delete m[k];
+              }
+              localStorage.setItem(PROG_KEY, JSON.stringify(m));
+            } catch {}
+          };
+          v.addEventListener('loadedmetadata', () => {
+            if (restored) return;
+            restored = true;
+            const saved = Number(readMap()[vKey]?.t || 0);
+            if (saved > 10 && (!v.duration || saved < v.duration - 10)) {
+              try { v.currentTime = saved; } catch {}
+            }
+          });
+          v.addEventListener('timeupdate', () => {
+            const now = Date.now();
+            if (now - lastSaved >= 5000) { lastSaved = now; saveTime(v.currentTime); }
+          });
+          v.addEventListener('pause', () => saveTime(v.currentTime));
+        }
+      } catch {}
       const dlBtn = document.createElement('button');
       dlBtn.type = 'button';
       dlBtn.className = 'vp-btn vp-hide-on-clean';

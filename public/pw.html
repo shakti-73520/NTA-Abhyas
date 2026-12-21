@@ -76,6 +76,74 @@
     .modal-hd-actions{display:flex;gap:6px;align-items:center;flex:none}
     .modal-body{padding:14px;overflow:auto;font-size:13px;line-height:1.6}
     .pdf-frame{width:100%;height:100%;border:0;background:#2a2520;flex:1}
+
+    /* PW Khazana Dedicated UI */
+    .kz-hero{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#24193b 0%,#3c2364 100%),url('https://static.pw.live/react-batches/assets/images/khazana_hero_bg.svg') right/cover no-repeat;color:#fff;border:3px solid var(--border);border-top:6px solid #a855f7;box-shadow:var(--shadow);padding:14px 16px;margin-bottom:14px}
+    .kz-hero h2{margin:0;font:700 18px "Pixelify Sans",monospace;color:#fde047;display:flex;align-items:center;gap:8px}
+    .kz-hero-sub{font:600 11.5px "JetBrains Mono",monospace;color:#e9d5ff;margin-top:4px}
+    .kz-sec{margin-bottom:18px}
+    .kz-sec-hd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+    .kz-sec-hd h3{margin:0;font:700 15px "Pixelify Sans",monospace;color:var(--ink)}
+    .kz-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+    .kz-course-card{background:#fff;border:1.5px solid #e6e4ee;border-radius:12px;box-shadow:0 2px 10px rgba(20,16,45,.05);overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .14s,box-shadow .14s}
+    .kz-course-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(90,75,218,.12);border-color:#c8c2ea}
+    .kz-course-banner{position:relative;height:126px;background:#e4d3b6 center/cover no-repeat;display:flex;align-items:flex-end;justify-content:center;padding:0 10px;overflow:hidden}
+    .kz-teacher-img{width:120px;height:118px;object-fit:contain;object-position:bottom center;display:block;pointer-events:none}
+    .kz-course-body{padding:11px 13px;display:flex;flex-direction:column;gap:4px;flex:1;background:#fff}
+    .kz-course-title{font:700 14px/1.35 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#1b1926}
+    .kz-course-by{font:500 12px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#6c687a}
+    .kz-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+    .kz-tag{font:600 10.5px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:2px 7px;border-radius:6px;background:#f3f1fa;color:#4f4968;border:1px solid #e5e2f2}
+    .kz-teacher-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+    .kz-teacher-card{background:transparent;border:0;padding:0;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;transition:transform .14s}
+    .kz-teacher-card:hover{transform:translateY(-2px)}
+    .kz-teacher-box{width:100%;height:132px;border-radius:12px;background:linear-gradient(180deg,#f6fbf7 0%,#e7f5ea 100%);border:1.5px solid #dfece2;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;padding:6px 6px 0}
+    .kz-teacher-avatar{width:100%;height:100%;object-fit:contain;object-position:bottom center;display:block}
+    .kz-teacher-name{font:600 13px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#1b1926}
+    .kz-rw-card{background:#fff;border:1.5px solid #e6e4ee;border-radius:12px;box-shadow:0 2px 10px rgba(20,16,45,.05);overflow:hidden;display:flex;flex-direction:column}
+    .kz-rw-top{display:flex;gap:12px;padding:12px;align-items:center}
+    .kz-rw-thumb-wrap{position:relative;width:158px;flex:none;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#1b1714;cursor:pointer}
+    .kz-rw-thumb-wrap img.kz-rw-img{width:100%;height:100%;object-fit:cover;display:block}
+    .kz-rw-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.22)}
+    .kz-rw-play span{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);color:#1b1926;display:flex;align-items:center;justify-content:center;font-size:14px;padding-left:2px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+    .kz-rw-foot{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-top:1px solid #efedf5;font:600 12px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#3d3a4b;background:#fcfbfd}
+    .kz-rw-foot button{background:none;border:0;padding:0;font:600 12px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#1b1926;cursor:pointer}
+    .kz-crumb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--card);border:2px solid var(--border);box-shadow:var(--shadow);padding:8px 12px;margin-bottom:12px;font:700 12px "JetBrains Mono",monospace}
+    .kz-crumb button{background:none;border:0;padding:0;font:inherit;color:var(--blue);cursor:pointer;text-decoration:underline}
+    .kz-chap-card{background:var(--card);border:2px solid var(--border);box-shadow:3px 3px 0 var(--border);padding:11px 13px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .kz-chap-card:hover{background:#fff3d6}
+    .kz-thumb{width:100%;aspect-ratio:16/9;object-fit:cover;border:2px solid var(--border);background:#1b1714}
+    .kz-prog{height:6px;background:#e5dccb;border:1px solid var(--border);overflow:hidden;margin-top:4px}
+    .kz-prog > i{display:block;height:100%;background:var(--green)}
+
+    /* PW Identical Khazana Filter UI */
+    .kz-search-wrap{position:relative;margin-bottom:14px}
+    .kz-search-wrap input{width:100%;padding:11px 14px 11px 38px;border:1.5px solid #e2e0ea;border-radius:10px;background:#fff;font:500 13px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#1b1926;outline:none;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+    .kz-search-wrap input:focus{border-color:#5a4bda}
+    .kz-search-ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#767387;font-size:15px;pointer-events:none}
+    .kz-filter-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;position:relative}
+    .kz-fpill-wrap{position:relative;display:inline-block}
+    .kz-fpill{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border:1.5px solid #dcd9e8;border-radius:999px;background:#fff;color:#1f1d2b;font:600 12.5px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;cursor:pointer;transition:all .12s;user-select:none}
+    .kz-fpill:hover{border-color:#5a4bda}
+    .kz-fpill.open,.kz-fpill.active{border-color:#5a4bda;background:#f7f5ff}
+    .kz-fcnt{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#ece8fb;color:#5a4bda;font:700 11px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+    .kz-fchev{font-size:10px;color:#534f63;margin-left:1px}
+    .kz-fpop{position:absolute;top:calc(100% + 6px);left:0;z-index:120;width:270px;max-width:86vw;background:#fff;border:1.5px solid #e4e2ec;border-radius:12px;box-shadow:0 12px 32px rgba(20,16,45,.18);overflow:hidden}
+    .kz-flist{max-height:248px;overflow-y:auto;padding:4px 0}
+    .kz-fopt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;cursor:pointer;font:500 13px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#1f1d2b;border-bottom:1px solid #f4f3f8}
+    .kz-fopt:last-child{border-bottom:0}
+    .kz-fopt:hover{background:#f7f5ff}
+    .kz-fchk{width:19px;height:19px;border-radius:4px;border:1.8px solid #b9b5c9;background:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none;color:#fff;font-size:12px;font-weight:800;transition:all .1s}
+    .kz-fchk.on{background:#5a4bda;border-color:#5a4bda}
+    .kz-ffoot{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px;border-top:1px solid #eceaf3;background:#faf9fd}
+    .kz-fbtn-clr{padding:8px 10px;border:1.5px solid #5a4bda;border-radius:7px;background:#fff;color:#5a4bda;font:600 12.5px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;cursor:pointer}
+    .kz-fbtn-app{padding:8px 10px;border:1.5px solid #5a4bda;border-radius:7px;background:#5a4bda;color:#fff;font:600 12.5px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;cursor:pointer}
+    .kz-complete-pill{position:absolute;top:8px;left:8px;background:#ef5350;color:#fff;font:700 10.5px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:3px 9px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+    .kz-view-all-link{background:none;border:0;padding:4px 2px;font:600 13px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#1b1926;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+    .kz-view-all-link:hover{color:#5a4bda}
+    .kz-view-more-wrap{display:flex;justify-content:center;gap:10px;margin-top:16px}
+    .kz-view-more-btn{padding:9px 28px;border:1.5px solid #d7d3e8;border-radius:8px;background:#fff;color:#1b1926;font:600 13px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;cursor:pointer;box-shadow:0 1px 4px rgba(20,16,45,.05);transition:all .12s}
+    .kz-view-more-btn:hover{border-color:#5a4bda;color:#5a4bda;background:#f7f5ff}
   </style>
 </head>
 <body>
@@ -122,6 +190,21 @@
       <span id="syncTime"></span>
     </div>
     <div class="grid" id="cardsGrid"></div>
+  </div>
+
+  <div id="khazanaView" style="display:none">
+    <div class="kz-hero">
+      <div>
+        <h2>💎 <span id="kzProgTitle">PW Khazana</span></h2>
+        <div class="kz-hero-sub" id="kzProgStats">Loading Khazana catalog…</div>
+      </div>
+      <div class="controls">
+        <select id="kzBatchSelect" title="Select Enrolled Batch" style="max-width:250px"></select>
+        <button type="button" class="btn gold" id="kzHomeBtn">🏠 Khazana Home</button>
+      </div>
+    </div>
+    <div id="kzErrBox" class="err"></div>
+    <div id="kzBody"></div>
   </div>
 </div>
 
@@ -262,6 +345,15 @@
       desc: 'All enrolled batches — Lectures (with 4x speed), Notes PDFs, DPP PDFs, DPP Videos & DPP Quizzes (Open / CBT / PDF).',
       badge: 'ALL CLASSES · LECTURES & DPPs',
       cohortId: COHORT_ID
+    },
+    {
+      id: 'pw-khazana',
+      kind: 'khazana',
+      icon: '💎',
+      title: 'PW Khazana',
+      desc: 'Continue Learning, All Courses (Subject, Teacher, Course Type, Year & Batch filters), Browse By Teachers, Lectures, Notes & DPPs.',
+      badge: 'KHAZANA · VIDEOS, NOTES & DPPs',
+      cohortId: COHORT_ID
     }
   ];
 
@@ -291,10 +383,11 @@
   };
 
   (async function syncVaultOnLoad() {
+    if (getSavedHeaders()) return;
     try {
       const r = await fetch('/api/vault');
       const v = await r.json();
-      if (v?.pwHeaders && (!getSavedHeaders() || v?.sources?.pwHeaders === 'web')) {
+      if (v?.pwHeaders) {
         const val = v.pwHeaders.startsWith('{') ? v.pwHeaders : JSON.stringify({ authorization: v.pwHeaders });
         localStorage.setItem('pwAiGuruHeadersV1', val);
       }
@@ -358,6 +451,7 @@
     state.view = 'hub';
     $('hubView').style.display = 'block';
     $('listView').style.display = 'none';
+    $('khazanaView').style.display = 'none';
     $('backHubBtn').style.display = 'none';
     $('syncBtn').style.display = 'none';
     $('hdTitle').textContent = '⚡ PW Hub · Library & Practice';
@@ -371,6 +465,19 @@
         <span class="hub-badge">${esc(c.badge)}</span>
       </div>
     `).join('');
+  }
+
+  async function khazanaPost(action, extra = {}) {
+    const headers = getSavedHeaders();
+    if (!headers) throw new Error('PW Authorization token not found. Save your PW token in Keys (3/3).');
+    const res = await fetch(`/api/pw-khazana?action=${encodeURIComponent(action)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ headers, ...extra })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+    return data;
   }
 
   async function batchApiPost(action, extra = {}) {
@@ -613,8 +720,13 @@
       window.location.href = '/pw-book.html';
       return;
     }
+    if (card.kind === 'khazana') {
+      await openKhazana(card);
+      return;
+    }
     state.activeCard = card;
     state.view = 'list';
+    $('khazanaView').style.display = 'none';
     state.activeCatId = card.categoryId || '';
     state.activeSecId = '';
     state.categories = [];
@@ -998,7 +1110,10 @@
     if (card) openHubCard(card);
   };
   $('backHubBtn').onclick = () => renderHub();
-  $('syncBtn').onclick = () => loadFiltersAndTests();
+  $('syncBtn').onclick = () => {
+    if (state.view === 'khazana') loadKhazanaHome();
+    else loadFiltersAndTests();
+  };
   $('attemptSelect').onchange = e => { state.attemptStatus = e.target.value; loadTests(); };
   $('batchSelect').onchange = e => { state.activeBatchId = e.target.value; loadBatchDetails(); };
   $('chapterSelect').onchange = e => { state.activeChapterId = e.target.value; loadBatchItems(); };
@@ -1094,6 +1209,770 @@
     state.maximized = !state.maximized;
     if (window.parent && window.parent !== window) {
       window.parent.postMessage({ type: 'PW_SET_MAXIMIZED', maximized: state.maximized }, location.origin);
+    }
+  };
+
+  const kz = {
+    batches: [],
+    batchId: '698ec4d979fb4aa23c1fd2c3',
+    programId: '62c7bd151690a10018df0307',
+    program: null,
+    recentWatch: [],
+    subjects: [],
+    filters: [],
+    teachers: [],
+    teachersPage: 1,
+    teachersVisible: 9,
+    hasMoreTeachers: true,
+    selectedFilters: { subjectId: [], teacherId: [], courseTypes: [], years: [], batchTypes: [] },
+    openFilterKey: '',
+    draftSelection: [],
+    search: '',
+    courses: [],
+    coursesPage: 1,
+    hasMoreCourses: false,
+    level: 'home', // 'home' | 'chapters' | 'contents'
+    activeCourse: null,
+    topics: [],
+    activeTopic: null,
+    subTopics: [],
+    activeSubTopicId: '',
+    items: []
+  };
+
+  function kzShowErr(msg) {
+    const el = $('kzErrBox');
+    if (!msg) { el.classList.remove('show'); el.textContent = ''; return; }
+    el.textContent = msg;
+    el.classList.add('show');
+  }
+
+  async function openKhazana(card) {
+    state.activeCard = card;
+    state.view = 'khazana';
+    $('hubView').style.display = 'none';
+    $('listView').style.display = 'none';
+    $('khazanaView').style.display = 'block';
+    $('backHubBtn').style.display = 'inline-flex';
+    $('syncBtn').style.display = 'inline-flex';
+    $('hdTitle').textContent = '💎 PW Khazana';
+    $('hdSub').textContent = 'Continue Learning, All Courses, Teachers, Lectures (4x + Download), Notes & DPPs';
+    kzShowErr('');
+    $('kzBody').innerHTML = '<div class="card"><b>Loading PW Khazana…</b></div>';
+
+    try {
+      if (!kz.batches.length) {
+        const bRes = await khazanaPost('myBatches');
+        kz.batches = Array.isArray(bRes.batches) ? bRes.batches : [];
+      }
+      const def = kz.batches.find(b => b.batchId === '698ec4d979fb4aa23c1fd2c3') || kz.batches[0];
+      if (def) kz.batchId = def.batchId;
+      $('kzBatchSelect').innerHTML = kz.batches.map(b =>
+        `<option value="${esc(b.batchId)}" ${b.batchId === kz.batchId ? 'selected' : ''}>${esc(b.name)}</option>`
+      ).join('');
+      const pRes = await khazanaPost('resolveProgram', { batchId: kz.batchId });
+      if (pRes.programId) kz.programId = pRes.programId;
+      await loadKhazanaHome();
+    } catch (err) {
+      kzShowErr(err.message);
+      $('kzBody').innerHTML = '';
+    }
+  }
+
+  function kzGetFilterOpts(key) {
+    const f = kz.filters.find(x => x.key === key);
+    return (f?.options || []).filter(o => o.value !== 'all' && o.name !== 'All');
+  }
+
+  function kzResetAllFilters() {
+    kz.openFilterKey = '';
+    kz.draftSelection = [];
+    for (const k of ['subjectId', 'teacherId', 'courseTypes', 'years', 'batchTypes']) {
+      kz.selectedFilters[k] = kzGetFilterOpts(k).map(o => String(o.value));
+    }
+  }
+
+  function kzIsAnyFilterNarrowed() {
+    for (const k of ['subjectId', 'teacherId', 'courseTypes', 'years', 'batchTypes']) {
+      const all = kzGetFilterOpts(k);
+      const sel = kz.selectedFilters[k] || [];
+      if (all.length && sel.length !== all.length) return true;
+    }
+    return Boolean(kz.search.trim());
+  }
+
+  async function loadKhazanaHome() {
+    kzShowErr('');
+    kz.level = 'home';
+    kz.openFilterKey = '';
+    kz.search = '';
+    kz.courses = [];
+    kz.teachersPage = 1;
+    kz.hasMoreTeachers = true;
+    $('kzProgStats').textContent = 'Syncing Khazana catalog…';
+    try {
+      const data = await khazanaPost('home', { programId: kz.programId });
+      kz.program = data.program || { name: 'PW Khazana' };
+      kz.recentWatch = Array.isArray(data.recentWatch) ? data.recentWatch : [];
+      kz.subjects = Array.isArray(data.subjects) ? data.subjects : [];
+      kz.filters = Array.isArray(data.filters) ? data.filters : [];
+      kz.teachers = Array.isArray(data.teachers) ? data.teachers : [];
+      kz.teachersVisible = 9;
+      kz.hasMoreTeachers = kz.teachers.length >= 20;
+      kzResetAllFilters();
+      $('kzProgTitle').textContent = kz.program.name || 'PW Khazana';
+      $('kzProgStats').textContent = `${kz.subjects.length} Subjects · ${kz.program.totalChapters || 0} Courses · ${kz.program.totalLectures || 0} Lectures · ${kz.program.totalExercises || 0} DPPs`;
+      renderKhazana();
+    } catch (err) {
+      kzShowErr(err.message);
+    }
+  }
+
+  async function loadKhazanaFilteredCourses(append = false) {
+    kzShowErr('');
+    const allSubjIds = kz.subjects.map(s => s._id).filter(Boolean);
+    const selSubjIds = (kz.selectedFilters.subjectId || []).filter(Boolean);
+    const targetSubjects = selSubjIds.length ? selSubjIds : allSubjIds;
+    if (!targetSubjects.length) {
+      kz.courses = [];
+      kz.hasMoreCourses = false;
+      renderKhazana();
+      return;
+    }
+    if (!append) {
+      kz.coursesPage = 1;
+      kz.courses = [];
+    }
+    const paramFor = (k) => {
+      const all = kzGetFilterOpts(k);
+      const sel = kz.selectedFilters[k] || [];
+      if (!sel.length || (all.length && sel.length === all.length)) return '';
+      return sel.join(',');
+    };
+    try {
+      const singleSubj = targetSubjects.length === 1 ? targetSubjects[0] : '';
+      const [cRes, fRes] = await Promise.all([
+        khazanaPost('chapters', {
+          programId: kz.programId,
+          subjectIds: targetSubjects,
+          page: kz.coursesPage,
+          limit: 20,
+          teacherId: paramFor('teacherId'),
+          courseTypes: paramFor('courseTypes'),
+          years: paramFor('years'),
+          batchTypes: paramFor('batchTypes')
+        }),
+        !append ? khazanaPost('filters', { programId: kz.programId, subjectId: singleSubj }) : Promise.resolve(null)
+      ]);
+      if (fRes && Array.isArray(fRes.filters) && fRes.filters.length) {
+        const subjOpt = kz.filters.find(f => f.key === 'subjectId');
+        const nextFilters = subjOpt && singleSubj
+          ? [subjOpt, ...fRes.filters.filter(f => f.key !== 'subjectId')]
+          : fRes.filters;
+        kz.filters = nextFilters;
+        for (const k of ['teacherId', 'courseTypes', 'years', 'batchTypes']) {
+          const valid = new Set(kzGetFilterOpts(k).map(o => String(o.value)));
+          const prev = (kz.selectedFilters[k] || []).filter(v => valid.has(v));
+          kz.selectedFilters[k] = prev.length ? prev : Array.from(valid);
+        }
+      }
+      const list = Array.isArray(cRes.courses) ? cRes.courses : [];
+      kz.courses = append ? [...kz.courses, ...list] : list;
+      kz.hasMoreCourses = Boolean(cRes.hasMore ?? (list.length >= 20));
+      renderKhazana();
+    } catch (err) {
+      kzShowErr(err.message);
+    }
+  }
+
+  async function openKhazanaCourse(course) {
+    kzShowErr('');
+    kz.activeCourse = course;
+    kz.level = 'chapters';
+    kz.search = '';
+    $('kzBody').innerHTML = '<div class="card"><b>Loading chapters…</b></div>';
+    try {
+      const res = await khazanaPost('topics', {
+        programId: kz.programId,
+        subjectId: course.subjectId || kz.subjectId || kz.subjects[0]?._id,
+        chapterId: course._id
+      });
+      kz.topics = Array.isArray(res.topics) ? res.topics : [];
+      renderKhazana();
+    } catch (err) {
+      kzShowErr(err.message);
+    }
+  }
+
+  async function openKhazanaTopic(topic, preferredSubTopicId = '') {
+    kzShowErr('');
+    kz.activeTopic = topic;
+    kz.level = 'contents';
+    kz.search = '';
+    $('kzBody').innerHTML = '<div class="card"><b>Loading topic contents…</b></div>';
+    try {
+      const sid = kz.activeCourse?.subjectId || kz.subjectId || kz.subjects[0]?._id;
+      const cid = kz.activeCourse?._id;
+      const stRes = await khazanaPost('subTopics', {
+        programId: kz.programId,
+        subjectId: sid,
+        chapterId: cid,
+        topicId: topic._id
+      });
+      kz.subTopics = Array.isArray(stRes.subTopics) ? stRes.subTopics : [];
+      kz.activeSubTopicId = (preferredSubTopicId && kz.subTopics.some(s => s._id === preferredSubTopicId))
+        ? preferredSubTopicId
+        : (kz.subTopics[0]?._id || '');
+      if (kz.activeSubTopicId) {
+        await loadKhazanaSubTopicContents();
+      } else {
+        kz.items = [];
+        renderKhazana();
+      }
+    } catch (err) {
+      kzShowErr(err.message);
+    }
+  }
+
+  async function loadKhazanaSubTopicContents() {
+    kzShowErr('');
+    const sid = kz.activeCourse?.subjectId || kz.subjectId || kz.subjects[0]?._id;
+    const cid = kz.activeCourse?._id;
+    const tid = kz.activeTopic?._id;
+    if (!sid || !cid || !tid || !kz.activeSubTopicId) return;
+    $('kzBody').querySelector('#kzItemsGrid')?.replaceChildren(Object.assign(document.createElement('div'), { className: 'card', innerHTML: '<b>Loading items…</b>' }));
+    try {
+      const res = await khazanaPost('contents', {
+        programId: kz.programId,
+        subjectId: sid,
+        chapterId: cid,
+        topicId: tid,
+        subTopicId: kz.activeSubTopicId
+      });
+      kz.items = Array.isArray(res.items) ? res.items : [];
+      renderKhazana();
+    } catch (err) {
+      kzShowErr(err.message);
+    }
+  }
+
+  function renderKhazanaCourseCard(c) {
+    const bg = c.backgroundImage || 'https://static.pw.live/react-batches/assets/images/teacher_bg.png';
+    const tImg = c.teacherImage || 'https://static.pw.live/react-batches/assets/images/teacher_bg.png';
+    return `
+      <div class="kz-course-card" data-kz-course="${esc(c._id)}" data-kz-subj="${esc(c.subjectId)}">
+        <div class="kz-course-banner" style="background-image:url('${esc(bg)}')">
+          ${c.courseType ? `<span class="kz-complete-pill">${esc(c.courseType)}</span>` : ''}
+          <img class="kz-teacher-img" src="${esc(tImg)}" alt="${esc(c.teacherName)}" loading="lazy" onerror="this.style.visibility='hidden'" />
+          ${c.year ? `<span class="badge Available" style="position:absolute;top:8px;right:8px;border-radius:6px">${esc(c.year)}</span>` : ''}
+        </div>
+        <div class="kz-course-body">
+          <div class="kz-course-title">${esc(c.name)}</div>
+          <div class="kz-course-by">${c.teacherName ? `By ${esc(c.teacherName)}` : esc(c.description)}</div>
+          ${(c.batchType || c.teacher?.experience) ? `
+            <div class="kz-tags">
+              ${c.batchType ? `<span class="kz-tag">${esc(c.batchType)}</span>` : ''}
+              ${c.teacher?.experience ? `<span class="kz-tag">${esc(c.teacher.experience)}y exp</span>` : ''}
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderKhazana() {
+    const body = $('kzBody');
+    const q = kz.search.trim().toLowerCase();
+
+    if (kz.level === 'chapters') {
+      const list = kz.topics.filter(t => !q || t.name.toLowerCase().includes(q));
+      const subjName = kz.subjects.find(s => s._id === (kz.activeCourse?.subjectId || kz.subjectId))?.name || 'Subject';
+      body.innerHTML = `
+        <div class="kz-crumb">
+          <button type="button" data-kz-nav="home">Khazana Home</button> ›
+          <span>${esc(subjName)}</span> ›
+          <span>${esc(kz.activeCourse?.name || 'Course')} (${esc(kz.activeCourse?.teacherName || '')})</span>
+        </div>
+        <div class="toolbar">
+          <b>${list.length} Chapters</b>
+          <div class="controls">
+            <input id="kzSearchInput" type="search" value="${esc(kz.search)}" placeholder="Search chapters…" style="min-width:220px" />
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${list.length ? list.map(t => `
+            <div class="kz-chap-card" data-kz-topic="${esc(t._id)}">
+              <div>
+                <div style="font-weight:700;font-size:14px">${esc(t.name)}</div>
+                <div class="card-meta">${t.totalLectures ? `${t.totalLectures} Lectures · ` : ''}${t.totalConcepts ? `${t.totalConcepts} Notes · ` : ''}${t.totalExercises ? `${t.totalExercises} DPPs` : ''}</div>
+              </div>
+              <span class="btn gold">Open →</span>
+            </div>
+          `).join('') : '<div class="card"><b>No chapters found.</b></div>'}
+        </div>
+      `;
+      return;
+    }
+
+    if (kz.level === 'contents') {
+      const list = kz.items.filter(it => !q || String(it.title || it.name || '').toLowerCase().includes(q));
+      const subjName = kz.subjects.find(s => s._id === (kz.activeCourse?.subjectId || kz.subjectId))?.name || 'Subject';
+      body.innerHTML = `
+        <div class="kz-crumb">
+          <button type="button" data-kz-nav="home">Khazana Home</button> ›
+          <span>${esc(subjName)}</span> ›
+          <button type="button" data-kz-nav="chapters">${esc(kz.activeCourse?.name || 'Course')}</button> ›
+          <span>${esc(kz.activeTopic?.name || 'Topic')}</span>
+        </div>
+        <div class="toolbar">
+          <div class="tabs">
+            ${kz.subTopics.map(st => `<button type="button" class="tab ${st._id === kz.activeSubTopicId ? 'active' : ''}" data-kz-subtopic="${esc(st._id)}">${esc(st.name)}</button>`).join('')}
+          </div>
+          <div class="controls">
+            <input id="kzSearchInput" type="search" value="${esc(kz.search)}" placeholder="Search lectures, notes, DPPs…" style="min-width:210px" />
+          </div>
+        </div>
+        <div class="grid" id="kzItemsGrid">
+          ${list.length ? list.map((it, idx) => {
+            if (it.kind === 'QUIZ') {
+              return `
+                <div class="card" data-kz-quiz="${esc(it.testId)}">
+                  <div>
+                    <div class="card-top">
+                      <span class="badge Available">DPP QUIZ</span>
+                      <span class="card-meta">${it.totalQuestions || 0} Qs · ${it.totalMarks || 0} Marks</span>
+                    </div>
+                    <div class="card-title">${esc(it.name)}</div>
+                    <div class="card-meta">Duration: ${it.maxDuration || 30} mins</div>
+                  </div>
+                  <div class="card-actions">
+                    <button type="button" class="btn gold" data-kz-qact="open" data-kz-qid="${esc(it.id)}">📖 Open</button>
+                    <button type="button" class="btn green" data-kz-qact="cbt" data-kz-qid="${esc(it.id)}">🧠 CBT</button>
+                    <button type="button" class="btn blue" data-kz-qact="pdf" data-kz-qid="${esc(it.id)}">🖨 PDF</button>
+                    <button type="button" class="btn" data-kz-qact="info" data-kz-qid="${esc(it.id)}">📋 Syllabus</button>
+                  </div>
+                </div>
+              `;
+            }
+            if (it.kind === 'PDF') {
+              return `
+                <div class="card">
+                  <div>
+                    <div class="card-top">
+                      <span class="badge PDF">PDF</span>
+                      <span class="card-meta">${esc(it.teacher?.name || '')}</span>
+                    </div>
+                    <div class="card-title">${esc(it.title)}</div>
+                    <div class="card-meta">${it.pdfUrl ? 'View inline in PDF Dialog or Download' : 'PDF link unavailable'}</div>
+                  </div>
+                  <div class="card-actions two">
+                    <button type="button" class="btn gold" data-pdf-act="view" data-pdf-url="${esc(it.pdfUrl)}" data-pdf-title="${esc(it.title)}" ${it.pdfUrl ? '' : 'disabled'}>👁 View PDF</button>
+                    <a class="btn green" href="/api/all-tests?action=pdfProxy&url=${encodeURIComponent(it.pdfUrl)}&download=1&filename=${encodeURIComponent(it.title)}" download="${esc(it.title)}.pdf" ${it.pdfUrl ? '' : 'style="pointer-events:none;opacity:.5"'}>⬇ Download</a>
+                  </div>
+                </div>
+              `;
+            }
+            return `
+              <div class="card" data-kz-vid-idx="${idx}">
+                <div>
+                  ${it.image ? `<img class="kz-thumb" src="${esc(it.image)}" alt="${esc(it.title)}" loading="lazy" />` : ''}
+                  <div class="card-top" style="margin-top:6px">
+                    <span class="badge Available">LECTURE</span>
+                    <span class="card-meta">${esc(it.duration || '')}</span>
+                  </div>
+                  <div class="card-title">${esc(it.title)}</div>
+                  ${it.teacher?.name ? `<div class="card-meta" style="display:flex;align-items:center;gap:6px">${it.teacher.image ? `<img src="${esc(it.teacher.image)}" style="width:20px;height:20px;border-radius:50%;object-fit:cover;border:1px solid var(--border)"/>` : ''}${esc(it.teacher.name)}</div>` : ''}
+                </div>
+                <div class="card-actions" style="grid-template-columns:1fr">
+                  <button type="button" class="btn accent" data-kz-watch="${esc(it.id)}">▶ Watch Lecture</button>
+                </div>
+                <div class="lec-vid-mount"></div>
+              </div>
+            `;
+          }).join('') : '<div class="card"><b>No items in this section.</b></div>'}
+        </div>
+      `;
+      return;
+    }
+
+    // Home view
+    const isFiltered = kzIsAnyFilterNarrowed();
+    const filterMeta = [
+      { key: 'subjectId', label: 'Subjects' },
+      { key: 'teacherId', label: 'Teachers' },
+      { key: 'courseTypes', label: 'Course Type' },
+      { key: 'years', label: 'Year' },
+      { key: 'batchTypes', label: 'Batch' }
+    ];
+
+    const renderFilterPill = ({ key, label }) => {
+      const opts = kzGetFilterOpts(key);
+      if (!opts.length) return '';
+      const sel = kz.selectedFilters[key] || [];
+      const isOpen = kz.openFilterKey === key;
+      const isNarrowed = sel.length > 0 && sel.length < opts.length;
+      const allChecked = isOpen && kz.draftSelection.length === opts.length;
+      return `
+        <div class="kz-fpill-wrap">
+          <button type="button" class="kz-fpill ${isOpen ? 'open' : ''} ${isNarrowed ? 'active' : ''}" data-kz-fpill="${key}">
+            <span class="kz-fcnt">${sel.length}</span>
+            <span>${esc(label)}</span>
+            <span class="kz-fchev">${isOpen ? '▲' : '▼'}</span>
+          </button>
+          ${isOpen ? `
+            <div class="kz-fpop" data-kz-fpop="${key}">
+              <div class="kz-flist">
+                <div class="kz-fopt" data-kz-fopt="__ALL__">
+                  <span>All</span>
+                  <span class="kz-fchk ${allChecked ? 'on' : ''}">${allChecked ? '✓' : ''}</span>
+                </div>
+                ${opts.map(o => {
+                  const v = String(o.value);
+                  const on = kz.draftSelection.includes(v);
+                  return `
+                    <div class="kz-fopt" data-kz-fopt="${esc(v)}">
+                      <span>${esc(o.name)}</span>
+                      <span class="kz-fchk ${on ? 'on' : ''}">${on ? '✓' : ''}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              <div class="kz-ffoot">
+                <button type="button" class="kz-fbtn-clr" data-kz-fclear="1">Clear Filters</button>
+                <button type="button" class="kz-fbtn-app" data-kz-fapply="1">Apply</button>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    };
+
+    if (kz.level === 'subject') {
+      const subjectFilters = (kz.activeSubject?._id
+        ? filterMeta.filter(f => f.key !== 'subjectId')
+        : filterMeta);
+      const list = kz.courses.filter(c =>
+        !q || (`${c.name} ${c.teacherName} ${c.batchType}`.toLowerCase()).includes(q)
+      );
+      body.innerHTML = `
+        <div class="kz-crumb" style="justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:8px">
+            <button type="button" data-kz-nav="back-home" style="text-decoration:none;font-size:13px;color:#1b1926">← Back</button>
+          </div>
+        </div>
+        <div class="kz-sec">
+          <div class="kz-sec-hd">
+            <h3 style="font-size:17px">${esc(kz.activeSubject?.name || 'Courses')}</h3>
+          </div>
+          <div class="kz-filter-bar" id="kzFilterBar">
+            ${subjectFilters.map(renderFilterPill).join('')}
+          </div>
+          <div class="kz-row">${list.length ? list.map(renderKhazanaCourseCard).join('') : '<div class="card"><b>No matching courses found.</b></div>'}</div>
+          ${kz.hasMoreCourses ? `<div class="kz-view-more-wrap"><button type="button" class="kz-view-more-btn" id="kzLoadMoreCoursesBtn">Load More</button></div>` : ''}
+        </div>
+      `;
+      return;
+    }
+
+    const filteredCourses = (isFiltered ? kz.courses : []).filter(c =>
+      !q || (`${c.name} ${c.teacherName} ${c.batchType}`.toLowerCase()).includes(q)
+    );
+
+    body.innerHTML = `
+      <div class="kz-search-wrap">
+        <span class="kz-search-ico">🔍</span>
+        <input id="kzSearchInput" type="search" value="${esc(kz.search)}" placeholder="Search for Topics" />
+      </div>
+
+      ${kz.recentWatch.length ? `
+        <div class="kz-sec">
+          <div class="kz-sec-hd"><h3>Continue Learning</h3></div>
+          <div class="kz-row" style="grid-template-columns:repeat(auto-fill,minmax(360px,1fr))">
+            ${kz.recentWatch.map((rw, idx) => {
+              const remMin = rw.videoLength ? Math.max(1, Math.round((rw.videoLength - rw.lastWatchedPointInSec) / 60)) : 0;
+              return `
+                <div class="kz-rw-card" data-kz-rw="${idx}">
+                  <div class="kz-rw-top">
+                    <div class="kz-rw-thumb-wrap" data-kz-rw-watch="${idx}">
+                      ${rw.image ? `<img class="kz-rw-img" src="${esc(rw.image)}" alt="${esc(rw.title)}" loading="lazy" />` : ''}
+                      <div class="kz-rw-play"><span>▶</span></div>
+                    </div>
+                    <div style="min-width:0;flex:1">
+                      <div style="font:600 12px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#6c687a">${esc(rw.subjectName || 'Khazana')}</div>
+                      <div style="font:700 13.5px/1.35 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#1b1926;margin:3px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(rw.title)}</div>
+                      <div style="font:500 12px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#6c687a">${remMin ? `${remMin} Min Remaining` : esc(rw.duration)}</div>
+                    </div>
+                  </div>
+                  <div class="kz-rw-foot">
+                    <span>${esc(rw.chapterName)}</span>
+                    <button type="button" data-kz-rw-course="${idx}">View Course &gt;</button>
+                  </div>
+                  <div class="lec-vid-mount"></div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="kz-sec">
+        <div class="kz-sec-hd">
+          <h3>All Courses</h3>
+        </div>
+        <div class="kz-filter-bar" id="kzFilterBar">
+          ${filterMeta.map(renderFilterPill).join('')}
+        </div>
+
+        ${isFiltered ? `
+          <div class="kz-row">${filteredCourses.length ? filteredCourses.map(renderKhazanaCourseCard).join('') : '<div class="card"><b>No matching courses found.</b></div>'}</div>
+          ${kz.hasMoreCourses ? `<div class="kz-view-more-wrap"><button type="button" class="kz-view-more-btn" id="kzLoadMoreCoursesBtn">Load More</button></div>` : ''}
+        ` : kz.subjects.map(s => `
+          <div class="kz-sec">
+            <div class="kz-sec-hd">
+              <h3>${esc(s.name)}</h3>
+              <button type="button" class="kz-view-all-link" data-kz-subj-tab="${esc(s._id)}">View All &gt;</button>
+            </div>
+            <div class="kz-row">${(s.courses || []).slice(0, 4).map(renderKhazanaCourseCard).join('')}</div>
+          </div>
+        `).join('')}
+      </div>
+
+      ${kz.teachers.length ? `
+        <div class="kz-sec">
+          <div class="kz-sec-hd">
+            <h3>Browse By Teachers</h3>
+          </div>
+          <div class="kz-teacher-grid">
+            ${kz.teachers.slice(0, kz.teachersVisible).map(t => `
+              <div class="kz-teacher-card" data-kz-teacher="${esc(t._id)}">
+                <div class="kz-teacher-box">
+                  <img class="kz-teacher-avatar" src="${esc(t.image || '')}" alt="${esc(t.name)}" loading="lazy" onerror="this.style.visibility='hidden'" />
+                </div>
+                <div class="kz-teacher-name">${esc(t.name)}</div>
+              </div>
+            `).join('')}
+          </div>
+          ${(kz.teachersVisible < kz.teachers.length || kz.hasMoreTeachers || kz.teachersVisible > 9) ? `
+            <div class="kz-view-more-wrap">
+              ${(kz.teachersVisible < kz.teachers.length || kz.hasMoreTeachers) ? `<button type="button" class="kz-view-more-btn" id="kzMoreTeachersBtn">View More</button>` : ''}
+              ${kz.teachersVisible > 9 ? `<button type="button" class="kz-view-more-btn" id="kzLessTeachersBtn">View Less</button>` : ''}
+            </div>
+          ` : ''}
+        </div>
+      ` : ''}
+    `;
+  }
+
+  $('kzBatchSelect').onchange = async e => {
+    kz.batchId = e.target.value;
+    try {
+      const pRes = await khazanaPost('resolveProgram', { batchId: kz.batchId });
+      if (pRes.programId) {
+        kz.programId = pRes.programId;
+        await loadKhazanaHome();
+      }
+    } catch (err) { kzShowErr(err.message); }
+  };
+  $('kzHomeBtn').onclick = () => loadKhazanaHome();
+
+  document.addEventListener('click', e => {
+    if (state.view === 'khazana' && kz.openFilterKey && !e.target.closest('.kz-fpill-wrap')) {
+      kz.openFilterKey = '';
+      renderKhazana();
+    }
+  });
+
+  $('khazanaView').oninput = e => {
+    if (e.target.id === 'kzSearchInput') {
+      kz.search = e.target.value;
+      if (kz.level === 'home' && kz.search.trim() && !kz.courses.length) {
+        loadKhazanaFilteredCourses(false);
+      } else {
+        renderKhazana();
+        const inp = $('kzSearchInput');
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      }
+    }
+  };
+  $('khazanaView').onclick = async e => {
+    const fpill = e.target.closest('[data-kz-fpill]');
+    if (fpill) {
+      const key = fpill.dataset.kzFpill;
+      if (kz.openFilterKey === key) {
+        kz.openFilterKey = '';
+      } else {
+        kz.openFilterKey = key;
+        kz.draftSelection = [...(kz.selectedFilters[key] || [])];
+      }
+      renderKhazana();
+      return;
+    }
+    const fopt = e.target.closest('[data-kz-fopt]');
+    if (fopt && kz.openFilterKey) {
+      const val = fopt.dataset.kzFopt;
+      const allVals = kzGetFilterOpts(kz.openFilterKey).map(o => String(o.value));
+      if (val === '__ALL__') {
+        kz.draftSelection = kz.draftSelection.length === allVals.length ? [] : [...allVals];
+      } else if (kz.draftSelection.includes(val)) {
+        kz.draftSelection = kz.draftSelection.filter(x => x !== val);
+      } else {
+        kz.draftSelection = [...kz.draftSelection, val];
+      }
+      renderKhazana();
+      return;
+    }
+    if (e.target.closest('[data-kz-fclear]')) {
+      const keepSubj = kz.level === 'subject' && kz.activeSubject?._id ? [kz.activeSubject._id] : null;
+      kzResetAllFilters();
+      if (keepSubj) {
+        kz.selectedFilters.subjectId = keepSubj;
+        await loadKhazanaFilteredCourses(false);
+      } else {
+        kz.courses = [];
+        renderKhazana();
+      }
+      return;
+    }
+    if (e.target.closest('[data-kz-fapply]')) {
+      if (kz.openFilterKey) {
+        kz.selectedFilters[kz.openFilterKey] = [...kz.draftSelection];
+        kz.openFilterKey = '';
+      }
+      if (kz.level === 'subject' || kzIsAnyFilterNarrowed()) await loadKhazanaFilteredCourses(false);
+      else { kz.courses = []; renderKhazana(); }
+      return;
+    }
+    const navBtn = e.target.closest('[data-kz-nav]');
+    if (navBtn) {
+      if (navBtn.dataset.kzNav === 'back-home') {
+        kz.level = 'home';
+        kz.activeSubject = null;
+        kzResetAllFilters();
+        kz.courses = [];
+        await loadKhazanaHome();
+      } else if (navBtn.dataset.kzNav === 'home') { kz.level = 'home'; renderKhazana(); }
+      else if (navBtn.dataset.kzNav === 'chapters') { kz.level = 'chapters'; renderKhazana(); }
+      return;
+    }
+    if (e.target.id === 'kzLoadMoreCoursesBtn') {
+      kz.coursesPage += 1;
+      await loadKhazanaFilteredCourses(true);
+      return;
+    }
+    if (e.target.id === 'kzMoreTeachersBtn') {
+      if (kz.teachersVisible < kz.teachers.length) {
+        kz.teachersVisible = Math.min(kz.teachers.length, kz.teachersVisible + 9);
+        renderKhazana();
+        return;
+      }
+      kz.teachersPage += 1;
+      try {
+        const res = await khazanaPost('teachers', { programId: kz.programId, page: kz.teachersPage });
+        const list = Array.isArray(res.teachers) ? res.teachers : [];
+        kz.teachers = [...kz.teachers, ...list];
+        kz.teachersVisible = Math.min(kz.teachers.length, kz.teachersVisible + 9);
+        kz.hasMoreTeachers = list.length >= 20;
+        renderKhazana();
+      } catch (err) { kzShowErr(err.message); }
+      return;
+    }
+    if (e.target.id === 'kzLessTeachersBtn') {
+      kz.teachersVisible = 9;
+      renderKhazana();
+      return;
+    }
+    const subjTab = e.target.closest('[data-kz-subj-tab]');
+    if (subjTab) {
+      const sid = subjTab.dataset.kzSubjTab || '';
+      const subjObj = kz.subjects.find(s => s._id === sid) || { _id: sid, name: 'Courses' };
+      kz.level = 'subject';
+      kz.activeSubject = subjObj;
+      kzResetAllFilters();
+      kz.selectedFilters.subjectId = sid ? [sid] : kzGetFilterOpts('subjectId').map(o => String(o.value));
+      await loadKhazanaFilteredCourses(false);
+      return;
+    }
+    const teacherCard = e.target.closest('[data-kz-teacher]');
+    if (teacherCard) {
+      const tid = teacherCard.dataset.kzTeacher;
+      const tObj = kz.teachers.find(t => t._id === tid);
+      kz.level = 'subject';
+      kz.activeSubject = { _id: '', name: tObj?.name || 'Teacher Courses' };
+      kzResetAllFilters();
+      kz.selectedFilters.teacherId = [tid];
+      await loadKhazanaFilteredCourses(false);
+      return;
+    }
+    const rwWatch = e.target.closest('[data-kz-rw-watch]');
+    if (rwWatch) {
+      const rw = kz.recentWatch[Number(rwWatch.dataset.kzRwWatch)];
+      const mount = rwWatch.closest('[data-kz-rw]')?.querySelector('.lec-vid-mount');
+      if (rw?.watchUrl && mount && window.openInlineVideoPlayer) {
+        await window.openInlineVideoPlayer(mount, rw.watchUrl, rw.title);
+      }
+      return;
+    }
+    const rwCourse = e.target.closest('[data-kz-rw-course]');
+    if (rwCourse) {
+      const rw = kz.recentWatch[Number(rwCourse.dataset.kzRwCourse)];
+      if (rw) {
+        await openKhazanaCourse({ _id: rw.chapterId, name: rw.chapterName, subjectId: rw.subjectId, teacherName: rw.teacher?.name || '' });
+      }
+      return;
+    }
+    const courseCard = e.target.closest('[data-kz-course]');
+    if (courseCard) {
+      const cid = courseCard.dataset.kzCourse;
+      const sid = courseCard.dataset.kzSubj;
+      const allCourses = [...kz.courses, ...kz.subjects.flatMap(s => s.courses || [])];
+      const course = allCourses.find(c => c._id === cid) || { _id: cid, subjectId: sid, name: 'Course' };
+      await openKhazanaCourse(course);
+      return;
+    }
+    const topicCard = e.target.closest('[data-kz-topic]');
+    if (topicCard) {
+      const tid = topicCard.dataset.kzTopic;
+      const topic = kz.topics.find(t => t._id === tid);
+      if (topic) await openKhazanaTopic(topic);
+      return;
+    }
+    const subTopicBtn = e.target.closest('[data-kz-subtopic]');
+    if (subTopicBtn) {
+      kz.activeSubTopicId = subTopicBtn.dataset.kzSubtopic;
+      await loadKhazanaSubTopicContents();
+      return;
+    }
+    const watchBtn = e.target.closest('[data-kz-watch]');
+    if (watchBtn) {
+      const item = kz.items.find(x => x.id === watchBtn.dataset.kzWatch);
+      const mount = watchBtn.closest('.card')?.querySelector('.lec-vid-mount');
+      if (item?.watchUrl && mount && window.openInlineVideoPlayer) {
+        watchBtn.disabled = true;
+        const orig = watchBtn.textContent;
+        watchBtn.textContent = 'Loading…';
+        try {
+          await window.openInlineVideoPlayer(mount, item.watchUrl, item.title);
+        } catch (err) {
+          kzShowErr(err.message);
+        } finally {
+          watchBtn.disabled = false;
+          watchBtn.textContent = orig;
+        }
+      }
+      return;
+    }
+    const pdfBtn = e.target.closest('[data-pdf-act="view"]');
+    if (pdfBtn) {
+      openPdfDialog(pdfBtn.dataset.pdfUrl, pdfBtn.dataset.pdfTitle);
+      return;
+    }
+    const qBtn = e.target.closest('[data-kz-qact]');
+    if (qBtn) {
+      const item = kz.items.find(x => x.id === qBtn.dataset.kzQid);
+      if (!item) return;
+      const act = qBtn.dataset.kzQact;
+      if (act === 'info') await showSyllabus(item);
+      else await launchTest(item, act);
     }
   };
 

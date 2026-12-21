@@ -203,7 +203,23 @@ export default async function handler(req, res) {
       const cat = String(body.category || "All").trim();
       let list = await getAllBatchesList();
       if (cat && cat !== "All") list = list.filter((b) => b.batchType.toLowerCase() === cat.toLowerCase());
-      if (q) list = list.filter((b) => b.name.toLowerCase().includes(q) || b.byName.toLowerCase().includes(q));
+      if (q) {
+        const tokens = q.split(/\s+/).filter(Boolean);
+        const scored = [];
+        for (const b of list) {
+          const hay = `${b.name} ${b.byName} ${b.batchType}`.toLowerCase();
+          if (hay.includes(q)) {
+            scored.push({ b, score: 1000 });
+          } else {
+            let hits = 0;
+            for (const t of tokens) if (hay.includes(t)) hits++;
+            if (hits === tokens.length) scored.push({ b, score: 500 + hits });
+            else if (tokens.length > 1 && hits >= Math.max(2, tokens.length - 1)) scored.push({ b, score: hits * 100 });
+          }
+        }
+        scored.sort((a, b) => b.score - a.score);
+        list = scored.map((x) => x.b);
+      }
       const totalItems = list.length;
       const totalPages = Math.max(1, Math.ceil(totalItems / limit));
       const start = (page - 1) * limit;

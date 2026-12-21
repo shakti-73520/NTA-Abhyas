@@ -552,6 +552,43 @@ export default async function handler(req, res) {
       return res.status(200).json({ success: true, items });
     }
 
+    if (action === "verifyTurnstile") {
+      const turnstileToken = String(body.turnstileToken || body.token || "").trim();
+      if (!turnstileToken) {
+        return res.status(400).json({ error: "turnstileToken required" });
+      }
+      const up = await fetch(`${MM_BASE}/api/turnstile/verify`, {
+        method: "POST",
+        headers: {
+          Accept: "application/json, text/plain, */*",
+          "Content-Type": "application/json",
+          Origin: MM_WEB,
+          Referer: `${MM_WEB}/`,
+          "User-Agent": clientUa || DEFAULT_UA,
+          "cf-turnstile-response": turnstileToken
+        },
+        body: JSON.stringify({ turnstileToken }),
+        signal: AbortSignal.timeout(15000)
+      });
+      const rJson = await up.json().catch(() => null);
+      const d = rJson?.data || rJson?.result || rJson || {};
+      const hdrSess = String(up.headers.get("x-turnstile-session") || "").trim();
+      const sessTok = String(
+        d.sessionToken || d.session_token || d.token || d.turnstileSessionToken || hdrSess || ""
+      ).trim();
+      if (!up.ok || !sessTok) {
+        return res.status(up.status || 400).json({
+          error: rJson?.message || rJson?.error || `Turnstile verification failed (${up.status})`
+        });
+      }
+      return res.status(200).json({
+        success: true,
+        sessionToken: sessTok,
+        updatedSession: sessTok,
+        expiresAt: d.expiresAt || d.expires_at || d.expiresIn || d.expires_in || 7200
+      });
+    }
+
     if (action === "lectureVideo") {
       const batchId = String(body.batchId || "").trim();
       const subjectId = String(body.batchSubjectId || body.subjectId || "").trim();
@@ -580,6 +617,14 @@ export default async function handler(req, res) {
       }
       const clearKeys = d.clearKeys || r.json?.clearKeys || null;
       if (!streamUrl) {
+        const ytId = String(d.ytId || d.youtubeId || body.ytId || "").trim();
+        const thumbMatch = String(d.image || d.thumbnail || body.image || "").match(/\/vi(?:_webp)?\/([A-Za-z0-9_-]{11})\//i);
+        const yt = ytId || (thumbMatch ? thumbMatch[1] : "");
+        if (yt) {
+          streamUrl = `https://www.youtube.com/watch?v=${yt}`;
+        }
+      }
+      if (!streamUrl) {
         return res.status(502).json({ error: r.json?.message || "MuftukMall video URL unavailable." });
       }
       return res.status(200).json({
@@ -588,6 +633,18 @@ export default async function handler(req, res) {
         clearKeys,
         updatedSession: r.updatedSession || ""
       });
+    }
+
+    if (action === "refreshSignature") {
+      const qs = new URLSearchParams();
+      for (const k of ["url", "parentId", "childId", "subjectId", "chapterId", "videoKey"]) {
+        if (body[k]) qs.set(k, String(body[k]).trim());
+      }
+      const r = await fetchMm(`/api/videos/refresh-signature?${qs.toString()}`, session, clientUa);
+      if (!r.ok) {
+        return res.status(r.status || 400).json({ error: r.json?.message || `Refresh signature failed (${r.status})` });
+      }
+      return res.status(200).json({ success: true, ...(r.json?.data || r.json || {}), updatedSession: r.updatedSession || "" });
     }
 
     if (action === "pdfDetails") {

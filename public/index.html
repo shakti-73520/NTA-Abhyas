@@ -2957,7 +2957,10 @@ function saveCredential(kind,raw){
   }else if(kind==="aiguru"){
     const obj=parseAiGuruHeaders(raw);
     if(!obj)throw new Error("Invalid PW AI Guru headers (must include Authorization token).");
-    localStorage.setItem("pwAiGuruHeadersV1",JSON.stringify(obj));
+    const serialized=JSON.stringify(obj);
+    localStorage.setItem("pwAiGuruHeadersV1",serialized);
+    for(const legacyKey of ["abhyas_aiguru_headers_v1","pwx_headers_v1","pw_headers"])localStorage.removeItem(legacyKey);
+    try{fetch("/api/vault",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pwHeaders:serialized})}).catch(()=>{});}catch{}
     refreshAiguruFrame();
   }else if(kind==="studypanda"){
     const ck=parseStudyPandaCookie(raw);
@@ -2991,7 +2994,11 @@ function clearCredential(kind){
   if(kind==="ecdh")localStorage.removeItem("ntaEcdhKeyJwk");
   if(kind==="pyq"){localStorage.removeItem("pyqStudioHeaders");refreshPyqFrame();}
   if(kind==="neetprep"){localStorage.removeItem("neetprepStudioHeaders");refreshNeetprepFrame();}
-  if(kind==="aiguru"){localStorage.removeItem("pwAiGuruHeadersV1");refreshAiguruFrame();}
+  if(kind==="aiguru"){
+    for(const k of ["pwAiGuruHeadersV1","abhyas_aiguru_headers_v1","pwx_headers_v1","pw_headers"])localStorage.removeItem(k);
+    try{fetch("/api/vault",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pwHeaders:""})}).catch(()=>{});}catch{}
+    refreshAiguruFrame();
+  }
   if(kind==="studypanda"){localStorage.removeItem("studyPandaCookieV1");}
   if(kind==="muftukmall"){localStorage.removeItem("muftukmallSessionV1");try{fetch("/api/vault",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({muftukmallSession:""})}).catch(()=>{});}catch{}}
   if(kind==="aakash"){localStorage.removeItem("aakashAceTokenV1");localStorage.removeItem("aakashExamCookieV1");try{fetch("/api/vault",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({aakashToken:"",aakashCookie:""})}).catch(()=>{});}catch{}refreshAakashFrame();}

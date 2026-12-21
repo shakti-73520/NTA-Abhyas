@@ -108,12 +108,14 @@
       <p id="hdSub">All 10,000+ PW batches · Live/Today Classes, Subjects, Chapters, Lectures, Notes &amp; DPPs</p>
     </div>
     <div class="hd-actions">
-      <div class="src-toggle" role="group" aria-label="Batch Source">
+      <div class="src-toggle" role="group" aria-label="Batch Source" style="flex-wrap:wrap">
         <button type="button" class="src-btn active" data-src="studypanda">🐼 StudyPanda</button>
         <button type="button" class="src-btn" data-src="muftukmall">⚡ MuftukMall</button>
         <button type="button" class="src-btn" data-src="pwx">🌀 PWX</button>
+        <button type="button" class="src-btn" data-src="studyrays">🌟 StudyRays</button>
       </div>
       <button type="button" id="mmSessionBadge" class="mm-sess-badge" title="MuftukMall Turnstile session status (click to update in Keys)"></button>
+      <button type="button" id="srSessionBadge" class="mm-sess-badge" title="StudyRays session cookie (click to set/update)" style="display:none"></button>
       <button type="button" class="btn" id="backBtn" style="display:none">← Back</button>
       <button type="button" class="btn gold" id="syncBtn">🔄 Refresh</button>
       <button type="button" class="btn dark" id="maxBtn" title="Toggle Fullscreen">⛶</button>
@@ -127,6 +129,15 @@
     <input id="mmQuickInput" type="text" placeholder="3. Paste mms1… token (or tap Paste & Save)" />
     <button type="button" class="btn green" id="mmSaveQuickBtn">📋 Paste &amp; Save</button>
     <button type="button" class="btn" id="mmCloseQuickBtn">✕</button>
+  </div>
+
+  <div id="srQuickBar" class="mm-quick-bar">
+    <span style="font:700 11px 'JetBrains Mono',monospace;color:var(--ink)">🍪 StudyRays Video Session:</span>
+    <button type="button" class="btn blue" id="srOpenSiteBtn">1. 🌐 Open streamfiles.eu.org</button>
+    <button type="button" class="btn gold" id="srCopyScriptBtn">2. 📋 Copy Script</button>
+    <input id="srQuickInput" type="text" placeholder="3. Paste StudyRays cookie (or tap Paste & Save)" />
+    <button type="button" class="btn green" id="srSaveQuickBtn">📋 Paste &amp; Save</button>
+    <button type="button" class="btn" id="srCloseQuickBtn">✕</button>
   </div>
 
   <div id="crumbs" class="crumbs"></div>
@@ -183,15 +194,30 @@
   </div>
 </div>
 
+<div class="overlay" id="mmTurnstileOverlay">
+  <div class="modal" style="width:min(440px,100%)">
+    <div class="modal-hd">
+      <b>🛡️ MuftukMall Security Check</b>
+      <button type="button" class="btn gold" id="mmTurnstileCloseBtn">✕ Close</button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center">
+      <div style="font:600 12px/1.5 'JetBrains Mono',monospace;color:var(--ink)">Complete the verification below to unlock MuftukMall videos &amp; PDFs automatically (valid ~2 hours).</div>
+      <div id="mmTurnstileSlot" style="min-height:80px;display:grid;place-items:center;width:100%;padding:8px;border:2px solid var(--border);background:#151210;border-radius:8px;color:#dfd4c3;font:600 12px 'JetBrains Mono',monospace">Loading Turnstile…</div>
+      <div id="mmTurnstileErr" class="err" style="width:100%;margin:0"></div>
+      <button type="button" class="btn" id="mmTurnstileFallbackBtn" style="font-size:11px">🔑 Or Paste mms1… Session Manually</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (() => {
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const SRC_KEY = 'allBatchesSourceV1';
-  const getPinKey = () => state.source === 'muftukmall' ? 'mmPinnedBatchesV1' : (state.source === 'pwx' ? 'pwxPinnedBatchesV1' : 'spPinnedBatchesV1');
+  const getPinKey = () => state.source === 'muftukmall' ? 'mmPinnedBatchesV1' : (state.source === 'pwx' ? 'pwxPinnedBatchesV1' : (state.source === 'studyrays' ? 'srPinnedBatchesV1' : 'spPinnedBatchesV1'));
   const getPinned = () => { try { const a = JSON.parse(localStorage.getItem(getPinKey()) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
   const setPinned = (arr) => { try { localStorage.setItem(getPinKey(), JSON.stringify(arr)); } catch {} };
-  const getRecentKey = () => state.source === 'muftukmall' ? 'mmRecentChaptersV1' : (state.source === 'pwx' ? 'pwxRecentChaptersV1' : 'spRecentChaptersV1');
+  const getRecentKey = () => state.source === 'muftukmall' ? 'mmRecentChaptersV1' : (state.source === 'pwx' ? 'pwxRecentChaptersV1' : (state.source === 'studyrays' ? 'srRecentChaptersV1' : 'spRecentChaptersV1'));
   const getRecent = () => { try { const a = JSON.parse(localStorage.getItem(getRecentKey()) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
   const setRecent = (arr) => { try { localStorage.setItem(getRecentKey(), JSON.stringify(arr)); } catch {} };
   function saveRecentChapter(batch, subj, chap) {
@@ -229,7 +255,7 @@
 
   const savedSrc = localStorage.getItem(SRC_KEY);
   let state = {
-    source: (savedSrc === 'muftukmall' || savedSrc === 'pwx') ? savedSrc : 'studypanda',
+    source: (savedSrc === 'muftukmall' || savedSrc === 'pwx' || savedSrc === 'studyrays') ? savedSrc : 'studypanda',
     view: 'batches', // 'batches' | 'batch' | 'chapters' | 'topic'
     batches: [],
     categories: [],
@@ -248,6 +274,15 @@
     batchTestFilter: 'all',
     calendarItems: [],
     calendarDate: '',
+    khazanaSubjects: [],
+    khazanaChapters: [],
+    khazanaActiveSubj: null,
+    khazanaChapter: null,
+    khazanaTopics: [],
+    khazanaTopic: null,
+    khazanaSubTopics: [],
+    khazanaSubTopic: null,
+    khazanaItems: [],
     activeSubject: null,
     chapters: [],
     activeChapter: null,
@@ -335,6 +370,23 @@
     return null;
   }
 
+  function getSrCookie() {
+    return String(localStorage.getItem('studyRaysCookieV1') || '').trim();
+  }
+
+  function renderSrSessionBadge() {
+    const el = $('srSessionBadge');
+    if (!el) return;
+    if (state.source !== 'studyrays') {
+      el.style.display = 'none';
+      return;
+    }
+    el.style.display = 'inline-flex';
+    const ck = getSrCookie();
+    el.className = ck ? 'mm-sess-badge' : 'mm-sess-badge warn';
+    el.textContent = ck ? '🍪 SR Session Set' : '🍪 SR Video Cookie';
+  }
+
   async function allTestsPost(action, extra = {}) {
     const headers = getPwHeaders();
     if (!headers) throw new Error('PW authorization required to open/CBT/PDF exercises. Save your PW token in Keys (3/3) first.');
@@ -355,11 +407,19 @@
   async function spPost(action, extra = {}) {
     const isMm = state.source === 'muftukmall';
     const isPwx = state.source === 'pwx';
-    const endpoint = isMm ? '/api/muftukmall' : (isPwx ? '/api/pwx-batches' : '/api/studypanda');
+    const isSr = state.source === 'studyrays';
+    const endpoint = isMm ? '/api/muftukmall' : (isPwx ? '/api/pwx-batches' : (isSr ? '/api/studyrays' : '/api/studypanda'));
+    const payload = isMm
+      ? { turnstileSession: getMmSession(), ...extra }
+      : isPwx
+      ? extra
+      : isSr
+      ? { cookie: getSrCookie(), ...extra }
+      : { cookie: getCookie(), ...extra };
     const res = await fetch(`${endpoint}?action=${encodeURIComponent(action)}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(isMm ? { turnstileSession: getMmSession(), ...extra } : (isPwx ? extra : { cookie: getCookie(), ...extra }))
+      body: JSON.stringify(payload)
     });
     const data = await res.json().catch(() => null);
     if (isMm && data?.updatedSession) {
@@ -371,6 +431,8 @@
       const err = new Error(data?.error || `Request failed (${res.status})`);
       err.needsVerification = Boolean(data?.needsVerification);
       err.turnstileRequired = Boolean(data?.turnstileRequired);
+      err.sessionRequired = Boolean(data?.sessionRequired);
+      err.playUrl = data?.playUrl || '';
       throw err;
     }
     return data || {};
@@ -379,13 +441,17 @@
   function renderHeaderAndCrumbs() {
     const isMm = state.source === 'muftukmall';
     const isPwx = state.source === 'pwx';
+    const isSr = state.source === 'studyrays';
     renderMmSessionBadge();
+    renderSrSessionBadge();
     renderRecentStrip();
-    $('hdTitle').textContent = isMm ? '⚡ All Batches (MuftukMall)' : (isPwx ? '🌀 All Batches (PWX)' : '🎓 All Batches (StudyPanda)');
+    $('hdTitle').textContent = isMm ? '⚡ All Batches (MuftukMall)' : (isPwx ? '🌀 All Batches (PWX)' : (isSr ? '🌟 All Batches (StudyRays)' : '🎓 All Batches (StudyPanda)'));
     $('hdSub').textContent = isMm
       ? '4,490+ PW batches with category filters & search — Subjects, Weekly Live, Chapters, Videos, Notes & DPPs'
       : isPwx
       ? 'PWX Free Batches — Search, Categories, Live/Today Classes, Chapters, Videos, Notes, DPPs & Quizzes'
+      : isSr
+      ? 'StudyRays 21,000+ PW Batches — Subjects, Khazana, Tests, Announcements, Lectures, Notes, DPPs & Solutions'
       : 'All 10,000+ PW batches · Live/Today Classes, Subjects, Chapters, Lectures, Notes & DPPs';
     document.querySelectorAll('.src-btn').forEach(b => b.classList.toggle('active', b.dataset.src === state.source));
 
@@ -396,7 +462,7 @@
     $('filterInput').style.display = isBatches ? 'none' : 'block';
     $('filterInput').value = state.filterText;
 
-    const showCats = isBatches && (isMm || isPwx) && state.categories.length > 0 && !state.batchQuery;
+    const showCats = isBatches && (isMm || isPwx || isSr) && state.categories.length > 0 && !state.batchQuery;
     $('catPills').classList.toggle('show', showCats);
     if (showCats) {
       const allCats = ['All', ...state.categories];
@@ -405,7 +471,7 @@
 
     const crumbs = [];
     if (!isBatches) {
-      crumbs.push(`<button type="button" class="crumb-btn" data-nav="batches">${isMm ? '⚡ All Batches' : (isPwx ? '🌀 All Batches' : '🎓 All Batches')}</button>`);
+      crumbs.push(`<button type="button" class="crumb-btn" data-nav="batches">${isMm ? '⚡ All Batches' : (isPwx ? '🌀 All Batches' : (isSr ? '🌟 All Batches' : '🎓 All Batches'))}</button>`);
       if (state.activeBatch) {
         if (state.view === 'batch') {
           crumbs.push(`<span>›</span><span class="crumb-cur">${esc(state.activeBatch.name)}</span>`);
@@ -430,6 +496,7 @@
 
   function renderSubTabs() {
     const isMm = state.source === 'muftukmall';
+    const isSr = state.source === 'studyrays';
     if (state.view === 'batch') {
       const isPwx = state.source === 'pwx';
       const tabs = isMm
@@ -443,6 +510,14 @@
             { id: 'LIVE', label: '🔴 Today Classes' },
             { id: 'TESTS', label: '📝 Tests' },
             { id: 'CALENDAR', label: '📅 Calendar' }
+          ]
+        : isSr
+        ? [
+            { id: 'SUBJECTS', label: '📚 Subjects' },
+            { id: 'LIVE', label: '🔴 Today Classes' },
+            ...(state.batchDetails?.khazanaProgramId ? [{ id: 'KHAZANA', label: '💎 Khazana' }] : []),
+            { id: 'TESTS', label: '📝 Tests' },
+            { id: 'ANNOUNCEMENTS', label: '📢 Announcements' }
           ]
         : [
             { id: 'SUBJECTS', label: '📚 Subjects' },
@@ -467,6 +542,14 @@
             { id: 'NOTES', label: '📄 Notes PDF' },
             { id: 'DPP_PDF', label: '📑 DPP PDF' },
             { id: 'EXERCISES', label: '📝 DPP Quiz' }
+          ]
+        : isSr
+        ? [
+            { id: 'LECTURES', label: '🎬 Lectures' },
+            { id: 'NOTES', label: '📄 Notes' },
+            { id: 'DPP_PDF', label: '📑 DPP PDF' },
+            { id: 'EXERCISES', label: '📝 DPP Quiz' },
+            { id: 'DPP_VIDEOS', label: '🎥 Solutions' }
           ]
         : [
             { id: 'LECTURES', label: '🎬 Lectures' },
@@ -543,7 +626,8 @@
           $('cardsGrid').innerHTML = `<div class="card"><b>No subjects found.</b></div>`;
           return;
         }
-        const bd = state.source === 'pwx' ? state.batchDetails : null;
+        const bd = (state.source === 'pwx' || state.source === 'studyrays') ? state.batchDetails : null;
+        const hasRichSubj = state.source === 'pwx' || state.source === 'studyrays';
         const pwxBanner = bd ? `
           <div class="card" style="grid-column:1/-1;background:linear-gradient(135deg,#fffaf0 0%,#f5ebd7 100%);border-color:var(--accent)">
             <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between">
@@ -565,17 +649,100 @@
                 <span class="card-meta">${esc([s.lectureCount ? `${s.lectureCount} Lectures` : '', s.tagCount ? `${s.tagCount} Chapters` : ''].filter(Boolean).join(' · '))}</span>
               </div>
               <div style="display:flex;gap:10px;align-items:center;margin-top:6px">
-                ${state.source === 'pwx' && s.image ? `<img src="${esc(s.image)}" alt="${esc(s.name)}" loading="lazy" onerror="this.style.display='none'" style="width:54px;height:54px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);background:#efe4ce;flex-shrink:0">` : ''}
+                ${hasRichSubj && s.image ? `<img src="${esc(s.image)}" alt="${esc(s.name)}" loading="lazy" onerror="this.style.display='none'" style="width:54px;height:54px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);background:#efe4ce;flex-shrink:0">` : ''}
                 <div style="min-width:0;flex:1">
                   <div class="card-title">${esc(s.name)}</div>
                   ${s.teacherName ? `<div class="card-meta" style="margin-top:3px">👨‍🏫 ${esc(s.teacherName)}</div>` : ''}
                 </div>
               </div>
             </div>
-            <div class="card-actions ${state.source === 'pwx' && s.pdfUrl ? '' : 'one'}">
+            <div class="card-actions ${hasRichSubj && s.pdfUrl ? '' : 'one'}">
               <button type="button" class="btn gold">Open Chapters →</button>
-              ${state.source === 'pwx' && s.pdfUrl ? `<button type="button" class="btn blue" data-subj-pdf="${esc(s.pdfUrl)}" data-subj-pdf-title="${esc(s.name)} Planner">📄 Planner PDF</button>` : ''}
+              ${hasRichSubj && s.pdfUrl ? `<button type="button" class="btn blue" data-subj-pdf="${esc(s.pdfUrl)}" data-subj-pdf-title="${esc(s.name)} Planner">📄 Planner PDF</button>` : ''}
             </div>
+          </div>
+        `).join('');
+        return;
+      }
+
+      if (state.batchTab === 'KHAZANA') {
+        if (state.khazanaTopic) {
+          const stPills = (state.khazanaSubTopics || []).map(st => `<button type="button" class="cat-pill ${state.khazanaSubTopic === st.subTopicId ? 'active' : ''}" data-kh-sub="${esc(st.subTopicId)}">${esc(st.name)}</button>`).join('');
+          const hdr = `<div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <button type="button" class="btn" data-kh-back="topics">← Chapters</button>
+            <b style="font:700 13px 'JetBrains Mono',monospace">${esc(state.khazanaTopic.name)}</b>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-left:auto">${stPills}</div>
+          </div>`;
+          const list = (state.khazanaItems || []).filter(it => !q || it.title.toLowerCase().includes(q));
+          $('statusText').textContent = `${list.length} Khazana items`;
+          if (!list.length) {
+            $('cardsGrid').innerHTML = hdr + `<div class="card"><b>No items found in this section.</b></div>`;
+            return;
+          }
+          $('cardsGrid').innerHTML = hdr + list.map(it => {
+            const att = it.attachments?.[0] || null;
+            const isPdfItem = it.type && it.type !== 'LECTURE' && it.type !== 'VIDEO' && it.type !== 'DPP_VIDEOS';
+            if (isPdfItem) {
+              return `<div class="card">
+                <div><div class="card-top"><span class="badge PDF">${esc(it.type || 'PDF')}</span></div><div class="card-title">${esc(it.title)}</div></div>
+                ${att?.url ? `<div class="card-actions">
+                  <button type="button" class="btn gold" data-pdf-act="view" data-pdf-url="${esc(att.url)}" data-pdf-title="${esc(it.title)}">👁 View PDF</button>
+                  <a class="btn green" href="/api/all-tests?action=pdfProxy&url=${encodeURIComponent(att.url)}&download=1&filename=${encodeURIComponent(it.title)}" download="${esc(it.title)}.pdf">⬇ Download</a>
+                </div>` : `<div class="card-actions one"><button type="button" class="btn" disabled>PDF unavailable on PW server</button></div>`}
+              </div>`;
+            }
+            return renderLectureCard(it, state.khazanaActiveSubj || '');
+          }).join('');
+          return;
+        }
+        if (state.khazanaChapter) {
+          const hdr = `<div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <button type="button" class="btn" data-kh-back="chapters">← Teachers</button>
+            <b style="font:700 13px 'JetBrains Mono',monospace">${esc(state.khazanaChapter.name)}${state.khazanaChapter.teacherName ? ` · ${esc(state.khazanaChapter.teacherName)}` : ''}</b>
+          </div>`;
+          const list = (state.khazanaTopics || []).filter(t => !q || t.name.toLowerCase().includes(q));
+          $('statusText').textContent = `${list.length} Khazana chapters`;
+          if (!list.length) {
+            $('cardsGrid').innerHTML = hdr + `<div class="card"><b>No chapters found.</b></div>`;
+            return;
+          }
+          $('cardsGrid').innerHTML = hdr + list.map(t => `
+            <div class="card clickable" data-kh-topic="${esc(t.topicId)}">
+              <div>
+                <div class="card-top"><span class="badge PDF">${esc(t.chapter || 'CHAPTER')}</span></div>
+                <div class="card-title">${esc(t.name)}</div>
+              </div>
+              <div class="card-actions one"><button type="button" class="btn gold">Open Content →</button></div>
+            </div>
+          `).join('');
+          return;
+        }
+        const subjs = state.khazanaSubjects || [];
+        const subjPills = subjs.length ? `
+          <div style="grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <span style="font:700 11px 'JetBrains Mono',monospace;color:var(--muted)">💎 Subject:</span>
+            ${subjs.map(s => `<button type="button" class="cat-pill ${state.khazanaActiveSubj === s.subjectId ? 'active' : ''}" data-kh-subj="${esc(s.subjectId)}">${esc(s.name)}</button>`).join('')}
+          </div>` : '';
+        const list = (state.khazanaChapters || []).filter(c => !q || `${c.name} ${c.teacherName} ${c.description}`.toLowerCase().includes(q));
+        $('statusText').textContent = `${list.length} Khazana courses`;
+        if (!list.length) {
+          $('cardsGrid').innerHTML = subjPills + `<div class="card"><b>No Khazana courses found for this subject.</b></div>`;
+          return;
+        }
+        $('cardsGrid').innerHTML = subjPills + list.map(c => `
+          <div class="card clickable" data-kh-chap="${esc(c.chapterId)}">
+            <div>
+              <div style="display:flex;gap:10px;align-items:center">
+                ${c.image ? `<img src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy" onerror="this.style.display='none'" style="width:54px;height:54px;object-fit:cover;border-radius:8px;border:1.5px solid var(--border);flex-shrink:0">` : ''}
+                <div style="min-width:0;flex:1">
+                  <div class="card-top"><span class="badge Available">KHAZANA</span></div>
+                  <div class="card-title">${esc(c.name)}</div>
+                  ${c.teacherName ? `<div class="card-meta">👨‍🏫 ${esc(c.teacherName)}</div>` : ''}
+                </div>
+              </div>
+              ${c.description ? `<div class="card-meta" style="margin-top:6px">${esc(c.description)}</div>` : ''}
+            </div>
+            <div class="card-actions one"><button type="button" class="btn gold">Open Teacher Batch →</button></div>
           </div>
         `).join('');
         return;
@@ -625,6 +792,7 @@
                 <button type="button" class="btn blue" data-pwx-test-act="pdf" data-pwx-test-id="${esc(t.testId)}">📄 PDF</button>
                 <button type="button" class="btn" data-pwx-test-act="syllabus" data-pwx-test-id="${esc(t.testId)}">📋 Syllabus</button>
               </div>
+              <div class="ex-mount"></div>
             </div>
           `;
         }).join('');
@@ -751,6 +919,7 @@
               <button type="button" class="btn blue" data-ex-act="pdf" data-ex-id="${esc(ex.exerciseId)}">🖨 PDF</button>
               <button type="button" class="btn" data-ex-act="info" data-ex-id="${esc(ex.exerciseId)}">📋 Syllabus</button>
             </div>
+            <div class="ex-mount"></div>
           </div>
         `).join('');
         return;
@@ -782,7 +951,7 @@
               ${pdfUrl ? `<div class="card-actions">
                 <button type="button" class="btn gold" data-pdf-act="view" data-pdf-url="${esc(pdfUrl)}" data-pdf-title="${esc(pdfTitle)}">👁 View PDF</button>
                 <a class="btn green" href="/api/all-tests?action=pdfProxy&url=${encodeURIComponent(pdfUrl)}&download=1&filename=${encodeURIComponent(pdfTitle)}" download="${esc(pdfTitle)}.pdf">⬇ Download</a>
-              </div>` : (state.source === 'muftukmall' || state.source === 'pwx') ? `<div class="card-actions">
+              </div>` : (state.source === 'muftukmall' || state.source === 'pwx' || state.source === 'studyrays') ? `<div class="card-actions">
                 <button type="button" class="btn gold" data-mm-pdf-act="view" data-mm-pdf-id="${esc(it.scheduleId)}" data-mm-pdf-title="${esc(pdfTitle)}" data-mm-pdf-hw="${esc(it.homeworkId || '')}" data-mm-pdf-att="${esc(it.attachmentId || '')}">👁 View PDF</button>
                 <button type="button" class="btn green" data-mm-pdf-act="download" data-mm-pdf-id="${esc(it.scheduleId)}" data-mm-pdf-title="${esc(pdfTitle)}" data-mm-pdf-hw="${esc(it.homeworkId || '')}" data-mm-pdf-att="${esc(it.attachmentId || '')}">⬇ Download</button>
               </div>
@@ -857,7 +1026,7 @@
     renderSubTabs();
     $('statusText').textContent = state.batchQuery ? `Searching batches for "${state.batchQuery}"…` : `Loading all batches (page ${state.batchPage})…`;
     try {
-      if ((state.source === 'muftukmall' || state.source === 'pwx') && !state.categories.length) {
+      if ((state.source === 'muftukmall' || state.source === 'pwx' || state.source === 'studyrays') && !state.categories.length) {
         spPost('categories').then(cRes => {
           if (Array.isArray(cRes.categories)) { state.categories = cRes.categories; renderHeaderAndCrumbs(); }
         }).catch(() => {});
@@ -888,6 +1057,15 @@
     state.batchTests = [];
     state.calendarItems = [];
     state.calendarDate = '';
+    state.khazanaSubjects = [];
+    state.khazanaChapters = [];
+    state.khazanaActiveSubj = null;
+    state.khazanaChapter = null;
+    state.khazanaTopics = [];
+    state.khazanaTopic = null;
+    state.khazanaSubTopics = [];
+    state.khazanaSubTopic = null;
+    state.khazanaItems = [];
     renderHeaderAndCrumbs();
     renderSubTabs();
     $('statusText').textContent = `Loading ${batch.name}…`;
@@ -1047,8 +1225,88 @@
     return s;
   }
 
+  let mmTurnstilePending = null;
+  function openMmTurnstile(onSuccess) {
+    mmTurnstilePending = typeof onSuccess === 'function' ? onSuccess : null;
+    $('mmTurnstileErr').classList.remove('show');
+    $('mmTurnstileErr').textContent = '';
+    const slot = $('mmTurnstileSlot');
+    slot.innerHTML = 'Loading Turnstile…';
+    $('mmTurnstileOverlay').classList.add('open');
+    const renderWidget = () => {
+      slot.innerHTML = '';
+      if (!window.turnstile) {
+        slot.textContent = 'Turnstile widget unavailable — use manual paste below.';
+        return;
+      }
+      try {
+        window.turnstile.render(slot, {
+          sitekey: '0x4AAAAAAELHGgxOFAawdjJG',
+          theme: 'dark',
+          callback: (tok) => verifyMmTurnstileToken(tok),
+          'error-callback': () => {
+            $('mmTurnstileErr').textContent = 'Turnstile error (if on localhost/custom domain, use Manual Paste below).';
+            $('mmTurnstileErr').classList.add('show');
+          },
+          'expired-callback': () => {
+            $('mmTurnstileErr').textContent = 'Verification expired. Please retry.';
+            $('mmTurnstileErr').classList.add('show');
+          }
+        });
+      } catch {
+        slot.textContent = 'Turnstile render error — use manual paste below.';
+      }
+    };
+    if (!document.getElementById('cfTurnstileScript')) {
+      const s = document.createElement('script');
+      s.id = 'cfTurnstileScript';
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      s.async = true;
+      s.defer = true;
+      s.onload = renderWidget;
+      s.onerror = () => { slot.textContent = 'Failed to load Cloudflare Turnstile script.'; };
+      document.head.appendChild(s);
+    } else if (window.turnstile) {
+      renderWidget();
+    } else {
+      setTimeout(renderWidget, 600);
+    }
+  }
+
+  async function verifyMmTurnstileToken(token) {
+    $('mmTurnstileErr').classList.remove('show');
+    $('mmTurnstileSlot').innerHTML = 'Verifying security token…';
+    try {
+      const r = await fetch('/api/muftukmall?action=verifyTurnstile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ turnstileToken: token })
+      });
+      const data = await r.json().catch(() => null);
+      const sess = String(data?.sessionToken || data?.updatedSession || '').trim();
+      if (!r.ok || !sess) throw new Error(data?.error || `Verification failed (${r.status})`);
+      localStorage.setItem('muftukmallSessionV1', sess);
+      renderMmSessionBadge();
+      try { fetch('/api/vault', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ muftukmallSession: sess }) }).catch(() => {}); } catch {}
+      $('mmTurnstileOverlay').classList.remove('open');
+      const fn = mmTurnstilePending;
+      mmTurnstilePending = null;
+      if (fn) fn();
+    } catch (err) {
+      $('mmTurnstileErr').textContent = err.message || 'Verification failed on server.';
+      $('mmTurnstileErr').classList.add('show');
+    }
+  }
+
+  $('mmTurnstileCloseBtn').onclick = () => { $('mmTurnstileOverlay').classList.remove('open'); mmTurnstilePending = null; };
+  $('mmTurnstileFallbackBtn').onclick = () => {
+    $('mmTurnstileOverlay').classList.remove('open');
+    mmTurnstilePending = null;
+    $('mmQuickBar').classList.add('open');
+  };
+
   $('mmSessionBadge').onclick = () => {
-    $('mmQuickBar').classList.toggle('open');
+    openMmTurnstile();
   };
   $('mmCloseQuickBtn').onclick = () => $('mmQuickBar').classList.remove('open');
   $('mmOpenSiteBtn').onclick = () => window.open('https://pw.muftukmall.live', 'muftukmallSessionWin');
@@ -1078,8 +1336,40 @@
       if (applyMmSessionValue(e.data.session)) $('mmQuickBar').classList.remove('open');
     }
   });
-  window.addEventListener('storage', (e) => { if (e.key === 'muftukmallSessionV1') renderMmSessionBadge(); });
+  window.addEventListener('storage', (e) => { if (e.key === 'muftukmallSessionV1') renderMmSessionBadge(); if (e.key === 'studyRaysCookieV1') renderSrSessionBadge(); });
   setInterval(() => { if (state.source === 'muftukmall') renderMmSessionBadge(); }, 1000);
+
+  const SR_CAPTURE_SCRIPT = `(()=>{try{const c=String(document.cookie||'').trim();if(!c){alert('No cookie found — play any lecture once on streamfiles.eu.org first!');return;}try{window.opener&&window.opener.postMessage({type:'STUDYRAYS_COOKIE_CAPTURE',cookie:c},'*');}catch{}try{navigator.clipboard.writeText(c);}catch{}prompt('StudyRays Cookie captured (copied):',c);}catch(e){alert(e.message);}})();`;
+  $('srSessionBadge').onclick = () => $('srQuickBar').classList.toggle('open');
+  $('srCloseQuickBtn').onclick = () => $('srQuickBar').classList.remove('open');
+  $('srOpenSiteBtn').onclick = () => window.open('https://streamfiles.eu.org/#batches', 'studyRaysSessionWin');
+  $('srCopyScriptBtn').onclick = async () => {
+    try { await navigator.clipboard.writeText(SR_CAPTURE_SCRIPT); $('srCopyScriptBtn').textContent = '✓ Script Copied'; setTimeout(() => { $('srCopyScriptBtn').textContent = '2. 📋 Copy Script'; }, 1800); } catch {}
+  };
+  $('srSaveQuickBtn').onclick = async () => {
+    let raw = $('srQuickInput').value.trim();
+    if (!raw && navigator.clipboard?.readText) {
+      try { raw = (await navigator.clipboard.readText()).trim(); $('srQuickInput').value = raw; } catch {}
+    }
+    raw = raw.replace(/^Cookie:\s*/i, '').trim();
+    if (!raw) {
+      $('srSaveQuickBtn').textContent = '❌ Empty cookie';
+      setTimeout(() => { $('srSaveQuickBtn').textContent = '📋 Paste & Save'; }, 1800);
+      return;
+    }
+    localStorage.setItem('studyRaysCookieV1', raw);
+    renderSrSessionBadge();
+    $('srQuickInput').value = '';
+    $('srSaveQuickBtn').textContent = '✓ Saved!';
+    setTimeout(() => { $('srSaveQuickBtn').textContent = '📋 Paste & Save'; $('srQuickBar').classList.remove('open'); }, 900);
+  };
+  window.addEventListener('message', (e) => {
+    if (e.origin === 'https://streamfiles.eu.org' && e.data?.type === 'STUDYRAYS_COOKIE_CAPTURE' && e.data?.cookie) {
+      localStorage.setItem('studyRaysCookieV1', String(e.data.cookie).trim());
+      renderSrSessionBadge();
+      $('srQuickBar').classList.remove('open');
+    }
+  });
 
   loadBatches(1);
   };
@@ -1101,8 +1391,88 @@
     return s;
   }
 
+  let mmTurnstilePending = null;
+  function openMmTurnstile(onSuccess) {
+    mmTurnstilePending = typeof onSuccess === 'function' ? onSuccess : null;
+    $('mmTurnstileErr').classList.remove('show');
+    $('mmTurnstileErr').textContent = '';
+    const slot = $('mmTurnstileSlot');
+    slot.innerHTML = 'Loading Turnstile…';
+    $('mmTurnstileOverlay').classList.add('open');
+    const renderWidget = () => {
+      slot.innerHTML = '';
+      if (!window.turnstile) {
+        slot.textContent = 'Turnstile widget unavailable — use manual paste below.';
+        return;
+      }
+      try {
+        window.turnstile.render(slot, {
+          sitekey: '0x4AAAAAAELHGgxOFAawdjJG',
+          theme: 'dark',
+          callback: (tok) => verifyMmTurnstileToken(tok),
+          'error-callback': () => {
+            $('mmTurnstileErr').textContent = 'Turnstile error (if on localhost/custom domain, use Manual Paste below).';
+            $('mmTurnstileErr').classList.add('show');
+          },
+          'expired-callback': () => {
+            $('mmTurnstileErr').textContent = 'Verification expired. Please retry.';
+            $('mmTurnstileErr').classList.add('show');
+          }
+        });
+      } catch {
+        slot.textContent = 'Turnstile render error — use manual paste below.';
+      }
+    };
+    if (!document.getElementById('cfTurnstileScript')) {
+      const s = document.createElement('script');
+      s.id = 'cfTurnstileScript';
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      s.async = true;
+      s.defer = true;
+      s.onload = renderWidget;
+      s.onerror = () => { slot.textContent = 'Failed to load Cloudflare Turnstile script.'; };
+      document.head.appendChild(s);
+    } else if (window.turnstile) {
+      renderWidget();
+    } else {
+      setTimeout(renderWidget, 600);
+    }
+  }
+
+  async function verifyMmTurnstileToken(token) {
+    $('mmTurnstileErr').classList.remove('show');
+    $('mmTurnstileSlot').innerHTML = 'Verifying security token…';
+    try {
+      const r = await fetch('/api/muftukmall?action=verifyTurnstile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ turnstileToken: token })
+      });
+      const data = await r.json().catch(() => null);
+      const sess = String(data?.sessionToken || data?.updatedSession || '').trim();
+      if (!r.ok || !sess) throw new Error(data?.error || `Verification failed (${r.status})`);
+      localStorage.setItem('muftukmallSessionV1', sess);
+      renderMmSessionBadge();
+      try { fetch('/api/vault', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ muftukmallSession: sess }) }).catch(() => {}); } catch {}
+      $('mmTurnstileOverlay').classList.remove('open');
+      const fn = mmTurnstilePending;
+      mmTurnstilePending = null;
+      if (fn) fn();
+    } catch (err) {
+      $('mmTurnstileErr').textContent = err.message || 'Verification failed on server.';
+      $('mmTurnstileErr').classList.add('show');
+    }
+  }
+
+  $('mmTurnstileCloseBtn').onclick = () => { $('mmTurnstileOverlay').classList.remove('open'); mmTurnstilePending = null; };
+  $('mmTurnstileFallbackBtn').onclick = () => {
+    $('mmTurnstileOverlay').classList.remove('open');
+    mmTurnstilePending = null;
+    $('mmQuickBar').classList.add('open');
+  };
+
   $('mmSessionBadge').onclick = () => {
-    $('mmQuickBar').classList.toggle('open');
+    openMmTurnstile();
   };
   $('mmCloseQuickBtn').onclick = () => $('mmQuickBar').classList.remove('open');
   $('mmOpenSiteBtn').onclick = () => window.open('https://pw.muftukmall.live', 'muftukmallSessionWin');
@@ -1132,8 +1502,40 @@
       if (applyMmSessionValue(e.data.session)) $('mmQuickBar').classList.remove('open');
     }
   });
-  window.addEventListener('storage', (e) => { if (e.key === 'muftukmallSessionV1') renderMmSessionBadge(); });
+  window.addEventListener('storage', (e) => { if (e.key === 'muftukmallSessionV1') renderMmSessionBadge(); if (e.key === 'studyRaysCookieV1') renderSrSessionBadge(); });
   setInterval(() => { if (state.source === 'muftukmall') renderMmSessionBadge(); }, 1000);
+
+  const SR_CAPTURE_SCRIPT = `(()=>{try{const c=String(document.cookie||'').trim();if(!c){alert('No cookie found — play any lecture once on streamfiles.eu.org first!');return;}try{window.opener&&window.opener.postMessage({type:'STUDYRAYS_COOKIE_CAPTURE',cookie:c},'*');}catch{}try{navigator.clipboard.writeText(c);}catch{}prompt('StudyRays Cookie captured (copied):',c);}catch(e){alert(e.message);}})();`;
+  $('srSessionBadge').onclick = () => $('srQuickBar').classList.toggle('open');
+  $('srCloseQuickBtn').onclick = () => $('srQuickBar').classList.remove('open');
+  $('srOpenSiteBtn').onclick = () => window.open('https://streamfiles.eu.org/#batches', 'studyRaysSessionWin');
+  $('srCopyScriptBtn').onclick = async () => {
+    try { await navigator.clipboard.writeText(SR_CAPTURE_SCRIPT); $('srCopyScriptBtn').textContent = '✓ Script Copied'; setTimeout(() => { $('srCopyScriptBtn').textContent = '2. 📋 Copy Script'; }, 1800); } catch {}
+  };
+  $('srSaveQuickBtn').onclick = async () => {
+    let raw = $('srQuickInput').value.trim();
+    if (!raw && navigator.clipboard?.readText) {
+      try { raw = (await navigator.clipboard.readText()).trim(); $('srQuickInput').value = raw; } catch {}
+    }
+    raw = raw.replace(/^Cookie:\s*/i, '').trim();
+    if (!raw) {
+      $('srSaveQuickBtn').textContent = '❌ Empty cookie';
+      setTimeout(() => { $('srSaveQuickBtn').textContent = '📋 Paste & Save'; }, 1800);
+      return;
+    }
+    localStorage.setItem('studyRaysCookieV1', raw);
+    renderSrSessionBadge();
+    $('srQuickInput').value = '';
+    $('srSaveQuickBtn').textContent = '✓ Saved!';
+    setTimeout(() => { $('srSaveQuickBtn').textContent = '📋 Paste & Save'; $('srQuickBar').classList.remove('open'); }, 900);
+  };
+  window.addEventListener('message', (e) => {
+    if (e.origin === 'https://streamfiles.eu.org' && e.data?.type === 'STUDYRAYS_COOKIE_CAPTURE' && e.data?.cookie) {
+      localStorage.setItem('studyRaysCookieV1', String(e.data.cookie).trim());
+      renderSrSessionBadge();
+      $('srQuickBar').classList.remove('open');
+    }
+  });
 
   loadBatches(1);
   };
@@ -1176,6 +1578,21 @@
         try {
           const tRes = await spPost('batchTests', { batchId: state.activeBatch.batchId });
           state.batchTests = Array.isArray(tRes.tests) ? tRes.tests : [];
+        } catch (err) {
+          $('errBox').textContent = err.message;
+          $('errBox').classList.add('show');
+        }
+        renderView();
+      } else if (btab === 'KHAZANA' && !state.khazanaSubjects.length && state.batchDetails?.khazanaProgramId) {
+        $('statusText').textContent = 'Loading Khazana…';
+        try {
+          const kRes = await spPost('khazanaSubjects', { programId: state.batchDetails.khazanaProgramId });
+          state.khazanaSubjects = Array.isArray(kRes.subjects) ? kRes.subjects : [];
+          if (state.khazanaSubjects.length) {
+            state.khazanaActiveSubj = state.khazanaSubjects[0].subjectId;
+            const cRes = await spPost('khazanaChapters', { programId: state.batchDetails.khazanaProgramId, subjectId: state.khazanaActiveSubj });
+            state.khazanaChapters = Array.isArray(cRes.chapters) ? cRes.chapters : [];
+          }
         } catch (err) {
           $('errBox').textContent = err.message;
           $('errBox').classList.add('show');
@@ -1238,6 +1655,109 @@
       renderView();
       return;
     }
+    const khSubjBtn = e.target.closest('[data-kh-subj]');
+    if (khSubjBtn) {
+      const sid = khSubjBtn.dataset.khSubj;
+      if (sid && state.batchDetails?.khazanaProgramId) {
+        state.khazanaActiveSubj = sid;
+        state.khazanaChapter = null;
+        state.khazanaTopic = null;
+        $('statusText').textContent = 'Loading Khazana courses…';
+        try {
+          const cRes = await spPost('khazanaChapters', { programId: state.batchDetails.khazanaProgramId, subjectId: sid });
+          state.khazanaChapters = Array.isArray(cRes.chapters) ? cRes.chapters : [];
+        } catch (err) {
+          $('errBox').textContent = err.message;
+          $('errBox').classList.add('show');
+        }
+        renderView();
+      }
+      return;
+    }
+    const khChapEl = e.target.closest('[data-kh-chap]');
+    if (khChapEl && state.batchDetails?.khazanaProgramId) {
+      const cid = khChapEl.dataset.khChap;
+      const chap = (state.khazanaChapters || []).find(x => x.chapterId === cid);
+      if (!chap) return;
+      state.khazanaChapter = chap;
+      state.khazanaTopic = null;
+      $('statusText').textContent = `Loading ${chap.name} chapters…`;
+      try {
+        const tRes = await spPost('khazanaTopics', {
+          programId: state.batchDetails.khazanaProgramId,
+          subjectId: state.khazanaActiveSubj,
+          chapterId: cid
+        });
+        state.khazanaTopics = Array.isArray(tRes.topics) ? tRes.topics : [];
+      } catch (err) {
+        $('errBox').textContent = err.message;
+        $('errBox').classList.add('show');
+      }
+      renderView();
+      return;
+    }
+    const khTopicEl = e.target.closest('[data-kh-topic]');
+    if (khTopicEl && state.batchDetails?.khazanaProgramId && state.khazanaChapter) {
+      const tid = khTopicEl.dataset.khTopic;
+      const top = (state.khazanaTopics || []).find(x => x.topicId === tid);
+      if (!top) return;
+      state.khazanaTopic = top;
+      state.khazanaItems = [];
+      $('statusText').textContent = `Loading ${top.name}…`;
+      try {
+        const stRes = await spPost('khazanaSubTopics', {
+          programId: state.batchDetails.khazanaProgramId,
+          subjectId: state.khazanaActiveSubj,
+          chapterId: state.khazanaChapter.chapterId,
+          topicId: tid
+        });
+        state.khazanaSubTopics = Array.isArray(stRes.subTopics) ? stRes.subTopics : [];
+        if (state.khazanaSubTopics.length) {
+          state.khazanaSubTopic = state.khazanaSubTopics[0].subTopicId;
+          const cRes = await spPost('khazanaContents', {
+            programId: state.batchDetails.khazanaProgramId,
+            subjectId: state.khazanaActiveSubj,
+            chapterId: state.khazanaChapter.chapterId,
+            topicId: tid,
+            subTopicId: state.khazanaSubTopic
+          });
+          state.khazanaItems = Array.isArray(cRes.items) ? cRes.items : [];
+        }
+      } catch (err) {
+        $('errBox').textContent = err.message;
+        $('errBox').classList.add('show');
+      }
+      renderView();
+      return;
+    }
+    const khSubBtn = e.target.closest('[data-kh-sub]');
+    if (khSubBtn && state.batchDetails?.khazanaProgramId && state.khazanaChapter && state.khazanaTopic) {
+      const stId = khSubBtn.dataset.khSub;
+      state.khazanaSubTopic = stId;
+      $('statusText').textContent = 'Loading Khazana items…';
+      try {
+        const cRes = await spPost('khazanaContents', {
+          programId: state.batchDetails.khazanaProgramId,
+          subjectId: state.khazanaActiveSubj,
+          chapterId: state.khazanaChapter.chapterId,
+          topicId: state.khazanaTopic.topicId,
+          subTopicId: stId
+        });
+        state.khazanaItems = Array.isArray(cRes.items) ? cRes.items : [];
+      } catch (err) {
+        $('errBox').textContent = err.message;
+        $('errBox').classList.add('show');
+      }
+      renderView();
+      return;
+    }
+    const khBack = e.target.closest('[data-kh-back]');
+    if (khBack) {
+      if (khBack.dataset.khBack === 'topics') state.khazanaTopic = null;
+      else { state.khazanaTopic = null; state.khazanaChapter = null; }
+      renderView();
+      return;
+    }
     const calBtn = e.target.closest('[data-cal-date]');
     if (calBtn) {
       state.calendarDate = calBtn.dataset.calDate || '';
@@ -1258,7 +1778,7 @@
           title: t.name,
           maxDuration: t.maxDuration,
           totalMarks: t.totalMarks
-        }, act);
+        }, act, pwxTestBtn.closest('.card')?.querySelector('.ex-mount'));
       }
       return;
     }
@@ -1281,7 +1801,9 @@
       const chapId = watchBtn.dataset.lecChap || state.activeChapter?.chapterId || '';
       const cardEl = watchBtn.closest('.card');
       const mount = cardEl?.querySelector('.lec-vid-mount');
-      const list = state.view === 'batch' ? (state.batchTab === 'CALENDAR' ? state.calendarItems : state.todays) : state.items;
+      const list = state.view === 'batch'
+        ? (state.batchTab === 'CALENDAR' ? state.calendarItems : (state.batchTab === 'KHAZANA' ? state.khazanaItems : state.todays))
+        : state.items;
       const item = list.find(x => x.scheduleId === sid);
       if (!mount || !item) return;
       watchBtn.disabled = true;
@@ -1290,28 +1812,45 @@
       const isSp = state.source === 'studypanda';
       const isMm = state.source === 'muftukmall';
       const isPwx = state.source === 'pwx';
-      if (isSp || isMm || isPwx) {
-        mount.innerHTML = `<div class="sp-pre-status" style="margin-top:10px;padding:14px;border:2px solid #1e1a17;border-radius:10px;background:#0e1017;color:#f5ebd7;font:600 12px/1.5 'JetBrains Mono',monospace;text-align:center">🔐 1/3 Fetching ${isMm ? 'MuftukMall' : (isPwx ? 'PWX' : 'StudyPanda')} stream details…</div>`;
+      const isSr = state.source === 'studyrays';
+      if (isSp || isMm || isPwx || isSr) {
+        mount.innerHTML = `<div class="sp-pre-status" style="margin-top:10px;padding:14px;border:2px solid #1e1a17;border-radius:10px;background:#0e1017;color:#f5ebd7;font:600 12px/1.5 'JetBrains Mono',monospace;text-align:center">🔐 1/3 Fetching ${isMm ? 'MuftukMall' : (isPwx ? 'PWX' : (isSr ? 'StudyRays' : 'StudyPanda'))} stream details…</div>`;
       }
       try {
         const vRes = await spPost('lectureVideo', {
           batchId: state.activeBatch.batchId,
           batchSubjectId: subjSlug,
+          subjectSlug: state.activeSubject?.subjectSlug || '',
           chapterId: chapId,
-          scheduleId: sid
+          topicSlug: state.activeChapter?.chapterSlug || '',
+          scheduleId: sid,
+          videoId: item.videoId || sid,
+          urlType: item.urlType || 'penpencilvdo',
+          poster: item.image || '',
+          title: item.title || ''
         });
+        if (vRes.iframeUrl) {
+          mount.innerHTML = `<div style="margin-top:10px;border:2px solid #1e1a17;border-radius:10px;overflow:hidden;background:#000">
+            <iframe src="${esc(vRes.iframeUrl)}" allow="autoplay; fullscreen; encrypted-media" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0;display:block"></iframe>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#1e1a17;color:#f5ebd7;font:600 11px 'JetBrains Mono',monospace">
+              <span>🌟 StudyRays Player</span>
+              <a href="${esc(vRes.iframeUrl)}" target="_blank" rel="noopener noreferrer" style="color:#d99a26;text-decoration:none">↗ Open Fullscreen</a>
+            </div>
+          </div>`;
+          return;
+        }
         const watchUrl = vRes.watchUrl || vRes.url || '';
-        if (isSp || isMm || isPwx) {
+        if (isSp || isMm || isPwx || isSr) {
           const pre = mount.querySelector('.sp-pre-status');
           if (pre) pre.textContent = `🔓 2/3 Stream URL ready${vRes.clearKeys ? ' + ClearKey' : ''} — starting player…`;
         }
         if (watchUrl && window.openInlineVideoPlayer) {
           const mmSess = isMm ? getMmSession() : '';
           const mmProxy = `/api/muftukmall?action=streamProxy${mmSess ? `&ts=${encodeURIComponent(mmSess)}` : ''}&url=`;
-          await window.openInlineVideoPlayer(mount, watchUrl, item.title, (isSp || isMm || isPwx) ? {
+          await window.openInlineVideoPlayer(mount, watchUrl, item.title, (isSp || isMm || isPwx || isSr) ? {
             skipPwSign: true,
             clearKeys: vRes.clearKeys || null,
-            proxyBase: isMm ? mmProxy : (isPwx ? '/api/pwx-batches?action=streamProxy&url=' : '/api/studypanda?action=streamProxy&url='),
+            proxyBase: isMm ? mmProxy : (isPwx ? '/api/pwx-batches?action=streamProxy&url=' : (isSr ? '/api/studyrays?action=streamProxy&url=' : '/api/studypanda?action=streamProxy&url=')),
             hideExternalLink: true,
             showProgress: true,
             dualFullscreen: true
@@ -1320,12 +1859,24 @@
           throw new Error(vRes.error || 'Video URL unavailable');
         }
       } catch (err) {
-        if (isMm && err?.turnstileRequired) {
+        if (isSr && err?.sessionRequired) {
           mount.innerHTML = `<div class="sp-pre-status" style="margin-top:10px;padding:12px;border:2px solid #d99a26;border-radius:10px;background:#fff8e8;color:#1e1a17;font:600 12px/1.45 'JetBrains Mono',monospace">
-            <div style="font-weight:700;color:#b42318;margin-bottom:6px">🛡️ MuftukMall Turnstile session required (or expired)</div>
-            <div style="margin-bottom:8px;color:#6f6458">Pass Turnstile once on <code>pw.muftukmall.live</code> and save <b>08 · MuftukMall Session</b> in 🔑 KEYS.</div>
-            <button type="button" class="btn gold" data-open-mm-key="1">🔑 Open MuftukMall Session in Keys</button>
+            <div style="font-weight:700;color:#b42318;margin-bottom:6px">🍪 StudyRays video session cookie required</div>
+            <div style="margin-bottom:8px;color:#6f6458">Pass verification once on <code>streamfiles.eu.org</code> and save cookie in <b>🍪 SR Video Cookie</b> above, or open directly:</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn gold" data-open-sr-bar="1">🍪 Set StudyRays Cookie</button>
+              ${err.playUrl ? `<a class="btn blue" href="${esc(err.playUrl)}" target="_blank" rel="noopener">↗ Open in StudyRays Player</a>` : ''}
+            </div>
           </div>`;
+        } else if (isMm && err?.turnstileRequired) {
+          mount.innerHTML = `<div class="sp-pre-status" style="margin-top:10px;padding:12px;border:2px solid #d99a26;border-radius:10px;background:#fff8e8;color:#1e1a17;font:600 12px/1.45 'JetBrains Mono',monospace">
+            <div style="font-weight:700;color:#b42318;margin-bottom:6px">🛡️ MuftukMall Security Check required</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn gold" data-open-mm-turnstile="1">🛡️ Verify Now (In-App)</button>
+              <button type="button" class="btn" data-open-mm-key="1">🔑 Paste Manually</button>
+            </div>
+          </div>`;
+          openMmTurnstile(() => watchBtn.click());
         } else if (isSp && (err?.needsVerification || /verification required/i.test(err?.message || ''))) {
           mount.innerHTML = `<div class="sp-pre-status" style="margin-top:10px;padding:12px;border:2px solid #d99a26;border-radius:10px;background:#fff8e8;color:#1e1a17;font:600 12px/1.45 'JetBrains Mono',monospace">
             <div style="font-weight:700;color:#b42318;margin-bottom:6px">🔐 Batch verification required for this session</div>
@@ -1417,6 +1968,17 @@
       }
       return;
     }
+    const openSrBar = e.target.closest('[data-open-sr-bar]');
+    if (openSrBar) {
+      $('srQuickBar').classList.add('open');
+      $('srQuickBar').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      return;
+    }
+    const openMmTsBtn = e.target.closest('[data-open-mm-turnstile]');
+    if (openMmTsBtn) {
+      openMmTurnstile();
+      return;
+    }
     const openMmKeyBtn = e.target.closest('[data-open-mm-key]');
     if (openMmKeyBtn) {
       try { window.parent?.postMessage({ type: 'OPEN_VAULT_KIND', kind: 'muftukmall' }, location.origin); } catch {}
@@ -1436,6 +1998,7 @@
         const pRes = await spPost('pdfDetails', {
           batchId: state.activeBatch?.batchId || '',
           batchSubjectId: state.activeSubject?.batchSubjectId || '',
+          subjectSlug: state.activeSubject?.subjectSlug || '',
           subjectId: state.activeSubject?.subjectId || '',
           chapterId: state.activeChapter?.chapterId || '',
           scheduleId: cid,
@@ -1459,9 +2022,13 @@
       } catch (err) {
         if (err?.turnstileRequired && pMount) {
           pMount.innerHTML = `<div style="margin-top:8px;padding:10px;border:2px solid #d99a26;border-radius:8px;background:#fff8e8;font:600 11px 'JetBrains Mono',monospace">
-            <div style="color:#b42318;margin-bottom:6px">🛡️ MuftukMall Turnstile session required</div>
-            <button type="button" class="btn gold" data-open-mm-key="1">🔑 Open MuftukMall Session in Keys</button>
+            <div style="color:#b42318;margin-bottom:6px">🛡️ MuftukMall Security Check required</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn gold" data-open-mm-turnstile="1">🛡️ Verify Now (In-App)</button>
+              <button type="button" class="btn" data-open-mm-key="1">🔑 Paste Manually</button>
+            </div>
           </div>`;
+          openMmTurnstile(() => mmPdfBtn.click());
         } else if (pMount) {
           pMount.innerHTML = `<div style="margin-top:6px;padding:7px 9px;border:1.5px solid #b42318;border-radius:6px;background:#fde8e4;color:#7a1c13;font:600 11px 'JetBrains Mono',monospace">⚠️ ${esc(err.message)}</div>`;
         } else {
@@ -1484,14 +2051,15 @@
       const ex = state.exercises.find(x => x.exerciseId === exBtn.dataset.exId);
       if (!ex) return;
       if (exBtn.dataset.exAct === 'info') showExerciseSyllabus(ex);
-      else launchExercise(ex, exBtn.dataset.exAct);
+      else launchExercise(ex, exBtn.dataset.exAct, exBtn.closest('.card')?.querySelector('.ex-mount'));
     }
   };
 
   $('infoCloseBtn').onclick = () => $('infoOverlay').classList.remove('open');
 
-  async function launchExercise(ex, mode) {
+  async function launchExercise(ex, mode, mountEl = null) {
     $('errBox').classList.remove('show');
+    if (mountEl) mountEl.innerHTML = `<div style="margin-top:6px;font:600 11px 'JetBrains Mono',monospace;color:var(--muted)">⏳ Loading questions…</div>`;
     $('statusText').textContent = `Loading questions & solutions for ${ex.title}…`;
     try {
       const data = await allTestsPost('questions', {
@@ -1521,17 +2089,22 @@
           opts: {}
         }, location.origin);
       }
+      if (mountEl) mountEl.innerHTML = '';
       renderView();
     } catch (err) {
-      if (/PW authorization required/i.test(err.message || '')) {
-        $('errBox').innerHTML = `${esc(err.message)} <button type="button" class="btn gold" style="margin-left:8px;padding:4px 9px;font-size:11px" data-open-pw-key="1">🔑 Open Keys</button>`;
-        const kBtn = $('errBox').querySelector('[data-open-pw-key]');
+      const needsKey = /PW authorization required/i.test(err.message || '');
+      const html = `${esc(err.message)}${needsKey ? ' <button type="button" class="btn gold" style="margin-left:6px;padding:3px 8px;font-size:11px" data-open-pw-key="1">🔑 Open Keys</button>' : ''}`;
+      if (mountEl) {
+        mountEl.innerHTML = `<div style="margin-top:6px;padding:8px;border:1.5px solid #b42318;border-radius:6px;background:#fde8e4;color:#7a1c13;font:600 11px 'JetBrains Mono',monospace">${html}</div>`;
+        const kBtn = mountEl.querySelector('[data-open-pw-key]');
         if (kBtn) kBtn.onclick = () => { try { window.parent?.postMessage({ type: 'OPEN_VAULT_KIND', kind: 'pw' }, location.origin); } catch {} };
       } else {
-        $('errBox').textContent = err.message;
+        $('errBox').innerHTML = html;
+        const kBtn = $('errBox').querySelector('[data-open-pw-key]');
+        if (kBtn) kBtn.onclick = () => { try { window.parent?.postMessage({ type: 'OPEN_VAULT_KIND', kind: 'pw' }, location.origin); } catch {} };
+        $('errBox').classList.add('show');
+        renderView();
       }
-      $('errBox').classList.add('show');
-      renderView();
     }
   }
 
@@ -1599,8 +2172,88 @@
     return s;
   }
 
+  let mmTurnstilePending = null;
+  function openMmTurnstile(onSuccess) {
+    mmTurnstilePending = typeof onSuccess === 'function' ? onSuccess : null;
+    $('mmTurnstileErr').classList.remove('show');
+    $('mmTurnstileErr').textContent = '';
+    const slot = $('mmTurnstileSlot');
+    slot.innerHTML = 'Loading Turnstile…';
+    $('mmTurnstileOverlay').classList.add('open');
+    const renderWidget = () => {
+      slot.innerHTML = '';
+      if (!window.turnstile) {
+        slot.textContent = 'Turnstile widget unavailable — use manual paste below.';
+        return;
+      }
+      try {
+        window.turnstile.render(slot, {
+          sitekey: '0x4AAAAAAELHGgxOFAawdjJG',
+          theme: 'dark',
+          callback: (tok) => verifyMmTurnstileToken(tok),
+          'error-callback': () => {
+            $('mmTurnstileErr').textContent = 'Turnstile error (if on localhost/custom domain, use Manual Paste below).';
+            $('mmTurnstileErr').classList.add('show');
+          },
+          'expired-callback': () => {
+            $('mmTurnstileErr').textContent = 'Verification expired. Please retry.';
+            $('mmTurnstileErr').classList.add('show');
+          }
+        });
+      } catch {
+        slot.textContent = 'Turnstile render error — use manual paste below.';
+      }
+    };
+    if (!document.getElementById('cfTurnstileScript')) {
+      const s = document.createElement('script');
+      s.id = 'cfTurnstileScript';
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      s.async = true;
+      s.defer = true;
+      s.onload = renderWidget;
+      s.onerror = () => { slot.textContent = 'Failed to load Cloudflare Turnstile script.'; };
+      document.head.appendChild(s);
+    } else if (window.turnstile) {
+      renderWidget();
+    } else {
+      setTimeout(renderWidget, 600);
+    }
+  }
+
+  async function verifyMmTurnstileToken(token) {
+    $('mmTurnstileErr').classList.remove('show');
+    $('mmTurnstileSlot').innerHTML = 'Verifying security token…';
+    try {
+      const r = await fetch('/api/muftukmall?action=verifyTurnstile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ turnstileToken: token })
+      });
+      const data = await r.json().catch(() => null);
+      const sess = String(data?.sessionToken || data?.updatedSession || '').trim();
+      if (!r.ok || !sess) throw new Error(data?.error || `Verification failed (${r.status})`);
+      localStorage.setItem('muftukmallSessionV1', sess);
+      renderMmSessionBadge();
+      try { fetch('/api/vault', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ muftukmallSession: sess }) }).catch(() => {}); } catch {}
+      $('mmTurnstileOverlay').classList.remove('open');
+      const fn = mmTurnstilePending;
+      mmTurnstilePending = null;
+      if (fn) fn();
+    } catch (err) {
+      $('mmTurnstileErr').textContent = err.message || 'Verification failed on server.';
+      $('mmTurnstileErr').classList.add('show');
+    }
+  }
+
+  $('mmTurnstileCloseBtn').onclick = () => { $('mmTurnstileOverlay').classList.remove('open'); mmTurnstilePending = null; };
+  $('mmTurnstileFallbackBtn').onclick = () => {
+    $('mmTurnstileOverlay').classList.remove('open');
+    mmTurnstilePending = null;
+    $('mmQuickBar').classList.add('open');
+  };
+
   $('mmSessionBadge').onclick = () => {
-    $('mmQuickBar').classList.toggle('open');
+    openMmTurnstile();
   };
   $('mmCloseQuickBtn').onclick = () => $('mmQuickBar').classList.remove('open');
   $('mmOpenSiteBtn').onclick = () => window.open('https://pw.muftukmall.live', 'muftukmallSessionWin');
@@ -1630,8 +2283,40 @@
       if (applyMmSessionValue(e.data.session)) $('mmQuickBar').classList.remove('open');
     }
   });
-  window.addEventListener('storage', (e) => { if (e.key === 'muftukmallSessionV1') renderMmSessionBadge(); });
+  window.addEventListener('storage', (e) => { if (e.key === 'muftukmallSessionV1') renderMmSessionBadge(); if (e.key === 'studyRaysCookieV1') renderSrSessionBadge(); });
   setInterval(() => { if (state.source === 'muftukmall') renderMmSessionBadge(); }, 1000);
+
+  const SR_CAPTURE_SCRIPT = `(()=>{try{const c=String(document.cookie||'').trim();if(!c){alert('No cookie found — play any lecture once on streamfiles.eu.org first!');return;}try{window.opener&&window.opener.postMessage({type:'STUDYRAYS_COOKIE_CAPTURE',cookie:c},'*');}catch{}try{navigator.clipboard.writeText(c);}catch{}prompt('StudyRays Cookie captured (copied):',c);}catch(e){alert(e.message);}})();`;
+  $('srSessionBadge').onclick = () => $('srQuickBar').classList.toggle('open');
+  $('srCloseQuickBtn').onclick = () => $('srQuickBar').classList.remove('open');
+  $('srOpenSiteBtn').onclick = () => window.open('https://streamfiles.eu.org/#batches', 'studyRaysSessionWin');
+  $('srCopyScriptBtn').onclick = async () => {
+    try { await navigator.clipboard.writeText(SR_CAPTURE_SCRIPT); $('srCopyScriptBtn').textContent = '✓ Script Copied'; setTimeout(() => { $('srCopyScriptBtn').textContent = '2. 📋 Copy Script'; }, 1800); } catch {}
+  };
+  $('srSaveQuickBtn').onclick = async () => {
+    let raw = $('srQuickInput').value.trim();
+    if (!raw && navigator.clipboard?.readText) {
+      try { raw = (await navigator.clipboard.readText()).trim(); $('srQuickInput').value = raw; } catch {}
+    }
+    raw = raw.replace(/^Cookie:\s*/i, '').trim();
+    if (!raw) {
+      $('srSaveQuickBtn').textContent = '❌ Empty cookie';
+      setTimeout(() => { $('srSaveQuickBtn').textContent = '📋 Paste & Save'; }, 1800);
+      return;
+    }
+    localStorage.setItem('studyRaysCookieV1', raw);
+    renderSrSessionBadge();
+    $('srQuickInput').value = '';
+    $('srSaveQuickBtn').textContent = '✓ Saved!';
+    setTimeout(() => { $('srSaveQuickBtn').textContent = '📋 Paste & Save'; $('srQuickBar').classList.remove('open'); }, 900);
+  };
+  window.addEventListener('message', (e) => {
+    if (e.origin === 'https://streamfiles.eu.org' && e.data?.type === 'STUDYRAYS_COOKIE_CAPTURE' && e.data?.cookie) {
+      localStorage.setItem('studyRaysCookieV1', String(e.data.cookie).trim());
+      renderSrSessionBadge();
+      $('srQuickBar').classList.remove('open');
+    }
+  });
 
   loadBatches(1);
 })();

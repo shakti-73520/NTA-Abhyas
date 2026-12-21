@@ -104,5 +104,70 @@
       "urlFilter": "||neetprep.com/",
       "resourceTypes": ["media", "xmlhttprequest", "other"]
     }
+  },
+  {
+    "id": 5,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        {
+          "header": "Origin",
+          "operation": "set",
+          "value": "https://streamfiles.eu.org"
+        },
+        {
+          "header": "Referer",
+          "operation": "set",
+          "value": "https://streamfiles.eu.org/"
+        }
+      ],
+      "responseHeaders": [
+        {
+          "header": "Access-Control-Allow-Origin",
+          "operation": "set",
+          "value": "*"
+        }
+      ]
+    },
+    "condition": {
+      "urlFilter": "||streamfiles.eu.org/",
+      "resourceTypes": ["xmlhttprequest", "other"]
+    }
+  },
+  {
+    "id": 6,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        {
+          "header": "Origin",
+          "operation": "set",
+          "value": "https://streamfiles.eu.org"
+        },
+        {
+          "header": "Referer",
+          "operation": "set",
+          "value": "https://streamfiles.eu.org/"
+        }
+      ],
+      "responseHeaders": [
+        {
+          "header": "Access-Control-Allow-Origin",
+          "operation": "set",
+          "value": "*"
+        },
+        {
+          "header": "Access-Control-Allow-Methods",
+          "operation": "set",
+          "value": "GET, HEAD, OPTIONS"
+        }
+      ]
+    },
+    "condition": {
+      "urlFilter": "||de5.net/",
+      "resourceTypes": ["media", "xmlhttprequest", "other"]
+    }
   }
 ]

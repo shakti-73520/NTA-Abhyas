@@ -66,10 +66,19 @@
   });
 
   window.addEventListener("message", (ev) => {
-    if (ev.origin !== location.origin || !ev.data || ev.data.type !== "QHUB_EXT_NEETPREP_GQL") return;
-    const { reqId, query, variables, headers } = ev.data;
-    chrome.runtime.sendMessage({ type: "NEETPREP_GQL_PROXY", query, variables, headers }, (res) => {
-      window.postMessage({ type: "QHUB_EXT_NEETPREP_GQL_RES", reqId, ...(res || { ok: false, error: "Extension unavailable" }) }, location.origin);
-    });
+    if (ev.origin !== location.origin || !ev.data) return;
+    if (ev.data.type === "QHUB_EXT_NEETPREP_GQL") {
+      const { reqId, query, variables, headers } = ev.data;
+      chrome.runtime.sendMessage({ type: "NEETPREP_GQL_PROXY", query, variables, headers }, (res) => {
+        window.postMessage({ type: "QHUB_EXT_NEETPREP_GQL_RES", reqId, ...(res || { ok: false, error: "Extension unavailable" }) }, location.origin);
+      });
+      return;
+    }
+    if (ev.data.type === "QHUB_EXT_STUDYRAYS_FETCH") {
+      const { reqId, url, method, headers, body, setSecCookie } = ev.data;
+      chrome.runtime.sendMessage({ type: "STUDYRAYS_FETCH", url, method, headers, body, setSecCookie }, (res) => {
+        window.postMessage({ type: "QHUB_EXT_STUDYRAYS_FETCH_RES", reqId, ...(res || { ok: false, error: "Extension unavailable" }) }, location.origin);
+      });
+    }
   });
 })();

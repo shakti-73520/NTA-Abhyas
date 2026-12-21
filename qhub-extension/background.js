@@ -449,6 +449,48 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       return;
     }
 
+    if (msg.type === "STUDYRAYS_FETCH") {
+      try {
+        const targetUrl = String(msg.url || "").trim();
+        if (!/^https:\/\/streamfiles\.eu\.org\//i.test(targetUrl)) {
+          return sendResponse({ ok: false, error: "Invalid StudyRays URL" });
+        }
+        if (msg.setSecCookie) {
+          try {
+            await chrome.cookies.set({
+              url: "https://streamfiles.eu.org/",
+              name: "_pw_sec_chk",
+              value: String(msg.setSecCookie),
+              path: "/",
+              expirationDate: Math.floor(Date.now() / 1000) + 3600
+            });
+          } catch {}
+        }
+        const hdrs = {};
+        if (msg.headers && typeof msg.headers === "object") {
+          for (const [k, v] of Object.entries(msg.headers)) {
+            if (k && v != null) hdrs[k] = String(v);
+          }
+        }
+        const r = await fetch(targetUrl, {
+          method: msg.method || "GET",
+          credentials: "include",
+          headers: hdrs,
+          body: msg.body || undefined
+        });
+        const text = await r.text();
+        let secCookie = "";
+        try {
+          const ck = await chrome.cookies.get({ url: "https://streamfiles.eu.org/", name: "_pw_sec_chk" });
+          secCookie = ck?.value || "";
+        } catch {}
+        sendResponse({ ok: r.ok, status: r.status, text, secCookie });
+      } catch (e) {
+        sendResponse({ ok: false, error: e?.message || "StudyRays extension fetch failed" });
+      }
+      return;
+    }
+
     if (msg.type === "PING_QHUB") {
       const clean = String(msg.qhubUrl || "").trim().replace(/\/+$/, "");
       try {

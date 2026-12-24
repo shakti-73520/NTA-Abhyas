@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CBT Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5ebd7;--card:#fffaf0;--tan:#f4eddc;--ink:#1e1a17;--muted:#6b6254;--gold:#e0b24a;--shade:#dcc58f;--green:#2e8b4a;--red:#b3261e;--blue:#2768a5}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font:12px/1.45 "Space Mono","Courier New",monospace;background-color:var(--bg);background-image:linear-gradient(rgba(30,26,23,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(30,26,23,.045) 1px,transparent 1px);background-size:16px 16px}
+button,input,select{font:inherit}
+.hub{width:100%;max-width:1120px;margin:0 auto;padding:16px 14px 38px}
+.hub-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;background:#27201c;border:2px solid var(--ink);border-bottom:4px solid var(--gold);box-shadow:3px 3px 0 #000}
+.hub-title{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.hub-title h1{margin:0;color:var(--gold);font:800 20px/1.15 "Inter","Courier New",monospace;letter-spacing:.02em}
+.hub-title small{padding:2px 6px;border:1px solid var(--gold);background:#3a2d15;color:#f5ebd7;font:700 9px "Space Mono",monospace;letter-spacing:.08em}
+.hub-count{display:flex;align-items:center;gap:6px;color:#f5ebd7;font-weight:700;font-size:10px}
+.hub-count b{padding:3px 8px;background:var(--gold);border:2px solid var(--ink);color:var(--ink);font:700 13px "Space Mono",monospace}
+.toolbar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.toolbar input,.toolbar select{height:34px;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:0 9px;font:700 11px "Space Mono","Courier New",monospace;box-shadow:2px 2px 0 var(--shade);outline:none}
+.toolbar input{flex:1;min-width:170px}
+.toolbar input::placeholder{color:#8a7d6c}
+.toolbar input:focus,.toolbar select:focus{border-color:var(--blue);box-shadow:2px 2px 0 var(--ink)}
+#list{display:flex;flex-direction:column;gap:8px}
+.card{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;border:2px solid var(--ink);border-left:6px solid var(--gold);background:var(--card);color:var(--ink);box-shadow:3px 3px 0 var(--shade);cursor:pointer;touch-action:manipulation;transition:transform .08s,box-shadow .08s,background .08s}
+.card:not(.is-disabled):hover,.card:not(.is-disabled):focus-within{background:#fcf1cf;transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.card:not(.is-disabled):active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.card.is-disabled{opacity:.52;cursor:not-allowed;transform:none;box-shadow:2px 2px 0 var(--shade)}
+.card-main{appearance:none;border:0;background:transparent;color:inherit;text-align:left;cursor:inherit;min-width:0;padding:9px 10px 9px 11px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title score" "meta meta";align-items:center;gap:5px 10px;font:inherit;touch-action:manipulation}
+.card-main:focus-visible{outline:2px solid var(--blue);outline-offset:-4px}
+.card-actions{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:8px 9px 8px 0}
+.card-btn{appearance:none;border:2px solid var(--ink);padding:5px 8px;font:700 8px "Space Mono","Courier New",monospace;letter-spacing:.04em;box-shadow:2px 2px 0 var(--shade);cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.card-btn.cbt{background:#27201c;color:var(--gold)}
+.card-btn.test{background:#fffaf0;color:var(--ink)}
+.card-btn:disabled{opacity:.48;cursor:not-allowed}
+.card-btn:active{transform:translate(1px,1px);box-shadow:none}
+.card-btn:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.card-title{grid-area:title;min-width:0;font:800 14px/1.25 "Inter","Courier New",monospace;overflow-wrap:anywhere;letter-spacing:.005em}
+.card-score{grid-area:score;display:inline-flex;align-items:baseline;gap:4px;padding:3px 7px;border:2px solid var(--ink);background:#27201c;color:var(--gold);white-space:nowrap;font:700 12px "Space Mono",monospace;box-shadow:2px 2px 0 #000}
+.card-score small{color:#f5ebd7;font-size:8px;letter-spacing:.07em}
+.card-score b{font-size:13px}
+.card-score i{color:#c8b99f;font-size:10px;font-style:normal;font-weight:400}
+.card-meta{grid-area:meta;display:flex;align-items:center;gap:5px 8px;flex-wrap:wrap;min-width:0;font-size:10px;line-height:1.35}
+.card-date{padding:1px 5px;border:1px solid #b8ab96;background:var(--tan);color:#51483d;white-space:nowrap;font-weight:700}
+.card-subjects{min-width:0;color:#3f362c;font-weight:700;overflow-wrap:anywhere}
+.card-counts{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;margin-left:auto}
+.cnt{display:inline-flex;align-items:center;gap:3px;padding:1px 5px;border:1px solid var(--ink);font-size:9px;font-weight:700;white-space:nowrap}
+.cnt b{font-size:10px}
+.cnt.right{background:#d9f0de;color:#175f31;border-color:#2e8b4a}
+.cnt.wrong{background:#f8dfd8;color:#8c1d16;border-color:#b3261e}
+.cnt.blank{background:var(--tan);color:#51483d;border-color:#a99b85}
+.section-label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 7px;color:var(--ink);font:700 10px "Space Mono","Courier New",monospace;letter-spacing:.12em}
+.section-label small{color:var(--muted);font-weight:400;letter-spacing:0;font-size:9px}
+#incompleteWrap{margin-bottom:14px}
+#incompleteList{display:flex;flex-direction:column;gap:8px}
+.inc-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;border:2px solid var(--ink);border-left:6px solid var(--red);background:#fff6e8;box-shadow:3px 3px 0 var(--shade);transition:transform .08s,box-shadow .08s,background .08s}
+.inc-card:hover{background:#fcf1cf;transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.inc-main{appearance:none;border:0;background:transparent;color:inherit;text-align:left;padding:9px 8px 9px 11px;display:flex;flex-direction:column;gap:5px;cursor:pointer;min-width:0;font:inherit}
+.inc-main:focus-visible{outline:2px solid var(--blue);outline-offset:-4px}
+.inc-top{display:flex;align-items:center;gap:7px;min-width:0}
+.inc-badge{flex:0 0 auto;padding:1px 5px;background:#f8dfd8;color:#8c1d16;border:1px solid var(--red);font:700 8px "Space Mono","Courier New",monospace;letter-spacing:.07em}
+.inc-main .card-title{font-size:14px;line-height:1.25}
+.inc-actions{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:8px 9px 8px 0}
+.inc-btn{appearance:none;border:2px solid var(--ink);padding:5px 8px;font:700 9px "Space Mono","Courier New",monospace;letter-spacing:.04em;box-shadow:2px 2px 0 var(--shade);cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.inc-btn.continue{background:#27201c;color:var(--gold)}
+.inc-btn.delete{background:#fffaf0;color:#8c1d16;border-color:var(--red);box-shadow:2px 2px 0 #e3b7ae}
+.inc-btn:disabled{opacity:.48;cursor:not-allowed}
+.inc-btn:active{transform:translate(1px,1px);box-shadow:none}
+.inc-btn:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.inc-progress{display:inline-flex;align-items:center;gap:3px;padding:1px 5px;border:1px solid var(--ink);background:#fff0c9;color:#51483d;font-size:9px;font-weight:700;white-space:nowrap}
+.inc-progress b{font-size:10px}
+.empty{text-align:center;padding:42px 16px;border:2px dashed var(--ink);background:var(--card);color:var(--muted);box-shadow:3px 3px 0 var(--shade)}
+.empty b{display:block;margin-bottom:5px;color:var(--ink);font:800 15px "Inter","Courier New",monospace}
+@media(max-width:680px){.hub{padding:10px 9px 28px}.hub-title h1{font-size:17px}.card-main{padding:8px 7px 8px 9px;gap:4px 7px}.card-title{font-size:12.5px}.card-meta{font-size:9px}.card-counts{margin-left:0;width:100%}.card-score{padding:2px 5px}.card-score b{font-size:11px}.card-actions{padding:7px 7px 7px 0;gap:4px}.card-btn{padding:5px 6px;font-size:7px}.inc-main{padding:8px 6px 8px 8px;gap:4px}.inc-main .card-title{font-size:12.5px}.inc-main .card-meta{font-size:9px}.inc-actions{padding:7px 7px 7px 0;gap:4px}.inc-btn{padding:5px 6px;font-size:8px}}
+</style>
+</head>
+<body>
+<main class="hub">
+  <header class="hub-head">
+    <div class="hub-title"><h1>CBT HUB</h1><small>ATTEMPT HISTORY</small></div>
+    <div class="hub-count"><b id="total">0</b> ATTEMPTS</div>
+  </header>
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="Search test name or subject…" aria-label="Search CBT attempts">
+    <select id="sort" aria-label="Sort CBT attempts"><option value="new">NEWEST</option><option value="score">SCORE</option><option value="questions">QUESTIONS</option></select>
+  </div>
+  <section id="incompleteWrap" aria-label="Incomplete CBT attempts" hidden>
+    <div class="section-label">INCOMPLETE <small>Continue or delete saved CBTs</small></div>
+    <div id="incompleteList"></div>
+  </section>
+  <div id="historyHead" class="section-label" hidden>HISTORY <small>Submitted attempts</small></div>
+  <section id="list" aria-label="CBT attempts"></section>
+</main>
+<script>
+const META="qhubCbtHistoryMetaV1";
+const INC_META="qhubCbtIncompleteMetaV1";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDate=value=>{try{return new Intl.DateTimeFormat(undefined,{dateStyle:"medium",timeStyle:"short"}).format(new Date(value))}catch{return "Unknown date"}};
+let records=[],incomplete=[];
+function send(type,id){parent.postMessage({type,id},location.origin)}
+function readList(key){try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value.filter(item=>item&&typeof item==="object"&&item.id):[]}catch{return[]}}
+function load(){records=readList(META);incomplete=readList(INC_META);renderIncomplete();render()}
+function renderIncomplete(){
+  const wrap=document.querySelector("#incompleteWrap"),head=document.querySelector("#historyHead"),list=document.querySelector("#incompleteList");
+  const rows=[...incomplete].sort((a,b)=>Number(b.updatedAt||b.startedAt||0)-Number(a.updatedAt||a.startedAt||0));
+  wrap.hidden=!rows.length;
+  head.hidden=!rows.length;
+  if(!rows.length){list.innerHTML="";return}
+  list.innerHTML=rows.map(r=>{
+    const subjects=(r.subjects||[]).map(s=>`${esc(s.name)} ${s.count}`).join(" · ")||`General ${r.questionCount||0}`;
+    const available=r.hasSnapshot!==false;
+    const current=Math.min(Number(r.questionCount)||1,Math.max(1,Number(r.currentQuestion)||1));
+    return `<article class="inc-card" data-incomplete="${esc(r.id)}">
+      <button type="button" class="inc-main" data-incomplete-open="${esc(r.id)}" ${available?"":"disabled"} aria-label="Continue incomplete CBT ${esc(r.testName||"CBT Practice Test")}"${available?"":" title=\"Saved attempt data is unavailable\""}>
+        <span class="inc-top"><span class="inc-badge">INCOMPLETE</span><span class="card-title">${esc(r.testName||"CBT Practice Test")}</span></span>
+        <span class="card-meta">
+          <span class="card-date">STARTED ${esc(fmtDate(r.startedAt||r.updatedAt))}</span>
+          <span class="card-subjects">${subjects}</span>
+          <span class="card-counts">
+            <span class="inc-progress">ANSWERED <b>${Number(r.answered)||0}</b></span>
+            <span class="inc-progress">AT Q <b>${current}</b> / ${Number(r.questionCount)||0}</span>
+          </span>
+        </span>
+      </button>
+      <div class="inc-actions">
+        <button type="button" class="inc-btn continue" data-incomplete-open="${esc(r.id)}" ${available?"":"disabled"}>CONTINUE</button>
+        <button type="button" class="inc-btn delete" data-incomplete-delete="${esc(r.id)}">DELETE</button>
+      </div>
+    </article>`;
+  }).join("");
+}
+function render(){
+  const query=document.querySelector("#search").value.trim().toLowerCase(),sort=document.querySelector("#sort").value;
+  let rows=records.filter(r=>!query||[r.testName,...(r.subjects||[]).map(s=>s.name)].join(" ").toLowerCase().includes(query));
+  rows.sort((a,b)=>sort==="score"?(Number(b.score)/(Number(b.maxMarks)||1)-Number(a.score)/(Number(a.maxMarks)||1)):sort==="questions"?Number(b.questionCount)-Number(a.questionCount):new Date(b.submittedAt)-new Date(a.submittedAt));
+  document.querySelector("#total").textContent=records.length;
+  const list=document.querySelector("#list");
+  if(!rows.length){list.innerHTML=`<div class="empty"><b>${records.length?"NO MATCHING ATTEMPTS":incomplete.length?"NO SUBMITTED ATTEMPTS YET":"NO CBT ATTEMPTS YET"}</b>${records.length?"Try another search or sort option.":"Complete and submit a CBT test and its full analysis will appear here."}</div>`;return}
+  list.innerHTML=rows.map(r=>{
+    const subjects=(r.subjects||[]).map(s=>`${esc(s.name)} ${s.count}`).join(" · ")||`General ${r.questionCount||0}`;
+    const available=r.hasSnapshot!==false;
+    const name=esc(r.testName||"CBT Practice Test");
+    const unavailable=available?"":"Saved attempt data is unavailable";
+    return `<article class="card${available?"":" is-disabled"}" data-open="${esc(r.id)}" data-disabled="${available?"false":"true"}">
+      <button type="button" class="card-main" ${available?"":"disabled"} aria-label="Open performance analysis for ${name}"${available?"":" title=\"Saved attempt data is unavailable\""}>
+        <span class="card-title">${name}</span>
+        <span class="card-score"><small>SCORE</small><b>${esc(r.score??0)}</b><i>/ ${esc(r.maxMarks??0)}</i></span>
+        <span class="card-meta">
+          <span class="card-date">${esc(fmtDate(r.submittedAt))}</span>
+          <span class="card-subjects">${subjects}</span>
+          <span class="card-counts">
+            <span class="cnt right">RIGHT <b>${r.correct||0}</b></span>
+            <span class="cnt wrong">WRONG <b>${r.wrong||0}</b></span>
+            <span class="cnt blank">UNANSWERED <b>${r.blank||0}</b></span>
+          </span>
+        </span>
+      </button>
+      <div class="card-actions">
+        <button type="button" class="card-btn cbt" data-history-cbt="${esc(r.id)}" ${available?"":"disabled"} title="${available?"Retake this test in CBT mode":unavailable}">CBT</button>
+        <button type="button" class="card-btn test" data-history-test="${esc(r.id)}" ${available?"":"disabled"} title="${available?"Open questions in Test view":unavailable}">TEST VIEW</button>
+      </div>
+    </article>`;
+  }).join("");
+}
+document.querySelector("#search").oninput=render;
+document.querySelector("#sort").onchange=render;
+document.querySelector("#list").onclick=event=>{
+  const action=event.target.closest("[data-history-cbt],[data-history-test]");
+  if(action){
+    if(action.disabled)return;
+    if(action.hasAttribute("data-history-cbt"))send("CBT_HISTORY_RETAKE",action.dataset.historyCbt);
+    else send("CBT_HISTORY_TEST_VIEW",action.dataset.historyTest);
+    return;
+  }
+  const card=event.target.closest(".card");
+  if(card&&card.dataset.disabled!=="true")send("CBT_HISTORY_OPEN",card.dataset.open);
+};
+document.querySelector("#incompleteList").onclick=event=>{
+  const del=event.target.closest("[data-incomplete-delete]");
+  if(del){
+    const card=del.closest(".inc-card");
+    const name=card?.querySelector(".card-title")?.textContent||"this incomplete CBT";
+    if(confirm(`Delete "${name}" and its saved progress?`))send("CBT_INCOMPLETE_DELETE",del.dataset.incompleteDelete);
+    return;
+  }
+  const open=event.target.closest("[data-incomplete-open]");
+  if(open&&!open.disabled)send("CBT_INCOMPLETE_OPEN",open.dataset.incompleteOpen);
+};
+window.addEventListener("storage",event=>{if(event.key===META||event.key===INC_META)load()});
+window.addEventListener("message",event=>{if(event.origin===location.origin&&event.data?.type==="CBT_HISTORY_UPDATED")load()});
+load();
+</script>
+</body>
+</html>

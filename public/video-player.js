@@ -32,7 +32,7 @@
       #pwDlModal{position:fixed;inset:0;z-index:99995;background:rgba(16,13,10,.65);display:none;align-items:center;justify-content:center;padding:14px}
       #pwDlModal.open{display:flex}
       .pw-dl-card{width:min(540px,100%);max-height:82vh;display:flex;flex-direction:column;background:#fffaf0;color:#1e1a17;border:3px solid #1e1a17;box-shadow:6px 6px 0 #1e1a17;border-radius:10px;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
-      .pw-dl-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:#1e1a17;color:#d99a26;border-bottom:3px solid #1e1a17;font:700 15px 'Pixelify Sans',monospace}
+      .pw-dl-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:#1e1a17;color:#d99a26;border-bottom:3px solid #1e1a17;font:700 15px 'Inter',monospace}
       .pw-dl-hd-actions{display:flex;gap:6px;align-items:center}
       .pw-dl-btn{appearance:none;border:2px solid #1e1a17;background:#fffaf0;color:#1e1a17;padding:4px 8px;border-radius:6px;font:700 11px 'JetBrains Mono',monospace;cursor:pointer;box-shadow:2px 2px 0 #1e1a17;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
       .pw-dl-btn:hover{background:#f5ebd7}

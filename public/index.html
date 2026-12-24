@@ -12,7 +12,9 @@
 <meta name="theme-color" content="#e0b24a">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/cbt-nta.css">
 <script>MathJax={loader:{load:['[tex]/mhchem']},tex:{packages:{'[+]':['mhchem']},inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],processEscapes:true},svg:{fontCache:'global'}};</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -231,10 +233,10 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 #neetprepPanel.active{display:block}
 #pyqPanel.maximized,#neetprepPanel.maximized,#pwxPanel.maximized,#aiguruPanel.maximized,#infinitePanel.maximized,#kitPanel.maximized,#batchTestsPanel.maximized,#allTestsPanel.maximized,#aakashPanel.maximized,#pwPanel.maximized,#allBatchesPanel.maximized,#simulationsPanel.maximized,#qbankPanel.maximized,#favoritesPanel.maximized{position:fixed;inset:0;width:100vw;height:100dvh!important;z-index:1600}
 #neetprepFrame{width:100%;height:100%;border:0;background:#0a0d16}
-#pwxPanel,#aiguruPanel,#infinitePanel,#kitPanel,#batchTestsPanel,#allTestsPanel,#aakashPanel,#pwPanel,#allBatchesPanel,#simulationsPanel,#qbankPanel,#cbtPanel,#favoritesPanel{display:none;height:calc(100vh - 70px);min-height:500px}
-#pwxPanel.active,#aiguruPanel.active,#infinitePanel.active,#kitPanel.active,#batchTestsPanel.active,#allTestsPanel.active,#aakashPanel.active,#pwPanel.active,#allBatchesPanel.active,#simulationsPanel.active,#qbankPanel.active,#cbtPanel.active,#favoritesPanel.active{display:block}
+#pwxPanel,#aiguruPanel,#infinitePanel,#kitPanel,#batchTestsPanel,#allTestsPanel,#aakashPanel,#pwPanel,#allBatchesPanel,#simulationsPanel,#qbankPanel,#cbtPanel,#cbtHistoryPanel,#favoritesPanel{display:none;height:calc(100vh - 70px);min-height:500px}
+#pwxPanel.active,#aiguruPanel.active,#infinitePanel.active,#kitPanel.active,#batchTestsPanel.active,#allTestsPanel.active,#aakashPanel.active,#pwPanel.active,#allBatchesPanel.active,#simulationsPanel.active,#qbankPanel.active,#cbtPanel.active,#cbtHistoryPanel.active,#favoritesPanel.active{display:block}
 #pwxFrame,#aiguruFrame,#infiniteFrame,#kitFrame,#batchTestsFrame,#allTestsFrame,#aakashFrame,#pwFrame,#allBatchesFrame,#simulationsFrame{width:100%;height:100%;border:0;background:#f5ebd7}
-#qbankFrame,#cbtFrame,#favoritesFrame{width:100%;height:100%;border:0;background:#0b1220}
+#qbankFrame,#cbtFrame,#cbtHistoryFrame,#favoritesFrame{width:100%;height:100%;border:0;background:#0b1220}
 .fav-q-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 7px;border:1px solid #f472b688;background:#f472b61a;color:#fda4af;font:700 11px "Space Mono","Courier New",monospace;cursor:pointer;line-height:1;flex:none}
 .fav-q-btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.1}
 .fav-q-btn.active{background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;border-color:#fff}
@@ -242,7 +244,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .wrap:has(.pdf-preview){max-width:none;padding-top:16px}
 .pdf-preview{max-width:100%;padding:0}
 .pdf-preview-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding:10px;background:#1e1a17;border:2px solid #1e1a17}
-.pdf-preview-toolbar h2{flex:1;min-width:220px;color:#fff;font:700 16px "Pixelify Sans","Courier New",monospace}
+.pdf-preview-toolbar h2{flex:1;min-width:220px;color:#fff;font:700 16px "Inter","Courier New",monospace}
 .pdf-preview-toolbar .preview-toggle{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#27201c;border:1px solid #e0b24a;color:#fff;font:700 10px "Space Mono","Courier New",monospace;white-space:nowrap;cursor:pointer}
 .pdf-preview-toolbar .preview-toggle input{width:15px;height:15px;margin:0;accent-color:#2e8b4a}
 .pdf-preview-toolbar .btn.ghost{background:#f4eddc;color:#1e1a17;border:2px solid #e0b24a;box-shadow:3px 3px 0 #000}
@@ -250,7 +252,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .qlist{min-width:0;max-width:100%}
 .qlist .q{max-width:100%;min-width:0;overflow:visible;padding:0;margin:0 0 12px;border:2px solid #1e1a17;border-top:5px solid #d9a93a;background:#fffaf0;box-shadow:3px 3px 0 #dcc58f}
 .qlist .qhead{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 10px;margin:0;background:#27201c;color:#fff;border-bottom:2px solid #1e1a17}
-.qlist .qnum{margin:0;padding:4px 8px;background:#e0b24a;color:#1e1a17;font:700 14px "Pixelify Sans","Courier New",monospace}
+.qlist .qnum{margin:0;padding:4px 8px;background:#e0b24a;color:#1e1a17;font:700 14px "Inter","Courier New",monospace}
 .qlist .badge{padding:3px 6px;border:1px solid #d9a93a;background:#444;color:#fff;font-size:10px}
 .qlist .badge.bio{background:#1f6f3a;color:#fff}.qlist .badge.phy{background:#6b2d7a;color:#fff}.qlist .badge.chem{background:#1f4e8c;color:#fff}
 .qlist .badge.pos{background:#2e8b4a;color:#fff}.qlist .badge.neg{background:#b3261e;color:#fff}
@@ -271,7 +273,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .rich-table-scroll td,.rich-table-scroll th{min-width:5.5rem;white-space:normal;word-break:normal;overflow-wrap:normal;vertical-align:middle}
 .qlist .opts{gap:0;padding:0 14px 12px}
 .qlist .opt{display:flex;align-items:stretch;gap:0;margin:0 0 7px;padding:0;border:1px solid #bdb4a2;border-left:1px solid #bdb4a2;background:#f4eddc;color:#1e1a17;font-size:13px;font-weight:400}
-.qlist .opt .lab{display:flex;flex:0 0 34px;align-items:center;justify-content:center;margin:0;background:#1e1a17;color:#e0b24a;font:700 13px "Pixelify Sans","Courier New",monospace}
+.qlist .opt .lab{display:flex;flex:0 0 34px;align-items:center;justify-content:center;margin:0;background:#1e1a17;color:#e0b24a;font:700 13px "Inter","Courier New",monospace}
 .qlist .option-content{flex:1 1 0;min-width:0;max-width:100%;padding:8px 10px;overflow-wrap:normal;word-break:normal}
 .qlist .opt.correct{background:#d9f0de;border:2px solid #2e8b4a;color:#1e1a17;font-weight:700}
 .qlist .opt.correct::after{content:none}
@@ -282,7 +284,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .qlist .opt.incorrect .lab{background:#b3261e;color:#fff}
 .qlist .opt-mark{display:flex;align-items:center;padding:0 9px;color:#2e8b4a;font-weight:800}
 .qlist .exp{margin:0 14px 14px;padding:0;border:1px solid #1e1a17;border-left:4px solid #d9a93a;background:#fcf1cf;box-shadow:none}
-.qlist .exp h4{margin:0;padding:5px 9px;background:#1e1a17;color:#e0b24a;font:700 11px "Pixelify Sans","Courier New",monospace}
+.qlist .exp h4{margin:0;padding:5px 9px;background:#1e1a17;color:#e0b24a;font:700 11px "Inter","Courier New",monospace}
 .qlist .exp-content{min-width:0;width:100%;max-width:100%;padding:9px 11px;font-size:13px;line-height:1.55;overflow-wrap:normal;word-break:normal}
 .qlist .exp.aakash-hints{border-left-color:#28559a;background:#edf3ff}
 .qlist .exp.aakash-hints h4{background:#17345c;color:#fff}
@@ -298,7 +300,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .print-launch:hover,.print-launch:focus-visible{background:#e0b24a;color:#1e1a17;outline:2px solid #1e1a17;outline-offset:2px}
 .exam-screen{overflow:auto;max-width:100%;border:2px solid #1e1a17;border-top:6px solid #e0b24a;background:#f5ebd7;box-shadow:4px 4px #dcc58f;color:#1e1a17}
 .exam-top{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px;background:#1e1a17;border-bottom:4px solid #e0b24a;color:#fff}
-.exam-top h2{flex:1;min-width:180px;font:700 18px "Pixelify Sans","Courier New",monospace;overflow-wrap:anywhere}
+.exam-top h2{flex:1;min-width:180px;font:700 18px "Inter","Courier New",monospace;overflow-wrap:anywhere}
 .exam-fullscreen-btn{white-space:nowrap}
 .exam-fullscreen-btn svg{width:16px;height:16px;flex:none}
 .exam-top .exam-fullscreen-btn{min-width:112px;background:#e0b24a!important;color:#1e1a17!important;border:2px solid #e0b24a!important;box-shadow:3px 3px 0 #000!important}
@@ -310,7 +312,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 @keyframes exam-pulse{to{box-shadow:0 0 12px #b3261e}}
 .exam-progress{height:5px;background:#dcc58f}.exam-progress i{display:block;height:100%;background:#2e8b4a}
 .exam-briefing,.exam-results{max-width:980px;margin:22px auto;padding:18px;border:2px solid #1e1a17;border-top:6px solid #e0b24a;background:#fffaf0;box-shadow:4px 4px #dcc58f}
-.exam-briefing h3,.exam-results h3{margin-bottom:10px;font:700 20px "Pixelify Sans","Courier New",monospace}
+.exam-briefing h3,.exam-results h3{margin-bottom:10px;font:700 20px "Inter","Courier New",monospace}
 .exam-briefing ol{padding-left:22px;line-height:1.9}
 .exam-consent{display:flex;align-items:flex-start;gap:9px;margin-top:14px;padding:11px;background:#f4eddc;border:1px solid #1e1a17;font-size:12px}
 .exam-consent input{accent-color:#2e8b4a;margin-top:2px}
@@ -320,7 +322,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .exam-section-tabs{position:sticky;top:74px;z-index:5;display:flex;gap:6px;overflow:auto;padding:8px;background:#27201c}
 .exam-section-tabs button{flex:0 0 auto;padding:6px 9px;background:#f4eddc;font-size:10px}
 .exam-section-tabs button.active{background:#e0b24a}
-.exam-question-head,.exam-palette-head{padding:9px 11px;background:#27201c;color:#fff;border-bottom:2px solid #1e1a17;font:700 13px "Pixelify Sans","Courier New",monospace}
+.exam-question-head,.exam-palette-head{padding:9px 11px;background:#27201c;color:#fff;border-bottom:2px solid #1e1a17;font:700 13px "Inter","Courier New",monospace}
 .exam-question-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .exam-question-body{min-width:0;width:100%;max-width:100%;padding:14px;font-size:14px;font-weight:700;line-height:1.6;overflow-wrap:normal;word-break:normal}
 .exam-question-body.has-x-overflow,.exam-directive.has-x-overflow,.exam-option span.has-x-overflow,.exam-review-question.has-x-overflow,.exam-review-choice>span.has-x-overflow,.exam-review-explanation>div.has-x-overflow{position:relative;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#d9a93a #fffaf0}
@@ -329,7 +331,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .exam-question-body mjx-container[display="true"],.exam-directive mjx-container[display="true"],.exam-option span mjx-container[display="true"],.exam-review-question mjx-container[display="true"],.exam-review-choice span mjx-container[display="true"],.exam-review-explanation>div mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
 .exam-option-list{display:grid;min-width:0;max-width:100%;gap:7px;padding:0 14px 14px}
 .exam-option{display:flex;width:100%;min-width:0;max-width:100%;align-items:stretch;padding:0;text-align:left;background:#f4eddc;border:1px solid #bdb4a2;color:#1e1a17;font:13px/1.5 "Space Mono","Courier New",monospace;box-shadow:none;text-transform:none;letter-spacing:0;cursor:pointer}
-.exam-option b{display:grid;place-items:center;flex:0 0 36px;background:#1e1a17;color:#e0b24a;font:700 13px "Pixelify Sans","Courier New",monospace}
+.exam-option b{display:grid;place-items:center;flex:0 0 36px;background:#1e1a17;color:#e0b24a;font:700 13px "Inter","Courier New",monospace}
 .exam-option span{flex:1 1 0;min-width:0;max-width:100%;padding:9px 11px;overflow-wrap:normal;word-break:normal}
 .exam-option.selected{background:#d9f0de;border:2px solid #2e8b4a}
 .exam-option.selected b{background:#2e8b4a;color:#fff}
@@ -353,10 +355,10 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .exam-palette-foot{padding:9px;border-top:2px solid #1e1a17;font-size:10px}
 .exam-result-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}
 .exam-result-metrics div{padding:10px;background:#f4eddc;border:2px solid #1e1a17;text-align:center;font-size:10px}
-.exam-result-metrics b{display:block;font:700 20px "Pixelify Sans","Courier New",monospace}
+.exam-result-metrics b{display:block;font:700 20px "Inter","Courier New",monospace}
 .exam-review-card{margin:0 0 12px;border:2px solid #1e1a17;border-top:5px solid #d9a93a;background:#fffaf0;box-shadow:3px 3px 0 #dcc58f;break-inside:avoid}
 .exam-review-card .qhd{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 10px;background:#27201c;color:#fff;border-bottom:2px solid #1e1a17}
-.exam-review-card .qn{padding:4px 8px;background:#e0b24a;color:#1e1a17;font:700 14px "Pixelify Sans","Courier New",monospace}
+.exam-review-card .qn{padding:4px 8px;background:#e0b24a;color:#1e1a17;font:700 14px "Inter","Courier New",monospace}
 .exam-review-card .qs{flex:1;min-width:0;overflow-wrap:anywhere}
 .exam-review-card .tg{padding:3px 6px;border:1px solid #e0b24a;font-size:10px}
 .exam-review-card .tg.red{background:#b3261e;color:#fff}
@@ -365,7 +367,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .exam-review-question{width:100%;max-width:100%;margin-bottom:10px;font-size:14px;font-weight:700;line-height:1.55;overflow-wrap:normal;word-break:normal}
 .exam-review-options{list-style:none;padding:0;margin:0}
 .exam-review-choice{display:flex;align-items:stretch;margin:0 0 7px;border:1px solid #bdb4a2;background:#f4eddc;font:13px/1.45 "Space Mono","Courier New",monospace;break-inside:avoid}
-.exam-review-choice>b{display:grid;place-items:center;flex:0 0 34px;background:#1e1a17;color:#e0b24a;font:700 13px "Pixelify Sans","Courier New",monospace}
+.exam-review-choice>b{display:grid;place-items:center;flex:0 0 34px;background:#1e1a17;color:#e0b24a;font:700 13px "Inter","Courier New",monospace}
 .exam-review-choice>span{flex:1 1 0;min-width:0;max-width:100%;padding:8px 10px;overflow-wrap:normal;word-break:normal}
 .exam-review-choice.correct{background:#d9f0de;border:2px solid #2e8b4a}
 .exam-review-choice.correct>b{background:#2e8b4a;color:#fff}
@@ -373,13 +375,13 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .exam-review-choice.wrong>b{background:#b3261e;color:#fff}
 .exam-review-choice .cr{margin-left:8px;padding:2px 6px;background:#2e8b4a;color:#fff;font-size:10px;font-weight:bold;white-space:nowrap}
 .exam-review-explanation{margin:0 0 12px;border:1px solid #1e1a17;border-left:4px solid #d9a93a;background:#fcf1cf}
-.exam-review-explanation h4{padding:5px 9px;background:#1e1a17;color:#e0b24a;font:700 14px "Pixelify Sans","Courier New",monospace}
+.exam-review-explanation h4{padding:5px 9px;background:#1e1a17;color:#e0b24a;font:700 14px "Inter","Courier New",monospace}
 .exam-review-explanation>div{width:100%;max-width:100%;padding:9px 11px;font-size:13px;line-height:1.55;overflow-wrap:normal;word-break:normal}
 .exam-review-pdf-btn{flex:0 0 auto!important;display:inline-flex;align-items:center;gap:6px;padding:7px 11px!important;background:#27201c!important;color:#e0b24a!important;border:2px solid #1e1a17!important;box-shadow:3px 3px 0 #000!important}
 .exam-review-pdf-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:square;stroke-linejoin:miter}
 .cbt-pdf-modal{width:min(1040px,100%)!important;max-height:94dvh!important;background:#fffaf0!important;color:#1e1a17!important;border:3px solid #1e1a17!important;border-top:7px solid #e0b24a!important;box-shadow:7px 7px 0 #000!important}
 .cbt-pdf-modal .modal-head{background:#27201c;color:#fff;border-bottom:2px solid #1e1a17;padding:10px 14px}
-.cbt-pdf-modal .modal-head h2{color:#e0b24a;font:700 16px "Pixelify Sans","Courier New",monospace}
+.cbt-pdf-modal .modal-head h2{color:#e0b24a;font:700 16px "Inter","Courier New",monospace}
 .cbt-pdf-modal .modal-head .sub{color:#cfc6b2}
 .cbt-pdf-modal .close-btn{background:#b3261e;color:#fff;border:2px solid #1e1a17;font-weight:700;box-shadow:2px 2px 0 #000}
 .cbt-pdf-modal .pdf-preview-toolbar{margin:0;border:0;border-bottom:2px solid #1e1a17;gap:6px;padding:8px 10px}
@@ -395,23 +397,42 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .np-media-box{margin-top:8px;padding:8px 10px;background:#eef3fb;border-left:4px solid #1f4e8c;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
 .np-media-box div{margin:3px 0}
 .np-media-box a{color:#1f4e8c;word-break:break-all}
-.exam-analysis{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin:12px 0;align-items:start}
-.exam-analysis section{padding:9px;background:#f4eddc;border:2px solid #1e1a17}
-.exam-analysis h4{margin-bottom:6px;font:700 12px "Pixelify Sans","Courier New",monospace}
-.exam-analysis p{padding:4px 0;border-top:1px dotted #b9b09c;font-size:10px}
-.exam-chapter-details summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;font:700 12px "Pixelify Sans","Courier New",monospace;list-style:none;user-select:none}
-.exam-chapter-details summary::-webkit-details-marker{display:none}
-.exam-chapter-details[open] summary{margin-bottom:6px}
-.exam-chapter-details summary .ch-state::before{content:"▸ Show"}
-.exam-chapter-details[open] summary .ch-state::before{content:"▾ Hide"}
-.exam-chapter-details summary .ch-state{font:700 10px "Space Mono","Courier New",monospace;color:#6b6254}
+.exam-results{width:100%;max-width:none}
+.exam-analysis{display:flex;flex-direction:column;gap:10px;width:100%;margin:14px 0;align-items:stretch}
+.exam-breakdown-card{width:100%;overflow:hidden;border:1px solid #c9d2d8;border-left:5px solid #337ab7;background:#fff;box-shadow:0 2px 8px #172b3c0c}
+.exam-breakdown-card>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;background:#f3f6f8;color:#263f52;font:700 14px/1.2 Inter,system-ui,sans-serif;list-style:none;cursor:pointer;user-select:none}
+.exam-breakdown-card>summary::-webkit-details-marker{display:none}
+.exam-breakdown-card>summary>span:first-child{font-weight:800;letter-spacing:.04em}
+.exam-breakdown-card>summary>small{margin-left:auto;padding:4px 8px;border:1px solid #d2dce2;border-radius:999px;background:#fff;color:#607382;font:600 10px Inter,system-ui,sans-serif;white-space:nowrap}
+.exam-breakdown-card>summary .ch-state{flex:0 0 auto;color:#337ab7;font:600 10px Inter,system-ui,sans-serif}
+.exam-breakdown-card>summary .ch-state::before{content:"Show"}
+.exam-breakdown-card[open]>summary{border-bottom:1px solid #dce3e8;background:#eef3f6}
+.exam-breakdown-card[open]>summary .ch-state::before{content:"Hide"}
+.exam-breakdown-rows{padding:2px 14px 8px}
+.exam-analysis-row{display:grid;grid-template-columns:minmax(160px,1.1fr) minmax(0,2.4fr) minmax(90px,.55fr);align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid #e9edf0}
+.exam-analysis-row:last-child{border-bottom:0}
+.exam-analysis-name-block{min-width:0;display:flex;flex-direction:column;gap:2px}
+.exam-analysis-name-block>small{color:#637a8b;font:700 9px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.exam-analysis-name{min-width:0;color:#203b50;font:800 14px/1.35 Inter,system-ui,sans-serif;overflow-wrap:anywhere}
+.exam-analysis-counts{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.analysis-count{display:inline-flex;align-items:baseline;gap:4px;padding:5px 8px;border:1px solid transparent;border-radius:6px;font:600 11px/1.15 Inter,system-ui,sans-serif;white-space:nowrap}
+.analysis-count b{font:800 13px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.analysis-count small{font:600 10px/1 Inter,system-ui,sans-serif}
+.analysis-count.correct{border-color:#b9e4c8;background:#eaf7ee;color:#16753b}
+.analysis-count.incorrect{border-color:#f0c4c0;background:#fff0ee;color:#b42318}
+.analysis-count.blank{border-color:#d6dee4;background:#f2f5f7;color:#5f6b75}
+.exam-analysis-marks{display:flex;flex-direction:column;align-items:flex-end;gap:3px;color:#315a78;text-align:right}
+.exam-analysis-marks b{font:800 13px/1.1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.exam-analysis-marks b i{color:#75838d;font:500 11px Inter,system-ui,sans-serif;font-style:normal}
+.exam-analysis-marks small{color:#75838d;font:600 9px Inter,system-ui,sans-serif}
+@media(max-width:640px){.exam-analysis-row{grid-template-columns:minmax(0,1fr) auto;gap:7px}.exam-analysis-name{grid-column:1/-1}.exam-analysis-counts{gap:5px}.analysis-count{padding:5px 6px;font-size:10px}.analysis-count small{font-size:9px}}
 /* Full-test Paper Analysis (screen + PDF) */
 .pa-box{margin:0 0 18px;border:3px solid #1e1a17;border-top:6px solid #e0b24a;background:#fffaf0;box-shadow:5px 5px 0 #1e1a17;color:#1e1a17}
 .pa-details{margin:0}
 .pa-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;background:#1e1a17;color:#fff;border-bottom:2px solid #e0b24a;cursor:pointer;list-style:none;user-select:none}
 .pa-hd::-webkit-details-marker{display:none}
 .pa-hd-l{min-width:0}
-.pa-title{font:700 16px/1.15 "Pixelify Sans","Courier New",monospace;color:#e0b24a;letter-spacing:.05em;text-transform:uppercase}
+.pa-title{font:700 16px/1.15 "Inter","Courier New",monospace;color:#e0b24a;letter-spacing:.05em;text-transform:uppercase}
 .pa-sub{margin-top:3px;font:10px "Space Mono","Courier New",monospace;color:#cfc6b2}
 .pa-hd-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .pa-pill{padding:3px 7px;border:1px solid #e0b24a;background:#27201c;color:#fff;font:700 10px "Space Mono","Courier New",monospace;white-space:nowrap}
@@ -424,7 +445,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .pa-clear-btn{padding:4px 8px;border:2px solid #1e1a17;background:#b3261e;color:#fff;font:700 10px "Space Mono","Courier New",monospace;cursor:pointer;box-shadow:2px 2px 0 #1e1a17}
 .pa-grid{display:flex;flex-direction:column;gap:10px}
 .pa-sub-card{border:2px solid #1e1a17;background:#f4eddc;box-shadow:3px 3px 0 #dcc58f;min-width:0}
-.pa-sub-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;background:#27201c;color:#fff;border-bottom:2px solid #1e1a17;border-left:5px solid #e0b24a;font:700 13px "Pixelify Sans","Courier New",monospace;text-transform:uppercase;letter-spacing:.05em}
+.pa-sub-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;background:#27201c;color:#fff;border-bottom:2px solid #1e1a17;border-left:5px solid #e0b24a;font:700 13px "Inter","Courier New",monospace;text-transform:uppercase;letter-spacing:.05em}
 .pa-sub-hd.bio{border-left-color:#3fbf6e}.pa-sub-hd.phy{border-left-color:#4f8cff}.pa-sub-hd.chem{border-left-color:#e0b24a}
 .pa-sub-hd small{font:700 10px "Space Mono","Courier New",monospace;color:#e0b24a}
 .pa-list{display:flex;flex-wrap:wrap;gap:6px;padding:9px}
@@ -437,7 +458,7 @@ button.pa-row.active{background:#e0b24a;color:#1e1a17;font-weight:700;box-shadow
 button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
 .exam-confirm{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:16px;background:rgba(30,26,23,.82)}
 .exam-confirm-box{width:min(440px,100%);padding:18px;border:3px solid #1e1a17;border-top:7px solid #e0b24a;background:#fffaf0;box-shadow:6px 6px #000}
-.exam-confirm-box h3{margin-bottom:9px;font:700 19px "Pixelify Sans","Courier New",monospace}
+.exam-confirm-box h3{margin-bottom:9px;font:700 19px "Inter","Courier New",monospace}
 @media(max-width:850px){.exam-layout{grid-template-columns:1fr}.exam-palette{position:static;order:-1;max-height:none}.exam-palette-grid{grid-template-columns:repeat(8,minmax(0,1fr));max-height:210px;overflow:auto}}
 @media(max-width:520px){.exam-layout{padding:7px}.exam-actions button{flex:1}.exam-palette-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.exam-briefing,.exam-results{margin:9px;padding:12px}.tcard{padding-right:142px}.cbt-launch{right:10px;padding:7px}.print-launch{right:81px;width:34px;height:34px;padding:6px}}
 @media print{
@@ -476,7 +497,7 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
 .vault-dots{display:inline-flex;gap:5px;align-items:center}
 .vault-dots i{display:block;width:10px;height:10px;border:1px solid #000}
 .vault-dots i:nth-child(1){background:#b3261e}.vault-dots i:nth-child(2){background:#e0b24a}.vault-dots i:nth-child(3){background:#2e8b4a}
-.vault-titlebar h2{flex:1;min-width:180px;font:700 18px "Pixelify Sans","Courier New",monospace;letter-spacing:.04em;text-transform:uppercase;color:#fff}
+.vault-titlebar h2{flex:1;min-width:180px;font:700 18px "Inter","Courier New",monospace;letter-spacing:.04em;text-transform:uppercase;color:#fff}
 .vault-pill{padding:4px 8px;border:2px solid #e0b24a;background:#27201c;color:#e0b24a;font:700 10px "Space Mono","Courier New",monospace;text-transform:uppercase;white-space:nowrap}
 .vault-pill.ok{border-color:#2e8b4a;background:#2e8b4a;color:#fff}
 .vault-pill.bad{border-color:#b3261e;background:#b3261e;color:#fff}
@@ -490,7 +511,7 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
 .vault-card.ready{border-top-color:#2e8b4a}
 .vault-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .vault-card-num{font:700 11px "Space Mono","Courier New",monospace;color:#6b6254}
-.vault-card h3{font:700 19px "Pixelify Sans","Courier New",monospace;color:#1e1a17}
+.vault-card h3{font:700 19px "Inter","Courier New",monospace;color:#1e1a17}
 .vault-card p{font-size:11px;line-height:1.5;color:#6b6254;flex:1}
 .vault-card-meta{padding:7px 8px;background:#f4eddc;border:1px solid #bdb4a2;font-size:10px;color:#1e1a17;word-break:break-all}
 .vault-card-actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -520,7 +541,7 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
 .wv-script-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;font-size:11px;font-weight:700}
 .wv-code{width:100%;height:78px;padding:8px;background:#1e1a17;color:#f5ebd7;border:2px solid #1e1a17;font:11px/1.4 "Space Mono","Courier New",monospace;resize:vertical}
 .wv-guide{margin-top:9px;padding:10px 12px;background:#fffaf0;border:2px solid #1e1a17;border-left:4px solid #e0b24a;font-size:11px;line-height:1.55}
-.wv-guide b.gtitle{display:block;margin-bottom:6px;font:700 12px "Pixelify Sans","Courier New",monospace;letter-spacing:.03em;text-transform:uppercase}
+.wv-guide b.gtitle{display:block;margin-bottom:6px;font:700 12px "Inter","Courier New",monospace;letter-spacing:.03em;text-transform:uppercase}
 .wv-guide ol{padding-left:18px;margin:0;display:flex;flex-direction:column;gap:4px}
 .wv-guide code{padding:1px 4px;background:#f4eddc;border:1px solid #bdb4a2;font-weight:700}
 .wv-copy-link{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:8px 10px;background:#fcf1cf;border:2px solid #1e1a17;border-left:4px solid #e0b24a;color:#1e1a17;font:700 11px/1.45 "Space Mono","Courier New",monospace;text-align:left;cursor:pointer;word-break:break-all;box-shadow:2px 2px 0 #dcc58f}
@@ -529,6 +550,8 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
 .wv-input{width:100%;height:84px;padding:9px;background:#fffaf0;color:#1e1a17;border:2px solid #1e1a17;box-shadow:inset 3px 3px 0 #f4eddc;font:12px/1.45 "Space Mono","Courier New",monospace;resize:vertical}
 .wv-bookmarklet{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;background:#27201c;color:#e0b24a;border:2px dashed #e0b24a;font:700 10px "Space Mono","Courier New",monospace;text-decoration:none;cursor:grab}
 @media(max-width:600px){.vault-grid{grid-template-columns:1fr}.wv-step{border-right:0;border-bottom:1px solid #bdb4a2}}
+/* Preserve Pixelify only for the live CBT answer labels; question headers stay Inter and stems keep their normal font. */
+.cbt-nta-question-scroll .exam-option>b{font-family:"Pixelify Sans","Courier New",monospace}
 </style>
 <script src="/video-player.js"></script>
 <script src="/ai-float.js"></script>
@@ -552,6 +575,7 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
       <button class="module-tab" type="button" data-module="pwx">📖 PWX Books</button>
       <button class="module-tab" type="button" data-module="qbank">Question Bank</button>
       <button class="module-tab" type="button" data-module="cbt">CBT Builder</button>
+      <button class="module-tab" type="button" data-module="cbt-history">CBT Hub</button>
       <button class="module-tab" type="button" data-module="simulations">⚛️ Simulations</button>
     </div>
     <div class="nav-right-pin">
@@ -577,12 +601,406 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
 <div id="simulationsPanel"><iframe id="simulationsFrame" title="Physics Simulations" data-src="/simulations.html" allow="fullscreen" allowfullscreen></iframe></div>
 <div id="qbankPanel"><iframe id="qbankFrame" title="Abhyas Question Bank" data-src="/bank.html"></iframe></div>
 <div id="cbtPanel"><iframe id="cbtFrame" title="Custom CBT Builder" data-src="/cbt.html"></iframe></div>
+<div id="cbtHistoryPanel"><iframe id="cbtHistoryFrame" title="CBT History Hub" data-src="/cbt-history.html"></iframe></div>
 <div id="favoritesPanel"><iframe id="favoritesFrame" title="Saved Favorite Questions" data-src="/favorites.html"></iframe></div>
 
 <script>
-const state={catalog:[],tab:"full",subject:null,test:null,cbt:null,filter:"all",search:"",module:"abhyas",restoringRoute:false,pdfSettings:{paper:"letter",theme:"retro",fontSize:"medium",showExp:true,showImages:true,showMeta:true,showCode:true,watermark:false,pageNumbers:true,marginNotes:false,order:"end"}};
-const lastModuleRoutes={abhyas:"/abhyas",pyq:"/pyq",neetprep:"/neetprep",pwx:"/pwx",aiguru:"/aiguru",infinite:"/infinite",kit:"/kit","batch-tests":"/batch-tests","all-tests":"/all-tests",aakash:"/aakash",pw:"/pw","all-batches":"/all-batches",simulations:"/simulations",qbank:"/bank",cbt:"/cbt",favorites:"/favorites"};
-function setAppRoute(url,{replace=false}={}){
+const state={catalog:[],tab:"full",subject:null,test:null,cbt:null,cbtRuntimeWarning:"",filter:"all",search:"",module:"abhyas",restoringRoute:false,pdfSettings:{paper:"letter",theme:"retro",fontSize:"medium",showExp:true,showImages:true,showMeta:true,showCode:true,watermark:false,pageNumbers:true,marginNotes:false,order:"end"}};
+const lastModuleRoutes={abhyas:"/abhyas",pyq:"/pyq",neetprep:"/neetprep",pwx:"/pwx",aiguru:"/aiguru",infinite:"/infinite",kit:"/kit","batch-tests":"/batch-tests","all-tests":"/all-tests",aakash:"/aakash",pw:"/pw","all-batches":"/all-batches",simulations:"/simulations",qbank:"/bank",cbt:"/cbt","cbt-history":"/cbt-history",favorites:"/favorites"};
+const CBT_HISTORY_META_KEY="qhubCbtHistoryMetaV1";
+const CBT_HISTORY_DB_NAME="QHubCbtHistoryV1";
+const CBT_HISTORY_DB_STORE="attempts";
+const CBT_HISTORY_LIMIT=80;
+const CBT_SOURCE_LABELS={abhyas:"NTA Abhyas",pyq:"PYQ Studio",neetprep:"NeetPrep",pwx:"PWX Books",aiguru:"AI Guru",infinite:"PW Infinite",kit:"PW Kit","batch-tests":"PW Batch Tests","all-tests":"PW All Tests",aakash:"Aakash","all-batches":"All Batches",simulations:"Simulations",qbank:"Question Bank",cbt:"CBT Builder",favorites:"Favorites",external:"External Test"};
+const CBT_HISTORY_FALLBACK_PREFIX="qhubCbtHistorySnapshot:";
+const CBT_INCOMPLETE_META_KEY="qhubCbtIncompleteMetaV1";
+const CBT_INCOMPLETE_DB_NAME="QHubCbtIncompleteV1";
+const CBT_INCOMPLETE_DB_STORE="attempts";
+const CBT_INCOMPLETE_LIMIT=80;
+const CBT_INCOMPLETE_FALLBACK_PREFIX="qhubCbtIncompleteSnapshot:";
+const CBT_DRAFT_PREFIX="qhubCbtDraftV1:";
+const cbtIncompleteWrites=new Map();
+const cbtIncompleteCancelled=new Set();
+function cbtHistorySourceLabel(module){return CBT_SOURCE_LABELS[module]||String(module||"External Test").replace(/[-_]/g," ").replace(/\b\w/g,ch=>ch.toUpperCase())}
+function notifyCbtHub(){try{$("#cbtHistoryFrame")?.contentWindow?.postMessage({type:"CBT_HISTORY_UPDATED"},location.origin)}catch{}}
+function openCbtHistoryDb(){
+  return new Promise((resolve,reject)=>{
+    if(!window.indexedDB){reject(new Error("IndexedDB is unavailable"));return}
+    let request;
+    try{request=indexedDB.open(CBT_HISTORY_DB_NAME,1)}catch(error){reject(error);return}
+    request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(CBT_HISTORY_DB_STORE))db.createObjectStore(CBT_HISTORY_DB_STORE,{keyPath:"id"})};
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error||new Error("Could not open CBT history storage"));
+    request.onblocked=()=>reject(new Error("CBT history storage is blocked by another tab"));
+  });
+}
+async function putCbtHistorySnapshot(record){
+  const db=await openCbtHistoryDb();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(CBT_HISTORY_DB_STORE,"readwrite");
+    tx.objectStore(CBT_HISTORY_DB_STORE).put(record);
+    tx.oncomplete=()=>{db.close();resolve()};
+    tx.onerror=()=>{const error=tx.error||new Error("Could not save CBT history");db.close();reject(error)};
+    tx.onabort=()=>{const error=tx.error||new Error("CBT history save was aborted");db.close();reject(error)};
+  });
+}
+async function getCbtHistorySnapshot(id){
+  try{
+    const db=await openCbtHistoryDb();
+    const result=await new Promise((resolve,reject)=>{
+      const tx=db.transaction(CBT_HISTORY_DB_STORE,"readonly"),request=tx.objectStore(CBT_HISTORY_DB_STORE).get(String(id));
+      request.onsuccess=()=>resolve(request.result||null);
+      request.onerror=()=>reject(request.error||new Error("Could not read CBT history"));
+      tx.oncomplete=()=>db.close();
+      tx.onerror=()=>{db.close();reject(tx.error||new Error("Could not read CBT history"))};
+    });
+    if(result)return result;
+  }catch{}
+  try{return JSON.parse(localStorage.getItem(CBT_HISTORY_FALLBACK_PREFIX+String(id))||"null")}catch{return null}
+}
+async function pruneCbtHistorySnapshots(keepIds){
+  const keep=new Set(keepIds.map(String)),db=await openCbtHistoryDb();
+  await new Promise((resolve,reject)=>{
+    const tx=db.transaction(CBT_HISTORY_DB_STORE,"readwrite"),store=tx.objectStore(CBT_HISTORY_DB_STORE),request=store.getAllKeys();
+    request.onsuccess=()=>request.result.forEach(key=>{if(!keep.has(String(key)))store.delete(key)});
+    request.onerror=()=>{db.close();reject(request.error||new Error("Could not clean old CBT history"))};
+    tx.oncomplete=()=>{db.close();resolve()};
+    tx.onerror=()=>{db.close();reject(tx.error||new Error("Could not clean old CBT history"))};
+  });
+}
+function openCbtIncompleteDb(){
+  return new Promise((resolve,reject)=>{
+    if(!window.indexedDB){reject(new Error("IndexedDB is unavailable"));return}
+    let request;
+    try{request=indexedDB.open(CBT_INCOMPLETE_DB_NAME,1)}catch(error){reject(error);return}
+    request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(CBT_INCOMPLETE_DB_STORE))db.createObjectStore(CBT_INCOMPLETE_DB_STORE,{keyPath:"id"})};
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error||new Error("Could not open incomplete CBT storage"));
+    request.onblocked=()=>reject(new Error("Incomplete CBT storage is blocked by another tab"));
+  });
+}
+async function putCbtIncompleteSnapshot(record){
+  const db=await openCbtIncompleteDb();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(CBT_INCOMPLETE_DB_STORE,"readwrite");
+    tx.objectStore(CBT_INCOMPLETE_DB_STORE).put(record);
+    tx.oncomplete=()=>{db.close();resolve()};
+    tx.onerror=()=>{const error=tx.error||new Error("Could not save incomplete CBT");db.close();reject(error)};
+    tx.onabort=()=>{const error=tx.error||new Error("Incomplete CBT save was aborted");db.close();reject(error)};
+  });
+}
+async function getCbtIncompleteSnapshot(id){
+  try{
+    const db=await openCbtIncompleteDb();
+    const result=await new Promise((resolve,reject)=>{
+      const tx=db.transaction(CBT_INCOMPLETE_DB_STORE,"readonly"),request=tx.objectStore(CBT_INCOMPLETE_DB_STORE).get(String(id));
+      request.onsuccess=()=>resolve(request.result||null);
+      request.onerror=()=>reject(request.error||new Error("Could not read incomplete CBT"));
+      tx.oncomplete=()=>db.close();
+      tx.onerror=()=>{db.close();reject(tx.error||new Error("Could not read incomplete CBT"))};
+    });
+    if(result)return result;
+  }catch{}
+  try{return JSON.parse(localStorage.getItem(CBT_INCOMPLETE_FALLBACK_PREFIX+String(id))||"null")}catch{return null}
+}
+async function deleteCbtIncompleteSnapshot(id){
+  try{
+    const db=await openCbtIncompleteDb();
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(CBT_INCOMPLETE_DB_STORE,"readwrite"),request=tx.objectStore(CBT_INCOMPLETE_DB_STORE).delete(String(id));
+      request.onsuccess=()=>{};
+      request.onerror=()=>reject(request.error||new Error("Could not delete incomplete CBT"));
+      tx.oncomplete=()=>{db.close();resolve()};
+      tx.onerror=()=>{db.close();reject(tx.error||new Error("Could not delete incomplete CBT"))};
+    });
+  }catch{}
+  try{localStorage.removeItem(CBT_INCOMPLETE_FALLBACK_PREFIX+String(id))}catch{}
+}
+async function pruneCbtIncompleteSnapshots(keepIds){
+  const keep=new Set(keepIds.map(String));
+  try{
+    const db=await openCbtIncompleteDb();
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(CBT_INCOMPLETE_DB_STORE,"readwrite"),store=tx.objectStore(CBT_INCOMPLETE_DB_STORE),request=store.getAllKeys();
+      request.onsuccess=()=>request.result.forEach(key=>{if(!keep.has(String(key)))store.delete(key)});
+      request.onerror=()=>{db.close();reject(request.error||new Error("Could not clean old incomplete CBTs"))};
+      tx.oncomplete=()=>{db.close();resolve()};
+      tx.onerror=()=>{db.close();reject(tx.error||new Error("Could not clean old incomplete CBTs"))};
+    });
+  }catch{}
+}
+function readCbtIncompleteMeta(){
+  try{
+    const parsed=JSON.parse(localStorage.getItem(CBT_INCOMPLETE_META_KEY)||"[]");
+    return Array.isArray(parsed)?parsed.filter(item=>item&&typeof item==="object"&&item.id):[];
+  }catch{return[]}
+}
+function writeCbtIncompleteMeta(list){
+  const next=Array.isArray(list)?list.slice(0,CBT_INCOMPLETE_LIMIT):[];
+  try{localStorage.setItem(CBT_INCOMPLETE_META_KEY,JSON.stringify(next));return true}catch{
+    try{localStorage.setItem(CBT_INCOMPLETE_META_KEY,JSON.stringify(next.slice(0,10)));return true}catch{return false}
+  }
+}
+function cbtIncompleteMetaEntry(cbt,savedAt=Date.now()){
+  const subjects=new Map();
+  (cbt.merged||[]).forEach(question=>{
+    const section=String(question.section||question.subject||"General");
+    subjects.set(section,(subjects.get(section)||0)+1);
+  });
+  const answered=(cbt.answers||[]).reduce((count,value)=>count+(value!==null&&value!==undefined?1:0),0);
+  const sourceModule=String(cbt.sourceModule||cbt.returnModule||"external");
+  return{
+    id:String(cbt.attemptId),
+    testName:String(cbt.test?.testName||"CBT Practice Test"),
+    startedAt:Number(cbt.startedAt)||0,
+    createdAt:Number(cbt.incompleteCreatedAt)||Number(cbt.startedAt)||savedAt,
+    updatedAt:savedAt,
+    sourceModule,
+    sourceLabel:String(cbt.sourceLabel||cbtHistorySourceLabel(sourceModule)),
+    xpath:String(cbt.xpath||""),
+    storageKey:String(cbt.storageKey||""),
+    questionCount:(cbt.merged||[]).length,
+    durationMinutes:cbt.duration?Math.ceil(cbt.duration/60):0,
+    answered,
+    currentIndex:Math.max(0,Number(cbt.index)||0),
+    currentQuestion:Math.max(1,(Number(cbt.index)||0)+1),
+    subjects:[...subjects.entries()].map(([name,count])=>({name,count})),
+    hasSnapshot:Boolean(cbt.incompleteSnapshotSaved)
+  };
+}
+function upsertCbtIncompleteMeta(cbt,{savedAt=Date.now(),notify=false}={}){
+  if(!cbt?.attemptId||!Array.isArray(cbt.merged)||!cbt.merged.length||cbtIncompleteCancelled.has(String(cbt.attemptId)))return;
+  const previous=readCbtIncompleteMeta();
+  const entry=cbtIncompleteMetaEntry(cbt,savedAt);
+  const next=[entry,...previous.filter(item=>String(item.id)!==String(entry.id))].slice(0,CBT_INCOMPLETE_LIMIT);
+  writeCbtIncompleteMeta(next);
+  const removed=previous.filter(item=>!next.some(keep=>String(keep.id)===String(item.id)));
+  for(const old of removed){
+    const id=String(old.id);
+    try{localStorage.removeItem(CBT_DRAFT_PREFIX+id);localStorage.removeItem(CBT_INCOMPLETE_FALLBACK_PREFIX+id)}catch{}
+    if(old.storageKey){
+      try{
+        const raw=JSON.parse(localStorage.getItem(old.storageKey)||"null");
+        if(raw?.attemptId===id)localStorage.removeItem(old.storageKey);
+      }catch{}
+    }
+  }
+  if(removed.length)pruneCbtIncompleteSnapshots(next.map(item=>item.id)).catch(()=>{});
+  if(notify)notifyCbtHub();
+}
+function createCbtAttemptId(){return`${Date.now()}-${Math.random().toString(36).slice(2,10)}`}
+function buildCbtIncompleteRecord(cbt,attemptId){
+  const sourceModule=String(cbt.sourceModule||cbt.returnModule||"external");
+  return{
+    id:String(attemptId),
+    createdAt:Number(cbt.incompleteCreatedAt)||Number(cbt.startedAt)||Date.now(),
+    test:{...(cbt.test||{})},
+    xpath:String(cbt.xpath||""),
+    merged:cbt.merged,
+    duration:Number(cbt.duration)||0,
+    sourceModule,
+    sourceLabel:String(cbt.sourceLabel||cbtHistorySourceLabel(sourceModule)),
+    returnModule:cbt.returnModule||null,
+    returnUrl:cbt.returnUrl||null,
+    recordHistory:Boolean(cbt.recordHistory),
+    storageKey:String(cbt.storageKey||"")
+  };
+}
+function ensureCbtIncomplete(cbt){
+  if(!cbt?.attemptId||!Array.isArray(cbt.merged)||!cbt.merged.length)return Promise.resolve(false);
+  if(cbt.incompleteRegistered)return Promise.resolve(true);
+  const attemptId=String(cbt.attemptId);
+  if(cbtIncompleteCancelled.has(attemptId))return Promise.resolve(false);
+  if(cbt.incompletePromise)return cbt.incompletePromise;
+  let promise;
+  promise=(async()=>{
+    const record=buildCbtIncompleteRecord(cbt,attemptId);
+    let saved=false;
+    try{await putCbtIncompleteSnapshot(record);saved=true}catch{
+      try{const fallback=JSON.stringify(record);if(fallback.length<1_250_000){localStorage.setItem(CBT_INCOMPLETE_FALLBACK_PREFIX+attemptId,fallback);saved=true}}catch{}
+    }
+    if(cbtIncompleteCancelled.has(attemptId)){
+      try{await deleteCbtIncompleteSnapshot(attemptId)}catch{}
+      return false;
+    }
+    if(String(cbt.attemptId)===attemptId){
+      if(saved){
+        cbt.incompleteRegistered=true;
+        cbt.incompleteSnapshotSaved=true;
+        cbt.incompleteCreatedAt=record.createdAt;
+        if(!cbt.submitted)upsertCbtIncompleteMeta(cbt,{notify:true});
+      }else{
+        cbt.storageWarning="Could not save this attempt to CBT Hub. Device storage may be full or blocked.";
+        cbt.message=cbt.message||cbt.storageWarning;
+      }
+    }
+    return saved;
+  })().finally(()=>{if(cbt.incompletePromise===promise)cbt.incompletePromise=null});
+  cbt.incompletePromise=promise;
+  return promise;
+}
+async function flushCbtIncomplete(cbt=state.cbt){
+  if(!cbt?.attemptId||cbt.submitted||cbtIncompleteCancelled.has(String(cbt.attemptId)))return;
+  if(!cbt.incompleteRegistered)ensureCbtIncomplete(cbt);
+  try{await cbt.incompletePromise}catch{}
+  if(!cbt.submitted&&cbt.incompleteRegistered&&!cbtIncompleteCancelled.has(String(cbt.attemptId)))upsertCbtIncompleteMeta(cbt,{notify:true});
+}
+async function deleteCbtIncompleteAttempt(id){
+  const key=String(id||"");
+  if(!key)return;
+  cbtIncompleteCancelled.add(key);
+  const previous=readCbtIncompleteMeta();
+  const entry=previous.find(item=>String(item.id)===key);
+  const next=previous.filter(item=>String(item.id)!==key);
+  if(next.length!==previous.length)writeCbtIncompleteMeta(next);
+  try{localStorage.removeItem(CBT_DRAFT_PREFIX+key)}catch{}
+  let storageKey=String(entry?.storageKey||"");
+  const removeMatchingLegacy=()=>{
+    if(!storageKey)return;
+    try{
+      const raw=JSON.parse(localStorage.getItem(storageKey)||"null");
+      if(raw?.attemptId===key)localStorage.removeItem(storageKey);
+    }catch{}
+  };
+  removeMatchingLegacy();
+  notifyCbtHub();
+  if(!storageKey){
+    try{const record=await getCbtIncompleteSnapshot(key);storageKey=String(record?.storageKey||"")}catch{}
+    removeMatchingLegacy();
+  }
+  try{localStorage.removeItem(CBT_INCOMPLETE_FALLBACK_PREFIX+key)}catch{}
+  try{await deleteCbtIncompleteSnapshot(key)}catch{}
+  notifyCbtHub();
+}
+async function resumeCbtIncompleteAttempt(id){
+  const key=String(id||"");
+  if(!key)return;
+  const record=await getCbtIncompleteSnapshot(key);
+  if(!record||!Array.isArray(record.merged)||!record.merged.length){alert("This incomplete CBT is no longer available.");return}
+  const expected={duration:Number(record.duration)||0,merged:record.merged};
+  let draft=null;
+  try{draft=JSON.parse(localStorage.getItem(CBT_DRAFT_PREFIX+key)||"null")}catch{}
+  if(!cbtDraftIsValid(draft,expected)&&record.storageKey){
+    try{
+      const legacy=JSON.parse(localStorage.getItem(record.storageKey)||"null");
+      if(legacy?.attemptId===key&&cbtDraftIsValid(legacy,expected))draft=legacy;
+    }catch{}
+  }
+  if(!cbtDraftIsValid(draft,expected)){alert("Saved progress for this incomplete CBT is unavailable.");return}
+  const test={...(record.test||{}),testName:String(record.test?.testName||"CBT Practice Test")};
+  launchExternalCbt(test,record.merged,{returnModule:"cbt-history",xpath:record.xpath,storageKey:record.storageKey||`neetprep-cbt:${test.id||key}`,sourceModule:record.sourceModule,sourceLabel:record.sourceLabel,recordHistory:Boolean(record.recordHistory),immersive:true,render:false});
+  const cbt=state.cbt;
+  if(!cbt)return;
+  cbt.duration=Number(record.duration)||cbt.duration;
+  cbt.attemptId=key;
+  cbt.incompleteCreatedAt=Number(record.createdAt)||Number(draft.startedAt)||Date.now();
+  cbt.incompleteRegistered=true;
+  cbt.incompleteSnapshotSaved=true;
+  cbt.incompletePromise=null;
+  cbt.answers=draft.answers.slice(0,cbt.merged.length);
+  while(cbt.answers.length<cbt.merged.length)cbt.answers.push(null);
+  cbt.selections=Array.isArray(draft.selections)?draft.selections.slice(0,cbt.merged.length):cbt.answers.slice();
+  while(cbt.selections.length<cbt.merged.length)cbt.selections.push(null);
+  cbt.marked=new Set(draft.marked||[]);
+  cbt.visited=new Set(draft.visited||[]);
+  cbt.times=draft.times.slice(0,cbt.merged.length);
+  while(cbt.times.length<cbt.merged.length)cbt.times.push(0);
+  cbt.index=draft.index;
+  cbt.section=draft.section||"all";
+  if(cbt.section!=="all"&&!cbt.merged.some(q=>(q.section||"General")===cbt.section))cbt.section="all";
+  cbt.startedAt=draft.startedAt;
+  cbt.remaining=cbt.duration?Math.max(0,cbt.duration-Math.floor((Date.now()-cbt.startedAt)/1000)):0;
+  cbt.pendingChoice=Number.isInteger(draft.pendingChoice)?draft.pendingChoice:(cbt.selections[cbt.index]!==null&&cbt.selections[cbt.index]!==undefined?cbt.selections[cbt.index]:cbt.answers[cbt.index]);
+  cbt.paletteCollapsed=Boolean(draft.paletteCollapsed);
+  cbt.orientationMode=draft.orientationMode==="portrait"?"portrait":"landscape";
+  cbt.phase="running";
+  cbt.submitted=false;
+  cbt.modal=null;
+  cbt.resumeDraft=null;
+  cbt.message="";
+  cbt.storageWarning="";
+  cbt.questionStartedAt=Date.now();
+  cbt.visited.add(cbt.index);
+  if(cbt.orientationMode==="portrait"){
+    try{const lock=screen.orientation?.lock?.("portrait");if(lock?.catch)lock.catch(()=>{})}catch{}
+  }
+  renderCbtWorkspace();
+  if(cbt.duration){
+    if(cbt.remaining===0){submitCbt(true);return}
+    if(cbt.timer)clearInterval(cbt.timer);
+    cbt.timer=setInterval(updateCbtTimer,1000);
+  }
+  saveCbtDraft();
+  upsertCbtIncompleteMeta(cbt,{notify:true});
+}
+function buildCbtHistoryMeta(record){
+  const subjects=new Map(),chapters=new Map(),positive=new Set(),negative=new Set();
+  record.merged.forEach(question=>{
+    const section=String(question.section||question.subject||"General");
+    subjects.set(section,(subjects.get(section)||0)+1);
+    const chapter=String(question.chapter||"General");
+    chapters.set(`${section.toLocaleLowerCase()}::${chapter.toLocaleLowerCase()}`,{section,name:chapter});
+    positive.add(Number(question.pmarks)||0);negative.add(Number(question.nmarks)||0);
+  });
+  return{id:record.id,submittedAt:record.submittedAt,sourceModule:record.sourceModule,sourceLabel:record.sourceLabel,testName:String(record.test?.testName||"CBT Practice Test"),testId:String(record.xpath||""),questionCount:record.merged.length,durationMinutes:record.duration?Math.ceil(record.duration/60):0,maxMarks:record.result.maximum,score:record.result.score,correct:record.result.correct,wrong:record.result.wrong,blank:record.result.blank,accuracy:record.result.accuracy,expired:Boolean(record.expired),subjects:[...subjects.entries()].map(([name,count])=>({name,count})),chapters:[...chapters.values()],chapterCount:chapters.size,marking:`+${[...positive][0]??0} / −${[...negative][0]??0}`,hasSnapshot:false};
+}
+async function saveCbtHistoryAttempt(cbt,result){
+  const sourceModule=String(cbt.sourceModule||cbt.returnModule||"external");
+  const record={id:`${Date.now()}-${Math.random().toString(36).slice(2,10)}`,submittedAt:new Date().toISOString(),sourceModule,sourceLabel:String(cbt.sourceLabel||cbtHistorySourceLabel(sourceModule)),test:{...(cbt.test||{})},xpath:String(cbt.xpath||""),merged:cbt.merged,answers:[...cbt.answers],selections:[...(cbt.selections||cbt.answers)],marked:[...cbt.marked],visited:[...cbt.visited],times:[...cbt.times],duration:Number(cbt.duration)||0,remaining:Number(cbt.remaining)||0,startedAt:Number(cbt.startedAt)||0,expired:Boolean(cbt.expired),result:{...result}};
+  const meta=buildCbtHistoryMeta(record);
+  let snapshotSaved=false;
+  try{await putCbtHistorySnapshot(record);snapshotSaved=true}catch{
+    try{const fallback=JSON.stringify(record);if(fallback.length<1_250_000){localStorage.setItem(CBT_HISTORY_FALLBACK_PREFIX+record.id,fallback);snapshotSaved=true}}catch{}
+  }
+  meta.hasSnapshot=snapshotSaved;
+  let previous=[];
+  try{const parsed=JSON.parse(localStorage.getItem(CBT_HISTORY_META_KEY)||"[]");if(Array.isArray(parsed))previous=parsed}catch{}
+  const next=[meta,...previous.filter(item=>item?.id!==record.id)].slice(0,CBT_HISTORY_LIMIT);
+  try{localStorage.setItem(CBT_HISTORY_META_KEY,JSON.stringify(next))}catch{try{localStorage.setItem(CBT_HISTORY_META_KEY,JSON.stringify(next.slice(0,20)))}catch{}}
+  const keepIds=next.map(item=>item.id);
+  for(const item of previous){if(!keepIds.includes(item.id)){try{localStorage.removeItem(CBT_HISTORY_FALLBACK_PREFIX+item.id)}catch{}}}
+  try{await pruneCbtHistorySnapshots(keepIds)}catch{}
+  try{$("#cbtHistoryFrame")?.contentWindow?.postMessage({type:"CBT_HISTORY_UPDATED"},location.origin)}catch{}
+  return meta;
+}
+async function openCbtHistoryAttempt(id,{reopen=false}={}){
+  const record=await getCbtHistorySnapshot(id);
+  if(!record||!Array.isArray(record.merged)||!record.merged.length){alert("This CBT attempt is no longer available.");return}
+  const test={...(record.test||{}),testName:String(record.test?.testName||"CBT Practice Test")};
+  launchExternalCbt(test,record.merged,{returnModule:"cbt-history",xpath:record.xpath,sourceModule:record.sourceModule,sourceLabel:record.sourceLabel,recordHistory:false,immersive:reopen,render:reopen});
+  const cbt=state.cbt;
+  cbt.historyId=record.id;
+  if(!reopen){
+    cbt.answers=Array.isArray(record.answers)?record.answers.slice(0,cbt.merged.length):cbt.answers;
+    while(cbt.answers.length<cbt.merged.length)cbt.answers.push(null);
+    cbt.selections=Array.isArray(record.selections)?record.selections.slice(0,cbt.merged.length):cbt.answers.slice();
+    while(cbt.selections.length<cbt.merged.length)cbt.selections.push(null);
+    cbt.marked=new Set(Array.isArray(record.marked)?record.marked:[]);
+    cbt.visited=new Set(Array.isArray(record.visited)?record.visited:[]);
+    cbt.times=Array.isArray(record.times)?record.times.slice(0,cbt.merged.length):cbt.times;
+    cbt.startedAt=Number(record.startedAt)||0;
+    cbt.remaining=Number(record.remaining)||cbt.duration;
+    cbt.result=record.result||null;
+    cbt.expired=Boolean(record.expired);
+    cbt.submitted=true;cbt.phase="done";
+    renderCbtResults();
+  }
+}
+async function openCbtHistoryRetake(id){
+  const record=await getCbtHistorySnapshot(id);
+  if(!record||!Array.isArray(record.merged)||!record.merged.length){alert("This CBT attempt is no longer available to retake.");return}
+  const test={...(record.test||{}),testName:String(record.test?.testName||"CBT Practice Test")};
+  const sourceModule=String(record.sourceModule||"external");
+  launchExternalCbt(test,record.merged,{returnModule:"cbt-history",xpath:record.xpath,storageKey:`cbt-hub-retake:${record.id}:${Date.now()}`,sourceModule,sourceLabel:String(record.sourceLabel||cbtHistorySourceLabel(sourceModule)),recordHistory:false,immersive:true});
+}
+async function openCbtHistoryTestView(id){
+  const record=await getCbtHistorySnapshot(id);
+  if(!record||!Array.isArray(record.merged)||!record.merged.length){alert("This CBT attempt is no longer available to open in Test view.");return}
+  const test={...(record.test||{}),testName:String(record.test?.testName||"CBT Practice Test")};
+  selectModule("abhyas",{syncUrl:false});
+  renderTestScreen(test,record.merged,record.xpath||`cbt-history:${record.id}`,"all",{returnModule:"cbt-history"});
+}
+function setAppRoute(url,{replace=false}={}){ 
   if(!url||state.restoringRoute)return;
   const normalized=url.startsWith("/")?url:"/"+url;
   const current=location.pathname+location.search;
@@ -604,6 +1022,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const subClass=s=>s==="Biology"?"bio":s==="Physics"?"phy":s==="Chemistry"?"chem":"";
 const subColor=s=>s==="Biology"?"var(--green)":s==="Physics"?"var(--blue)":s==="Chemistry"?"var(--amber)":"var(--violet)";
 const fmtMin=m=>m>=60?`${Math.floor(m/60)}h ${m%60}m`:`${m}m`;
+function cbtDurationMinutes(value){const n=Number(value);if(!Number.isFinite(n)||n<=0)return 0;return Math.round(n>600?n/60:n)}
 
 function inlineImgs(html){
   if(!html)return"";
@@ -806,6 +1225,7 @@ function bindCatalog(){
 }
 
 async function openTest(xpath,cbtMode=false,{filter="all",pdf=false}={}){
+  if(cbtMode)enterCbtImmersive();
   if(state.cbt?.timer)clearInterval(state.cbt.timer);
   state.cbt=null;
   const targetUrl=cbtMode?`/abhyas/cbt?xpath=${encodeURIComponent(xpath)}`:pdf?`/abhyas/pdf?xpath=${encodeURIComponent(xpath)}`:`/abhyas/test?xpath=${encodeURIComponent(xpath)}${filter&&filter!=="all"?`&filter=${encodeURIComponent(filter)}`:""}`;
@@ -822,6 +1242,7 @@ async function openTest(xpath,cbtMode=false,{filter="all",pdf=false}={}){
       if(pdf)openPdfPreview();
     }
   }catch(e){
+    if(cbtMode)leaveCbtImmersive();
     $("#app").innerHTML=`<div class="loading" style="color:var(--red)">❌ ${esc(e.message)}</div>
       <div style="text-align:center;margin-top:16px;"><button class="btn ghost" onclick="renderCatalog()">← Back</button></div>`;
   }
@@ -945,8 +1366,9 @@ function openExternalTest(testObj,merged,opts={}){
     return;
   }
   const safeTest={
+    ...(testObj&&typeof testObj==="object"?testObj:{}),
     testName:String(testObj?.testName||testObj?.title||"PW Test"),
-    durationMinutes:Number(testObj?.durationMinutes)||0,
+    durationMinutes:cbtDurationMinutes(testObj?.durationMinutes),
     maxMarks:Number(testObj?.maxMarks)||merged.reduce((s,q)=>s+(Number(q.pmarks)||4),0)
   };
   selectModule("abhyas",{syncUrl:false});
@@ -1137,19 +1559,68 @@ function bindCbtKeyboard(){
     if(state.cbt.modal){if(event.key==="Escape"){state.cbt.modal=null;renderCbtWorkspace()}return}
     if(event.target.matches("input,textarea,select"))return;
     if(event.key==="ArrowRight"){event.preventDefault();advanceCbt()}
-    if(event.key==="ArrowLeft"){event.preventDefault();goCbtQuestion(state.cbt.index-1)}
+    if(event.key==="ArrowLeft"){event.preventDefault();const previous=cbtAdjacentQuestion(-1);if(previous>=0)goCbtQuestion(previous)}
     if(event.key==="Enter"&&event.altKey){event.preventDefault();openCbtSubmit()}
-    if(event.key==="Escape"&&$("#examScreen")?.classList.contains("fullscreen-fallback"))exitCbtFullscreen();
+    if(event.key==="Escape"&&document.fullscreenElement)exitCbtFullscreen();
   });
 }
 
+function persistActiveCbtForLeave(){
+  const cbt=state.cbt;
+  if(!cbt||cbt.phase!=="running"||cbt.submitted)return;
+  try{
+    captureCbtAnswer();
+    accountCbtTime();
+    saveCbtDraft();
+    if(!cbt.incompleteRegistered)ensureCbtIncomplete(cbt).catch(()=>{});
+  }catch{}
+}
+window.addEventListener("pagehide",persistActiveCbtForLeave);
+window.addEventListener("beforeunload",persistActiveCbtForLeave);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")persistActiveCbtForLeave()});
+
+function enterCbtImmersive(){
+  document.body.classList.add("cbt-immersive");
+  state.cbtRuntimeWarning="";
+  if(state.cbt){state.cbt.orientationMode="landscape";state.cbt.runtimeWarning="";}
+  const lockLandscape=()=>screen.orientation?.lock?screen.orientation.lock("landscape"):Promise.reject(new Error("Orientation lock unavailable"));
+  let firstLock;
+  try{firstLock=lockLandscape();}catch{firstLock=Promise.reject();}
+  const reportOrientationLimit=()=>{
+    const message="This browser could not lock landscape orientation. Use the header orientation control or rotate the device manually.";
+    state.cbtRuntimeWarning=message;
+    if(state.cbt)state.cbt.runtimeWarning=message;
+    const notice=$("#cbtNtaShell .cbt-nta-notice");if(notice)notice.textContent=message;else if(state.cbt)renderCbtCurrentPhase();
+  };
+  let fullscreenRequest;
+  try{
+    if(!document.fullscreenElement&&document.documentElement.requestFullscreen)fullscreenRequest=document.documentElement.requestFullscreen();
+  }catch{}
+  if(fullscreenRequest){
+    Promise.resolve(fullscreenRequest).then(()=>{
+      if(!document.body.classList.contains("cbt-immersive")){try{document.exitFullscreen?.().catch?.(()=>{})}catch{};try{screen.orientation?.unlock?.()}catch{};return;}
+      if(state.cbt)state.cbt.maximized=true;
+      try{Promise.resolve(lockLandscape()).catch(reportOrientationLimit);}catch{reportOrientationLimit();}
+    }).catch(()=>Promise.resolve(firstLock).catch(reportOrientationLimit));
+  }else{
+    Promise.resolve(firstLock).catch(reportOrientationLimit);
+  }
+}
+
+function leaveCbtImmersive(){
+  document.body.classList.remove("cbt-immersive");
+  try{screen.orientation?.unlock?.()}catch{}
+  if(document.fullscreenElement){try{document.exitFullscreen?.().catch?.(()=>{})}catch{}}
+}
+
 function exitCbtScreen(){
+  leaveCbtImmersive();
   if(state.cbt?.timer)clearInterval(state.cbt.timer);
   const returnModule=state.cbt?.returnModule;
   const returnUrl=state.cbt?.returnUrl;
   state.cbt=null;
   if(returnUrl){location.href=returnUrl;return;}
-  if(returnModule==="neetprep"||returnModule==="qbank"||returnModule==="cbt"||returnModule==="favorites"){
+  if(returnModule==="neetprep"||returnModule==="qbank"||returnModule==="cbt"||returnModule==="favorites"||returnModule==="cbt-history"){
     selectModule(returnModule,{syncUrl:true});
     if(state.catalog?.length)renderCatalog();
     else $("#app").innerHTML="";
@@ -1163,10 +1634,11 @@ function launchExternalCbt(test,merged,opts={}){
     alert("No questions available to launch in CBT mode.");
     return;
   }
+  if(opts.immersive===false)leaveCbtImmersive();else enterCbtImmersive();
   if(state.cbt?.timer)clearInterval(state.cbt.timer);
   const safeTest={
     testName:String(test?.testName||"NeetPrep Custom CBT"),
-    durationMinutes:Number(test?.durationMinutes)||0,
+    durationMinutes:cbtDurationMinutes(test?.durationMinutes),
     maxMarks:Number(test?.maxMarks)||merged.reduce((s,q)=>s+(Number(q.pmarks)||4),0)
   };
   const duration=Number.isFinite(safeTest.durationMinutes)&&safeTest.durationMinutes>0?Math.round(safeTest.durationMinutes*60):0;
@@ -1181,9 +1653,16 @@ function launchExternalCbt(test,merged,opts={}){
     returnModule:opts.returnModule||null,
     returnUrl:opts.returnUrl||null,
     recordHistory:Boolean(opts.recordHistory),
+    sourceModule:String(opts.sourceModule||opts.returnModule||"external"),
+    sourceLabel:String(opts.sourceLabel||cbtHistorySourceLabel(opts.sourceModule||opts.returnModule||"external")),
+    phase:"login",
     answers:Array(merged.length).fill(null),
+    selections:Array(merged.length).fill(null),
     pendingChoice:null,
     marked:new Set(),
+    paletteCollapsed:false,
+    orientationMode:"landscape",
+    runtimeWarning:state.cbtRuntimeWarning,
     visited:new Set(),
     times:Array(merged.length).fill(0),
     index:0,
@@ -1197,31 +1676,39 @@ function launchExternalCbt(test,merged,opts={}){
     reviewFilter:"all",
     message:"",
     storageWarning:"",
-    consentRead:false
+    consentRead:false,
+    attemptId:null,
+    incompleteCreatedAt:0,
+    incompleteRegistered:false,
+    incompleteSnapshotSaved:false,
+    incompletePromise:null
   };
   state.cbt.resumeDraft=readCbtDraft(state.cbt);
   bindCbtKeyboard();
-  renderCbtInstructions();
+  if(opts.render!==false)renderCbtInstructions();
 }
 
 function renderCbt(xpath,data){
   const test=state.catalog.find(item=>item.xpath===xpath)||{testName:"Practice Test",durationMinutes:0,maxMarks:0};
   const merged=mergeTest(data);
-  if(!merged.length){$("#app").innerHTML='<div class="loading" style="color:var(--red)">This test has no questions to start in CBT mode.</div>';return}
-  const durationMinutes=Number(test.durationMinutes);
-  const duration=Number.isFinite(durationMinutes)&&durationMinutes>0?Math.round(durationMinutes*60):0;
-  state.cbt={test,merged,xpath,data,storageKey:`abhyas-cbt:${xpath}`,answers:Array(merged.length).fill(null),pendingChoice:null,marked:new Set(),visited:new Set(),times:Array(merged.length).fill(0),index:0,section:"all",duration,remaining:duration,startedAt:0,questionStartedAt:0,timer:null,submitted:false,reviewFilter:"all",message:"",storageWarning:"",consentRead:false};
+  if(!merged.length){leaveCbtImmersive();$("#app").innerHTML='<div class="loading" style="color:var(--red)">This test has no questions to start in CBT mode.</div>';return}
+  const durationMinutes=cbtDurationMinutes(test.durationMinutes);
+  const duration=durationMinutes>0?Math.round(durationMinutes*60):0;
+  state.cbt={test,merged,xpath,data,storageKey:`abhyas-cbt:${xpath}`,sourceModule:"abhyas",sourceLabel:"NTA Abhyas",returnModule:null,returnUrl:null,recordHistory:false,phase:"login",answers:Array(merged.length).fill(null),selections:Array(merged.length).fill(null),pendingChoice:null,marked:new Set(),visited:new Set(),times:Array(merged.length).fill(0),index:0,section:"all",duration,remaining:duration,startedAt:0,questionStartedAt:0,timer:null,submitted:false,reviewFilter:"all",message:"",storageWarning:"",consentRead:false,paletteCollapsed:false,orientationMode:"landscape",runtimeWarning:state.cbtRuntimeWarning,attemptId:null,incompleteCreatedAt:0,incompleteRegistered:false,incompleteSnapshotSaved:false,incompletePromise:null};
   state.cbt.resumeDraft=readCbtDraft(state.cbt);
   bindCbtKeyboard();
   renderCbtInstructions();
 }
 
+function cbtDraftIsValid(draft,cbt){
+  return Boolean(draft&&draft.version===1&&draft.duration===cbt.duration&&Array.isArray(draft.answers)&&draft.answers.length===cbt.merged.length&&draft.answers.every((value,index)=>value===null||Number.isInteger(value)&&value>=0&&value<(cbt.merged[index].answers||[]).length)&&(!Array.isArray(draft.selections)||draft.selections.length===cbt.merged.length&&draft.selections.every((value,index)=>value===null||Number.isInteger(value)&&value>=0&&value<(cbt.merged[index].answers||[]).length))&&Array.isArray(draft.times)&&draft.times.length===cbt.merged.length&&draft.times.every(value=>Number.isFinite(value)&&value>=0)&&Array.isArray(draft.marked)&&draft.marked.every(index=>Number.isInteger(index)&&index>=0&&index<cbt.merged.length)&&Array.isArray(draft.visited)&&draft.visited.every(index=>Number.isInteger(index)&&index>=0&&index<cbt.merged.length)&&Number.isFinite(draft.startedAt)&&draft.startedAt>0&&draft.startedAt<=Date.now()+60000&&Number.isInteger(draft.index)&&draft.index>=0&&draft.index<cbt.merged.length&&(draft.pendingChoice===undefined||draft.pendingChoice===null||Number.isInteger(draft.pendingChoice)&&draft.pendingChoice>=0&&draft.pendingChoice<(cbt.merged[draft.index].answers||[]).length));
+}
 function readCbtDraft(cbt){
   try{
     const raw=localStorage.getItem(cbt.storageKey);
     if(!raw)return null;
     const draft=JSON.parse(raw);
-    const valid=draft?.version===1&&draft.duration===cbt.duration&&Array.isArray(draft.answers)&&draft.answers.length===cbt.merged.length&&draft.answers.every((value,index)=>value===null||Number.isInteger(value)&&value>=0&&value<(cbt.merged[index].answers||[]).length)&&Array.isArray(draft.times)&&draft.times.length===cbt.merged.length&&draft.times.every(value=>Number.isFinite(value)&&value>=0)&&Array.isArray(draft.marked)&&draft.marked.every(index=>Number.isInteger(index)&&index>=0&&index<cbt.merged.length)&&Array.isArray(draft.visited)&&draft.visited.every(index=>Number.isInteger(index)&&index>=0&&index<cbt.merged.length)&&Number.isFinite(draft.startedAt)&&draft.startedAt>0&&draft.startedAt<=Date.now()&&Number.isInteger(draft.index)&&draft.index>=0&&draft.index<cbt.merged.length;
+    const valid=cbtDraftIsValid(draft,cbt);
     if(!valid){cbt.storageWarning="A saved attempt was found but does not match this test. Start a fresh attempt to replace it.";return null}
     return draft;
   }catch(error){
@@ -1233,82 +1720,253 @@ function readCbtDraft(cbt){
 function saveCbtDraft(){
   const cbt=state.cbt;
   if(!cbt||cbt.phase!=="running"||cbt.submitted)return;
+  const savedAt=Date.now();
+  const payload={version:1,attemptId:cbt.attemptId||null,duration:cbt.duration,answers:cbt.answers,selections:cbt.selections||cbt.answers,pendingChoice:cbt.pendingChoice,marked:[...cbt.marked],visited:[...cbt.visited],times:cbt.times,index:cbt.index,section:cbt.section,paletteCollapsed:Boolean(cbt.paletteCollapsed),orientationMode:cbt.orientationMode==="portrait"?"portrait":"landscape",startedAt:cbt.startedAt,savedAt};
   try{
-    localStorage.setItem(cbt.storageKey,JSON.stringify({version:1,duration:cbt.duration,answers:cbt.answers,marked:[...cbt.marked],visited:[...cbt.visited],times:cbt.times,index:cbt.index,section:cbt.section,startedAt:cbt.startedAt,savedAt:Date.now()}));
+    const serialized=JSON.stringify(payload);
+    localStorage.setItem(cbt.storageKey,serialized);
+    if(cbt.attemptId)localStorage.setItem(CBT_DRAFT_PREFIX+cbt.attemptId,serialized);
     cbt.storageWarning="";
   }catch(error){cbt.storageWarning=`Progress could not be saved locally: ${error.message}`}
+  if(cbt.attemptId){
+    if(cbt.incompleteRegistered)upsertCbtIncompleteMeta(cbt,{savedAt});
+    else if(!cbt.incompletePromise)ensureCbtIncomplete(cbt);
+  }
 }
 
-function clearCbtDraft(){
-  const cbt=state.cbt;
+function clearCbtLegacyDraft(cbt=state.cbt){
   if(!cbt)return;
   try{localStorage.removeItem(cbt.storageKey);cbt.storageWarning=""}
   catch(error){cbt.storageWarning=`Saved progress could not be cleared: ${error.message}`}
 }
-
-function renderCbtInstructions(){
-  const cbt=state.cbt;
-  const startControls=cbt.resumeDraft
-    ?`<button class="btn green" data-exam-action="resume" ${cbt.consentRead?"":"disabled"}>Resume saved test</button><button class="btn" data-exam-action="discard-draft" ${cbt.consentRead?"":"disabled"}>Start new attempt</button>`
-    :`<button class="btn green" data-exam-action="begin" ${cbt.consentRead?"":"disabled"}>Start test</button>`;
-  $("#app").innerHTML=`<main class="exam-screen">
-    <header class="exam-top"><h2>▣ CBT · ${esc(cbt.test.testName)}</h2><button class="btn ghost exam-no-print" data-exam-action="exit">← Exit CBT</button></header>
-    <section class="exam-briefing">
-      <h3>Before you begin</h3>
-      <p>${cbt.merged.length} questions · ${esc(cbt.test.maxMarks||"—")} marks · ${cbt.duration?esc(fmtMin(Math.ceil(cbt.duration/60))):"No timer"} · ${new Set(cbt.merged.map(q=>q.section||"General")).size} sections</p>
-      <ol>
-        <li>Your timer starts after you confirm the instructions. It submits automatically when time runs out.</li>
-        <li>Select an answer, then click <b>Save &amp; Next</b> (or <b>Save &amp; mark</b>) to record it. Moving via <b>Next</b> or the question palette without saving leaves the question unanswered.</li>
-        <li><b>Clear</b> removes your current answer. Review actions mark questions for later.</li>
-        <li>Use the section tabs or question palette to jump between questions. Your answers remain saved while this page is open.</li>
-        <li>Submitting ends the test and opens your score, answer review, and printable Letter report.</li>
-      </ol>
-      ${cbt.resumeDraft?'<p class="cbt-muted">A saved attempt is available. The exam timer continues while you are away; choose Resume or start fresh.</p>':""}
-      ${cbt.storageWarning?`<p class="cbt-muted">${esc(cbt.storageWarning)}</p>`:""}
-      <label class="exam-consent"><input id="examConsent" type="checkbox" ${cbt.consentRead?"checked":""}><span>I have read and understood the instructions. I’m ready to begin this test.</span></label>
-      <div class="exam-actions"><button class="btn ghost" data-exam-action="exit">Back to tests</button>${startControls}</div>
-    </section>
-    ${cbt.modal==="discardDraft"?'<div class="exam-confirm"><section class="exam-confirm-box" role="dialog" aria-modal="true"><h3>Start a new attempt?</h3><p>This replaces the saved answers and timer for this test.</p><div class="exam-actions"><button class="btn ghost" data-exam-action="cancel-discard">Keep saved attempt</button><button class="btn green" data-exam-action="confirm-discard">Discard and start</button></div></section></div>':""}
-  </main>`;
-  const app=$("#app");
-  app.onchange=event=>{if(event.target.id==="examConsent"){cbt.consentRead=event.target.checked;app.querySelectorAll('[data-exam-action="begin"],[data-exam-action="resume"],[data-exam-action="discard-draft"]').forEach(button=>button.disabled=!event.target.checked)}};
-  app.onclick=event=>{
-    const action=event.target.closest("[data-exam-action]")?.dataset.examAction;
-    if(action==="exit"){exitCbtScreen();return;}
-    if(action==="begin")startCbt(false);
-    if(action==="resume")startCbt(true);
-    if(action==="discard-draft"){cbt.modal="discardDraft";renderCbtInstructions()}
-    if(action==="cancel-discard"){cbt.modal=null;renderCbtInstructions()}
-    if(action==="confirm-discard"){clearCbtDraft();cbt.resumeDraft=null;cbt.modal=null;startCbt(false)}
-  };
-}
-
-function startCbt(resumeSaved=false){
+function clearCbtDraft(){
   const cbt=state.cbt;
   if(!cbt)return;
-  const draft=resumeSaved?cbt.resumeDraft:null;
-  if(draft){
-    cbt.answers=draft.answers;
-    cbt.marked=new Set(draft.marked||[]);
-    cbt.visited=new Set(draft.visited||[]);
-    cbt.times=draft.times;
-    cbt.index=draft.index;
-    cbt.section=draft.section||"all";
-    cbt.startedAt=draft.startedAt;
-    cbt.remaining=cbt.duration?Math.max(0,cbt.duration-Math.floor((Date.now()-cbt.startedAt)/1000)):0;
-    cbt.resumeDraft=null;
-  }else{
-    clearCbtDraft();
-    cbt.startedAt=Date.now();
-    cbt.remaining=cbt.duration;
+  clearCbtLegacyDraft(cbt);
+  if(cbt.attemptId){try{localStorage.removeItem(CBT_DRAFT_PREFIX+cbt.attemptId)}catch{}}
+}
+
+function cbtTimerHtml(cbt=state.cbt){
+  if(!cbt?.duration)return`<span class="exam-timer" id="examTimer">NO TIMER</span>`;
+  const remaining=cbt.phase==="running"||cbt.phase==="summary"?cbt.remaining:cbt.resumeDraft?Math.max(0,cbt.duration-Math.floor((Date.now()-cbt.resumeDraft.startedAt)/1000)):cbt.duration;
+  const warning=remaining<=300&&(cbt.phase==="running"||cbt.phase==="summary");
+  return`<span class="exam-timer ${warning?"warning":""}" id="examTimer">${cbtFormatTime(remaining)}</span>`;
+}
+
+function cbtNtaShell(content,extraClass=""){
+  const cbt=state.cbt;
+  const examName=String(cbt?.test?.testName||"CBT Practice");
+  const orientationTarget=cbt?.orientationMode==="portrait"?"landscape":"portrait";
+  const orientationLabel=orientationTarget==="portrait"?"Portrait":"Landscape";
+  const collapsed=cbt?.paletteCollapsed?" cbt-palette-collapsed":"";
+  return `<main class="cbt-nta-shell${collapsed}${extraClass?` ${extraClass}`:""}" id="cbtNtaShell">
+    <header class="cbt-nta-brandbar">
+      <img class="cbt-nta-logo" src="/nta-assets/NTA_logo.png" alt="National Testing Agency">
+      <h1 class="cbt-exam-title" title="${esc(examName)}">${esc(examName)}</h1>
+      <div class="cbt-nta-tools">
+        <button class="cbt-nta-tool" type="button" data-exam-action="orientation" aria-label="Switch to ${orientationTarget} orientation" title="Switch to ${orientationTarget} orientation"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="2.5" width="9" height="19" rx="1.5"/><path d="M10 5h4M11 18.5h2"/><path d="M3 8a8 8 0 0 1 2-3M21 16a8 8 0 0 1-2 3"/></svg><span>${orientationLabel}</span></button>
+        <button class="cbt-nta-tool" type="button" data-exam-action="fullscreen" aria-label="Toggle fullscreen" title="Toggle fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg><span>Fullscreen</span></button>
+        <button class="cbt-nta-tool exit" type="button" data-exam-action="exit" aria-label="Exit CBT" title="Exit CBT"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg><span>Exit</span></button>
+      </div>
+    </header>
+    ${cbt?.runtimeWarning?`<div class="cbt-nta-notice" role="status">${esc(cbt.runtimeWarning)}</div>`:""}
+    ${content}
+  </main>`;
+}
+
+function getCbtExamOverview(cbt){
+  const sections=new Map(),chapters=new Map(),markSchemes=new Set();
+  let positiveTotal=0,hasPositiveMarks=false,markedQuestionCount=0;
+  for(const question of cbt.merged){
+    const section=String(question.section||question.subject||"General").trim()||"General";
+    sections.set(section,(sections.get(section)||0)+1);
+    const chapter=String(question.chapter||question.chapterName||question.chapter_name||"").trim();
+    if(chapter&&chapter.toLowerCase()!=="general"){
+      const key=chapter.toLocaleLowerCase();
+      const prior=chapters.get(key)||{name:chapter,sections:new Set(),count:0,marks:0};
+      prior.sections.add(section);
+      prior.count++;
+      prior.marks+=Number(question.pmarks)||0;
+      chapters.set(key,prior);
+    }
+    const p=Number(question.pmarks),n=Number(question.nmarks);
+    if(Number.isFinite(p)&&Number.isFinite(n)){markSchemes.add(`+${p} / −${n}`);markedQuestionCount++;}
+    if(Number.isFinite(p)){positiveTotal+=p;hasPositiveMarks=true;}
   }
-  cbt.phase="running";
-  cbt.pendingChoice=cbt.answers[cbt.index];
-  cbt.questionStartedAt=Date.now();
-  cbt.visited.add(cbt.index);
-  renderCbtWorkspace();
-  if(cbt.duration){if(cbt.remaining===0)submitCbt(true);else cbt.timer=setInterval(updateCbtTimer,1000)}
-  saveCbtDraft();
+  const subjectOrder=["biology","physics","chemistry"];
+  const subjectRows=[...sections.entries()].map(([name,count])=>({name,count})).sort((a,b)=>{
+    const ia=subjectOrder.indexOf(a.name.toLowerCase()),ib=subjectOrder.indexOf(b.name.toLowerCase());
+    if(ia>=0&&ib>=0)return ia-ib;if(ia>=0)return-1;if(ib>=0)return 1;
+    return b.count-a.count||a.name.localeCompare(b.name);
+  });
+  const chapterRows=[...chapters.values()].map(chapter=>({...chapter,section:[...chapter.sections].join(" · ")})).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name));
+  const maxMarks=Number(cbt.test.maxMarks)>0?Number(cbt.test.maxMarks):hasPositiveMarks?positiveTotal:null;
+  const durationMinutes=cbt.duration?Math.ceil(cbt.duration/60):0;
+  const category=String(cbt.test.category||"").toLowerCase();
+  const testType=category.includes("chapter")?"Chapter-wise practice":category.includes("full")?"Full mock test":cbt.test.category||"CBT practice test";
+  return{questionCount:cbt.merged.length,subjectRows,chapterRows,maxMarks,durationMinutes,testType,markSchemes:[...markSchemes],markedQuestionCount};
+}
+
+function renderCbtLogin(){
+  const cbt=state.cbt;if(!cbt)return;
+  const overview=getCbtExamOverview(cbt);
+  const stat=(icon,label,value,sub)=>`<div class="cbt-overview-stat"><span class="cbt-overview-stat-icon">${icon}</span><div><small>${label}</small><strong>${value}</strong><span>${sub}</span></div></div>`;
+  const subjectCards=overview.subjectRows.map((subject,index)=>`<div class="cbt-subject-card subject-tone-${index%3}"><span>${esc(subject.name)}</span><strong>${subject.count}</strong><small>questions</small></div>`).join("");
+  const shownChapters=overview.chapterRows.length<15?overview.chapterRows:[...overview.chapterRows].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name)).slice(0,6);
+  const chapterRows=shownChapters.map(chapter=>{
+    const percent=Math.max(5,Math.round(chapter.count/Math.max(1,...overview.chapterRows.map(item=>item.count))*100));
+    return`<div class="cbt-chapter-row"><div class="cbt-chapter-name"><small>${esc(chapter.section)}</small><strong>${esc(chapter.name)}</strong></div><div class="cbt-chapter-meter"><i style="width:${percent}%"></i></div><b>${chapter.count}<small> Q</small></b></div>`;
+  }).join("");
+  const chapterPanel=overview.chapterRows.length
+    ?`<section class="cbt-overview-section cbt-chapter-section"><header><div><small>QUESTION DISTRIBUTION</small><h2>Chapter breakdown</h2></div><span class="cbt-section-total">${overview.chapterRows.length} chapters</span></header>${chapterRows}${overview.chapterRows.length>=15?`<p class="cbt-overview-footnote">Showing the 6 largest chapters. The full paper contains ${overview.chapterRows.length} distinct chapters.</p>`:""}</section>`
+    :`<section class="cbt-overview-section cbt-chapter-section"><header><div><small>QUESTION DISTRIBUTION</small><h2>Chapter breakdown</h2></div></header><p class="cbt-overview-empty">Chapter information is not available for this question set.</p></section>`;
+  const scheme=overview.markedQuestionCount===overview.questionCount&&overview.markSchemes.length===1?overview.markSchemes[0]:overview.markSchemes.length>1?`Variable · ${overview.markSchemes.length} scoring rules`:"Scoring is defined per question";
+  const optionCounts=[...new Set(cbt.merged.map(q=>(q.answers||[]).length))];
+  const questionFormat=optionCounts.length===1?(optionCounts[0]?`${optionCounts[0]}-option multiple choice`:"Question format as supplied"):"Mixed question formats";
+  const login=`<aside class="cbt-login-card cbt-launch-login">
+    <div class="cbt-login-kicker">SECURE PRACTICE SESSION</div><h2>Candidate login</h2>
+    <p class="cbt-login-subtitle">Review the exam details, then enter the practice CBT.</p>
+    <div class="cbt-login-system"><span class="cbt-system-icon" aria-hidden="true">▣</span><span>System Name<strong>[C0001]</strong></span><span class="cbt-system-candidate">Candidate<strong>Q-Hub Candidate</strong></span></div>
+    <div class="cbt-login-credentials"><div class="cbt-login-field"><label for="cbtDemoUser">Username</label><input id="cbtDemoUser" value="Q-HUB CANDIDATE" readonly></div><div class="cbt-login-field"><label for="cbtDemoPass">Password</label><input id="cbtDemoPass" type="password" value="PRACTICE" readonly></div></div>
+    <div class="cbt-login-actions"><span class="cbt-login-notice">Practice session · no credentials required</span><button type="button" class="cbt-nta-btn primary" data-exam-action="login">LOGIN <span aria-hidden="true">→</span></button></div>
+    <div class="cbt-login-security">Your answers and timer are saved locally while you take the test.</div>
+  </aside>`;
+  const content=`<section class="cbt-preflight-stage cbt-login-stage"><div class="cbt-login-layout">
+    <div class="cbt-exam-overview">
+      <header class="cbt-overview-hero"><div><span class="cbt-overview-eyebrow">EXAM BRIEFING <i></i> ${esc(overview.testType.toUpperCase())}</span><h1>${esc(cbt.test.testName||"CBT Practice Test")}</h1><p>Check the test structure and scoring before you begin.</p></div><div class="cbt-overview-stamp"><span>Q-HUB</span><strong>CBT</strong><small>PRACTICE</small></div></header>
+      <div class="cbt-overview-stats">
+        ${stat("▤","TOTAL QUESTIONS",overview.questionCount,"Questions in this paper")}
+        ${stat("◷","DURATION",overview.durationMinutes?esc(fmtMin(overview.durationMinutes)):"Untimed",overview.durationMinutes?"Timer starts after instructions":"No countdown timer")}
+        ${stat("✦","MAXIMUM MARKS",overview.maxMarks===null?"—":esc(overview.maxMarks.toLocaleString()),"Available score")}
+        ${stat("◫","SUBJECTS",overview.subjectRows.length,overview.subjectRows.length===1?"Exam section":"Exam sections")}
+      </div>
+      <div class="cbt-overview-detail-row"><span><small>MARKING SCHEME</small><strong>${esc(scheme)}</strong></span><span><small>QUESTION FORMAT</small><strong>${esc(questionFormat)}</strong></span></div>
+      <section class="cbt-overview-section"><header><div><small>PAPER STRUCTURE</small><h2>Questions by subject</h2></div><span class="cbt-section-total">${overview.questionCount} total</span></header><div class="cbt-subject-grid">${subjectCards||'<p class="cbt-overview-empty">Subject breakdown is not available.</p>'}</div></section>
+      ${chapterPanel}
+    </div>
+    ${login}
+  </div></section>`;
+  $("#app").innerHTML=cbtNtaShell(content);
+  const app=$("#app");app.onclick=handleCbtClick;app.onchange=null;
+}
+
+function renderCbtInstructions(){
+  const cbt=state.cbt;if(!cbt)return;
+  if(cbt.phase==="login"){renderCbtLogin();return;}
+  const checked=cbt.consentRead?"checked":"";
+  const startControls=cbt.resumeDraft
+    ?`<button class="cbt-nta-btn success" data-exam-action="resume" ${checked?"":"disabled"}>Resume saved test</button><button class="cbt-nta-btn default" data-exam-action="discard-draft" ${checked?"":"disabled"}>Start new attempt</button>`
+    :`<button class="cbt-nta-btn success" data-exam-action="begin" ${checked?"":"disabled"}>Proceed to test</button>`;
+  const content=`<section class="cbt-preflight-stage"><article class="cbt-preflight-card">
+    <header class="cbt-preflight-title"><h1>GENERAL INSTRUCTIONS</h1><span>Read carefully before proceeding</span></header>
+    <div class="cbt-preflight-body">
+      <h2>Please read the instructions carefully</h2>
+      <div class="cbt-preflight-meta"><span>Test: <b>${esc(cbt.test.testName)}</b></span><span>${cbt.merged.length} questions</span><span>${esc(cbt.test.maxMarks||"—")} marks</span><span>${cbt.duration?esc(fmtMin(Math.ceil(cbt.duration/60))):"No timer"}</span><span>${new Set(cbt.merged.map(q=>q.section||"General")).size} sections</span></div>
+      <h3>General Instructions</h3>
+      <ol>
+        <li>Total duration of this test is <b>${cbt.duration?esc(fmtMin(Math.ceil(cbt.duration/60))):"untimed"}</b>. The countdown is shown in the candidate strip and the test submits automatically when the timer reaches zero.</li>
+        <li>The Question Palette shows the status of every question using these symbols:</li>
+      </ol>
+      <div class="cbt-nta-legend">
+        <span><img src="/nta-assets/QuizIcons/Logo1.png" alt="">Not Visited</span><span><img src="/nta-assets/QuizIcons/Logo2.png" alt="">Not Answered</span>
+        <span><img src="/nta-assets/QuizIcons/Logo3.png" alt="">Answered</span><span><img src="/nta-assets/QuizIcons/Logo4.png" alt="">Marked for Review</span>
+        <span style="grid-column:1/-1"><img src="/nta-assets/QuizIcons/Logo5.png" alt="">Answered &amp; Marked for Review (will be considered for evaluation)</span>
+      </div>
+      <ol start="3">
+        <li>Choose an option, then use <b>Save &amp; Next</b> to record it. <b>Save &amp; Mark for Review</b> records the answer and marks it for later. <b>Mark for Review &amp; Next</b> leaves it unanswered and moves forward.</li>
+        <li><b>Clear</b> removes the current response. Use the section bar or Question Palette to move directly between questions; changing questions without saving does not submit the selected response.</li>
+        <li>The palette can be collapsed to maximize the question area. Use the orientation control in the NTA header to switch between landscape and portrait.</li>
+        <li>Use <b>Review &amp; Submit</b> to inspect the response summary. You can return to the test before confirming final submission.</li>
+      </ol>
+      ${cbt.resumeDraft?'<p class="cbt-login-notice">A saved attempt is available. Its timer continues while you are away; choose Resume or start a new attempt.</p>':""}
+      ${cbt.storageWarning?`<p role="status">${esc(cbt.storageWarning)}</p>`:""}
+      <label class="cbt-nta-declaration"><input id="examConsent" type="checkbox" ${checked}><span>I have read and understood the instructions. I’m ready to begin this test.</span></label>
+      <div class="cbt-nta-actions"><button class="cbt-nta-btn default" data-exam-action="exit">Back to tests</button>${startControls}</div>
+    </div>
+  </article></section>
+  ${cbt.modal==="discardDraft"?`<div class="cbt-nta-modal"><section class="cbt-nta-modal-card" role="dialog" aria-modal="true"><h2>Start a new attempt?</h2><p>This replaces the saved answers and timer for this test.</p><div class="cbt-nta-actions"><button class="cbt-nta-btn default" data-exam-action="cancel-discard">Keep saved attempt</button><button class="cbt-nta-btn danger" data-exam-action="confirm-discard">Discard and start</button></div></section></div>`:""}`;
+  $("#app").innerHTML=cbtNtaShell(content);
+  const app=$("#app");
+  app.onchange=event=>{if(event.target.id==="examConsent"){cbt.consentRead=event.target.checked;app.querySelectorAll('[data-exam-action="begin"],[data-exam-action="resume"],[data-exam-action="discard-draft"]').forEach(button=>button.disabled=!event.target.checked)}};
+  app.onclick=handleCbtClick;
+}
+
+function cbtStatusCounts(indices){
+  const cbt=state.cbt;
+  const counts={total:indices.length,answered:0,notAnswered:0,marked:0,answeredMarked:0,notVisited:0};
+  indices.forEach(index=>{
+    const answered=cbt.answers[index]!==null&&cbt.answers[index]!==undefined;
+    const marked=cbt.marked.has(index);
+    if(answered&&marked)counts.answeredMarked++;
+    else if(answered)counts.answered++;
+    else if(marked)counts.marked++;
+    else if(cbt.visited.has(index))counts.notAnswered++;
+    else counts.notVisited++;
+  });
+  return counts;
+}
+
+function renderCbtSummary(){
+  const cbt=state.cbt;if(!cbt)return;
+  const sections=[...new Set(cbt.merged.map(q=>q.section||"General"))];
+  const groups=sections.map(section=>({name:section,indices:cbt.merged.map((q,index)=>(q.section||"General")===section?index:-1).filter(index=>index>=0)}));
+  const overall=cbtStatusCounts(cbt.merged.map((_,index)=>index));
+  const columns=`<th>No. of Questions</th><th>Answered</th><th>Not Answered</th><th>Marked for Review</th><th>Answered &amp; Marked</th><th>Not Visited</th>`;
+  const cells=count=>`<td>${count.total}</td><td>${count.answered}</td><td>${count.notAnswered}</td><td>${count.marked}</td><td>${count.answeredMarked}</td><td>${count.notVisited}</td>`;
+  const rows=groups.length>1?groups.map(group=>`<tr><td><b>${esc(group.name.toUpperCase())}</b></td>${cells(cbtStatusCounts(group.indices))}</tr>`).join(""):"";
+  const table=`<div class="cbt-summary-table-wrap"><table class="cbt-summary-table"><thead><tr>${groups.length>1?"<th>Section</th>":""}${columns}</tr></thead><tbody>${rows}<tr>${groups.length>1?"<td>TOTAL</td>":""}${cells(overall)}</tr></tbody></table></div>`;
+  const content=`<section class="cbt-preflight-stage"><article class="cbt-preflight-card">
+    <header class="cbt-preflight-title"><h1>EXAM SUMMARY</h1><div class="cbt-summary-time"><span>${esc(cbt.test.testName)}</span>${cbtTimerHtml(cbt)}</div></header>
+    <div class="cbt-preflight-body"><h2>Review your responses before final submission</h2>${table}
+      <p style="margin:16px 0;text-align:center;font-weight:700">Are you sure you want to submit for final marking?<br>No changes will be allowed after submission.</p>
+      <div class="cbt-nta-actions" style="justify-content:center"><button type="button" class="cbt-nta-btn default" data-exam-action="cancel-modal">NO — RETURN TO TEST</button><button type="button" class="cbt-nta-btn success" data-exam-action="confirm-submit">YES — SUBMIT TEST</button></div>
+    </div>
+  </article></section>`;
+  $("#app").innerHTML=cbtNtaShell(content);
+  const app=$("#app");app.onclick=handleCbtClick;app.onchange=null;
+}
+
+async function startCbt(resumeSaved=false){
+  const cbt=state.cbt;
+  if(!cbt||cbt.starting||cbt.phase==="running")return;
+  cbt.starting=true;
+  try{
+    const draft=resumeSaved?cbt.resumeDraft:null;
+    if(draft){
+      cbt.answers=draft.answers;
+      cbt.selections=Array.isArray(draft.selections)?draft.selections:[...draft.answers];
+      cbt.marked=new Set(draft.marked||[]);
+      cbt.visited=new Set(draft.visited||[]);
+      cbt.times=draft.times;
+      cbt.index=draft.index;
+      cbt.section=draft.section||"all";
+      cbt.startedAt=draft.startedAt;
+      cbt.remaining=cbt.duration?Math.max(0,cbt.duration-Math.floor((Date.now()-cbt.startedAt)/1000)):0;
+      cbt.attemptId=typeof draft.attemptId==="string"&&draft.attemptId?draft.attemptId:createCbtAttemptId();
+      cbt.incompleteCreatedAt=Number(draft.incompleteCreatedAt)||cbt.startedAt||Date.now();
+      cbt.resumeDraft=null;
+    }else{
+      clearCbtLegacyDraft(cbt);
+      cbt.attemptId=createCbtAttemptId();
+      cbt.incompleteCreatedAt=Date.now();
+      cbt.startedAt=Date.now();
+      cbt.remaining=cbt.duration;
+    }
+    cbt.paletteCollapsed=Boolean(draft?.paletteCollapsed);
+    cbt.orientationMode=draft?.orientationMode==="portrait"?"portrait":"landscape";
+    cbt.pendingChoice=Number.isInteger(draft?.pendingChoice)?draft.pendingChoice:(cbt.selections?.[cbt.index]!==null&&cbt.selections?.[cbt.index]!==undefined?cbt.selections[cbt.index]:cbt.answers[cbt.index]);
+    await ensureCbtIncomplete(cbt);
+    cbt.phase="running";
+    cbt.submitted=false;
+    cbt.questionStartedAt=Date.now();
+    cbt.visited.add(cbt.index);
+    cbt.starting=false;
+    renderCbtWorkspace();
+    if(cbt.duration){if(cbt.remaining===0)submitCbt(true);else cbt.timer=setInterval(updateCbtTimer,1000)}
+    saveCbtDraft();
+  }finally{
+    if(state.cbt===cbt)cbt.starting=false;
+  }
 }
 
 function cbtFormatTime(seconds){
@@ -1342,6 +2000,7 @@ function cbtQuestionStatus(index){
 function renderCbtWorkspace(){
   const cbt=state.cbt;
   if(!cbt||cbt.submitted)return;
+  cbt.phase="running";
   cbt.visited.add(cbt.index);
   const q=cbt.merged[cbt.index],sections=[...new Set(cbt.merged.map(item=>item.section||"General"))];
   const visible=cbt.section==="all"?cbt.merged.map((item,index)=>index):cbt.merged.map((item,index)=>(item.section||"General")===cbt.section?index:-1).filter(index=>index>=0);
@@ -1349,55 +2008,72 @@ function renderCbtWorkspace(){
   const savedAnswer=cbt.answers[cbt.index];
   const sectionName=q.section||"General";
   const opts=(q.answers||[]).map((answer,index)=>`<button class="exam-option ${selected===index?"selected":""}" type="button" data-exam-choice="${index}" aria-pressed="${selected===index}"><b>${esc(optionLabel(answer,index))}</b><span>${inlineImgs(answer.body)}</span></button>`).join("");
-  const answered=cbt.answers.filter(value=>value!==null).length;
-  const marked=cbt.marked.size;
-  const timer=cbt.duration?`<span class="exam-timer ${cbt.remaining<=300?"warning":""}" id="examTimer">${cbtFormatTime(cbt.remaining)}</span>`:'<span class="exam-timer">NO TIMER</span>';
+  const counts=cbtStatusCounts(visible);
   const sectionTabs=`<button type="button" class="${cbt.section==="all"?"active":""}" data-exam-section="all">All (${cbt.merged.length})</button>`+sections.map(section=>`<button type="button" class="${cbt.section===section?"active":""}" data-exam-section="${esc(section)}">${esc(section)} (${cbt.merged.filter(item=>(item.section||"General")===section).length})</button>`).join("");
-  const grid=visible.map(index=>`<button type="button" data-exam-goto="${index}" class="${cbtQuestionStatus(index)} ${index===cbt.index?"current":""}" title="Question ${index+1} · ${cbtQuestionStatus(index).replace("-"," ")}">${String(index+1).padStart(2,"0")}</button>`).join("");
-  $("#app").innerHTML=`<main class="exam-screen${cbt.maximized?" fullscreen-fallback":""}" id="examScreen">
-    <header class="exam-top"><h2>▣ ${esc(cbt.test.testName)} · Q${cbt.index+1}/${cbt.merged.length}</h2><button class="btn ghost exam-fullscreen-btn exam-no-print" data-exam-action="fullscreen" aria-label="Toggle fullscreen" title="Toggle fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg><span>${cbt.maximized?"Minimize":"Fullscreen"}</span></button>${timer}<button class="btn green exam-no-print" data-exam-action="submit">Submit test</button><button class="btn ghost exam-no-print" data-exam-action="exit">Exit</button></header>
-    <div class="exam-progress"><i style="width:${Math.round(answered/Math.max(1,cbt.merged.length)*100)}%"></i></div>
-    <div class="exam-layout"><section class="exam-question-panel">
-      <nav class="exam-section-tabs">${sectionTabs}</nav>
-      <div class="exam-question-head"><span>QUESTION ${String(cbt.index+1).padStart(2,"0")} · ${esc(sectionName)} · +${esc(q.pmarks||0)} / −${esc(q.nmarks||0)}${cbt.marked.has(cbt.index)?' · ★ MARKED FOR REVIEW':""}</span><button class="fav-q-btn" type="button" data-ask-ai title="Ask AI Guru">🤖</button>${(()=>{const fk=q.id||`${cbt.xpath||cbt.test.testName}#${q.question_code||(cbt.index+1)}`;const fOn=window.NtaDirectStore?.isFavorited(fk,q.question_code);return `<button class="fav-q-btn${fOn?" active":""}" type="button" data-exam-action="toggle-fav" title="${fOn?"Remove from favorites":"Add to favorites"}" aria-label="Toggle favorite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg>${fOn?" Saved":" Favorite"}</button>`;})()}</div>
-      <div class="exam-question-body">${inlineImgs(q.body)}</div><div class="exam-option-list">${opts||'<p class="cbt-muted">This question has no answer choices.</p>'}</div>
-      <p class="cbt-muted" style="padding:0 14px 10px" role="status">${esc(cbt.storageWarning||cbt.message)}</p>
-      <div class="exam-controls">
-        <button class="btn ghost" data-exam-action="previous" ${cbt.index===0?"disabled":""}>← Previous</button>
-        <button class="btn" data-exam-action="clear" ${selected===null&&savedAnswer===null?"disabled":""}>Clear response</button>
-        <button class="btn review" data-exam-action="save-review">${cbt.marked.has(cbt.index)?"Unmark":"Save & mark"} for review</button>
-        <button class="btn review" data-exam-action="mark-next">Mark for review &amp; Next</button>
-        <button class="btn primary" data-exam-action="save-next">Save &amp; Next</button>
-        <button class="btn ghost" data-exam-action="next" ${cbt.index===cbt.merged.length-1?"disabled":""}>Next →</button>
-      </div>
-    </section><aside class="exam-palette">
-      <div class="exam-palette-head">QUESTION PALETTE <small> · ${answered}/${cbt.merged.length} ANSWERED · ${marked} REVIEW</small>
-        <div class="exam-palette-legend"><span><i class="answered"></i>Answered</span><span><i class="blank"></i>Not answered</span><span><i class="review"></i>Review</span><span><i class="both"></i>Answered + review</span><span><i></i>Not visited</span></div>
-      </div><div class="exam-palette-grid">${grid}</div><div class="exam-palette-foot">${answered} answered · ${cbt.merged.length-answered} unanswered <button class="btn green" style="width:100%;margin-top:8px" data-exam-action="submit">Review &amp; submit</button></div>
-    </aside></div>
-    ${cbt.modal?renderCbtModal():""}
-  </main>`;
-  const app=$("#app");
-  app.onclick=handleCbtClick;
-  app.onchange=null;
+  const grid=visible.map(index=>`<button type="button" data-exam-goto="${index}" class="cbt-nta-q status-${cbtQuestionStatus(index)} ${index===cbt.index?"current":""}" title="Question ${index+1} · ${cbtQuestionStatus(index).replace("-"," ")}" aria-label="Question ${index+1}, ${cbtQuestionStatus(index).replace("-"," ")}">${String(index+1).padStart(2,"0")}</button>`).join("");
+  const questionHtml=`<div class="exam-question-head"><span>QUESTION ${String(cbt.index+1).padStart(2,"0")} · ${esc(sectionName)} · +${esc(q.pmarks||0)} / −${esc(q.nmarks||0)}${cbt.marked.has(cbt.index)?' · ★ MARKED FOR REVIEW':""}</span><button class="fav-q-btn" type="button" data-ask-ai title="Ask AI Guru">🤖</button>${(()=>{const fk=q.id||`${cbt.xpath||cbt.test.testName}#${q.question_code||(cbt.index+1)}`;const fOn=window.NtaDirectStore?.isFavorited(fk,q.question_code);return `<button class="fav-q-btn${fOn?" active":""}" type="button" data-exam-action="toggle-fav" title="${fOn?"Remove from favorites":"Add to favorites"}" aria-label="Toggle favorite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg>${fOn?" Saved":" Favorite"}</button>`;})()}</div>
+    <div class="exam-question-body">${inlineImgs(q.body)}</div><div class="exam-option-list">${opts||'<p class="cbt-muted">This question has no answer choices.</p>'}</div>
+    <p class="cbt-muted" style="padding:0 14px 10px" role="status">${esc(cbt.storageWarning||cbt.message)}</p>`;
+  const content=`<section class="cbt-nta-exam">
+    <div class="cbt-nta-tabs-row"><nav class="cbt-nta-section-tabs" aria-label="Question sections">${sectionTabs}</nav><div class="cbt-section-time"><small>TIME</small>${cbtTimerHtml(cbt)}</div></div>
+    <div class="cbt-nta-workspace">
+      <section class="cbt-nta-question-column" aria-label="Question ${cbt.index+1}">
+        <div class="cbt-nta-question-scroll" id="cbtQuestionScroll">${questionHtml}</div>
+        <div class="cbt-nta-nav-actions" aria-label="Answer actions">
+          <button type="button" data-exam-action="save-next">SAVE &amp; NEXT</button>
+          <button type="button" data-exam-action="clear">CLEAR</button>
+          <button type="button" data-exam-action="save-review">SAVE &amp; MARK FOR REVIEW</button>
+          <button type="button" data-exam-action="mark-next">MARK FOR REVIEW &amp; NEXT</button>
+        </div>
+        <div class="cbt-nta-nav-actions secondary" aria-label="Question navigation">
+          <button type="button" data-exam-action="previous" ${cbt.index===0?"disabled":""}>&lt;&lt; BACK</button>
+          <button type="button" data-exam-action="next" ${cbt.index===cbt.merged.length-1?"disabled":""}>NEXT &gt;&gt;</button>
+          <button type="button" data-exam-action="submit">SUBMIT</button>
+        </div>
+      </section>
+      <button class="cbt-nta-palette-toggle" type="button" data-exam-action="toggle-palette" aria-label="${cbt.paletteCollapsed?"Show":"Hide"} question palette" title="${cbt.paletteCollapsed?"Show":"Hide"} question palette">${cbt.paletteCollapsed?"‹":"›"}</button>
+      <aside class="cbt-nta-palette" aria-label="Question palette">
+        <header class="cbt-nta-palette-head"><div class="cbt-nta-palette-title"><span>QUESTION PALETTE</span><small>${counts.answered+counts.answeredMarked}/${counts.total} ANSWERED · ${counts.marked+counts.answeredMarked} REVIEW</small></div>
+          <div class="cbt-nta-palette-legend">
+            <span><img src="/nta-assets/QuizIcons/Logo3.png" alt="">Answered (${counts.answered})</span>
+            <span><img src="/nta-assets/QuizIcons/Logo2.png" alt="">Not Answered (${counts.notAnswered})</span>
+            <span><img src="/nta-assets/QuizIcons/Logo4.png" alt="">Review (${counts.marked})</span>
+            <span><img src="/nta-assets/QuizIcons/Logo5.png" alt="">Answered + Review (${counts.answeredMarked})</span>
+            <span><img src="/nta-assets/QuizIcons/Logo1.png" alt="">Not Visited (${counts.notVisited})</span>
+          </div>
+        </header>
+        <div class="cbt-nta-palette-grid" id="examPaletteGrid">${grid}</div>
+        <footer class="cbt-nta-palette-foot"><div class="counts"><span>${counts.answered+counts.answeredMarked} answered</span><span>${counts.notAnswered+counts.marked+counts.notVisited} unanswered</span></div><button type="button" data-exam-action="submit">Review &amp; Submit</button></footer>
+      </aside>
+    </div>
+    ${cbt.storageWarning||cbt.message?`<div class="cbt-nta-notice" role="status">${esc(cbt.storageWarning||cbt.message)}</div>`:""}
+  </section>${cbt.modal?renderCbtModal():""}`;
+  $("#app").innerHTML=cbtNtaShell(content);
+  const app=$("#app");app.onclick=handleCbtClick;app.onchange=null;
   setTimeout(()=>{try{MathJax.typesetPromise([app]);}catch(e){}},0);
 }
 
 function renderCbtModal(){
-  const cbt=state.cbt,answered=cbt.answers.filter(value=>value!==null).length;
-  const kind=cbt.modal==="exit"?"exit":"submit";
-  return`<div class="exam-confirm" role="presentation"><section class="exam-confirm-box" role="dialog" aria-modal="true" aria-labelledby="examConfirmTitle">
-    <h3 id="examConfirmTitle">${kind==="exit"?"Exit this CBT?":"Submit this test?"}</h3>
-    <p>${kind==="exit"?"Leaving now will discard your answers.":"Check the response summary before submitting. You cannot change answers after submission."}</p>
-    ${kind==="submit"?`<div class="exam-result-metrics"><div><b>${answered}</b>Answered</div><div><b>${cbt.merged.length-answered}</b>Unanswered</div><div><b>${cbt.marked.size}</b>Marked for review</div></div>`:""}
-    <div class="exam-actions"><button class="btn ghost" data-exam-action="cancel-modal">${kind==="exit"?"Keep test open":"Keep working"}</button><button class="btn green" data-exam-action="confirm-${kind}">${kind==="exit"?"Exit test":"Submit test"}</button></div>
+  const cbt=state.cbt;
+  return`<div class="cbt-nta-modal"><section class="cbt-nta-modal-card" role="dialog" aria-modal="true" aria-labelledby="examConfirmTitle">
+    <h2 id="examConfirmTitle">Exit this CBT?</h2>
+    <p>Your selected options, current question, review marks and timer will be saved. You can continue or delete this incomplete attempt from CBT Hub.</p>
+    <div class="cbt-nta-actions"><button class="cbt-nta-btn default" data-exam-action="cancel-modal">Keep test open</button><button class="cbt-nta-btn danger" data-exam-action="confirm-exit">Save &amp; exit</button></div>
   </section></div>`;
 }
 
-function handleCbtClick(event){
+async function handleCbtClick(event){
   const cbt=state.cbt;if(!cbt)return;
   const action=event.target.closest("[data-exam-action]")?.dataset.examAction;
+  if(action==="orientation"){await toggleCbtOrientation();return}
   if(action==="fullscreen"){toggleCbtFullscreen();return}
+  if(action==="login"){cbt.phase="instructions";renderCbtInstructions();return}
+  if(action==="begin"){startCbt(false);return}
+  if(action==="resume"){startCbt(true);return}
+  if(action==="discard-draft"){cbt.modal="discardDraft";renderCbtInstructions();return}
+  if(action==="cancel-discard"){cbt.modal=null;renderCbtInstructions();return}
+  if(action==="confirm-discard"){clearCbtLegacyDraft(cbt);cbt.resumeDraft=null;cbt.modal=null;startCbt(false);return}
+  if(action==="toggle-palette"){cbt.paletteCollapsed=!cbt.paletteCollapsed;saveCbtDraft();renderCbtWorkspace();return}
   if(action==="toggle-fav"){
     const q=cbt.merged[cbt.index];
     if(q&&window.NtaDirectStore){
@@ -1427,58 +2103,84 @@ function handleCbtClick(event){
     }
     return;
   }
-  if(action==="exit"){if(cbt.phase==="running")cbt.modal="exit";else{exitCbtScreen();return}renderCbtWorkspace();return}
+  if(action==="exit"){
+    if(cbt.phase==="running"){cbt.modal="exit";renderCbtWorkspace()}
+    else if(cbt.phase==="summary"){
+      if(cbt.timer)clearInterval(cbt.timer);
+      await flushCbtIncomplete(cbt);
+      exitCbtScreen();
+    }else exitCbtScreen();
+    return;
+  }
   if(action==="submit"){openCbtSubmit();return}
-  if(action==="cancel-modal"){cbt.modal=null;renderCbtWorkspace();return}
-  if(action==="confirm-exit"){if(cbt.timer)clearInterval(cbt.timer);clearCbtDraft();exitCbtScreen();return}
+  if(action==="cancel-modal"){
+    cbt.modal=null;
+    if(cbt.phase==="summary")cbt.phase="running";
+    renderCbtWorkspace();return;
+  }
+  if(action==="confirm-exit"){
+    captureCbtAnswer();
+    accountCbtTime();
+    saveCbtDraft();
+    if(cbt.timer)clearInterval(cbt.timer);
+    cbt.modal=null;
+    await flushCbtIncomplete(cbt);
+    exitCbtScreen();
+    return;
+  }
   if(action==="confirm-submit"){submitCbt(false);return}
   const choice=event.target.closest("[data-exam-choice]");
   if(choice){
     cbt.pendingChoice=Number(choice.dataset.examChoice);
-    cbt.message=cbt.pendingChoice!==cbt.answers[cbt.index]?"Option selected — tap Save & Next to record it (navigating via Next/Palette leaves it unanswered).":"";
-    renderCbtWorkspace();
-    return;
+    cbt.selections[cbt.index]=cbt.pendingChoice;
+    cbt.message=cbt.pendingChoice!==cbt.answers[cbt.index]?"Option selected — use Save & Next to record it.":"";
+    saveCbtDraft();renderCbtWorkspace();return;
   }
   const goto=event.target.closest("[data-exam-goto]");
   if(goto){goCbtQuestion(Number(goto.dataset.examGoto));return}
   const section=event.target.closest("[data-exam-section]");
   if(section){cbt.section=section.dataset.examSection;const first=cbt.section==="all"?cbt.index:cbt.merged.findIndex(q=>(q.section||"General")===cbt.section);if(first>=0)goCbtQuestion(first);else renderCbtWorkspace();return}
-  if(action==="previous"){goCbtQuestion(cbt.index-1);return}
+  if(action==="previous"){const previous=cbtAdjacentQuestion(-1);if(previous>=0)goCbtQuestion(previous);return}
   if(action==="next"){advanceCbt();return}
-  if(action==="clear"){cbt.pendingChoice=null;cbt.answers[cbt.index]=null;cbt.message="Response cleared.";saveCbtDraft();renderCbtWorkspace();return}
+  if(action==="clear"){
+    cbt.pendingChoice=null;cbt.selections[cbt.index]=null;cbt.answers[cbt.index]=null;cbt.marked.delete(cbt.index);cbt.message="Response cleared.";saveCbtDraft();renderCbtWorkspace();return;
+  }
   if(action==="save-review"){
     const pick=cbt.pendingChoice!==undefined?cbt.pendingChoice:cbt.answers[cbt.index];
-    if(pick===null){cbt.message="Select an answer before saving this question for review.";renderCbtWorkspace();return}
-    cbt.answers[cbt.index]=pick;
-    cbt.pendingChoice=pick;
-    cbt.marked.has(cbt.index)?cbt.marked.delete(cbt.index):cbt.marked.add(cbt.index);
-    cbt.message=cbt.marked.has(cbt.index)?"Answer saved and marked for review.":"Review mark removed.";
-    saveCbtDraft();renderCbtWorkspace();return;
+    if(pick===null||pick===undefined){cbt.message="Select an answer before saving this question for review.";renderCbtWorkspace();return}
+    cbt.answers[cbt.index]=pick;cbt.selections[cbt.index]=pick;cbt.pendingChoice=pick;cbt.marked.add(cbt.index);cbt.message="Answer saved and marked for review.";saveCbtDraft();moveCbtNext();return;
   }
   if(action==="mark-next"){cbt.marked.add(cbt.index);saveCbtDraft();moveCbtNext();return}
   if(action==="save-next"){
     const pick=cbt.pendingChoice!==undefined?cbt.pendingChoice:cbt.answers[cbt.index];
-    if(pick===null){cbt.message="Choose an answer first, or use Next to leave this question unanswered.";renderCbtWorkspace();return}
-    cbt.answers[cbt.index]=pick;
-    cbt.pendingChoice=pick;
-    cbt.message="";saveCbtDraft();moveCbtNext();return;
+    if(pick===null||pick===undefined){cbt.message="Choose an answer first, or use Next to leave this question unanswered.";renderCbtWorkspace();return}
+    cbt.answers[cbt.index]=pick;cbt.selections[cbt.index]=pick;cbt.pendingChoice=pick;cbt.message="";saveCbtDraft();moveCbtNext();return;
   }
 }
 
-function moveCbtNext(){
-  const cbt=state.cbt;
-  if(cbt.index>=cbt.merged.length-1){openCbtSubmit();return}
-  goCbtQuestion(cbt.index+1);
+function cbtAdjacentQuestion(direction){
+  const cbt=state.cbt;if(!cbt)return-1;
+  const next=cbt.index+direction;
+  if(next<0||next>=cbt.merged.length)return-1;
+  if(cbt.section!=="all")cbt.section=cbt.merged[next].section||"General";
+  return next;
 }
 
-function advanceCbt(){if(state.cbt?.index<state.cbt.merged.length-1)goCbtQuestion(state.cbt.index+1)}
+function moveCbtNext(){
+  const next=cbtAdjacentQuestion(1);
+  if(next<0){renderCbtWorkspace();return}
+  goCbtQuestion(next);
+}
+
+function advanceCbt(){const next=cbtAdjacentQuestion(1);if(next>=0)goCbtQuestion(next)}
 
 function goCbtQuestion(index){
   const cbt=state.cbt;
   if(!cbt||index<0||index>=cbt.merged.length)return;
   accountCbtTime();
+  cbt.selections[cbt.index]=cbt.pendingChoice!==undefined?cbt.pendingChoice:cbt.answers[cbt.index];
   cbt.index=index;
-  cbt.pendingChoice=cbt.answers[index];
+  cbt.pendingChoice=cbt.selections[index]!==null&&cbt.selections[index]!==undefined?cbt.selections[index]:cbt.answers[index];
   cbt.visited.add(index);
   cbt.message="";
   saveCbtDraft();
@@ -1486,35 +2188,57 @@ function goCbtQuestion(index){
 }
 
 function captureCbtAnswer(){
-  // Selection is only persisted when Save & Next or Save & mark is pressed.
+  const cbt=state.cbt;
+  if(cbt&&cbt.selections&&cbt.index>=0)cbt.selections[cbt.index]=cbt.pendingChoice;
 }
 
 function openCbtSubmit(){
   if(!state.cbt||state.cbt.submitted)return;
+  captureCbtAnswer();
   saveCbtDraft();
-  state.cbt.modal="submit";renderCbtWorkspace();
+  state.cbt.modal=null;state.cbt.phase="summary";renderCbtSummary();
 }
 
 async function toggleCbtFullscreen(){
-  const screen=$("#examScreen");
-  if(!screen||!state.cbt)return;
-  const want=!state.cbt.maximized;
-  state.cbt.maximized=want;
-  screen.classList.toggle("fullscreen-fallback",want);
-  const lbl=screen.querySelector('[data-exam-action="fullscreen"] span');
-  if(lbl)lbl.textContent=want?"Minimize":"Fullscreen";
-  if(want){
-    if(!document.fullscreenElement&&document.documentElement.requestFullscreen){
-      try{await document.documentElement.requestFullscreen()}catch{}
-    }
-  }else if(document.fullscreenElement){
+  if(!state.cbt)return;
+  if(document.fullscreenElement){
     try{await document.exitFullscreen()}catch{}
+    state.cbt.maximized=false;
+  }else if(document.documentElement.requestFullscreen){
+    try{await document.documentElement.requestFullscreen();state.cbt.maximized=true}catch{state.cbt.runtimeWarning="Fullscreen is unavailable in this browser; the CBT remains in immersive mode.";state.cbtRuntimeWarning=state.cbt.runtimeWarning}
   }
+  const button=$("#cbtNtaShell [data-exam-action=fullscreen]");
+  if(button){button.setAttribute("aria-label",document.fullscreenElement?"Exit fullscreen":"Enter fullscreen");button.title=document.fullscreenElement?"Exit fullscreen":"Enter fullscreen";const label=button.querySelector("span");if(label)label.textContent=document.fullscreenElement?"Exit full screen":"Fullscreen";}
+  if(state.cbt.runtimeWarning){const notice=$("#cbtNtaShell .cbt-nta-notice");if(notice)notice.textContent=state.cbt.runtimeWarning;else renderCbtCurrentPhase();}
+}
+
+function renderCbtCurrentPhase(){
+  const cbt=state.cbt;if(!cbt)return;
+  if(cbt.phase==="running")renderCbtWorkspace();
+  else if(cbt.phase==="summary")renderCbtSummary();
+  else if(cbt.phase==="instructions")renderCbtInstructions();
+  else if(cbt.phase==="done")renderCbtResults();
+  else renderCbtLogin();
+}
+
+async function toggleCbtOrientation(){
+  const cbt=state.cbt;if(!cbt)return;
+  const desired=cbt.orientationMode==="landscape"?"portrait":"landscape";
+  cbt.orientationMode=desired;
+  try{
+    if(!screen.orientation?.lock)throw new Error("Orientation lock is not supported here.");
+    await screen.orientation.lock(desired);
+    cbt.runtimeWarning="";state.cbtRuntimeWarning="";
+  }catch{
+    cbt.runtimeWarning=`Could not lock ${desired} orientation in this browser. Rotate the device manually if needed.`;
+    state.cbtRuntimeWarning=cbt.runtimeWarning;
+  }
+  if(cbt.phase==="running"&&!cbt.submitted)saveCbtDraft();
+  renderCbtCurrentPhase();
 }
 
 async function exitCbtFullscreen(){
   if(state.cbt)state.cbt.maximized=false;
-  $("#examScreen")?.classList.remove("fullscreen-fallback");
   if(document.fullscreenElement){try{await document.exitFullscreen()}catch{}}
 }
 
@@ -1536,19 +2260,22 @@ function getCbtResults(){
 function cbtPerformanceRows(field){
   const groups=new Map();
   state.cbt.merged.forEach((question,index)=>{
-    const name=String(question[field]||"General");
-    if(!groups.has(name))groups.set(name,{correct:0,wrong:0,blank:0,score:0,maximum:0});
-    const group=groups.get(name),positive=Number(question.pmarks)||0,negative=Number(question.nmarks)||0,selected=state.cbt.answers[index];
+    const name=String(question[field]||"General"),section=String(question.section||question.subject||"General");
+    const key=field==="chapter"?`${section.toLocaleLowerCase()}::${name.toLocaleLowerCase()}`:name;
+    if(!groups.has(key))groups.set(key,{name,section,correct:0,wrong:0,blank:0,score:0,maximum:0});
+    const group=groups.get(key),positive=Number(question.pmarks)||0,negative=Number(question.nmarks)||0,selected=state.cbt.answers[index];
     group.maximum+=positive;
     if(selected===null){group.blank++;return}
     if(question.answers?.[selected]?.correct){group.correct++;group.score+=positive}
     else{group.wrong++;group.score-=negative}
   });
-  return[...groups.entries()].map(([name,value])=>`<p><b>${esc(name)}</b> · ${value.correct} correct · ${value.wrong} incorrect · ${value.blank} blank · ${value.score}/${value.maximum} marks</p>`).join("");
+  return[...groups.values()].map(value=>`<div class="exam-analysis-row">${field==="chapter"?`<div class="exam-analysis-name-block"><small>${esc(value.section)}</small><strong class="exam-analysis-name">${esc(value.name)}</strong></div>`:`<strong class="exam-analysis-name">${esc(value.name)}</strong>`}<div class="exam-analysis-counts"><span class="analysis-count correct"><b>${value.correct}</b><small>Correct</small></span><span class="analysis-count incorrect"><b>${value.wrong}</b><small>Incorrect</small></span><span class="analysis-count blank"><b>${value.blank}</b><small>Blank</small></span></div><div class="exam-analysis-marks"><b>${value.score} <i>/ ${value.maximum}</i></b><small>Marks</small></div></div>`).join("");
 }
 
 function renderCbtResults(){
   const cbt=state.cbt,result=getCbtResults();
+  const sectionCount=new Set(cbt.merged.map(q=>String(q.section||"General"))).size;
+  const chapterCount=new Set(cbt.merged.map(q=>`${String(q.section||q.subject||"General").toLocaleLowerCase()}::${String(q.chapter||"General").toLocaleLowerCase()}`)).size;
   const filtered=cbt.merged.map((question,index)=>({question,index})).filter(({question,index})=>{
     const correct=cbt.answers[index]!==null&&Boolean(question.answers?.[cbt.answers[index]]?.correct);
     const status=cbt.answers[index]===null?"blank":correct?"correct":"wrong";
@@ -1574,12 +2301,13 @@ function renderCbtResults(){
     <header class="exam-top"><h2>CBT RESULT · ${esc(cbt.test.testName)}</h2><span class="cbt-muted">${cbt.expired?"TIME EXPIRED":"TEST SUBMITTED"}</span><button class="btn ghost exam-no-print" data-exam-action="print">▤ Print / Save PDF</button><button class="btn green exam-no-print" data-exam-action="back">Back to tests</button></header>
     <section class="exam-results"><h3>Performance analysis</h3><p>${cbt.merged.length} questions · Time used ${cbtFormatTime(result.elapsed)} · Marked for review ${cbt.marked.size}</p>
       <div class="exam-result-metrics"><div><b>${result.score}</b>Score / ${result.maximum}</div><div><b>${result.correct}</b>Correct</div><div><b>${result.wrong}</b>Incorrect</div><div><b>${result.blank}</b>Unanswered</div><div><b>${result.accuracy}%</b>Accuracy</div></div>
-      <div class="exam-analysis"><section><h4>BY SECTION</h4>${cbtPerformanceRows("section")}</section><section><details class="exam-chapter-details" id="examChapterDetails"${cbt.chapterAnalysisOpen?" open":""}><summary><span>BY CHAPTER (${new Set(cbt.merged.map(q=>String(q.chapter||"General"))).size})</span><span class="ch-state"></span></summary>${cbtPerformanceRows("chapter")}</details></section></div>
+      <div class="exam-analysis"><details class="exam-breakdown-card" id="examSectionDetails"${cbt.sectionAnalysisOpen?" open":""}><summary><span>BY SECTION</span><small>${sectionCount} subjects</small><span class="ch-state"></span></summary><div class="exam-breakdown-rows">${cbtPerformanceRows("section")}</div></details><details class="exam-breakdown-card" id="examChapterDetails"${cbt.chapterAnalysisOpen?" open":""}><summary><span>BY CHAPTER</span><small>${chapterCount} chapters</small><span class="ch-state"></span></summary><div class="exam-breakdown-rows">${cbtPerformanceRows("chapter")}</div></details></div>
       <div class="exam-actions exam-no-print"><button class="btn exam-review-pdf-btn" type="button" data-exam-action="open-review-pdf" aria-label="Export Question Analysis as PDF" title="Open PDF dialog with all NTA Abhyas options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/><path d="M17 11h.01"/></svg><span>PDF</span></button><label>Question analysis <select id="examReviewFilter"><option value="all">All questions</option><option value="wrong" ${cbt.reviewFilter==="wrong"?"selected":""}>Incorrect only</option><option value="blank" ${cbt.reviewFilter==="blank"?"selected":""}>Unanswered only</option><option value="correct" ${cbt.reviewFilter==="correct"?"selected":""}>Correct only</option><option value="marked" ${cbt.reviewFilter==="marked"?"selected":""}>Marked for review</option></select></label></div>
       <section id="examReviewList">${cards||'<p class="cbt-muted">No questions match this filter.</p>'}</section>
     </section>
   </main>`;
   const app=$("#app");
+  $("#examSectionDetails",app)?.addEventListener("toggle",event=>{cbt.sectionAnalysisOpen=event.currentTarget.open;});
   $("#examChapterDetails",app)?.addEventListener("toggle",event=>{cbt.chapterAnalysisOpen=event.currentTarget.open;});
   app.onchange=event=>{if(event.target.id==="examReviewFilter"){cbt.reviewFilter=event.target.value;renderCbtResults()}};
   app.onclick=async event=>{
@@ -1635,7 +2363,9 @@ function submitCbt(expired){
   accountCbtTime();
   cbt.submitted=true;cbt.expired=expired;cbt.phase="done";
   if(cbt.timer)clearInterval(cbt.timer);
+  const attemptId=cbt.attemptId;
   clearCbtDraft();
+  if(attemptId)deleteCbtIncompleteAttempt(attemptId);
   try{
     const solveMap=JSON.parse(localStorage.getItem("nta-qbank-solve-state")||"{}");
     const nextSolve=(solveMap&&typeof solveMap==="object")?solveMap:{};
@@ -1649,16 +2379,18 @@ function submitCbt(expired){
     localStorage.setItem("nta-qbank-solve-state",JSON.stringify(nextSolve));
     try{$("#qbankFrame")?.contentWindow?.postMessage({type:"QBANK_SOLVE_UPDATED"},location.origin);}catch{}
   }catch{}
-  if(cbt.recordHistory){
-    try{
+  leaveCbtImmersive();
+  try{
       const r=getCbtResults();
+      saveCbtHistoryAttempt(cbt,r).catch(()=>{});
+      if(cbt.recordHistory){
       const hist=JSON.parse(localStorage.getItem("ntaCustomCbtHistory")||"[]");
       const entry={at:Date.now(),title:cbt.test.testName,questionCount:cbt.merged.length,score:r.score,maximumScore:r.maximum,correctCount:r.correct,accuracy:r.accuracy};
       const next=[entry,...(Array.isArray(hist)?hist:[])].slice(0,25);
       localStorage.setItem("ntaCustomCbtHistory",JSON.stringify(next));
       try{$("#cbtFrame")?.contentWindow?.postMessage({type:"CBT_HISTORY_UPDATED"},location.origin);}catch{}
-    }catch{}
-  }
+      }
+  }catch{}
   renderCbtResults();
 }
 
@@ -1752,13 +2484,13 @@ function printCSS(settings){
   .pg pre{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;}
   .pg .header-box{margin:0 0 12px;padding:10px;background:#1e1a17;border-top:5px solid #e0b24a;border-bottom:5px solid #e0b24a;break-inside:avoid;}
   .pg .pixel-art{display:flex;justify-content:space-between;padding:6px;background:#27201c;border:2px solid #d9a93a;}
-  .pg .header-top{padding:8px 4px 3px;color:#fff;font:700 24px/1.1 "Pixelify Sans","Courier New",monospace;letter-spacing:.04em;overflow-wrap:anywhere;}
+  .pg .header-top{padding:8px 4px 3px;color:#fff;font:700 24px/1.1 "Inter","Courier New",monospace;letter-spacing:.04em;overflow-wrap:anywhere;}
   .pg .header-sub{padding:3px 4px;color:#cfc6b2;font-size:12px;}
-  .pg .band{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 10px;padding:8px 12px;background:#1e1a17;color:#fff;border-left:5px solid #e0b24a;font:700 16px "Pixelify Sans","Courier New",monospace;letter-spacing:.06em;text-transform:uppercase;break-after:avoid;}
+  .pg .band{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 10px;padding:8px 12px;background:#1e1a17;color:#fff;border-left:5px solid #e0b24a;font:700 16px "Inter","Courier New",monospace;letter-spacing:.06em;text-transform:uppercase;break-after:avoid;}
   .pg .band small{font:11px "Space Mono","Courier New",monospace;color:#cfc6b2;text-transform:none;letter-spacing:0;}
   .pg .q{margin:0 0 12px;border:2px solid #1e1a17;border-top:5px solid #d9a93a;background:#fffaf0;box-shadow:3px 3px 0 #dcc58f;break-inside:avoid;page-break-inside:avoid;}
   .pg .qhd{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 10px;background:#27201c;color:#fff;border-bottom:2px solid #1e1a17;break-after:avoid;}
-  .pg .qn{padding:4px 8px;background:#e0b24a;color:#1e1a17;font:700 14px "Pixelify Sans","Courier New",monospace;}
+  .pg .qn{padding:4px 8px;background:#e0b24a;color:#1e1a17;font:700 14px "Inter","Courier New",monospace;}
   .pg .qs{flex:1;min-width:0;font:13px "Space Mono","Courier New",monospace;overflow-wrap:anywhere;}
   .pg .tg{padding:3px 6px;border:1px solid #d9a93a;color:#fff;font:10px "Space Mono","Courier New",monospace;white-space:nowrap;}
   .pg .tg.red{background:#b3261e;border-color:#b3261e;font-weight:700;}
@@ -1770,7 +2502,7 @@ function printCSS(settings){
   .pg th,.pg td{max-width:100%;overflow-wrap:anywhere;word-break:break-word;}
   .pg .o{list-style:none;padding:0;margin:0;}
   .pg .o li{display:flex;align-items:stretch;margin:0 0 7px;border:1px solid #bdb4a2;background:#f4eddc;font-size:13px;break-inside:avoid;page-break-inside:avoid;}
-  .pg .o li>b{display:flex;flex:0 0 34px;align-items:center;justify-content:center;background:#1e1a17;color:#e0b24a;font:700 13px "Pixelify Sans","Courier New",monospace;}
+  .pg .o li>b{display:flex;flex:0 0 34px;align-items:center;justify-content:center;background:#1e1a17;color:#e0b24a;font:700 13px "Inter","Courier New",monospace;}
   .pg .o li>div{flex:1;min-width:0;padding:8px 10px;overflow-wrap:anywhere;}
   .pg .o li p{margin:0;}
   .pg .cr{display:none;}
@@ -1779,13 +2511,13 @@ function printCSS(settings){
   .pg .o li.inline-correct .cr{display:inline-block;}
   .pg .cr{margin-left:8px;padding:2px 6px;background:#2e8b4a;color:#fff;font:700 10px "Space Mono","Courier New",monospace;white-space:nowrap;}
   .pg .ex{margin:0 0 12px;border:1px solid #1e1a17;border-left:4px solid #d9a93a;background:#fcf1cf;box-shadow:none;}
-  .pg .exh{padding:5px 9px;background:#1e1a17;color:#e0b24a;font:700 14px "Pixelify Sans","Courier New",monospace;letter-spacing:.04em;break-after:avoid;}
+  .pg .exh{padding:5px 9px;background:#1e1a17;color:#e0b24a;font:700 14px "Inter","Courier New",monospace;letter-spacing:.04em;break-after:avoid;}
   .pg .exb{padding:9px 11px;font-size:13px;line-height:1.55;overflow-wrap:anywhere;}
   .pg .answer-key{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2mm;}
   .pg .key-item{border:2px solid #1e1a17;background:#f4eddc;text-align:center;break-inside:avoid;}
   .pg .key-item i,.pg .key-item b{display:block;}
   .pg .key-item i{padding:4px 0;background:#27201c;color:#e0b24a;font:normal 10px "Space Mono","Courier New",monospace;}
-  .pg .key-item b{padding:6px 0;font:700 14px "Pixelify Sans","Courier New",monospace;}
+  .pg .key-item b{padding:6px 0;font:700 14px "Inter","Courier New",monospace;}
   .pg .question-meta{margin-top:10px;padding-top:7px;border-top:1px dotted #b9b09c;font-size:10px;color:#6b6254;}
   .pg .q,.pg .qb,.pg .qt,.pg .o,.pg .ex,.pg .exb{max-width:100%;overflow-wrap:anywhere;word-break:break-word;}
   .pg .qt,.pg .o li>div,.pg .exb{min-width:0;}
@@ -1797,7 +2529,7 @@ function printCSS(settings){
   .pg.premium-off .pixel-art,.pg.premium-off .exh{border:1px solid #b9b09c;}
   .pg .pa-box{margin:0 0 12px;border:2px solid #1e1a17;border-top:5px solid #e0b24a;background:#fffaf0;box-shadow:3px 3px 0 #dcc58f;color:#1e1a17;break-inside:auto;page-break-inside:auto;}
   .pg .pa-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 10px;background:#1e1a17;color:#fff;border-bottom:2px solid #e0b24a;break-after:avoid;}
-  .pg .pa-title{font:700 14px/1.15 "Pixelify Sans","Courier New",monospace;color:#e0b24a;letter-spacing:.05em;text-transform:uppercase;}
+  .pg .pa-title{font:700 14px/1.15 "Inter","Courier New",monospace;color:#e0b24a;letter-spacing:.05em;text-transform:uppercase;}
   .pg .pa-sub{margin-top:2px;font:9.5px "Space Mono","Courier New",monospace;color:#cfc6b2;}
   .pg .pa-hd-r{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
   .pg .pa-pill{padding:2px 6px;border:1px solid #e0b24a;background:#27201c;color:#fff;font:700 9.5px "Space Mono","Courier New",monospace;white-space:nowrap;}
@@ -1805,7 +2537,7 @@ function printCSS(settings){
   .pg .pa-bd{padding:8px 10px;}
   .pg .pa-grid{display:flex;flex-direction:column;gap:7px;}
   .pg .pa-sub-card{border:1.5px solid #1e1a17;background:#f4eddc;break-inside:avoid;page-break-inside:avoid;min-width:0;}
-  .pg .pa-sub-hd{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 8px;background:#27201c;color:#fff;border-bottom:1.5px solid #1e1a17;border-left:4px solid #e0b24a;font:700 12px "Pixelify Sans","Courier New",monospace;text-transform:uppercase;}
+  .pg .pa-sub-hd{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 8px;background:#27201c;color:#fff;border-bottom:1.5px solid #1e1a17;border-left:4px solid #e0b24a;font:700 12px "Inter","Courier New",monospace;text-transform:uppercase;}
   .pg .pa-sub-hd.bio{border-left-color:#3fbf6e;}.pg .pa-sub-hd.phy{border-left-color:#4f8cff;}.pg .pa-sub-hd.chem{border-left-color:#e0b24a;}
   .pg .pa-sub-hd small{font:700 9px "Space Mono","Courier New",monospace;color:#e0b24a;}
   .pg .pa-list{display:flex;flex-wrap:wrap;gap:4px;padding:6px 8px;}
@@ -2003,7 +2735,7 @@ function buildPrintHTML(merged,test,settings){
   const bg=themeBg(settings);
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(test.testName)}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <script>MathJax={loader:{load:['[tex]/mhchem']},tex:{packages:{'[+]':['mhchem']},inlineMath:[['$','$'],['\\\\(','\\\\)']],displayMath:[['$$','$$'],['\\\\[','\\\\]']],processEscapes:true},svg:{fontCache:'global'}};<\/script>
     <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"><\/script>
     <style>
@@ -2304,6 +3036,7 @@ function openPdfPreview(){
   ["#pdfShowExp","#pdfAnswersEnd","#pdfPremiumRetro"].forEach(selector=>$(selector).onchange=refresh);
   $("#previewBack").onclick=()=>{
     if(state.test?.data)return renderTest(state.test.xpath,state.test.data);
+    if(state.test?.returnModule==="cbt-history"&&state.test?.merged?.length)return renderTestScreen(state.test.test,state.test.merged,state.test.xpath,state.test.filter||"all",{returnModule:"cbt-history"});
     if(state.test?.merged?.length)return renderTestScreen(state.test.test,state.test.merged,state.test.xpath,state.test.filter||"all",{returnModule:state.test.returnModule,isExternal:true});
     if(state.test?.returnModule)return selectModule(state.test.returnModule);
     renderCatalog();
@@ -3890,10 +4623,21 @@ window.addEventListener("message",event=>{
     }else{
       sendCbt();
     }
+  }else if(event.origin===location.origin&&data.type==="CBT_HISTORY_OPEN"){
+    openCbtHistoryAttempt(String(data.id||""),{reopen:Boolean(data.reopen)});
+  }else if(event.origin===location.origin&&data.type==="CBT_HISTORY_RETAKE"){
+    openCbtHistoryRetake(String(data.id||""));
+  }else if(event.origin===location.origin&&data.type==="CBT_HISTORY_TEST_VIEW"){
+    openCbtHistoryTestView(String(data.id||""));
+  }else if(event.origin===location.origin&&data.type==="CBT_INCOMPLETE_OPEN"){
+    resumeCbtIncompleteAttempt(String(data.id||""));
+  }else if(event.origin===location.origin&&data.type==="CBT_INCOMPLETE_DELETE"){
+    deleteCbtIncompleteAttempt(String(data.id||""));
   }else if(event.origin===location.origin&&data.type==="NEETPREP_LAUNCH_CBT"&&Array.isArray(data.merged)){
-    launchExternalCbt(data.test,data.merged,{returnModule:"neetprep",xpath:data.xpath,storageKey:data.storageKey});
+    launchExternalCbt(data.test,data.merged,{returnModule:"neetprep",sourceModule:"neetprep",sourceLabel:"NeetPrep",xpath:data.xpath,storageKey:data.storageKey});
   }else if(event.origin===location.origin&&data.type==="EXTERNAL_LAUNCH_CBT"&&Array.isArray(data.merged)){
-    launchExternalCbt(data.test,data.merged,{returnModule:data.returnModule||"abhyas",xpath:data.xpath,storageKey:data.storageKey,recordHistory:Boolean(data.recordHistory)});
+    const sourceModule=data.sourceModule||data.returnModule||"external";
+    launchExternalCbt(data.test,data.merged,{returnModule:data.returnModule||"abhyas",sourceModule,sourceLabel:data.sourceLabel||cbtHistorySourceLabel(sourceModule),xpath:data.xpath,storageKey:data.storageKey,recordHistory:Boolean(data.recordHistory)});
   }else if(event.origin===location.origin&&data.type==="EXTERNAL_OPEN_PDF"&&Array.isArray(data.merged)){
     openExternalPdfModal(data.test,data.merged,data.opts||{},{canReroll:Boolean(data.canReroll),sourceWindow:event.source});
   }else if(event.origin===location.origin&&data.type==="EXTERNAL_OPEN_TEST"&&Array.isArray(data.merged)){
@@ -3926,6 +4670,14 @@ window.addEventListener("message",event=>{
   }
 });
 
+screen.orientation?.addEventListener?.("change",()=>{
+  if(!state.cbt)return;
+  state.cbt.orientationMode=screen.orientation.type.includes("portrait")?"portrait":"landscape";
+  const target=state.cbt.orientationMode==="portrait"?"landscape":"portrait";
+  const button=$("#cbtNtaShell [data-exam-action=orientation]");
+  if(button){button.title=`Switch to ${target} orientation`;button.setAttribute("aria-label",`Switch to ${target} orientation`);const label=button.querySelector("span");if(label)label.textContent=target==="portrait"?"Portrait":"Landscape";}
+});
+
 document.addEventListener("fullscreenchange",()=>{
   if(!document.fullscreenElement){
     [["#neetprepPanel","#neetprepFrame","NEETPREP_MAXIMIZE_SYNC"],["#pyqPanel","#pyqFrame","PYQ_MAXIMIZE_SYNC"],["#pwxPanel","#pwxFrame","PWX_MAXIMIZE_SYNC"],["#aiguruPanel","#aiguruFrame","AIGURU_MAXIMIZE_SYNC"],["#qbankPanel","#qbankFrame","QBANK_MAXIMIZE_SYNC"],["#favoritesPanel","#favoritesFrame","FAVORITES_MAXIMIZE_SYNC"]].forEach(([pSel,fSel,msgType])=>{
@@ -3935,13 +4687,16 @@ document.addEventListener("fullscreenchange",()=>{
         try{$(fSel)?.contentWindow?.postMessage({type:msgType,maximized:false},location.origin);}catch{}
       }
     });
-    if(state.cbt?.maximized){
-      state.cbt.maximized=false;
-      const screen=$("#examScreen");
-      screen?.classList.remove("fullscreen-fallback");
-      const lbl=screen?.querySelector('[data-exam-action="fullscreen"] span');
-      if(lbl)lbl.textContent="Fullscreen";
-    }
+    if(state.cbt)state.cbt.maximized=false;
+  }else if(state.cbt){
+    state.cbt.maximized=true;
+  }
+  const cbtFullscreenButton=$("#cbtNtaShell [data-exam-action=fullscreen]");
+  if(cbtFullscreenButton){
+    cbtFullscreenButton.setAttribute("aria-label",document.fullscreenElement?"Exit fullscreen":"Enter fullscreen");
+    cbtFullscreenButton.title=document.fullscreenElement?"Exit fullscreen":"Enter fullscreen";
+    const label=cbtFullscreenButton.querySelector("span");
+    if(label)label.textContent=document.fullscreenElement?"Exit full screen":"Fullscreen";
   }
   const tBtn=$("#topMaxBtn");
   if(tBtn)tBtn.textContent=document.fullscreenElement?"🗗":"⛶";
@@ -4121,6 +4876,11 @@ async function applyRouteFromUrl(){
       selectModule("qbank",{syncUrl:false});
       return;
     }
+    if(pathname.startsWith("/cbt-history")){
+      lastModuleRoutes["cbt-history"]=pathname+search;
+      selectModule("cbt-history",{syncUrl:false});
+      return;
+    }
     if(pathname.startsWith("/cbt")){
       lastModuleRoutes.cbt=pathname+search;
       selectModule("cbt",{syncUrl:false});
@@ -4223,6 +4983,12 @@ async function bootApp(){
     if(st.allReady)loadCatalog({render:false});
     return;
   }
+  if(pathname.startsWith("/cbt-history")){
+    lastModuleRoutes["cbt-history"]=pathname+search;
+    selectModule("cbt-history",{syncUrl:false});
+    if(st.allReady)loadCatalog({render:false});
+    return;
+  }
   if(pathname.startsWith("/cbt")){
     lastModuleRoutes.cbt=pathname+search;
     selectModule("cbt",{syncUrl:false});
@@ -4256,7 +5022,7 @@ async function bootApp(){
 window.addEventListener("popstate",()=>applyRouteFromUrl());
 $("#keysBtn").addEventListener("click",()=>openVaultModal({isInitialGate:false}));
 function ensureModuleFrameLoaded(module){
-  const panelId=module==="all-tests"?"allTestsPanel":module==="batch-tests"?"batchTestsPanel":module==="all-batches"?"allBatchesPanel":module==="qbank"?"qbankPanel":`${module}Panel`;
+  const panelId=module==="all-tests"?"allTestsPanel":module==="batch-tests"?"batchTestsPanel":module==="all-batches"?"allBatchesPanel":module==="qbank"?"qbankPanel":module==="cbt-history"?"cbtHistoryPanel":`${module}Panel`;
   const frame=document.getElementById(panelId)?.querySelector("iframe[data-src]");
   if(frame&&!frame.getAttribute("src")&&frame.dataset.src){
     frame.src=frame.dataset.src;
@@ -4281,11 +5047,15 @@ function selectModule(module,{syncUrl=true}={}){
   $("#simulationsPanel").classList.toggle("active",module==="simulations");
   $("#qbankPanel").classList.toggle("active",module==="qbank");
   $("#cbtPanel").classList.toggle("active",module==="cbt");
+  $("#cbtHistoryPanel").classList.toggle("active",module==="cbt-history");
   $("#favoritesPanel").classList.toggle("active",module==="favorites");
   updateNavExpandIndicator();
-  if(module==="pyq"||module==="neetprep"||module==="pwx"||module==="aiguru"||module==="infinite"||module==="kit"||module==="batch-tests"||module==="all-tests"||module==="aakash"||module==="pw"||module==="all-batches"||module==="simulations"||module==="qbank"||module==="cbt"||module==="favorites")fitPyqPanel();
+  if(module==="pyq"||module==="neetprep"||module==="pwx"||module==="aiguru"||module==="infinite"||module==="kit"||module==="batch-tests"||module==="all-tests"||module==="aakash"||module==="pw"||module==="all-batches"||module==="simulations"||module==="qbank"||module==="cbt"||module==="cbt-history"||module==="favorites")fitPyqPanel();
   if(module==="favorites"){
     try{$("#favoritesFrame")?.contentWindow?.postMessage({type:"FAVORITES_UPDATED"},location.origin);}catch{}
+  }
+  if(module==="cbt-history"){
+    try{$("#cbtHistoryFrame")?.contentWindow?.postMessage({type:"CBT_HISTORY_UPDATED"},location.origin);}catch{}
   }
   if(syncUrl&&!vaultState.overlay)setAppRoute(lastModuleRoutes[module]||`/${module}`);
   requestAnimationFrame(()=>updateHorizontalScrollHints());
@@ -4306,6 +5076,7 @@ function fitPyqPanel(){
   $("#simulationsPanel").style.height=h;
   $("#qbankPanel").style.height=h;
   $("#cbtPanel").style.height=h;
+  $("#cbtHistoryPanel").style.height=h;
   $("#favoritesPanel").style.height=h;
 }
 const priorityNavTabs=Array.from(document.querySelectorAll("#navPrimaryTrack .module-tab"));
@@ -4409,7 +5180,7 @@ document.querySelectorAll(".module-tab").forEach(button=>button.addEventListener
 }));
 window.addEventListener("resize",()=>{
   requestAnimationFrame(layoutTopbarTabs);
-  if(state.module==="pyq"||state.module==="neetprep"||state.module==="pwx"||state.module==="aiguru"||state.module==="qbank"||state.module==="cbt"||state.module==="favorites")fitPyqPanel();
+  if(state.module==="pyq"||state.module==="neetprep"||state.module==="pwx"||state.module==="aiguru"||state.module==="qbank"||state.module==="cbt"||state.module==="cbt-history"||state.module==="favorites")fitPyqPanel();
 });
 if(typeof ResizeObserver==="function"&&$("#topbarRow")){
   new ResizeObserver(()=>requestAnimationFrame(layoutTopbarTabs)).observe($("#topbarRow"));
@@ -4423,7 +5194,7 @@ function updateHorizontalScrollHints(root=document){
   nodes.forEach(node=>node.classList.toggle("has-x-overflow",node.clientWidth>0&&node.scrollWidth>node.clientWidth+3));
 }
 const horizontalHintObserver=new MutationObserver(()=>requestAnimationFrame(()=>updateHorizontalScrollHints()));
-horizontalHintObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
+if(document.body)horizontalHintObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
 window.addEventListener("resize",()=>updateHorizontalScrollHints());
 window.addEventListener("load",()=>updateHorizontalScrollHints(),true);
 document.fonts?.ready.then(()=>updateHorizontalScrollHints());

@@ -5,7 +5,7 @@
     #aiFloatWin{position:fixed;right:20px;bottom:20px;width:410px;height:540px;min-width:300px;min-height:340px;max-width:95vw;max-height:90vh;z-index:99990;display:none;flex-direction:column;background:#fffaf0;border:3px solid #1e1a17;box-shadow:6px 6px 0 #1e1a17;resize:both;overflow:hidden;font:13px/1.5 "Space Mono","Courier New",monospace;color:#1e1a17}
     #aiFloatWin.on{display:flex}
     #aiFloatHd{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#27201c;color:#e0b24a;border-bottom:2px solid #1e1a17;cursor:move;user-select:none}
-    #aiFloatHd b{font:700 13px "Pixelify Sans",monospace;flex:1}
+    #aiFloatHd b{font:700 13px "Inter",monospace;flex:1}
     .af-btn{appearance:none;border:1px solid #e0b24a;background:#1e1a17;color:#e0b24a;padding:2px 7px;font:700 11px "Space Mono",monospace;cursor:pointer}
     .af-btn:hover,.af-btn.on{background:#e0b24a;color:#1e1a17}
     .af-api-wrap{position:relative;display:inline-flex;align-items:center}

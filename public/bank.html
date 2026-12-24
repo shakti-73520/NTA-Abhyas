@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <title>Question Bank — Q-Hub Direct API</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <script>MathJax={loader:{load:['[tex]/mhchem']},tex:{packages:{'[+]':['mhchem']},inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],processEscapes:true},svg:{fontCache:'global'}};</script>
@@ -19,7 +19,7 @@ body{margin:0;background:radial-gradient(900px 650px at 10% -20%,#1e3a8a45,trans
 a{color:inherit;text-decoration:none}
 .topbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 20px;background:#0f172aee;backdrop-filter:blur(12px);border-bottom:2px solid var(--gold)}
 body.embedded .topbar{display:none}
-.brand{font-family:"Pixelify Sans",monospace;font-weight:700;font-size:1.25rem;color:var(--gold)}
+.brand{font-family:"Inter",monospace;font-weight:700;font-size:1.25rem;color:var(--gold)}
 .brand span{color:var(--muted);font-family:"Space Mono",monospace;font-size:.78rem;margin-left:8px}
 .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border:2px solid var(--gold);background:#27201c;color:#f5ebd7;font:700 11px "Space Mono",monospace;text-transform:uppercase;cursor:pointer;box-shadow:3px 3px 0 #000}
 .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
@@ -29,7 +29,7 @@ body.embedded .topbar{display:none}
 .retro-icon{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .wrap{max-width:1400px;margin:auto;padding:20px 22px 60px}
 .intro{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:4px 0 18px}
-.intro h1{margin:0;font:700 28px/1.1 "Pixelify Sans",monospace;color:#fff;letter-spacing:.03em}
+.intro h1{margin:0;font:700 28px/1.1 "Inter",monospace;color:#fff;letter-spacing:.03em}
 .muted{color:var(--muted)}
 .stats-box{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 .stats{color:var(--muted);font-size:.82rem}
@@ -80,7 +80,7 @@ body.embedded .topbar{display:none}
 #__qbgen.on{display:grid}
 .npgen-box{width:min(680px,100%);max-height:92dvh;display:flex;flex-direction:column;background:#fffaf0;color:#1e1a17;border:3px solid #1a1613;border-top:7px solid #e0b24a;box-shadow:7px 7px 0 #000}
 .npgen-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#27201c;color:#fff;border-bottom:3px solid #1a1613}
-.npgen-hd b{font:700 17px/1.1 "Pixelify Sans",monospace;color:#e0b24a;letter-spacing:.04em}
+.npgen-hd b{font:700 17px/1.1 "Inter",monospace;color:#e0b24a;letter-spacing:.04em}
 .npgen-mode-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px;background:#141a2b;border-bottom:2px solid #1a1613}
 .npgen-tab{flex:1 1 150px;padding:7px 10px;border:2px solid #e0b24a;background:#27201c;color:#f4efe4;font:700 11px "Space Mono",monospace;cursor:pointer;box-shadow:2px 2px 0 #000;text-transform:uppercase}
 .npgen-tab.on{background:#e0b24a;color:#1a1613}
@@ -88,7 +88,7 @@ body.embedded .topbar{display:none}
 .npgen-card{background:#fffaf0;border:2px solid #1e1a17;border-top:4px solid #d9a93a;box-shadow:3px 3px 0 #dcc58f;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .npgen-lbl{font:700 11px "Space Mono",monospace;color:#27201c;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .npgen-avail{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.npgen-big{font:700 22px "Pixelify Sans",monospace;color:#1e1a17}
+.npgen-big{font:700 22px "Inter",monospace;color:#1e1a17}
 .npgen-chips{display:flex;gap:5px;flex-wrap:wrap}
 .npgen-chip{padding:4px 8px;border:2px solid #1e1a17;background:#f4eddc;color:#1e1a17;font:700 11px "Space Mono",monospace;cursor:pointer;box-shadow:2px 2px 0 #1e1a17}
 .npgen-chip.on,.npgen-chip:hover{background:#e0b24a}
@@ -115,7 +115,7 @@ body.embedded .topbar{display:none}
 .badge.blue{color:#93c5fd;border-color:#3b82f6;background:#3b82f618}
 .badge.green{color:#6ee7b7;border-color:#10b981;background:#10b98118}
 .badge.amber{color:#fcd34d;border-color:#f59e0b;background:#f59e0b18}
-.qnum{font:700 13px "Pixelify Sans",monospace;background:var(--gold);color:var(--ink);padding:3px 8px;border:1px solid var(--ink)}
+.qnum{font:700 13px "Inter",monospace;background:var(--gold);color:var(--ink);padding:3px 8px;border:1px solid var(--ink)}
 .card-body{padding:16px}
 .question,.explanation{line-height:1.68;overflow-wrap:anywhere}
 .question{font-size:.98rem}

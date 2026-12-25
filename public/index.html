@@ -647,7 +647,8 @@ function favoriteRecordToQuestion(r,index){
     correct:Boolean(a.is_correct??a.correct),
     explanation:String(a.explanation_html??a.explanation??r.explanation_html??"")
   })):[];
-  const video=String(r.videoUrl||r.video_url||"");
+  const extractedVideo=window.NtaDirectStore?.extractVideoFromMedia?.(String(r.mediaHtml||""))||{url:"",title:""};
+  const video=String(r.videoUrl||r.video_url||extractedVideo.url||"");
   return{
     id:r.key,
     favoriteKey:r.key,
@@ -670,6 +671,7 @@ function favoriteRecordToQuestion(r,index){
     mediaHtml:String(r.mediaHtml||""),
     pwWatchUrl:video,
     videoUrl:video,
+    videoTitle:String(extractedVideo.title||""),
     answers
   };
 }
@@ -750,6 +752,8 @@ function mistakeRecordToQuestion(r,index){
     explanation:String(a.explanation_html??a.explanation??r.explanation_html??"")
   })):[];
   const correctIdx=answers.findIndex(a=>a.correct);
+  const mediaHtml=String(r.mediaHtml||"");
+  const extractedVideo=window.NtaDirectStore?.extractVideoFromMedia?.(mediaHtml)||{url:"",title:""};
   let selected=r.selectedAnswer;
   if(selected===null||selected===undefined||!Number.isInteger(selected)||selected<0||selected>=answers.length){
     selected=answers.length?((correctIdx+1)%answers.length):null;
@@ -772,8 +776,9 @@ function mistakeRecordToQuestion(r,index){
     aakashSolution:String(r.explanation_html||""),
     mediaHtml:String(r.mediaHtml||""),
     year:String(r.year||""),
-    pwWatchUrl:String(r.videoUrl||r.video_url||r.pwWatchUrl||""),
-    videoUrl:String(r.videoUrl||r.video_url||""),
+    pwWatchUrl:String(r.videoUrl||r.video_url||r.pwWatchUrl||extractedVideo.url||""),
+    videoUrl:String(r.videoUrl||r.video_url||extractedVideo.url||""),
+    videoTitle:String(extractedVideo.title||""),
     mistakeSelected:selected,
     mistakeMeta:r,
     answers
@@ -1742,7 +1747,7 @@ function renderTestScreen(test,merged,xpath,initialFilter="all",opts={}){
       const box=vidBtn.closest(".exp,.exp-content");
       let mount=$(`#abhyasVidMount_${vidBtn.dataset.abhyasVidx}`)||box?.querySelector(".np-inline-mount");
       if(!mount&&box){mount=document.createElement("div");mount.className="np-inline-mount";box.appendChild(mount)}
-      if(mount&&window.openInlineVideoPlayer)window.openInlineVideoPlayer(mount,vidBtn.dataset.abhyasVid||vidBtn.dataset.npVid,vidBtn.dataset.npVtitle||"Video Solution");
+      if(mount&&window.openInlineVideoPlayer)window.openInlineVideoPlayer(mount,vidBtn.dataset.abhyasVid||vidBtn.dataset.npVid,vidBtn.dataset.npVtitle||vidBtn.dataset.vtitle||"Video Solution");
       return;
     }
     const vidLink=event.target.closest(".exp a[href],.exp-content a[href]");
@@ -1871,7 +1876,7 @@ function renderQuestions(){
     const vidTarget=q.pwWatchUrl||q.videoUrl;
     const solution=correct?.explanation||q.aakashSolution||"";
     const revealExplanation=!retroOrder||answered;
-    const exp=revealExplanation&&(solution||vidTarget||q.mediaHtml)?`<div class="exp"><h4>DETAILED SOLUTION</h4><div class="exp-content">${solution?inlineImgs(solution):""}${q.mediaHtml?inlineImgs(q.mediaHtml):""}${vidTarget?`<div style="margin-top:8px"><button type="button" class="btn" data-abhyas-vid="${esc(vidTarget)}" data-abhyas-vidx="${idx}">▶ Watch Video Solution</button></div>`:""}<div class="np-inline-mount" id="abhyasVidMount_${idx}"></div></div></div>`:"";
+    const exp=revealExplanation&&(solution||vidTarget||q.mediaHtml)?`<div class="exp"><h4>DETAILED SOLUTION</h4><div class="exp-content">${solution?inlineImgs(solution):""}${q.mediaHtml?inlineImgs(q.mediaHtml):""}${vidTarget?`<div style="margin-top:8px"><button type="button" class="btn" data-abhyas-vid="${esc(vidTarget)}" data-abhyas-vidx="${idx}" data-vtitle="${esc(q.videoTitle||"Video Solution")}">▶ ${esc(q.videoTitle?"Watch "+q.videoTitle:"Watch Video Solution")}</button></div>`:""}<div class="np-inline-mount" id="abhyasVidMount_${idx}"></div></div></div>`:"";
     const hints=revealExplanation&&q.aakashHints?`<div class="exp aakash-hints"><h4>AAKASH HINTS</h4><div class="exp-content">${inlineImgs(q.aakashHints)}</div></div>`:"";
     const favKey=q.favoriteKey||`${state.test.xpath}#${q.question_code||idx}`;
     const isFav=window.NtaDirectStore?.isFavorited(favKey,q.question_code);

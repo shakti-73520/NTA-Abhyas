@@ -324,6 +324,14 @@
     return active;
   }
 
+  function extractVideoFromMedia(html) {
+    const src = String(html || '');
+    const vidAttr = src.match(/data-np-vid=["']([^"']+)["']/i) || src.match(/data-cbt-vid=["']([^"']+)["']/i);
+    if (vidAttr) return { url: vidAttr[1].trim(), title: (src.match(/data-np-vtitle=["']([^"']+)["']/i) || [])[1] || '' };
+    const hrefMatch = src.match(/href=["']([^"']*(?:youtube\.com\/watch|youtu\.be\/|pw\.live\/watch|\.(?:m3u8|mpd|mp4|webm)(?:\?|$))[^"']*)["']/i);
+    return hrefMatch ? { url: hrefMatch[1].trim(), title: '' } : { url: '', title: '' };
+  }
+
   function normFavoriteRecord(payload) {
     const src = String(payload?.sourceScreen || 'abhyas');
     const sourceLabelMap = {
@@ -363,7 +371,7 @@
       body_html: String(payload?.body_html ?? payload?.body ?? ''),
       explanation_html: String(payload?.explanation_html ?? payload?.explanation ?? correctAns?.explanation_html ?? ''),
       mediaHtml: String(payload?.mediaHtml || ''),
-      videoUrl: String(payload?.videoUrl || payload?.video_url || ''),
+      videoUrl: String(payload?.videoUrl || payload?.video_url || extractVideoFromMedia(String(payload?.mediaHtml || '')).url || ''),
       answers,
       savedAt: Number(payload?.savedAt) || Date.now()
     };
@@ -922,6 +930,7 @@
     toMergedQuestion,
     getFavoritesSet,
     isFavorited,
+    extractVideoFromMedia,
     toggleFavorite,
     toggleFavoriteRecord,
     clearAllFavorites,

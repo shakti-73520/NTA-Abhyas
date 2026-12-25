@@ -274,41 +274,79 @@
         if (!sel || cancelled) return;
         drawing = false;
         activePointer = null;
-        // Hide overlay and unlock page BEFORE elementFromPoint/html2canvas so the real question renders (not a white overlay).
+        // Hide overlay and unlock page BEFORE elementFromPoint/html2canvas so the real question renders (not a white/black overlay).
         ov.style.display = 'none';
         unlockPage();
         const withTimeout = (promise, ms) => Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej(new Error('capture timeout')), ms))]);
         try {
-          const h2c = await loadHtml2Canvas();
           const hit = document.elementFromPoint(sel.x + sel.w / 2, sel.y + sel.h / 2);
-          const card = hit?.closest('article, .q, .qcard, .card, .exam-question-card, .exam-review-card, .qbox, .np-qcard, .quiz-card, .pitara-reader');
-          let target = document.body, cx = sel.x + window.scrollX, cy = sel.y + window.scrollY;
-          if (card) {
-            const cr = card.getBoundingClientRect();
-            if (sel.x >= cr.left - 24 && sel.y >= cr.top - 24 && sel.x + sel.w <= cr.right + 24 && sel.y + sel.h <= cr.bottom + 24) {
-              target = card;
-              cx = Math.max(0, sel.x - cr.left);
-              cy = Math.max(0, sel.y - cr.top);
-            }
-          }
-          if (target === document.body) {
-            let p = hit;
-            while (p && p !== document.body) {
-              if (p.scrollTop > 0 || p.scrollLeft > 0) {
-                const pr = p.getBoundingClientRect();
-                target = p;
-                cx = Math.max(0, sel.x - pr.left + p.scrollLeft);
-                cy = Math.max(0, sel.y - pr.top + p.scrollTop);
-                break;
+          const frame = hit?.closest('iframe');
+          let h2c, target, cx, cy;
+          if (frame && frame.contentDocument && frame.contentWindow) {
+            // Capture inside the actual same-origin iframe document (Question Bank, NeetPrep, PYQ, etc.)
+            const fWin = frame.contentWindow, fDoc = frame.contentDocument;
+            const ir = frame.getBoundingClientRect();
+            const ix = sel.x - ir.left, iy = sel.y - ir.top;
+            h2c = await withTimeout(loadHtml2CanvasIn(fWin), 7000);
+            const ihit = fDoc.elementFromPoint(ix + sel.w / 2, iy + sel.h / 2);
+            const card = ihit?.closest('article, .q, .qcard, .card, .exam-question-card, .exam-review-card, .qbox, .np-qcard, .quiz-card, .pitara-reader');
+            target = fDoc.body;
+            cx = ix + fWin.scrollX;
+            cy = iy + fWin.scrollY;
+            if (card) {
+              const cr = card.getBoundingClientRect();
+              if (ix >= cr.left - 24 && iy >= cr.top - 24 && ix + sel.w <= cr.right + 24 && iy + sel.h <= cr.bottom + 24) {
+                target = card;
+                cx = Math.max(0, ix - cr.left);
+                cy = Math.max(0, iy - cr.top);
               }
-              p = p.parentElement;
+            }
+            if (target === fDoc.body) {
+              let p = ihit;
+              while (p && p !== fDoc.body) {
+                if (p.scrollTop > 0 || p.scrollLeft > 0) {
+                  const pr = p.getBoundingClientRect();
+                  target = p;
+                  cx = Math.max(0, ix - pr.left + p.scrollLeft);
+                  cy = Math.max(0, iy - pr.top + p.scrollTop);
+                  break;
+                }
+                p = p.parentElement;
+              }
+            }
+          } else {
+            h2c = await loadHtml2Canvas();
+            const card = hit?.closest('article, .q, .qcard, .card, .exam-question-card, .exam-review-card, .qbox, .np-qcard, .quiz-card, .pitara-reader');
+            target = document.body;
+            cx = sel.x + window.scrollX;
+            cy = sel.y + window.scrollY;
+            if (card) {
+              const cr = card.getBoundingClientRect();
+              if (sel.x >= cr.left - 24 && sel.y >= cr.top - 24 && sel.x + sel.w <= cr.right + 24 && sel.y + sel.h <= cr.bottom + 24) {
+                target = card;
+                cx = Math.max(0, sel.x - cr.left);
+                cy = Math.max(0, sel.y - cr.top);
+              }
+            }
+            if (target === document.body) {
+              let p = hit;
+              while (p && p !== document.body) {
+                if (p.scrollTop > 0 || p.scrollLeft > 0) {
+                  const pr = p.getBoundingClientRect();
+                  target = p;
+                  cx = Math.max(0, sel.x - pr.left + p.scrollLeft);
+                  cy = Math.max(0, sel.y - pr.top + p.scrollTop);
+                  break;
+                }
+                p = p.parentElement;
+              }
             }
           }
           const scale = Math.max(1, Math.min(2, 1600 / Math.max(sel.w, sel.h)));
           const canvas = await withTimeout(h2c(target, {
             x: cx, y: cy, width: sel.w, height: sel.h,
             backgroundColor: '#fffaf0', scale, useCORS: true, imageTimeout: 3500, logging: false
-          }), 8000);
+          }), 9000);
           cancelled = true;
           cleanup();
           onDone(canvas.toDataURL('image/png'));
@@ -369,6 +407,17 @@
         try { ov.releasePointerCapture(activePointer); } catch {}
         activePointer = null;
         if (state !== 'selected') resetBox();
+      });
+    }
+
+    function loadHtml2CanvasIn(win) {
+      if (win.html2canvas) return Promise.resolve(win.html2canvas);
+      return new Promise((resolve, reject) => {
+        const s = win.document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+        s.onload = () => resolve(win.html2canvas);
+        s.onerror = reject;
+        win.document.head.appendChild(s);
       });
     }
 

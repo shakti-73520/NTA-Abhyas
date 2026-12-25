@@ -208,6 +208,11 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .module-tab.mistake-icon-btn{position:relative;padding:6px 9px;font-size:13px;line-height:1;border:1.5px solid #80382f;background:#261814;color:#ffd7a3}
 .module-tab.mistake-icon-btn.active{background:linear-gradient(135deg,#d97706,#b3261e);color:#fff;border-color:#ffe6a7}
 /* StylusHub cards + dedicated Test View palette */
+.sh-chips{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;padding:6px 10px;background:#f4eddc;border-bottom:2px solid #1e1a17;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.sh-chips::-webkit-scrollbar{height:5px}.sh-chips::-webkit-scrollbar-thumb{background:#c8b89a;border-radius:3px}
+.sh-chip{flex:none;padding:4px 10px;border:2px solid #1e1a17;background:#fffaf0;color:#1e1a17;font:800 10px "Space Mono",monospace;cursor:pointer;box-shadow:2px 2px 0 #dcc58f}
+.sh-chip.on{background:#e0b24a;box-shadow:2px 2px 0 #1e1a17}
+.sh-chip:active{transform:translate(1px,1px);box-shadow:none}
 .sh-hub{padding:6px 12px 30px;width:100%;max-width:1120px;margin:0 auto}
 .sh-hub #shList{display:flex;flex-direction:column;gap:8px}
 .sh-card{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;border:2px solid #1e1a17;border-left:6px solid #e0b24a;background:#fffaf0;color:#1e1a17;box-shadow:3px 3px 0 #dcc58f;cursor:pointer;touch-action:manipulation;transition:transform .08s,box-shadow .08s,background .08s}
@@ -772,6 +777,11 @@ function renderFavoritesBook(){
   const info=getFavoritesBookQuestions();
   const test={testName:"FAVORITES",category:"Favorites",durationMinutes:0,maxMarks:info.merged.reduce((sum,q)=>sum+(Number(q.pmarks)||4),0),isFavoritesBook:true};
   renderTestScreen(test,info.merged,"/favorites","all",{isExternal:true,isFavoritesBook:true,returnModule:"abhyas",favoriteInfo:info});
+  const toggle=$("#ansAtLastToggle");
+  if(toggle){toggle.checked=true;toggle.disabled=false}
+  $("#ansAtLastState").textContent="ON";
+  state.test.retroOrder=true;
+  renderQuestions();
 }
 async function loadFavoritesBook(){
   try{favoritesBookState.records=await window.NtaDirectStore?.getAllFavorites?.()||[]}catch{favoritesBookState.records=[]}
@@ -1741,7 +1751,7 @@ function openExternalTest(testObj,merged,opts={}){
 }
 function renderTestScreen(test,merged,xpath,initialFilter="all",opts={}){
   $("#app").classList.toggle("sh-stylus-view",Boolean(opts.isStylusView));
-  state.test={test,merged,filter:initialFilter||"all",chapterFilter:null,analysisOpen:!opts.isStylusView,retroOrder:false,answersByQuestion:{},xpath,data:opts.data||null,returnModule:opts.returnModule||null,isMistakeBook:Boolean(opts.isMistakeBook),isFavoritesBook:Boolean(opts.isFavoritesBook),isStylusView:Boolean(opts.isStylusView),stylusCardId:opts.stylusCardId||null};
+  state.test={test,merged,filter:initialFilter||"all",chapterFilter:null,analysisOpen:!opts.isStylusView&&!opts.isFavoritesBook,retroOrder:false,answersByQuestion:{},xpath,data:opts.data||null,returnModule:opts.returnModule||null,isMistakeBook:Boolean(opts.isMistakeBook),isFavoritesBook:Boolean(opts.isFavoritesBook),isStylusView:Boolean(opts.isStylusView),stylusCardId:opts.stylusCardId||null};
   if(!opts.isExternal){
     const testUrl=`/abhyas/test?xpath=${encodeURIComponent(xpath)}${state.test.filter!=="all"?`&filter=${encodeURIComponent(state.test.filter)}`:""}`;
     lastModuleRoutes.abhyas=testUrl;
@@ -5487,7 +5497,7 @@ function ensureModuleFrameLoaded(module){
 const SH_CARDS_KEY="qhubStylusHubCardsV1";
 const SH_SNAP_PREFIX="qhubStylusHubSnapV1:";
 const SH_FAB_POS_KEY="qhubStylusHubFabPosV1";
-const stylusHubState={cards:[],activeCardId:null,paletteFilter:"all",palettePos:null};
+const stylusHubState={cards:[],activeCardId:null,paletteFilter:"all",palettePos:null,filter:"ALL"};
 function getStylusHubCards(){
   try{const a=JSON.parse(localStorage.getItem(SH_CARDS_KEY)||"[]");return Array.isArray(a)?a:[]}catch{return[]}
 }
@@ -5618,9 +5628,14 @@ function renderStylusHub(){
   stylusHubState.cards=cards;
   const fmtDate=ts=>{try{return new Date(ts).toLocaleString()}catch{return""}};
   const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+  const sourceOf=r=>String(r.testName||"Other").replace(/\s*·\s*\d+\s*$/,"").trim()||"Other";
+  const sources=[...new Set(cards.map(sourceOf))].sort();
+  if(stylusHubState.filter!=="ALL"&&!sources.includes(stylusHubState.filter))stylusHubState.filter="ALL";
+  const shown=stylusHubState.filter==="ALL"?cards:cards.filter(r=>sourceOf(r)===stylusHubState.filter);
   $("#app").innerHTML=`<section class="sh-shell" id="stylushubShell">
     <header class="sh-bar"><b>🖊 STYLUSHUB</b><button class="sh-max" type="button" id="shMaxBtn" title="Maximize" aria-label="Maximize"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button></header>
-    <div class="sh-hub"><div id="shList">${cards.length?cards.map(r=>{
+    ${cards.length?`<div class="sh-chips" id="shChips">${[["ALL",cards.length],...sources.map(src=>[src,cards.filter(r=>sourceOf(r)===src).length])].map(([label,count])=>`<button type="button" class="sh-chip${stylusHubState.filter===label?" on":""}" data-sh-filter="${esc(label)}">${esc(label)} (${count})</button>`).join("")}</div>`:""}
+    <div class="sh-hub"><div id="shList">${shown.length?shown.map(r=>{
       const subjects=(r.subjects||[]).map(s=>`${esc(s.name)} ${s.count}`).join(" · ")||`General ${r.questionCount||0}`;
       const name=esc(r.testName||"Practice Test");
       return `<article class="sh-card" data-sh-open="${esc(r.id)}">
@@ -5631,8 +5646,14 @@ function renderStylusHub(){
         </button>
         <div class="card-actions"><button type="button" class="card-btn cbt" data-sh-cbt="${esc(r.id)}" title="Open these questions in CBT mode">CBT</button></div>
       </article>`;
-    }).join(""):'<div class="sh-empty">NO STYLUSHUB CARDS YET<br>Tap 🖊 StylusHub on any Test View to save it here.</div>'}</div></div>
+    }).join(""):'<div class="sh-empty">'+(cards.length?"NO CARDS FOR THIS FILTER":"NO STYLUSHUB CARDS YET<br>Tap 🖊 StylusHub on any Test View to save it here.")+'</div>'}</div></div>
   </section>`;
+  $("#shChips")?.addEventListener("click",e=>{
+    const chip=e.target.closest("[data-sh-filter]");
+    if(!chip)return;
+    stylusHubState.filter=chip.dataset.shFilter;
+    renderStylusHub();
+  });
   const shell=$("#stylushubShell"),btn=$("#shMaxBtn");
   btn.onclick=()=>{
     const max=shell.classList.toggle("maximized");

@@ -236,7 +236,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .sh-card .card-btn.cbt{background:#27201c;color:#e0b24a}
 .sh-empty{padding:36px 16px;text-align:center;border:2px dashed #a99b85;background:#fffaf0;color:#6b6254;font:700 12px "Space Mono",monospace}
 .sh-stylus-view .answer-last-toggle{opacity:.9}
-#shPaletteFab{position:fixed;right:20px;bottom:20px;z-index:1500;width:54px;height:54px;border:3px solid #1e1a17;background:#27201c;color:#e0b24a;box-shadow:4px 4px 0 #1e1a17;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:10px;font:900 20px/1 "Space Mono",monospace}
+#shPaletteFab{position:fixed;left:14px;bottom:24px;z-index:1500;width:54px;height:54px;border:3px solid #1e1a17;background:#27201c;color:#e0b24a;box-shadow:4px 4px 0 #1e1a17;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:10px;font:900 20px/1 "Space Mono",monospace}
 #shPaletteFab:active{cursor:grabbing}
 #shPaletteFab small{font:800 8px/1 "Space Mono",monospace;letter-spacing:.04em}
 .sh-palette-modal{position:fixed;inset:0;z-index:1600;background:rgba(30,26,23,.58);display:flex;align-items:center;justify-content:center;padding:14px}
@@ -1764,6 +1764,7 @@ function renderTestScreen(test,merged,xpath,initialFilter="all",opts={}){
   let html=(opts.isMistakeBook&&opts.mistakeInfo?renderMistakeBookToolbar(opts.mistakeInfo):"")+(opts.isFavoritesBook&&opts.favoriteInfo?renderFavoritesBookToolbar(opts.favoriteInfo):"")+`<div class="backbar">
     <button class="btn ghost" onclick="${backAction}">← Back</button>
     <h2>${esc(test.testName)}</h2>
+    ${opts.isStylusView?'<button class="btn ghost" type="button" data-stylus-reset title="Clear all solved questions in this StylusHub test" aria-label="Reset solved questions">↺ Reset</button>':''}
     <label class="answer-last-toggle" title="Move answers and explanations to the end of the question paper">
       <input id="ansAtLastToggle" type="checkbox" aria-label="AnsAtLast">
       AnsAtLast <b id="ansAtLastState">OFF</b>
@@ -5597,6 +5598,25 @@ function persistStylusHubAnswers(answersByQuestion){
   try{localStorage.setItem(SH_CARDS_KEY,JSON.stringify(cards))}catch{}
   stylusHubState.cards=cards;
 }
+function resetStylusHubAnswers(){
+  const id=stylusHubState.activeCardId;
+  if(!id)return;
+  if(!confirm("Clear all solved questions in this StylusHub test? You can solve them fresh."))return;
+  const snap=getStylusHubSnapshot(id);
+  if(!snap)return;
+  snap.answersByQuestion={};
+  snap.updatedAt=Date.now();
+  saveStylusHubSnapshot(snap);
+  const cards=getStylusHubCards().map(c=>c.id===id?{...c,...stylusHubCounts(snap.merged,{}),updatedAt:snap.updatedAt}:c);
+  try{localStorage.setItem(SH_CARDS_KEY,JSON.stringify(cards))}catch{}
+  stylusHubState.cards=cards;
+  if(state.test?.isStylusView){
+    state.test.answersByQuestion={};
+    renderQuestions();
+    if(document.getElementById("shPaletteModal"))openStylusHubPaletteDialog();
+  }
+}
+
 function removeStylusHubPalette(){
   document.getElementById("shPaletteFab")?.remove();
   document.getElementById("shPaletteModal")?.remove();
@@ -5749,45 +5769,57 @@ function mountStylusHubPalette(){
   fab.innerHTML='<span>▦</span><small>PALETTE</small>';
   let pos=null;
   try{pos=JSON.parse(localStorage.getItem(SH_FAB_POS_KEY)||"null")}catch{}
-  if(pos&&Number.isFinite(pos.x)&&Number.isFinite(pos.y)){
+  const defaultLeft=14,defaultTop=Math.max(80,window.innerHeight-96);
+  if(pos&&Number.isFinite(pos.x)&&Number.isFinite(pos.y)&&pos.x<window.innerWidth*0.45){
     fab.style.left=Math.max(4,Math.min(window.innerWidth-58,pos.x))+"px";
     fab.style.top=Math.max(4,Math.min(window.innerHeight-58,pos.y))+"px";
     fab.style.right="auto";fab.style.bottom="auto";
+  }else{
+    fab.style.left=defaultLeft+"px";fab.style.top=defaultTop+"px";
+    fab.style.right="auto";fab.style.bottom="auto";
+    try{localStorage.removeItem(SH_FAB_POS_KEY)}catch{}
   }
   document.body.appendChild(fab);
-  let dragging=false,moved=false,pid=null,sx=0,sy=0,ox=0,oy=0;
+  let dragging=false,moved=false,pid=null,sx=0,sy=0,ox=0,oy=0,suppressClickUntil=0,pointerUsed=false;
+  const moveTo=(x,y)=>{
+    const nx=Math.max(4,Math.min(window.innerWidth-58,x));
+    const ny=Math.max(4,Math.min(window.innerHeight-58,y));
+    fab.style.left=nx+"px";fab.style.top=ny+"px";fab.style.right="auto";fab.style.bottom="auto";
+  };
+  const savePos=()=>{const r=fab.getBoundingClientRect();try{localStorage.setItem(SH_FAB_POS_KEY,JSON.stringify({x:r.left,y:r.top}))}catch{}};
+  const openOnce=()=>{const now=Date.now();if(now<suppressClickUntil)return;suppressClickUntil=now+350;openStylusHubPaletteDialog()};
   fab.addEventListener("pointerdown",e=>{
-    e.preventDefault();e.stopPropagation();
+    pointerUsed=true;
+    if(e.cancelable)e.preventDefault();
     dragging=true;moved=false;pid=e.pointerId;
     const r=fab.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;
     try{fab.setPointerCapture(pid)}catch{}
   });
   fab.addEventListener("pointermove",e=>{
     if(!dragging||e.pointerId!==pid)return;
-    e.preventDefault();
+    if(e.cancelable)e.preventDefault();
     const dx=e.clientX-sx,dy=e.clientY-sy;
     if(Math.abs(dx)>6||Math.abs(dy)>6)moved=true;
-    if(!moved)return;
-    const x=Math.max(4,Math.min(window.innerWidth-58,ox+dx));
-    const y=Math.max(4,Math.min(window.innerHeight-58,oy+dy));
-    fab.style.left=x+"px";fab.style.top=y+"px";fab.style.right="auto";fab.style.bottom="auto";
+    if(moved)moveTo(ox+dx,oy+dy);
   },{passive:false});
-  const end=e=>{
+  const finish=(e,cancelled)=>{
     if(!dragging||e.pointerId!==pid)return;
     dragging=false;
     try{fab.releasePointerCapture(pid)}catch{}
     pid=null;
-    if(moved){
-      const r=fab.getBoundingClientRect();
-      try{localStorage.setItem(SH_FAB_POS_KEY,JSON.stringify({x:r.left,y:r.top}))}catch{}
-    }else{
-      openStylusHubPaletteDialog();
-    }
+    suppressClickUntil=Date.now()+350;
+    if(moved)savePos();else if(!cancelled)openOnce();
   };
-  fab.addEventListener("pointerup",end);
-  fab.addEventListener("pointercancel",()=>{dragging=false;pid=null});
+  fab.addEventListener("pointerup",e=>finish(e,false));
+  fab.addEventListener("pointercancel",e=>finish(e,true));
+  // Compatibility fallbacks for WebViews with weak pointer event support
+  fab.addEventListener("click",e=>{e.stopPropagation();if(!pointerUsed||Date.now()>=suppressClickUntil)openOnce()});
+  fab.addEventListener("touchstart",e=>{if(pointerUsed)return;const t=e.touches[0],r=fab.getBoundingClientRect();sx=t.clientX;sy=t.clientY;ox=r.left;oy=r.top;moved=false;dragging=true},{passive:true});
+  fab.addEventListener("touchmove",e=>{if(pointerUsed||!dragging)return;const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>6||Math.abs(dy)>6)moved=true;if(moved){if(e.cancelable)e.preventDefault();moveTo(ox+dx,oy+dy)}},{passive:false});
+  fab.addEventListener("touchend",e=>{if(pointerUsed||!dragging)return;dragging=false;suppressClickUntil=Date.now()+350;if(moved)savePos();else openOnce()});
 }
 document.addEventListener("click",e=>{
+  if(e.target.closest("[data-stylus-reset]")){resetStylusHubAnswers();return}
   const btn=e.target.closest("[data-stylushub-btn]");
   if(btn){
     if(state.test?.isStylusView)return;

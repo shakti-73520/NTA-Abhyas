@@ -5519,7 +5519,28 @@ function stylusHubSubjectsChapters(merged){
   });
   return{subjects:[...subjects.entries()].map(([name,count])=>({name,count})),chapters:[...chapters.values()]};
 }
+function stylusHubQuestionKey(q){
+  if(!q)return"";
+  const explicit=q.favoriteKey||q.mistakeMeta?.key||q.favoriteMeta?.key||q.id;
+  if(explicit)return String(explicit);
+  const code=String(q.question_code||"").trim();
+  const body=String(q.body||"").replace(/<[^>]*>/g,"").replace(/\s+/g," ").trim().slice(0,140);
+  return code?`${code}|${body}`:body;
+}
+function stylusHubExistingQuestionKeys(){
+  const keys=new Set();
+  for(const c of getStylusHubCards()){
+    const snap=getStylusHubSnapshot(c.id);
+    for(const q of (snap?.merged||[])){
+      const k=stylusHubQuestionKey(q);
+      if(k)keys.add(k);
+    }
+  }
+  return keys;
+}
 function upsertStylusHubCard(test,merged,xpath){
+  const cleanMerged=(merged||[]).map(q=>{if(q&&"mistakeSelected" in q){const c={...q};delete c.mistakeSelected;return c}return q});
+  merged=cleanMerged;
   const id=stylusHubCardId(test,merged,xpath);
   const cards=getStylusHubCards();
   const prev=cards.find(c=>c.id===id);
@@ -5567,7 +5588,25 @@ function removeStylusHubPalette(){
 function openStylusHubFromTestView(testObj){
   const t=state.test;
   if(!t?.merged?.length){selectModule("stylushub",{syncUrl:true});return}
-  const meta=upsertStylusHubCard(t.test,t.merged,t.xpath);
+  let test=t.test,merged=t.merged,xpath=t.xpath;
+  if(t.isMistakeBook||t.isFavoritesBook){
+    const existing=stylusHubExistingQuestionKeys();
+    const fresh=[];
+    for(const q of merged){
+      const k=stylusHubQuestionKey(q);
+      if(k&&existing.has(k))continue;
+      if(k)existing.add(k);
+      fresh.push(q);
+    }
+    if(!fresh.length){selectModule("stylushub",{syncUrl:true});return}
+    const base=String(t.test?.testName||(t.isMistakeBook?"MISTAKE BOOK":"FAVORITES"));
+    const cards=getStylusHubCards().filter(c=>String(c.testName||"").startsWith(base));
+    const batch=cards.length+1;
+    test={...(t.test||{}),testName:`${base} · ${batch}`};
+    merged=fresh;
+    xpath=`${t.xpath||"/stylushub"}#batch-${Date.now()}-${batch}`;
+  }
+  const meta=upsertStylusHubCard(test,merged,xpath);
   selectModule("stylushub",{syncUrl:false});
   renderStylusHubTestView(meta.id);
   setAppRoute(lastModuleRoutes.stylushub||"/stylushub",{replace:true});

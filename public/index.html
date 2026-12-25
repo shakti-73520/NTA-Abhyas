@@ -1740,6 +1740,7 @@ function openExternalTest(testObj,merged,opts={}){
   return renderTestScreen(safeTest,merged,opts.xpath||`external:${Date.now()}`,opts.initialFilter||"all",{returnModule:opts.returnModule||"all-tests",isExternal:true});
 }
 function renderTestScreen(test,merged,xpath,initialFilter="all",opts={}){
+  $("#app").classList.toggle("sh-stylus-view",Boolean(opts.isStylusView));
   state.test={test,merged,filter:initialFilter||"all",chapterFilter:null,analysisOpen:!opts.isStylusView,retroOrder:false,answersByQuestion:{},xpath,data:opts.data||null,returnModule:opts.returnModule||null,isMistakeBook:Boolean(opts.isMistakeBook),isFavoritesBook:Boolean(opts.isFavoritesBook),isStylusView:Boolean(opts.isStylusView),stylusCardId:opts.stylusCardId||null};
   if(!opts.isExternal){
     const testUrl=`/abhyas/test?xpath=${encodeURIComponent(xpath)}${state.test.filter!=="all"?`&filter=${encodeURIComponent(state.test.filter)}`:""}`;
@@ -5573,6 +5574,7 @@ function openStylusHubFromTestView(testObj){
 }
 function renderStylusHub(){
   removeStylusHubPalette();
+  $("#app").classList.remove("sh-stylus-view");
   const cards=getStylusHubCards();
   stylusHubState.cards=cards;
   const fmtDate=ts=>{try{return new Date(ts).toLocaleString()}catch{return""}};
@@ -5722,7 +5724,7 @@ function mountStylusHubPalette(){
 document.addEventListener("click",e=>{
   const btn=e.target.closest("[data-stylushub-btn]");
   if(btn){
-    if(btn.closest(".sh-stylus-view"))return;
+    if(state.test?.isStylusView)return;
     openStylusHubFromTestView();
   }
   const shOpen=e.target.closest("[data-sh-open],[data-sh-cbt]");
@@ -5739,6 +5741,7 @@ document.addEventListener("click",e=>{
 });
 function selectModule(module,{syncUrl=true}={}){
   state.module=module;
+  $("#app").classList.remove("sh-stylus-view");
   if(module!=="stylushub"||!state.test?.isStylusView)removeStylusHubPalette();
   ensureModuleFrameLoaded(module);
   document.querySelectorAll(".module-tab").forEach(button=>button.classList.toggle("active",button.dataset.module===module));

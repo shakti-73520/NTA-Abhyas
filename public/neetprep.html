@@ -1185,7 +1185,15 @@ window.MathJax = {
         : (showExp || showMedia ? renderSolutionBlock(q, 'practice-ex') : '');
       const stTxt = showMedia ? analyticsText(q) : '';
       const subTags = (q.subTopics || []).slice(0, 3).map(s => `<span class="tg light">${esc(s.name)}</span>`).join('');
-      return `<article class="q blk" data-question-index="${n}">
+      const mbPayload=interactive?JSON.stringify({
+        key:`neetprep:${q.id||n}`,sourceScreen:"neetprep",sourceLabel:"NeetPrep",
+        test_name:q.testName||title||"NeetPrep Practice",question_code:String(q.questionCode||q.id||n),sequence_number:n,
+        subject:subjLookup(q.subjectId)||"General",section:sectionName||"General",chapter:q.chapterName||"",
+        pmarks:Number(posM)||4,nmarks:Number(negM)||1,body_html:parts.stemHtml||q.questionHtml||q.question||"",
+        explanation_html:getExplanationHtml(q)||q.solutionHtml||q.explanation||"",
+        answers:parts.opts.map((optHtml,i)=>({code:String(parts.labels[i]||i+1),body_html:optHtml,is_correct:i===q.correctOptionIndex}))
+      }):"";
+      return `<article class="q blk" data-question-index="${n}"${mbPayload?` data-mb-payload="${esc(mbPayload)}"`:""}>
         <header class="qhd">
           <span class="qn">Q${String(n).padStart(2, '0')}</span>
           <span class="qs">${esc((subjLookup(q.subjectId) + ' › ' + (q.chapterName || sectionName)).replace(/^General › /, ''))}</span>
@@ -1313,7 +1321,7 @@ window.MathJax = {
       }
     `;
 
-    const practiceScript = ansAtLast ? `<script>(function(){var r=document.querySelector(".wrap");function pick(o){if(!document.body.classList.contains("practice"))return;var q=o.closest(".q");if(!q||q.classList.contains("answered"))return;q.classList.add("answered");q.querySelectorAll(".practice-option").forEach(function(c){c.setAttribute("aria-disabled","true");c.setAttribute("aria-pressed",c===o?"true":"false");c.tabIndex=-1;if(c===o&&!c.classList.contains("k"))c.classList.add("wrong")})}r.addEventListener("click",function(e){var o=e.target.closest(".practice-option");if(o)pick(o)});r.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches(".practice-option")){e.preventDefault();pick(e.target)}})})();<\/script>` : '';
+    const practiceScript = ansAtLast ? `<script>(function(){var r=document.querySelector(".wrap");function pick(o){if(!document.body.classList.contains("practice"))return;var q=o.closest(".q");if(!q||q.classList.contains("answered"))return;q.classList.add("answered");var opts=[].slice.call(q.querySelectorAll(".practice-option"));opts.forEach(function(c){c.setAttribute("aria-disabled","true");c.setAttribute("aria-pressed",c===o?"true":"false");c.tabIndex=-1;if(c===o&&!c.classList.contains("k"))c.classList.add("wrong")});if(!o.classList.contains("k")&&q.dataset.mbPayload){try{var p=JSON.parse(q.dataset.mbPayload);p.selectedAnswer=opts.indexOf(o);window.parent.postMessage({type:"MISTAKE_BOOK_RECORD",payload:p},"*")}catch(e){}}}r.addEventListener("click",function(e){var o=e.target.closest(".practice-option");if(o)pick(o)});r.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches(".practice-option")){e.preventDefault();pick(e.target)}})})();<\/script>` : '';
 
     return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title>
       <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1737,8 +1745,42 @@ window.MathJax = {
   const recordSolve = (q, chosenIdx) => {
     if (!q) return;
     userAnswers[q.id] = chosenIdx;
-    solvedHistory[q.id] = chosenIdx === q.correctOptionIndex ? 'correct' : 'wrong';
+    const isCorrect = chosenIdx === q.correctOptionIndex;
+    solvedHistory[q.id] = isCorrect ? 'correct' : 'wrong';
     try { localStorage.setItem(HISTORY_KEY, J(solvedHistory)); } catch {}
+    const fk = `neetprep:${q.id}`;
+    if (!isCorrect && window.NtaDirectStore?.recordWrongIfNeeded) {
+      const parts = parseQuestionParts(q);
+      const subjName = TAX?.subjects?.find(x => x.id === q.subjectId)?.name || 'NeetPrep';
+      window.NtaDirectStore.recordWrongIfNeeded({
+        key: fk,
+        aliases: [fk, `NP-${q.id}`],
+        sourceScreen: 'neetprep',
+        sourceLabel: 'NeetPrep',
+        test_name: `${subjName}${q.chapterName ? ' · ' + q.chapterName : ''}`,
+        question_code: `NP-${q.id}`,
+        sequence_number: Number(q.questionNum) || 0,
+        subject: subjName,
+        section: q.questionType === 'MCQ-AR' ? 'MCQ-AR' : (q.questionLevel || 'NeetPrep'),
+        chapter: String(q.chapterName || ''),
+        category: String(q.questionType || 'NeetPrep'),
+        year: (q.year || q.exam) ? `${q.exam || ''} ${q.year || ''}`.trim() : '',
+        pmarks: 4,
+        nmarks: 1,
+        body_html: parts.stemHtml,
+        explanation_html: getExplanationHtml(q),
+        mediaHtml: mediaBox(q),
+        answers: parts.opts.map((optHtml, idx) => ({
+          code: `NP-${q.id}-${idx + 1}`,
+          body_html: optHtml,
+          is_correct: idx === q.correctOptionIndex
+        })),
+        selectedAnswer: chosenIdx
+      });
+    } else if (isCorrect && window.NtaDirectStore?.recordMistakeAttempt) {
+      const existing = window.NtaDirectStore.getMistakes().find(x => String(x.key) === fk || (x.aliases || []).includes(fk) || (x.aliases || []).includes(`NP-${q.id}`));
+      if (existing) window.NtaDirectStore.recordMistakeAttempt(String(existing.key), true);
+    }
   };
   let lastScrollTop = 0;
 
@@ -3044,6 +3086,11 @@ window.MathJax = {
     favBtn.classList.toggle('active', res.active);
   });
   window.addEventListener('message', ev => {
+    if (ev.data?.type === 'MISTAKE_BOOK_RECORD' && ev.data.payload) {
+      if (window.parent && window.parent !== window) window.parent.postMessage(ev.data, location.origin);
+      else window.NtaDirectStore?.recordWrongIfNeeded?.(ev.data.payload);
+      return;
+    }
     if (ev.origin !== location.origin) return;
     if (ev.data?.type === 'FAVORITES_UPDATED') {
       document.querySelectorAll('[data-np-fav]').forEach(btn => {

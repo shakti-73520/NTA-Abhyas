@@ -103,10 +103,9 @@ function send(type,id){parent.postMessage({type,id},location.origin)}
 function readList(key){try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value.filter(item=>item&&typeof item==="object"&&item.id):[]}catch{return[]}}
 function load(){records=readList(META);incomplete=readList(INC_META);renderIncomplete();render()}
 function renderIncomplete(){
-  const wrap=document.querySelector("#incompleteWrap"),head=document.querySelector("#historyHead"),list=document.querySelector("#incompleteList");
+  const wrap=document.querySelector("#incompleteWrap"),list=document.querySelector("#incompleteList");
   const rows=[...incomplete].sort((a,b)=>Number(b.updatedAt||b.startedAt||0)-Number(a.updatedAt||a.startedAt||0));
   wrap.hidden=!rows.length;
-  head.hidden=!rows.length;
   if(!rows.length){list.innerHTML="";return}
   list.innerHTML=rows.map(r=>{
     const subjects=(r.subjects||[]).map(s=>`${esc(s.name)} ${s.count}`).join(" · ")||`General ${r.questionCount||0}`;
@@ -136,7 +135,8 @@ function render(){
   let rows=records.filter(r=>!query||[r.testName,...(r.subjects||[]).map(s=>s.name)].join(" ").toLowerCase().includes(query));
   rows.sort((a,b)=>sort==="score"?(Number(b.score)/(Number(b.maxMarks)||1)-Number(a.score)/(Number(a.maxMarks)||1)):sort==="questions"?Number(b.questionCount)-Number(a.questionCount):new Date(b.submittedAt)-new Date(a.submittedAt));
   document.querySelector("#total").textContent=records.length;
-  const list=document.querySelector("#list");
+  const list=document.querySelector("#list"),head=document.querySelector("#historyHead");
+  head.hidden=!records.length;
   if(!rows.length){list.innerHTML=`<div class="empty"><b>${records.length?"NO MATCHING ATTEMPTS":incomplete.length?"NO SUBMITTED ATTEMPTS YET":"NO CBT ATTEMPTS YET"}</b>${records.length?"Try another search or sort option.":"Complete and submit a CBT test and its full analysis will appear here."}</div>`;return}
   list.innerHTML=rows.map(r=>{
     const subjects=(r.subjects||[]).map(s=>`${esc(s.name)} ${s.count}`).join(" · ")||`General ${r.questionCount||0}`;

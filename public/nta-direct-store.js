@@ -9,6 +9,8 @@
   const FAV_PROG_KEY = 'nta-favorites-progress';
   const SOLVE_KEY = 'nta-qbank-solve-state';
   const HIST_KEY = 'ntaCustomCbtHistory';
+  const MISTAKE_KEY = 'qhub-mistake-book-v1';
+  const MISTAKE_PROGRESS_KEY = 'qhub-mistake-progress-v1';
 
   let dbPromise = null;
   let catalogPromise = null;
@@ -465,6 +467,110 @@
     }
   }
 
+  function getMistakes() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(MISTAKE_KEY) || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch { return []; }
+  }
+
+  function getMistakeProgress() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(MISTAKE_PROGRESS_KEY) || '{}');
+      return raw && typeof raw === 'object' ? raw : {};
+    } catch { return {}; }
+  }
+
+  function normMistakeRecord(payload) {
+    const rec = normFavoriteRecord(payload);
+    const key = String(payload?.key || rec.key);
+    return {
+      ...rec,
+      key,
+      id: key,
+      wrongCount: Math.max(1, Number(payload?.wrongCount) || 1),
+      attemptCount: Math.max(1, Number(payload?.attemptCount) || 1),
+      selectedAnswer: payload?.selectedAnswer ?? null,
+      sourceScreen: String(payload?.sourceScreen || rec.sourceScreen || 'abhyas'),
+      sourceLabel: String(payload?.sourceLabel || rec.sourceLabel || 'Practice'),
+      firstWrongAt: Number(payload?.firstWrongAt) || Date.now(),
+      lastWrongAt: Number(payload?.lastWrongAt) || Date.now()
+    };
+  }
+
+  function recordMistake(payload) {
+    const rec = normMistakeRecord(payload);
+    const list = getMistakes();
+    const aliases = [rec.key, ...(Array.isArray(payload?.aliases) ? payload.aliases : [])].map(String).filter(Boolean);
+    const found = list.find(item => aliases.includes(String(item.key)) || aliases.some(alias => (item.aliases || []).includes(alias)));
+    if (found) {
+      found.aliases = [...new Set([...(found.aliases || []), ...aliases])];
+      found.wrongCount = (Number(found.wrongCount) || 0) + 1;
+      found.attemptCount = (Number(found.attemptCount) || 0) + 1;
+      found.lastWrongAt = Date.now();
+      found.selectedAnswer = rec.selectedAnswer;
+      Object.assign(found, rec, { key: found.key, wrongCount: found.wrongCount, attemptCount: found.attemptCount, lastWrongAt: found.lastWrongAt });
+    } else {
+      rec.aliases = aliases;
+      list.push(rec);
+    }
+    list.sort((a, b) => (b.lastWrongAt || b.savedAt || 0) - (a.lastWrongAt || a.savedAt || 0));
+    try { localStorage.setItem(MISTAKE_KEY, JSON.stringify(list)); } catch {}
+    try {
+      window.parent && window.parent !== window
+        ? window.parent.postMessage({ type: 'MISTAKE_BOOK_UPDATED', count: list.length }, location.origin)
+        : window.postMessage({ type: 'MISTAKE_BOOK_UPDATED', count: list.length }, location.origin);
+    } catch {}
+    return rec;
+  }
+
+  function recordMistakeAttempt(key, isCorrect) {
+    const k = String(key || '').trim();
+    if (!k) return null;
+    const map = getMistakeProgress();
+    const prev = map[k] || { attempts: 0, corrected: 0, wrong: 0, firstAt: Date.now(), lastAt: Date.now() };
+    const next = {
+      attempts: (Number(prev.attempts) || 0) + 1,
+      corrected: (Number(prev.corrected) || 0) + (isCorrect ? 1 : 0),
+      wrong: (Number(prev.wrong) || 0) + (isCorrect ? 0 : 1),
+      firstAt: Number(prev.firstAt) || Date.now(),
+      lastAt: Date.now()
+    };
+    map[k] = next;
+    try { localStorage.setItem(MISTAKE_PROGRESS_KEY, JSON.stringify(map)); } catch {}
+    if (isCorrect) {
+      try {
+        const sm = getSolveStateMap();
+        sm[k] = 'correct';
+        localStorage.setItem(SOLVE_KEY, JSON.stringify(sm));
+      } catch {}
+    }
+    return next;
+  }
+
+  function recordWrongIfNeeded(payload) {
+    const answers = Array.isArray(payload?.answers) ? payload.answers : [];
+    const sel = Number(payload?.selectedAnswer);
+    if (!Number.isInteger(sel) || sel < 0 || sel >= answers.length) return null;
+    const picked = answers[sel];
+    if (Boolean(picked?.is_correct ?? picked?.correct)) return null;
+    if (payload?.key) recordMistakeAttempt(payload.key, false);
+    return recordMistake({ ...payload, selectedAnswer: sel });
+  }
+
+  function removeMistake(key) {
+    const k = String(key || '');
+    const list = getMistakes().filter(item => String(item.key) !== k && !(item.aliases || []).includes(k));
+    try { localStorage.setItem(MISTAKE_KEY, JSON.stringify(list)); } catch {}
+    try { window.postMessage({ type: 'MISTAKE_BOOK_UPDATED', count: list.length }, location.origin); } catch {}
+    return list;
+  }
+
+  function clearMistakes() {
+    try { localStorage.setItem(MISTAKE_KEY, '[]'); } catch {}
+    try { window.postMessage({ type: 'MISTAKE_BOOK_UPDATED', count: 0 }, location.origin); } catch {}
+  }
+
   async function getAllFavorites() {
     const idbItems = [];
     try {
@@ -828,6 +934,13 @@
     getPickedAnswer,
     savePickedAnswer,
     getCbtHistory,
+    getMistakes,
+    getMistakeProgress,
+    recordMistake,
+    recordWrongIfNeeded,
+    recordMistakeAttempt,
+    removeMistake,
+    clearMistakes,
     launchInParentCbt,
     openInParentPdf,
     navigateParentModule,

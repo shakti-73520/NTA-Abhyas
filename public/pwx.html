@@ -1638,7 +1638,30 @@ button.violet{background:var(--violet);color:#fff}
       state.activeExercise.answersByIdx[qIdx] = optIdx;
       const qObj = state.activeExercise.questions[qIdx];
       if (qObj && window.NtaDirectStore?.savePickedAnswer) {
-        window.NtaDirectStore.savePickedAnswer(`pwx:${qObj.code || qIdx}`, optIdx, Boolean(qObj.answers?.[optIdx]?.correct));
+        const correct = Boolean(qObj.answers?.[optIdx]?.correct);
+        const qKey = `pwx:${qObj.code || qIdx}`;
+        window.NtaDirectStore.savePickedAnswer(qKey, optIdx, correct);
+        if (!correct && window.NtaDirectStore.recordWrongIfNeeded) {
+          window.NtaDirectStore.recordWrongIfNeeded({
+            key: qKey,
+            aliases: [qObj.code].filter(Boolean),
+            sourceScreen: 'pwx',
+            sourceLabel: 'PWX Books',
+            test_name: state.activeExercise?.exMeta?.label || state.activeExercise?.book?.title || 'PWX Exercise',
+            question_code: String(qObj.code || qIdx + 1),
+            sequence_number: qIdx + 1,
+            subject: state.activeExercise?.book?.subject || '',
+            section: state.activeExercise?.exMeta?.chapter || '',
+            chapter: state.activeExercise?.exMeta?.chapter || '',
+            body_html: qObj.body || qObj.question || '',
+            explanation_html: String(qObj.solText || '') + (qObj.solImg ? `<img src="${esc(qObj.solImg)}">` : ''),
+            videoUrl: qObj.videoUrl || '',
+            pmarks: qObj.pmarks || 4,
+            nmarks: qObj.nmarks || 1,
+            answers: (qObj.answers || []).map(a => ({ code: a.label || '', body_html: a.body || '', is_correct: Boolean(a.correct) })),
+            selectedAnswer: optIdx
+          });
+        }
       }
       const q = state.activeExercise.questions[qIdx];
       const tid = state.activeExercise.exMeta.testId;

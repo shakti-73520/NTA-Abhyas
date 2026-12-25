@@ -10,6 +10,7 @@
   <script>window.MathJax={loader:{load:['[tex]/mhchem']},tex:{packages:{'[+]':['mhchem']},inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],processEscapes:true,processEnvironments:true},svg:{fontCache:'global'}};</script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+  <script src="/nta-direct-store.js"></script>
   <script src="/video-player.js"></script>
   <style>
     :root{
@@ -617,7 +618,21 @@ printBtn.onclick=async()=>{await readyPromise;window.print();};
     $('content').querySelectorAll('[data-choice]').forEach(button=>button.onclick=()=>{const idx=Number(button.dataset.choice);if(isMultiChoice){if(selectedChoices.has(idx))selectedChoices.delete(idx);else selectedChoices.add(idx);}else{selectedChoices.clear();selectedChoices.add(idx);}$('content').querySelectorAll('[data-choice]').forEach(choice=>{const on=selectedChoices.has(Number(choice.dataset.choice));choice.classList.toggle('selected',on);choice.setAttribute('aria-pressed',String(on));});const submit=$('submitQuestion');if(submit)submit.disabled=selectedChoices.size===0;});
     const toggleHint=$('toggleHint');if(toggleHint)toggleHint.onclick=()=>{const box=$('questionHint');if(!box)return;box.hidden=!box.hidden;toggleHint.textContent=box.hidden?'Show hint':'Hide hint';if(!box.hidden&&window.MathJax?.typesetPromise)window.MathJax.typesetPromise([box]).catch(()=>{});};
     const revealSolution=()=>{const reveal=$('answerReveal');if(reveal){reveal.hidden=false;if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([reveal]).catch(()=>{});}};
-    const submitQuestion=$('submitQuestion');if(submitQuestion)submitQuestion.onclick=()=>{if(!selectedChoices.size)return;const correctSet=new Set(correctIndices);$('content').querySelectorAll('[data-choice]').forEach((choice,index)=>{choice.disabled=true;if(correctSet.has(index))choice.classList.add('correct');else if(selectedChoices.has(index))choice.classList.add('incorrect');});if(!correctSet.size){$('quizFeedback').textContent='Answer submitted. PW did not include the correct answer in this response.';}else if(isMultiChoice){const exact=selectedChoices.size===correctSet.size&&[...selectedChoices].every(i=>correctSet.has(i));const hits=[...selectedChoices].filter(i=>correctSet.has(i)).length;$('quizFeedback').textContent=exact?'Correct! All right options selected.':hits>0?`Partially correct (${hits} of ${correctSet.size} right options selected).`:'Not quite. The correct choices are highlighted.';}else{const chosen=[...selectedChoices][0];$('quizFeedback').textContent=correctSet.has(chosen)?'Correct!':'Not quite. The correct choice is highlighted.';}revealSolution();submitQuestion.disabled=true;};
+    const submitQuestion=$('submitQuestion');if(submitQuestion)submitQuestion.onclick=()=>{if(!selectedChoices.size)return;const correctSet=new Set(correctIndices);$('content').querySelectorAll('[data-choice]').forEach((choice,index)=>{choice.disabled=true;if(correctSet.has(index))choice.classList.add('correct');else if(selectedChoices.has(index))choice.classList.add('incorrect');});if(!correctSet.size){$('quizFeedback').textContent='Answer submitted. PW did not include the correct answer in this response.';}else if(isMultiChoice){const exact=selectedChoices.size===correctSet.size&&[...selectedChoices].every(i=>correctSet.has(i));const hits=[...selectedChoices].filter(i=>correctSet.has(i)).length;$('quizFeedback').textContent=exact?'Correct! All right options selected.':hits>0?`Partially correct (${hits} of ${correctSet.size} right options selected).`:'Not quite. The correct choices are highlighted.';}else{const chosen=[...selectedChoices][0];$('quizFeedback').textContent=correctSet.has(chosen)?'Correct!':'Not quite. The correct choice is highlighted.';}if (window.NtaDirectStore?.recordWrongIfNeeded && correctSet.size) {
+      const wrong = [...selectedChoices].find(i => !correctSet.has(i));
+      if (wrong !== undefined) window.NtaDirectStore.recordWrongIfNeeded({
+        key: `pitara:${item.id || item._id || title}`,
+        sourceScreen: 'pitara', sourceLabel: 'PW Pitara',
+        test_name: `Pitara: ${state.selectedChapter ? titleOf(state.selectedChapter, 'Pitara') : 'Nugget'}`,
+        question_code: String(item.id || title || ''),
+        subject: state.selectedChapter ? titleOf(state.selectedChapter, 'Pitara') : 'Pitara',
+        body_html: questionPrompt || content,
+        explanation_html: extra || '',
+        answers: choices.map((o, i) => ({ code: String.fromCharCode(65 + i), body_html: optionHtml(o), is_correct: correctSet.has(i) })),
+        selectedAnswer: wrong
+      });
+    }
+    revealSolution();submitQuestion.disabled=true;};
     const revealButton=$('revealAnswer');if(revealButton)revealButton.onclick=()=>{revealSolution();revealButton.hidden=true;};
     const enableTouchDrag=(chipSel,targetSel,getOptIdx,getSlotIdx,isDisabled,onDrop)=>{
       let ghost=null,activeChip=null,sx=0,sy=0,dragging=false,lastTarget=null;

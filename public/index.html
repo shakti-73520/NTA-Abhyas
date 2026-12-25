@@ -191,6 +191,23 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .nav-expand-btn:hover{background:#e0b24a;color:#1e1a17}
 .module-tab.fav-icon-btn{padding:6px 9px;font-size:13px;line-height:1;border:1.5px solid #6b3b4e;background:#26181e;color:#fda4af}
 .module-tab.fav-icon-btn.active{background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;border-color:#fbcfe8}
+/* Mistake Book premium toolbar (Test View parity) */
+.mb-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;padding:11px;border:2px solid #1e1a17;border-top:5px solid #e0b24a;background:#fffaf0;box-shadow:4px 4px 0 #1e1a17;margin:0 0 14px;width:100%}
+.mb-toolbar .mb-field{display:flex;flex-direction:column;gap:4px;flex:0 1 145px;min-width:118px}.mb-toolbar .mb-field:first-child{flex:1 1 230px;min-width:190px}
+.mb-toolbar label{font:700 9px "Space Mono","Courier New",monospace;color:#6f6458;text-transform:uppercase;letter-spacing:.04em}
+.mb-toolbar input,.mb-toolbar select{width:100%;height:34px;padding:6px 8px;border:2px solid #1e1a17;background:#fcf1cf;color:#1e1a17;font:700 11px "Space Mono","Courier New",monospace;box-shadow:2px 2px 0 #1e1a17;outline:none}.mb-toolbar input:focus,.mb-toolbar select:focus{border-color:#b3261e}
+.mb-toolbar .mb-total{align-self:end;display:flex;gap:6px}
+.mb-toolbar .mb-stat-pill{border:2px solid #1e1a17;background:#f8dfd8;color:#b3261e;padding:7px 10px;font:800 10px "Space Mono","Courier New",monospace;white-space:nowrap;box-shadow:2px 2px 0 #1e1a17}
+.mb-toolbar .mb-actions{align-self:end;display:flex;gap:6px;margin-left:auto}
+.mb-toolbar .mb-btn{height:34px;padding:0 10px;border:2px solid #1e1a17;background:#f4eddc;color:#1e1a17;font:800 10px "Space Mono","Courier New",monospace;cursor:pointer;white-space:nowrap;box-shadow:2px 2px 0 #1e1a17}.mb-toolbar .mb-btn:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 #1e1a17}
+.mb-toolbar .mb-btn.gold{background:#e0b24a;color:#1e1a17}
+.mb-toolbar .mb-btn.danger{background:#f8dfd8;color:#b3261e}
+.mb-toolbar .mb-btn.pink{background:#fce7f3;color:#9d174d}
+.mb-opt-mark-wrong{display:inline-block;padding:1px 5px;margin-left:6px;background:#b3261e;color:#fff;border:1px solid #1e1a17;font:700 9px "Space Mono",monospace}
+@media(max-width:600px){.mb-toolbar .mb-field{flex:1 1 100%}.mb-toolbar .mb-actions,.mb-toolbar .mb-total{width:100%;justify-content:flex-start}}
+.module-tab.mistake-icon-btn{position:relative;padding:6px 9px;font-size:13px;line-height:1;border:1.5px solid #80382f;background:#261814;color:#ffd7a3}
+.module-tab.mistake-icon-btn.active{background:linear-gradient(135deg,#d97706,#b3261e);color:#fff;border-color:#ffe6a7}
+#mistakeCountBadge{position:absolute;top:-7px;right:-7px;min-width:16px;height:16px;padding:0 3px;border:1.5px solid #fff;background:#b3261e;color:#fff;border-radius:999px;font:700 9px/13px "Space Mono","Courier New",monospace;text-align:center}
 .nta-search-wrap{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
 .nta-search-btn{padding:8px 11px;border:2px solid #1e1a17;background:#fffaf0;color:#1e1a17;box-shadow:3px 3px 0 #1e1a17;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;transition:background .15s,transform .12s}
 .nta-search-btn svg{width:16px;height:16px}
@@ -231,12 +248,12 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 #pyqFrame{width:100%;height:100%;border:0;background:#f5ebd7}
 #neetprepPanel{display:none;height:calc(100vh - 70px);min-height:500px}
 #neetprepPanel.active{display:block}
-#pyqPanel.maximized,#neetprepPanel.maximized,#pwxPanel.maximized,#aiguruPanel.maximized,#infinitePanel.maximized,#kitPanel.maximized,#batchTestsPanel.maximized,#allTestsPanel.maximized,#aakashPanel.maximized,#pwPanel.maximized,#allBatchesPanel.maximized,#simulationsPanel.maximized,#qbankPanel.maximized,#favoritesPanel.maximized{position:fixed;inset:0;width:100vw;height:100dvh!important;z-index:1600}
+#pyqPanel.maximized,#neetprepPanel.maximized,#pwxPanel.maximized,#aiguruPanel.maximized,#infinitePanel.maximized,#kitPanel.maximized,#batchTestsPanel.maximized,#allTestsPanel.maximized,#aakashPanel.maximized,#pwPanel.maximized,#allBatchesPanel.maximized,#simulationsPanel.maximized,#qbankPanel.maximized{position:fixed;inset:0;width:100vw;height:100dvh!important;z-index:1600}
 #neetprepFrame{width:100%;height:100%;border:0;background:#0a0d16}
-#pwxPanel,#aiguruPanel,#infinitePanel,#kitPanel,#batchTestsPanel,#allTestsPanel,#aakashPanel,#pwPanel,#allBatchesPanel,#simulationsPanel,#qbankPanel,#cbtPanel,#cbtHistoryPanel,#favoritesPanel{display:none;height:calc(100vh - 70px);min-height:500px}
-#pwxPanel.active,#aiguruPanel.active,#infinitePanel.active,#kitPanel.active,#batchTestsPanel.active,#allTestsPanel.active,#aakashPanel.active,#pwPanel.active,#allBatchesPanel.active,#simulationsPanel.active,#qbankPanel.active,#cbtPanel.active,#cbtHistoryPanel.active,#favoritesPanel.active{display:block}
+#pwxPanel,#aiguruPanel,#infinitePanel,#kitPanel,#batchTestsPanel,#allTestsPanel,#aakashPanel,#pwPanel,#allBatchesPanel,#simulationsPanel,#qbankPanel,#cbtPanel,#cbtHistoryPanel{display:none;height:calc(100vh - 70px);min-height:500px}
+#pwxPanel.active,#aiguruPanel.active,#infinitePanel.active,#kitPanel.active,#batchTestsPanel.active,#allTestsPanel.active,#aakashPanel.active,#pwPanel.active,#allBatchesPanel.active,#simulationsPanel.active,#qbankPanel.active,#cbtPanel.active,#cbtHistoryPanel.active{display:block}
 #pwxFrame,#aiguruFrame,#infiniteFrame,#kitFrame,#batchTestsFrame,#allTestsFrame,#aakashFrame,#pwFrame,#allBatchesFrame,#simulationsFrame{width:100%;height:100%;border:0;background:#f5ebd7}
-#qbankFrame,#cbtFrame,#cbtHistoryFrame,#favoritesFrame{width:100%;height:100%;border:0;background:#0b1220}
+#qbankFrame,#cbtFrame,#cbtHistoryFrame{width:100%;height:100%;border:0;background:#0b1220}
 .fav-q-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:3px 7px;border:1px solid #f472b688;background:#f472b61a;color:#fda4af;font:700 11px "Space Mono","Courier New",monospace;cursor:pointer;line-height:1;flex:none}
 .fav-q-btn svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.1}
 .fav-q-btn.active{background:linear-gradient(135deg,#ec4899,#be185d);color:#fff;border-color:#fff}
@@ -324,7 +341,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .exam-section-tabs button.active{background:#e0b24a}
 .exam-question-head,.exam-palette-head{padding:9px 11px;background:#27201c;color:#fff;border-bottom:2px solid #1e1a17;font:700 13px "Inter","Courier New",monospace}
 .exam-question-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.exam-question-body{min-width:0;width:100%;max-width:100%;padding:14px;font-size:14px;font-weight:700;line-height:1.6;overflow-wrap:normal;word-break:normal}
+.exam-question-body{min-width:0;width:100%;max-width:100%;padding:14px;font-family:"Space Mono","Courier New",monospace;font-size:14px;font-weight:700;line-height:1.6;overflow-wrap:normal;word-break:normal}
 .exam-question-body.has-x-overflow,.exam-directive.has-x-overflow,.exam-option span.has-x-overflow,.exam-review-question.has-x-overflow,.exam-review-choice>span.has-x-overflow,.exam-review-explanation>div.has-x-overflow{position:relative;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#d9a93a #fffaf0}
 .exam-question-body img,.exam-option img,.exam-review-card img{max-width:100%!important;height:auto}
 .exam-question-body pre,.exam-directive pre,.exam-option span pre,.exam-review-question pre,.exam-review-choice span pre,.exam-review-explanation>div pre{max-width:100%;overflow-x:auto;overflow-y:hidden;white-space:pre}
@@ -579,6 +596,7 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
       <button class="module-tab" type="button" data-module="simulations">⚛️ Simulations</button>
     </div>
     <div class="nav-right-pin">
+      <button class="module-tab mistake-icon-btn" type="button" data-module="mistakes" title="Mistake Book" aria-label="Mistake Book"><span aria-hidden="true">✕</span><small id="mistakeCountBadge" hidden>0</small></button>
       <button class="module-tab fav-icon-btn" type="button" data-module="favorites" title="Favorites" aria-label="Favorites">♥</button>
       <button class="keys-btn" type="button" id="keysBtn" title="Manage NTA Token, ECDH Key, PYQ &amp; Optional NeetPrep Login">🔑 KEYS 0/3</button>
       <button class="nav-expand-btn" type="button" id="navExpandBtn" title="Show all tabs" aria-label="Expand navigation" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -602,11 +620,10 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
 <div id="qbankPanel"><iframe id="qbankFrame" title="Abhyas Question Bank" data-src="/bank.html"></iframe></div>
 <div id="cbtPanel"><iframe id="cbtFrame" title="Custom CBT Builder" data-src="/cbt.html"></iframe></div>
 <div id="cbtHistoryPanel"><iframe id="cbtHistoryFrame" title="CBT History Hub" data-src="/cbt-history.html"></iframe></div>
-<div id="favoritesPanel"><iframe id="favoritesFrame" title="Saved Favorite Questions" data-src="/favorites.html"></iframe></div>
 
 <script>
 const state={catalog:[],tab:"full",subject:null,test:null,cbt:null,cbtRuntimeWarning:"",filter:"all",search:"",module:"abhyas",restoringRoute:false,pdfSettings:{paper:"letter",theme:"retro",fontSize:"medium",showExp:true,showImages:true,showMeta:true,showCode:true,watermark:false,pageNumbers:true,marginNotes:false,order:"end"}};
-const lastModuleRoutes={abhyas:"/abhyas",pyq:"/pyq",neetprep:"/neetprep",pwx:"/pwx",aiguru:"/aiguru",infinite:"/infinite",kit:"/kit","batch-tests":"/batch-tests","all-tests":"/all-tests",aakash:"/aakash",pw:"/pw","all-batches":"/all-batches",simulations:"/simulations",qbank:"/bank",cbt:"/cbt","cbt-history":"/cbt-history",favorites:"/favorites"};
+const lastModuleRoutes={abhyas:"/abhyas",pyq:"/pyq",neetprep:"/neetprep",pwx:"/pwx",aiguru:"/aiguru",infinite:"/infinite",kit:"/kit","batch-tests":"/batch-tests","all-tests":"/all-tests",aakash:"/aakash",pw:"/pw","all-batches":"/all-batches",simulations:"/simulations",qbank:"/bank",cbt:"/cbt","cbt-history":"/cbt-history",favorites:"/favorites",mistakes:"/mistakes"};
 const CBT_HISTORY_META_KEY="qhubCbtHistoryMetaV1";
 const CBT_HISTORY_DB_NAME="QHubCbtHistoryV1";
 const CBT_HISTORY_DB_STORE="attempts";
@@ -622,6 +639,292 @@ const CBT_DRAFT_PREFIX="qhubCbtDraftV1:";
 const cbtIncompleteWrites=new Map();
 const cbtIncompleteCancelled=new Set();
 function cbtHistorySourceLabel(module){return CBT_SOURCE_LABELS[module]||String(module||"External Test").replace(/[-_]/g," ").replace(/\b\w/g,ch=>ch.toUpperCase())}
+const favoritesBookState={records:[],search:"",source:"all",status:"all",subject:"all",chapter:"all",sort:"recent"};
+function favoriteRecordToQuestion(r,index){
+  const answers=(Array.isArray(r.answers)&&r.answers.length)?r.answers.map((a,idx)=>({
+    code:String(a.code||`OPT-${idx+1}`),
+    body:String(a.body_html??a.body??""),
+    correct:Boolean(a.is_correct??a.correct),
+    explanation:String(a.explanation_html??a.explanation??r.explanation_html??"")
+  })):[];
+  const video=String(r.videoUrl||r.video_url||"");
+  return{
+    id:r.key,
+    favoriteKey:r.key,
+    favoriteMeta:r,
+    section:String(r.section||r.subject||"General"),
+    chapter:String(r.chapter||"General"),
+    subject:String(r.subject||r.section||"General"),
+    category:String(r.category||"Favorites"),
+    year:String(r.year||""),
+    isFavoriteBook:true,
+    question_code:String(r.question_code||r.id||`FAV-${index+1}`),
+    seq:Number(r.sequence_number)||(index+1),
+    pmarks:Number(r.positive_marks)||4,
+    nmarks:Number(r.negative_marks)||1,
+    directive:String(r.directive_html||r.directive||""),
+    body:String(r.body_html||r.body||""),
+    aakashHints:String(r.hints_html||r.aakashHints||""),
+    aakashSolution:String(r.explanation_html||""),
+    explanation_html:String(r.explanation_html||""),
+    mediaHtml:String(r.mediaHtml||""),
+    pwWatchUrl:video,
+    videoUrl:video,
+    answers
+  };
+}
+function getFavoritesBookQuestions(){
+  const records=favoritesBookState.records||[];
+  const prog=window.NtaDirectStore?.getFavoritesProgressMap?.()||{};
+  const sources=[...new Set(records.map(r=>r.sourceLabel||r.sourceScreen||"Favorites"))].sort();
+  const subjects=[...new Set(records.map(r=>r.subject||r.section||"General"))].sort();
+  const chapters=[...new Set(records.map(r=>r.chapter||"General"))].sort();
+  const term=String(favoritesBookState.search||"").trim().toLowerCase();
+  let list=records.filter(r=>{
+    const p=prog[String(r.key)]||{};
+    const parts=[r.test_name,r.question_code,r.subject,r.section,r.chapter,r.year,r.sourceLabel,r.sourceScreen,r.directive_html,r.body_html,r.explanation_html,r.hints_html,r.mediaHtml].concat(Array.isArray(r.answers)?r.answers.flatMap(a=>[a.code,a.body_html,a.explanation_html]):[]);
+    const hay=parts.map(plainMistakeText).join(" ").toLowerCase();
+    return (!term||hay.includes(term))
+      &&(favoritesBookState.source==="all"||(r.sourceLabel||r.sourceScreen||"Favorites")===favoritesBookState.source)
+      &&(favoritesBookState.subject==="all"||(r.subject||r.section||"General")===favoritesBookState.subject)
+      &&(favoritesBookState.chapter==="all"||(r.chapter||"General")===favoritesBookState.chapter)
+      &&(favoritesBookState.status==="all"||(favoritesBookState.status==="solved"?(Number(p.solved)||0)>0:(Number(p.solved)||0)===0));
+  });
+  if(favoritesBookState.sort==="unsolved")list.sort((a,b)=>((Number(prog[String(b.key)]?.solved)||0)>0?1:0)-((Number(prog[String(a.key)]?.solved)||0)>0?1:0));
+  else if(favoritesBookState.sort==="source")list.sort((a,b)=>String(a.sourceLabel||"").localeCompare(String(b.sourceLabel||"")));
+  else if(favoritesBookState.sort==="test")list.sort((a,b)=>String(a.test_name||"").localeCompare(String(b.test_name||"")));
+  else list.sort((a,b)=>(Number(b.savedAt)||0)-(Number(a.savedAt)||0));
+  return{records,sources,subjects,chapters,merged:list.map(favoriteRecordToQuestion)};
+}
+function renderFavoritesBookToolbar(info){
+  const opts=(values,current,label)=>`<option value="all">${esc(label)}</option>`+values.map(v=>`<option value="${esc(v)}"${String(current)===String(v)?" selected":""}>${esc(v)}</option>`).join("");
+  return `<section class="mb-toolbar" id="favToolbar" aria-label="Favorites premium filters">
+    <div class="mb-field"><label for="favSearch">Search favorites</label><input id="favSearch" type="search" value="${esc(favoritesBookState.search)}" placeholder="Question, option, explanation, code…"></div>
+    <div class="mb-field"><label for="favSubject">Subject</label><select id="favSubject">${opts(info.subjects,favoritesBookState.subject,"All subjects")}</select></div>
+    <div class="mb-field"><label for="favChapter">Chapter</label><select id="favChapter">${opts(info.chapters,favoritesBookState.chapter,"All chapters")}</select></div>
+    <div class="mb-field"><label for="favSource">Source</label><select id="favSource">${opts(info.sources,favoritesBookState.source,"All sources")}</select></div>
+    <div class="mb-field"><label for="favStatus">Status</label><select id="favStatus"><option value="all"${favoritesBookState.status==="all"?" selected":""}>All status</option><option value="unsolved"${favoritesBookState.status==="unsolved"?" selected":""}>Unsolved</option><option value="solved"${favoritesBookState.status==="solved"?" selected":""}>Solved</option></select></div>
+    <div class="mb-field"><label for="favSort">Sort</label><select id="favSort"><option value="recent"${favoritesBookState.sort==="recent"?" selected":""}>Most recent</option><option value="unsolved"${favoritesBookState.sort==="unsolved"?" selected":""}>Unsolved first</option><option value="source"${favoritesBookState.sort==="source"?" selected":""}>Source A–Z</option><option value="test"${favoritesBookState.sort==="test"?" selected":""}>Test A–Z</option></select></div>
+    <div class="mb-total"><span class="mb-stat-pill" style="border-color:#1e1a17;background:#fce7f3;color:#9d174d">${info.merged.length} SHOWN / ${info.records.length} SAVED</span></div>
+    <div class="mb-actions"><button type="button" class="mb-btn gold" id="favPracticeBtn">▣ PRACTICE</button><button type="button" class="mb-btn danger" id="favClearBtn">CLEAR ALL</button></div>
+  </section>`;
+}
+function renderFavoritesBook(){
+  const info=getFavoritesBookQuestions();
+  const test={testName:"FAVORITES",category:"Favorites",durationMinutes:0,maxMarks:info.merged.reduce((sum,q)=>sum+(Number(q.pmarks)||4),0),isFavoritesBook:true};
+  renderTestScreen(test,info.merged,"/favorites","all",{isExternal:true,isFavoritesBook:true,returnModule:"abhyas",favoriteInfo:info});
+}
+async function loadFavoritesBook(){
+  try{favoritesBookState.records=await window.NtaDirectStore?.getAllFavorites?.()||[]}catch{favoritesBookState.records=[]}
+  if(state.module==="favorites")renderFavoritesBook();
+}
+function bindFavoritesBookToolbar(){
+  const apply=()=>renderFavoritesBook();
+  const search=$("#favSearch");
+  if(search){let timer=null;search.addEventListener("input",()=>{clearTimeout(timer);timer=setTimeout(()=>{favoritesBookState.search=search.value;apply()},180)})}
+  $("#favSubject")?.addEventListener("change",e=>{favoritesBookState.subject=e.target.value;apply()});
+  $("#favChapter")?.addEventListener("change",e=>{favoritesBookState.chapter=e.target.value;apply()});
+  $("#favSource")?.addEventListener("change",e=>{favoritesBookState.source=e.target.value;apply()});
+  $("#favStatus")?.addEventListener("change",e=>{favoritesBookState.status=e.target.value;apply()});
+  $("#favSort")?.addEventListener("change",e=>{favoritesBookState.sort=e.target.value;apply()});
+  $("#favPracticeBtn")?.addEventListener("click",()=>{
+    const list=getFavoritesBookQuestions().merged;
+    if(!list.length){alert("No favorite questions match your filters.");return}
+    launchExternalCbt({testName:"Favorites Practice",category:"Favorites",durationMinutes:0,maxMarks:list.reduce((s,q)=>s+(Number(q.pmarks)||4),0)},list,{returnModule:"favorites",returnRoute:"/favorites",xpath:"/favorites/practice",storageKey:`favorites-cbt:${Date.now()}`,sourceModule:"favorites",sourceLabel:"Favorites",recordHistory:true});
+  });
+  $("#favClearBtn")?.addEventListener("click",()=>{if(!confirm("Clear all favorite questions?"))return;window.NtaDirectStore?.clearAllFavorites?.();favoritesBookState.search="";loadFavoritesBook()});
+}
+function leaveFavoritesBook(){selectModule("abhyas")}
+const mistakeBookState={all:[],search:"",subject:"all",chapter:"all",source:"all",status:"all",sort:"recent",returnModule:"abhyas"};
+function updateMistakeBookBadge(){
+  const count=(window.NtaDirectStore?.getMistakes?.()||[]).length;
+  const badge=$("#mistakeCountBadge");
+  if(badge){badge.textContent=count>99?"99+":String(count);badge.hidden=count===0}
+}
+function plainMistakeText(html){const box=document.createElement("div");box.innerHTML=String(html||"");return (box.textContent||"").replace(/\s+/g," ").trim()}
+function mistakeRecordToQuestion(r,index){
+  const answers=(Array.isArray(r.answers)&&r.answers.length)?r.answers.map((a,idx)=>({
+    code:String(a.code||`OPT-${idx+1}`),
+    body:String(a.body_html??a.body??""),
+    correct:Boolean(a.is_correct??a.correct),
+    explanation:String(a.explanation_html??a.explanation??r.explanation_html??"")
+  })):[];
+  const correctIdx=answers.findIndex(a=>a.correct);
+  let selected=r.selectedAnswer;
+  if(selected===null||selected===undefined||!Number.isInteger(selected)||selected<0||selected>=answers.length){
+    selected=answers.length?((correctIdx+1)%answers.length):null;
+  }
+  return{
+    id:r.key,
+    favoriteKey:r.key,
+    section:String(r.section||r.subject||"General"),
+    chapter:String(r.chapter||"General"),
+    subject:String(r.subject||r.section||"General"),
+    category:String(r.category||"Mistake Book"),
+    isMistake:true,
+    question_code:String(r.question_code||r.id||`MB-${index+1}`),
+    seq:Number(r.sequence_number)||(index+1),
+    pmarks:Number(r.positive_marks)||4,
+    nmarks:Number(r.negative_marks)||1,
+    directive:String(r.directive_html||r.directive||""),
+    body:String(r.body_html||r.body||""),
+    aakashHints:String(r.hints_html||r.aakashHints||""),
+    aakashSolution:String(r.explanation_html||""),
+    mediaHtml:String(r.mediaHtml||""),
+    year:String(r.year||""),
+    pwWatchUrl:String(r.videoUrl||r.video_url||r.pwWatchUrl||""),
+    videoUrl:String(r.videoUrl||r.video_url||""),
+    mistakeSelected:selected,
+    mistakeMeta:r,
+    answers
+  };
+}
+function getMistakeBookQuestions(){
+  const records=window.NtaDirectStore?.getMistakes?.()||[];
+  const progress=window.NtaDirectStore?.getMistakeProgress?.()||{};
+  mistakeBookState.all=records;
+  const term=String(mistakeBookState.search||"").trim().toLowerCase();
+  const subjects=[...new Set(records.map(r=>r.subject||r.section||"General"))].sort();
+  const chapters=[...new Set(records.map(r=>r.chapter||"General"))].sort();
+  const sources=[...new Set(records.map(r=>r.sourceLabel||r.sourceScreen||"Practice"))].sort();
+  let list=records.filter(r=>{
+    const hayParts=[r.test_name,r.question_code,r.subject,r.section,r.chapter,r.year,r.sourceLabel,r.sourceScreen,r.directive_html,r.body_html,r.explanation_html,r.hints_html,r.mediaHtml].concat(Array.isArray(r.answers)?r.answers.flatMap(a=>[a.code,a.body_html,a.explanation_html]):[]);
+    const hay=hayParts.map(plainMistakeText).join(" ").toLowerCase();
+    const p=progress[String(r.key)]||{};
+    return (!term||hay.includes(term))
+      &&(mistakeBookState.subject==="all"||(r.subject||r.section||"General")===mistakeBookState.subject)
+      &&(mistakeBookState.chapter==="all"||(r.chapter||"General")===mistakeBookState.chapter)
+      &&(mistakeBookState.source==="all"||(r.sourceLabel||r.sourceScreen||"Practice")===mistakeBookState.source)
+      &&(mistakeBookState.status==="all"||(mistakeBookState.status==="corrected"?(Number(p.corrected)||0)>0:(Number(p.corrected)||0)===0));
+  });
+  if(mistakeBookState.sort==="wrong")list.sort((a,b)=>(Number(b.wrongCount)||0)-(Number(a.wrongCount)||0));
+  else if(mistakeBookState.sort==="subject")list.sort((a,b)=>String(a.subject||a.section||"").localeCompare(String(b.subject||b.section||"")));
+  else if(mistakeBookState.sort==="test")list.sort((a,b)=>String(a.test_name||"").localeCompare(String(b.test_name||"")));
+  else list.sort((a,b)=>(Number(b.lastWrongAt)||Number(b.savedAt)||0)-(Number(a.lastWrongAt)||Number(a.savedAt)||0));
+  return{records,subjects,chapters,sources,merged:list.map(mistakeRecordToQuestion)};
+}
+function renderMistakeBookToolbar(info){
+  const opts=(values,current,label)=>`<option value="all">${esc(label)}</option>`+values.map(v=>`<option value="${esc(v)}"${String(mistakeBookState[info.selectKey])===String(v)?" selected":""}>${esc(v)}</option>`).join("");
+  const total=info.records.length,shown=info.merged.length;
+  return `<section class="mb-toolbar" id="mbToolbar" aria-label="Mistake Book premium filters">
+    <div class="mb-field"><label for="mbSearch">Search wrong questions</label><input id="mbSearch" type="search" value="${esc(mistakeBookState.search)}" placeholder="Question, test, chapter, code…"></div>
+    <div class="mb-field"><label for="mbSubject">Subject</label><select id="mbSubject">${opts(info.subjects,mistakeBookState.subject,"All subjects")}</select></div>
+    <div class="mb-field"><label for="mbChapter">Chapter</label><select id="mbChapter">${opts(info.chapters,mistakeBookState.chapter,"All chapters")}</select></div>
+    <div class="mb-field"><label for="mbSource">Source</label><select id="mbSource">${opts(info.sources,mistakeBookState.source,"All sources")}</select></div>
+    <div class="mb-field"><label for="mbStatus">Status</label><select id="mbStatus"><option value="all"${mistakeBookState.status==="all"?" selected":""}>All status</option><option value="unresolved"${mistakeBookState.status==="unresolved"?" selected":""}>Unresolved</option><option value="corrected"${mistakeBookState.status==="corrected"?" selected":""}>Corrected</option></select></div>
+    <div class="mb-field"><label for="mbSort">Sort</label><select id="mbSort"><option value="recent"${mistakeBookState.sort==="recent"?" selected":""}>Most recent</option><option value="wrong"${mistakeBookState.sort==="wrong"?" selected":""}>Most wrong</option><option value="subject"${mistakeBookState.sort==="subject"?" selected":""}>Subject A–Z</option><option value="test"${mistakeBookState.sort==="test"?" selected":""}>Test A–Z</option></select></div>
+    <div class="mb-total"><span class="mb-stat-pill">${shown} SHOWN / ${total} WRONG</span></div>
+    <div class="mb-actions"><button type="button" class="mb-btn gold" id="mbPracticeBtn">▣ PRACTICE</button><button type="button" class="mb-btn danger" id="mbClearBtn">CLEAR ALL</button></div>
+  </section>`;
+}
+function renderMistakeBook(){
+  const info=getMistakeBookQuestions();
+  const test={testName:"MISTAKE BOOK",category:"Mistake Book",durationMinutes:0,maxMarks:info.merged.reduce((sum,q)=>sum+(Number(q.pmarks)||4),0),isMistakeBook:true};
+  renderTestScreen(test,info.merged,"/mistakes","all",{isExternal:true,isMistakeBook:true,returnModule:mistakeBookState.returnModule,mistakeInfo:info});
+}
+function practiceMistakesInCbt(){
+  const list=getMistakeBookQuestions().merged;
+  if(!list.length){alert("No mistake questions match your filters.");return}
+  launchExternalCbt({testName:"Mistake Book Practice",category:"Mistake Book",durationMinutes:0,maxMarks:list.reduce((s,q)=>s+(Number(q.pmarks)||4),0)},list,{returnModule:"mistakes",returnRoute:"/mistakes",xpath:"/mistakes/practice",storageKey:`mistakes-cbt:${Date.now()}`,sourceModule:"mistakes",sourceLabel:"Mistake Book",recordHistory:false});
+}
+function leaveMistakeBook(){selectModule(mistakeBookState.returnModule||"abhyas")}
+function bindMistakeBookToolbar(){
+  const bar=$("#mbToolbar");if(!bar)return;
+  const apply=(rerender=true)=>{if(rerender)renderMistakeBook();};
+  const search=$("#mbSearch");
+  if(search){
+    let timer=null;
+    search.addEventListener("input",()=>{clearTimeout(timer);timer=setTimeout(()=>{mistakeBookState.search=search.value;apply()},180)});
+  }
+  $("#mbSubject")?.addEventListener("change",e=>{mistakeBookState.subject=e.target.value;apply()});
+  $("#mbChapter")?.addEventListener("change",e=>{mistakeBookState.chapter=e.target.value;apply()});
+  $("#mbSource")?.addEventListener("change",e=>{mistakeBookState.source=e.target.value;apply()});
+  $("#mbStatus")?.addEventListener("change",e=>{mistakeBookState.status=e.target.value;apply()});
+  $("#mbSort")?.addEventListener("change",e=>{mistakeBookState.sort=e.target.value;apply()});
+  $("#mbPracticeBtn")?.addEventListener("click",practiceMistakesInCbt);
+  $("#mbClearBtn")?.addEventListener("click",()=>{if(!confirm("Clear every recorded mistake?"))return;window.NtaDirectStore?.clearMistakes?.();mistakeBookState.search="";apply()});
+}
+function recordTestViewAnswer(question,optionIndex,questionIndex){
+  if(!window.NtaDirectStore?.recordWrongIfNeeded||!question)return;
+  const xpath=String(state.test?.xpath||"");
+  const key=question.favoriteKey||question.id||`${xpath||state.test?.test?.testName||"test"}#${question.question_code||(questionIndex+1)}`;
+  const answers=(question.answers||[]).map(a=>({code:String(a.code||""),body_html:String(a.body||""),is_correct:Boolean(a.correct),explanation_html:String(a.explanation||"")}));
+  const chosen=answers[optionIndex];
+  const correct=Boolean(chosen?.is_correct);
+  const aliases=[key,question.question_code].filter(Boolean);
+  const existing=window.NtaDirectStore.getMistakes().find(r=>String(r.key)===String(key)||aliases.some(a=>String(a)===String(r.key)||(r.aliases||[]).includes(String(a))));
+  if(existing)window.NtaDirectStore.recordMistakeAttempt(String(existing.key),correct);
+  if(correct)return;
+  const sourceModule=String(state.test?.returnModule||state.test?.test?.sourceModule||"abhyas");
+  window.NtaDirectStore.recordWrongIfNeeded({
+    key:existing?String(existing.key):key,
+    aliases,
+    sourceScreen:sourceModule,
+    sourceLabel:cbtHistorySourceLabel(sourceModule),
+    test_name:String(state.test?.test?.testName||state.test?.test?.title||"Practice Test"),
+    test_xpath:xpath,
+    question_code:String(question.question_code||question.id||(questionIndex+1)),
+    sequence_number:Number(question.seq)||(questionIndex+1),
+    subject:String(question.subject||question.section||"General"),
+    section:String(question.section||question.subject||"General"),
+    chapter:String(question.chapter||"General"),
+    category:String(question.category||""),
+    isPyq:Boolean(question.isPyq||question.category==="PYQ"),
+    pmarks:question.pmarks??4,
+    nmarks:question.nmarks??1,
+    directive:question.directive||"",
+    body:question.body||"",
+    explanation:(question.answers||[]).find(a=>a.correct)?.explanation||question.aakashSolution||"",
+    hints_html:question.aakashHints||question.hints_html||"",
+    mediaHtml:question.mediaHtml||"",
+    year:question.year||"",
+    videoUrl:question.pwWatchUrl||question.videoUrl||"",
+    answers,
+    selectedAnswer:optionIndex
+  });
+}
+function recordCbtMistakes(cbt){
+  if(!window.NtaDirectStore?.recordMistake)return;
+  const sourceModule=String(cbt.sourceModule||cbt.returnModule||"abhyas");
+  const sourceLabel=String(cbt.sourceLabel||cbtHistorySourceLabel(sourceModule));
+  const testName=String(cbt.test?.testName||"CBT Practice Test");
+  const xpath=String(cbt.xpath||"");
+  cbt.merged.forEach((q,index)=>{
+    const sel=cbt.answers[index];
+    if(sel===null||sel===undefined)return;
+    const key=q.favoriteKey||q.id||`${xpath||testName}#${q.question_code||(index+1)}`;
+    const correct=Boolean(q.answers?.[sel]?.correct);
+    if(sourceModule==="mistakes")window.NtaDirectStore.recordMistakeAttempt(key,correct);
+    if(correct)return;
+    const answer=q.answers?.find(a=>a.correct);
+    window.NtaDirectStore.recordMistake({
+      key,
+      aliases:[key,q.question_code].filter(Boolean),
+      sourceScreen:sourceModule,
+      sourceLabel,
+      test_name:testName,
+      test_xpath:xpath,
+      question_code:String(q.question_code||q.id||`${index+1}`),
+      sequence_number:Number(q.seq)||(index+1),
+      subject:String(q.subject||q.section||"General"),
+      section:String(q.section||q.subject||"General"),
+      chapter:String(q.chapter||"General"),
+      category:String(q.category||""),
+      isPyq:Boolean(q.isPyq||q.category==="PYQ"),
+      pmarks:q.pmarks??4,
+      nmarks:q.nmarks??1,
+      directive:q.directive||"",
+      body:q.body||"",
+      explanation:answer?.explanation||q.aakashSolution||"",
+      hints_html:q.aakashHints||q.hints_html||"",
+      mediaHtml:q.mediaHtml||"",
+      year:q.year||"",
+      videoUrl:q.pwWatchUrl||q.videoUrl||"",
+      answers:(q.answers||[]).map(a=>({code:a.code,body_html:a.body,is_correct:Boolean(a.correct),explanation_html:a.explanation||""})),
+      selectedAnswer:sel
+    });
+  });
+}
 function notifyCbtHub(){try{$("#cbtHistoryFrame")?.contentWindow?.postMessage({type:"CBT_HISTORY_UPDATED"},location.origin)}catch{}}
 function openCbtHistoryDb(){
   return new Promise((resolve,reject)=>{
@@ -998,7 +1301,7 @@ async function openCbtHistoryTestView(id){
   if(!record||!Array.isArray(record.merged)||!record.merged.length){alert("This CBT attempt is no longer available to open in Test view.");return}
   const test={...(record.test||{}),testName:String(record.test?.testName||"CBT Practice Test")};
   selectModule("abhyas",{syncUrl:false});
-  renderTestScreen(test,record.merged,record.xpath||`cbt-history:${record.id}`,"all",{returnModule:"cbt-history"});
+  renderTestScreen(test,record.merged,record.xpath||`cbt-history:${record.id}`,"all",{returnModule:"cbt-history",isExternal:true});
 }
 function setAppRoute(url,{replace=false}={}){ 
   if(!url||state.restoringRoute)return;
@@ -1333,7 +1636,7 @@ function computeAbhyasChapterAnalysis(merged){
 }
 
 function buildAbhyasPaperAnalysisHtml(merged,test,{interactive=false,activeChapter=null,open=true}={}){
-  if(!test||test.category!=="full-test"||!merged?.length)return "";
+  if(!test||!merged?.length)return "";
   const stats=computeAbhyasChapterAnalysis(merged);
   const pills=stats.sections.map(s=>`<span class="pa-pill ${s.cls}">${esc(s.section.slice(0,4).toUpperCase())} ${s.total}</span>`).join("");
   const topLabel=stats.topChapter?` · Top: ${esc(stats.topChapter.name)} (${stats.topChapter.count} Qs)`:"";
@@ -1375,7 +1678,7 @@ function openExternalTest(testObj,merged,opts={}){
   return renderTestScreen(safeTest,merged,opts.xpath||`external:${Date.now()}`,opts.initialFilter||"all",{returnModule:opts.returnModule||"all-tests",isExternal:true});
 }
 function renderTestScreen(test,merged,xpath,initialFilter="all",opts={}){
-  state.test={test,merged,filter:initialFilter||"all",chapterFilter:null,analysisOpen:true,retroOrder:false,answersByQuestion:{},xpath,data:opts.data||null,returnModule:opts.returnModule||null};
+  state.test={test,merged,filter:initialFilter||"all",chapterFilter:null,analysisOpen:true,retroOrder:false,answersByQuestion:{},xpath,data:opts.data||null,returnModule:opts.returnModule||null,isMistakeBook:Boolean(opts.isMistakeBook),isFavoritesBook:Boolean(opts.isFavoritesBook)};
   if(!opts.isExternal){
     const testUrl=`/abhyas/test?xpath=${encodeURIComponent(xpath)}${state.test.filter!=="all"?`&filter=${encodeURIComponent(state.test.filter)}`:""}`;
     lastModuleRoutes.abhyas=testUrl;
@@ -1384,8 +1687,8 @@ function renderTestScreen(test,merged,xpath,initialFilter="all",opts={}){
   const secs=[...new Set(merged.map(q=>q.section).filter(Boolean))];
   const secCounts={};merged.forEach(q=>secCounts[q.section||"Other"]=(secCounts[q.section||"Other"]||0)+1);
   const summary=Object.entries(secCounts).map(([s,c])=>`${s} ${c}`).join(" · ");
-  const backAction=opts.returnModule?`selectModule('${esc(opts.returnModule)}')`:`renderCatalog()`;
-  let html=`<div class="backbar">
+  const backAction=opts.isMistakeBook?`leaveMistakeBook()`:(opts.isFavoritesBook?`leaveFavoritesBook()`:(opts.returnModule?`selectModule('${esc(opts.returnModule)}')`:`renderCatalog()`));
+  let html=(opts.isMistakeBook&&opts.mistakeInfo?renderMistakeBookToolbar(opts.mistakeInfo):"")+(opts.isFavoritesBook&&opts.favoriteInfo?renderFavoritesBookToolbar(opts.favoriteInfo):"")+`<div class="backbar">
     <button class="btn ghost" onclick="${backAction}">← Back</button>
     <h2>${esc(test.testName)}</h2>
     <label class="answer-last-toggle" title="Move answers and explanations to the end of the question paper">
@@ -1423,6 +1726,8 @@ function renderTestScreen(test,merged,xpath,initialFilter="all",opts={}){
     renderAnalysis();
     renderQuestions();
   });
+  if(opts.isMistakeBook)bindMistakeBookToolbar();
+  if(opts.isFavoritesBook)bindFavoritesBookToolbar();
   renderQuestions();
   $("#ansAtLastToggle").onchange=event=>{
     state.test.retroOrder=event.target.checked;
@@ -1431,11 +1736,40 @@ function renderTestScreen(test,merged,xpath,initialFilter="all",opts={}){
     renderQuestions();
   };
   $("#qlist").addEventListener("click",event=>{
-    const vidBtn=event.target.closest("[data-abhyas-vid]");
+    const vidBtn=event.target.closest("[data-abhyas-vid],[data-np-vid]");
     if(vidBtn){
       event.stopPropagation();
-      const mount=$(`#abhyasVidMount_${vidBtn.dataset.abhyasVidx}`);
-      if(mount&&window.openInlineVideoPlayer)window.openInlineVideoPlayer(mount,vidBtn.dataset.abhyasVid,"Video Solution");
+      const box=vidBtn.closest(".exp,.exp-content");
+      let mount=$(`#abhyasVidMount_${vidBtn.dataset.abhyasVidx}`)||box?.querySelector(".np-inline-mount");
+      if(!mount&&box){mount=document.createElement("div");mount.className="np-inline-mount";box.appendChild(mount)}
+      if(mount&&window.openInlineVideoPlayer)window.openInlineVideoPlayer(mount,vidBtn.dataset.abhyasVid||vidBtn.dataset.npVid,vidBtn.dataset.npVtitle||"Video Solution");
+      return;
+    }
+    const vidLink=event.target.closest(".exp a[href],.exp-content a[href]");
+    if(vidLink){
+      const href=vidLink.getAttribute("href")||"";
+      if(/youtube\.com|youtu\.be|pw\.live\/watch|\.(mp4|m3u8|mpd)(\?|$)/i.test(href)){
+        event.preventDefault();event.stopPropagation();
+        const box=vidLink.closest(".exp,.exp-content");
+        let mount=box?.querySelector(".np-inline-mount");
+        if(!mount&&box){mount=document.createElement("div");mount.className="np-inline-mount";box.appendChild(mount)}
+        if(mount&&window.openInlineVideoPlayer)window.openInlineVideoPlayer(mount,href,"Video Solution");
+        return;
+      }
+    }
+    const ncertBtn=event.target.closest("[data-np-ncert]");
+    if(ncertBtn){
+      event.stopPropagation();
+      const box=ncertBtn.closest(".exp,.exp-content");
+      let mount=box?.querySelector(".np-inline-mount");
+      if(!mount&&box){mount=document.createElement("div");mount.className="np-inline-mount";box.appendChild(mount)}
+      const url=ncertBtn.dataset.npNcert;
+      if(!mount||!url)return;
+      const hi=url.indexOf("#");
+      const pu=`/api/neetprep?action=ncertPage&url=${encodeURIComponent(hi>=0?url.slice(0,hi):url)}${hi>=0?url.slice(hi):""}`;
+      mount.innerHTML=`<div class="vp-box" data-vp-url="${esc(url)}"><div class="vp-bar"><span class="vp-title">📖 ${esc(ncertBtn.dataset.npNtitle||"NCERT Reference")}</span><a class="vp-btn" href="${esc(url)}" target="_blank" rel="noopener" style="text-decoration:none">↗ External</a><button type="button" class="vp-btn" data-ncert-max>⤢ Maximize</button><button type="button" class="vp-btn" data-ncert-close>✕ Close</button></div><div class="vp-stage" style="min-height:420px;background:#fff"><iframe src="${esc(pu)}" allowfullscreen></iframe></div></div>`;
+      mount.querySelector("[data-ncert-max]").onclick=btn=>{const isMax=mount.querySelector(".vp-box").classList.toggle("vp-max");btn.textContent=isMax?"⤡ Restore":"⤢ Maximize"};
+      mount.querySelector("[data-ncert-close]").onclick=()=>{mount.innerHTML=""};
       return;
     }
     const favBtn=event.target.closest("[data-abhyas-fav]");
@@ -1444,7 +1778,7 @@ function renderTestScreen(test,merged,xpath,initialFilter="all",opts={}){
       const qIdx=Number(favBtn.dataset.abhyasFav);
       const q=state.test?.merged?.[qIdx];
       if(!q)return;
-      const key=`${state.test.xpath}#${q.question_code||(qIdx+1)}`;
+      const key=q.favoriteKey||`${state.test.xpath}#${q.question_code||(qIdx+1)}`;
       const isPwHub=state.test.returnModule==="pw";
       const isAllTests=state.test.returnModule==="all-tests";
       const res=window.NtaDirectStore.toggleFavoriteRecord({
@@ -1463,8 +1797,13 @@ function renderTestScreen(test,merged,xpath,initialFilter="all",opts={}){
         pmarks:q.pmarks??4,
         nmarks:q.nmarks??1,
         videoUrl:q.pwWatchUrl||q.videoUrl||"",
+        mediaHtml:q.mediaHtml||"",
+        hints_html:q.aakashHints||q.hints_html||"",
+        explanation_html:(q.answers||[]).find(a=>a.correct)?.explanation||q.aakashSolution||q.explanation_html||"",
+        year:q.year||"",
         body:q.body||"",
-        answers:q.answers||[]
+        directive:q.directive||"",
+        answers:(q.answers||[]).map(a=>({code:a.code,body_html:a.body,is_correct:Boolean(a.correct),explanation_html:a.explanation||""}))
       });
       favBtn.classList.toggle("active",res.active);
       favBtn.title=res.active?"Remove from favorites":"Add to favorites";
@@ -1474,7 +1813,10 @@ function renderTestScreen(test,merged,xpath,initialFilter="all",opts={}){
     if(!choice||!state.test.retroOrder)return;
     const questionIndex=Number(choice.dataset.questionIndex);
     if(!Number.isInteger(questionIndex)||state.test.answersByQuestion[questionIndex]!==undefined)return;
-    state.test.answersByQuestion[questionIndex]=Number(choice.dataset.optionIndex);
+    const optionIndex=Number(choice.dataset.optionIndex);
+    state.test.answersByQuestion[questionIndex]=optionIndex;
+    recordTestViewAnswer(state.test.merged[questionIndex],optionIndex,questionIndex);
+    if(state.test?.isFavoritesBook){const q=state.test.merged[questionIndex];const fk=q?.favoriteKey||q?.id;if(fk)window.NtaDirectStore?.recordFavoriteAttempt?.(fk,Boolean(q?.answers?.[optionIndex]?.correct),q?.question_code||"");}
     renderQuestions();
   });
   $("#qlist").addEventListener("keydown",event=>{
@@ -1487,13 +1829,15 @@ function renderTestScreen(test,merged,xpath,initialFilter="all",opts={}){
     state.test.filter=b.dataset.f;
     state.test.chapterFilter=null;
     $$("#filters .chip").forEach(x=>x.classList.toggle("active",x===b));
-    const u=`/abhyas/test?xpath=${encodeURIComponent(xpath)}${state.test.filter!=="all"?`&filter=${encodeURIComponent(state.test.filter)}`:""}`;
-    lastModuleRoutes.abhyas=u;
-    if(state.module==="abhyas")setAppRoute(u,{replace:true});
+    if(!state.test.isMistakeBook&&!state.test.isFavoritesBook){
+      const u=`/abhyas/test?xpath=${encodeURIComponent(xpath)}${state.test.filter!=="all"?`&filter=${encodeURIComponent(state.test.filter)}`:""}`;
+      lastModuleRoutes.abhyas=u;
+      if(state.module==="abhyas")setAppRoute(u,{replace:true});
+    }
     renderAnalysis();
     renderQuestions();
   });
-  setTimeout(()=>{try{MathJax.typesetPromise([$("#qlist")]);}catch(e){}},300);
+  setTimeout(()=>{try{MathJax.typesetPromise([$("#qlist")])?.catch(()=>{});}catch(e){}},300);
 }
 
 function renderQuestions(){
@@ -1501,6 +1845,7 @@ function renderQuestions(){
   let list=filter==="all"?merged:merged.filter(q=>q.section===filter);
   if(chapterFilter)list=list.filter(q=>(String(q.chapter||"General").trim()||"General")===chapterFilter);
   const el=$("#qlist");
+  if(!list.length){el.innerHTML=`<div class="cbt-muted" style="padding:28px 12px;border:1px dashed #c8b89a;background:#f5ebd7;text-align:center;font:700 13px "Space Mono","Courier New",monospace">${state.test?.isMistakeBook?"NO WRONG QUESTIONS YET · Wrong answers from every practice screen appear here automatically.":state.test?.isFavoritesBook?"NO FAVORITES YET · Tap ♥ on any question across Q-Hub to save it here.":"No questions match this filter."}</div>`;setTimeout(()=>{try{MathJax.typesetPromise([el])?.catch(()=>{});}catch(e){}},100);return}
   el.innerHTML=list.map(q=>{
     const idx=merged.indexOf(q)+1;
     const answers=q.answers||[];
@@ -1518,15 +1863,17 @@ function renderQuestions(){
       if(reveal&&isCorrect)classes.push("correct");
       if(reveal&&isSelected&&!isCorrect)classes.push("incorrect");
       const attrs=retroOrder?`role="button" tabindex="${answered?"-1":"0"}" aria-pressed="${isSelected}" aria-disabled="${answered}" data-question-index="${idx-1}" data-option-index="${index}"`:"";
+      const mistakePick=q.mistakeSelected===index&&!isCorrect;
       const mark=reveal&&isCorrect?'<span class="opt-mark" aria-label="Correct answer">✓</span>':reveal&&isSelected?'<span class="opt-mark" style="color:#b3261e" aria-label="Your answer is incorrect">✕</span>':!retroOrder&&isCorrect?'<span class="opt-mark" aria-label="Correct answer">✓</span>':"";
-      return `<div class="${classes.join(" ")}${retroOrder?" answer-choice":""}" ${attrs}><span class="lab">${esc(lab)}</span><div class="option-content">${inlineImgs(answer.body)}</div>${mark}</div>`;
+      const mistakeTag=(!retroOrder||answered)&&mistakePick?'<span class="mb-opt-mark-wrong">✕ YOUR WRONG ANSWER</span>':"";
+      return `<div class="${classes.join(" ")}${retroOrder?" answer-choice":""}${mistakePick?" incorrect":""}" ${attrs}><span class="lab">${esc(lab)}</span><div class="option-content">${inlineImgs(answer.body)}${mistakeTag}</div>${mark}</div>`;
     }).join("");
     const vidTarget=q.pwWatchUrl||q.videoUrl;
     const solution=correct?.explanation||q.aakashSolution||"";
     const revealExplanation=!retroOrder||answered;
-    const exp=revealExplanation&&(solution||vidTarget)?`<div class="exp"><h4>DETAILED SOLUTION</h4><div class="exp-content">${solution?inlineImgs(solution):""}${vidTarget?`<div style="margin-top:8px"><button type="button" class="btn" data-abhyas-vid="${esc(vidTarget)}" data-abhyas-vidx="${idx}">▶ Watch Video Solution</button></div><div id="abhyasVidMount_${idx}"></div>`:""}</div></div>`:"";
+    const exp=revealExplanation&&(solution||vidTarget||q.mediaHtml)?`<div class="exp"><h4>DETAILED SOLUTION</h4><div class="exp-content">${solution?inlineImgs(solution):""}${q.mediaHtml?inlineImgs(q.mediaHtml):""}${vidTarget?`<div style="margin-top:8px"><button type="button" class="btn" data-abhyas-vid="${esc(vidTarget)}" data-abhyas-vidx="${idx}">▶ Watch Video Solution</button></div>`:""}<div class="np-inline-mount" id="abhyasVidMount_${idx}"></div></div></div>`:"";
     const hints=revealExplanation&&q.aakashHints?`<div class="exp aakash-hints"><h4>AAKASH HINTS</h4><div class="exp-content">${inlineImgs(q.aakashHints)}</div></div>`:"";
-    const favKey=`${state.test.xpath}#${q.question_code||idx}`;
+    const favKey=q.favoriteKey||`${state.test.xpath}#${q.question_code||idx}`;
     const isFav=window.NtaDirectStore?.isFavorited(favKey,q.question_code);
     return `<article class="q" data-sec="${esc(q.section)}">
       <header class="qhead">
@@ -1537,6 +1884,8 @@ function renderQuestions(){
         <span class="badge pos">+${esc(q.pmarks||0)}</span>
         <span class="badge neg">−${esc(q.nmarks||0)}</span>
         <span class="badge code">${esc(q.question_code||"")}</span>
+        ${q.mistakeMeta?`<span class="badge neg">${Number(q.mistakeMeta.wrongCount)||1}× WRONG</span><span class="badge">${esc(q.mistakeMeta.sourceLabel||q.mistakeMeta.sourceScreen||"Mistake")}</span>${(window.NtaDirectStore?.getMistakeProgress?.()||{})[String(q.mistakeMeta.key)]?.corrected?'<span class="badge pos">CORRECTED</span>':""}`:""}
+        ${q.favoriteMeta?`<span class="badge">${esc(q.favoriteMeta.sourceLabel||q.favoriteMeta.sourceScreen||"Favorites")}</span>${(window.NtaDirectStore?.getFavoritesProgressMap?.()||{})[String(q.favoriteMeta.key)]?.solved?'<span class="badge pos">SOLVED</span>':""}`:""}
         <button class="fav-q-btn${isFav?" active":""}" type="button" data-abhyas-fav="${idx-1}" title="${isFav?"Remove from favorites":"Add to favorites"}" aria-label="Toggle favorite"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg></button>
         <button class="fav-q-btn" type="button" data-ask-ai title="Ask AI Guru">🤖</button>
       </header>
@@ -1548,7 +1897,7 @@ function renderQuestions(){
       <div class="question-meta">Section: ${esc(q.section||"—")} · Marks: +${esc(q.pmarks||0)} / −${esc(q.nmarks||0)}${q.chapter?` · ${esc(q.chapter)}`:""}</div>
     </article>`;
   }).join("");
-  setTimeout(()=>{try{MathJax.typesetPromise([el]);}catch(e){}},200);
+  setTimeout(()=>{try{MathJax.typesetPromise([el])?.catch(()=>{});}catch(e){}},200);
 }
 
 function bindCbtKeyboard(){
@@ -1618,14 +1967,22 @@ function exitCbtScreen(){
   if(state.cbt?.timer)clearInterval(state.cbt.timer);
   const returnModule=state.cbt?.returnModule;
   const returnUrl=state.cbt?.returnUrl;
+  const returnRoute=state.cbt?.returnRoute;
   state.cbt=null;
   if(returnUrl){location.href=returnUrl;return;}
-  if(returnModule==="neetprep"||returnModule==="qbank"||returnModule==="cbt"||returnModule==="favorites"||returnModule==="cbt-history"){
+  if(returnModule==="mistakes"){
+    if(returnRoute)lastModuleRoutes.mistakes=returnRoute;
+    selectModule("mistakes",{syncUrl:true});
+    return;
+  }
+  if(returnModule&&returnModule!=="abhyas"&&returnModule!=="external"){
+    if(returnRoute)lastModuleRoutes[returnModule]=returnRoute;
     selectModule(returnModule,{syncUrl:true});
     if(state.catalog?.length)renderCatalog();
     else $("#app").innerHTML="";
     return;
   }
+  if(returnModule==="abhyas")selectModule("abhyas",{syncUrl:false});
   renderCatalog();
 }
 
@@ -1637,7 +1994,8 @@ function launchExternalCbt(test,merged,opts={}){
   if(opts.immersive===false)leaveCbtImmersive();else enterCbtImmersive();
   if(state.cbt?.timer)clearInterval(state.cbt.timer);
   const safeTest={
-    testName:String(test?.testName||"NeetPrep Custom CBT"),
+    ...(test&&typeof test==="object"?test:{}),
+    testName:String(test?.testName||test?.title||"NeetPrep Custom CBT"),
     durationMinutes:cbtDurationMinutes(test?.durationMinutes),
     maxMarks:Number(test?.maxMarks)||merged.reduce((s,q)=>s+(Number(q.pmarks)||4),0)
   };
@@ -1652,6 +2010,7 @@ function launchExternalCbt(test,merged,opts={}){
     storageKey:opts.storageKey||`neetprep-cbt:${test?.id||"custom"}`,
     returnModule:opts.returnModule||null,
     returnUrl:opts.returnUrl||null,
+    returnRoute:opts.returnRoute||null,
     recordHistory:Boolean(opts.recordHistory),
     sourceModule:String(opts.sourceModule||opts.returnModule||"external"),
     sourceLabel:String(opts.sourceLabel||cbtHistorySourceLabel(opts.sourceModule||opts.returnModule||"external")),
@@ -2050,7 +2409,7 @@ function renderCbtWorkspace(){
   </section>${cbt.modal?renderCbtModal():""}`;
   $("#app").innerHTML=cbtNtaShell(content);
   const app=$("#app");app.onclick=handleCbtClick;app.onchange=null;
-  setTimeout(()=>{try{MathJax.typesetPromise([app]);}catch(e){}},0);
+  setTimeout(()=>{try{MathJax.typesetPromise([app])?.catch(()=>{});}catch(e){}},0);
 }
 
 function renderCbtModal(){
@@ -2353,7 +2712,7 @@ function renderCbtResults(){
     if(action==="back"){exitCbtScreen()}
     if(action==="open-review-pdf"){openCbtReviewPdfModal()}
   };
-  setTimeout(()=>{try{MathJax.typesetPromise([app]);}catch(e){}},0);
+  setTimeout(()=>{try{MathJax.typesetPromise([app])?.catch(()=>{});}catch(e){}},0);
 }
 
 function submitCbt(expired){
@@ -2382,6 +2741,7 @@ function submitCbt(expired){
   leaveCbtImmersive();
   try{
       const r=getCbtResults();
+      recordCbtMistakes(cbt);
       saveCbtHistoryAttempt(cbt,r).catch(()=>{});
       if(cbt.recordHistory){
       const hist=JSON.parse(localStorage.getItem("ntaCustomCbtHistory")||"[]");
@@ -2694,13 +3054,17 @@ function buildBodyRetro(merged,test,settings){
 }
 
 function pdfExpHtml(question,correct,bodyFn){
-  const solution=correct?.explanation||question?.aakashSolution||"";
+  const solution=correct?.explanation||correct?.explanation_html||question?.aakashSolution||question?.explanation_html||question?.explanation||"";
   const expHtml=solution?bodyFn(solution):"";
-  const hints=question?.aakashHints?`<div class="aakash-pdf-hints" style="margin-top:10px;padding:8px 10px;border-left:3px solid #28559a;background:#edf3ff"><b>AAKASH HINTS</b><div style="margin-top:4px">${bodyFn(question.aakashHints)}</div></div>`:"";
-  const vUrl=String(question?.videoUrl||"").trim();
-  const hasVid=vUrl&&expHtml.includes(vUrl);
+  const hintsHtml=question?.aakashHints||question?.hints_html||"";
+  const hints=hintsHtml?`<div class="aakash-pdf-hints" style="margin-top:10px;padding:8px 10px;border-left:3px solid #28559a;background:#edf3ff"><b>HINTS</b><div style="margin-top:4px">${bodyFn(hintsHtml)}</div></div>`:"";
+  const mediaHtml=String(question?.mediaHtml||"");
+  const media=mediaHtml?`<div style="margin-top:6px">${bodyFn(mediaHtml)}</div>`:"";
+  const vUrl=String(question?.videoUrl||question?.pwWatchUrl||question?.video_url||"").trim();
+  const combined=`${expHtml}${media}`;
+  const hasVid=vUrl&&combined.includes(vUrl);
   const vidHtml=(vUrl&&!hasVid)?`<div style="margin-top:6px;font-size:11px">▶ Video Solution: <a href="${esc(vUrl)}" target="_blank" rel="noopener">${esc(vUrl)}</a></div>`:"";
-  return `${expHtml}${vidHtml}${hints}`;
+  return `${expHtml}${vidHtml}${media}${hints}`;
 }
 
 function answerLabel(question){
@@ -3010,9 +3374,12 @@ function openExternalPdfModal(testObj,merged,opts={},extra={}){
 /* ============ FULL-PAGE PDF PREVIEW ============ */
 function openPdfPreview(){
   const {merged,test,xpath}=state.test;
+  const fromCbtHub=state.test?.returnModule==="cbt-history"||state.test?.isMistakeBook||state.test?.isFavoritesBook;
   const pdfUrl=`/abhyas/pdf?xpath=${encodeURIComponent(xpath)}`;
-  lastModuleRoutes.abhyas=pdfUrl;
-  if(state.module==="abhyas"&&!vaultState.overlay)setAppRoute(pdfUrl);
+  if(!fromCbtHub){
+    lastModuleRoutes.abhyas=pdfUrl;
+    if(state.module==="abhyas"&&!vaultState.overlay)setAppRoute(pdfUrl);
+  }
   const settings={...state.pdfSettings,paper:"letter",theme:"retro",order:"end",showExp:true,premiumRetro:true};
   $("#app").innerHTML=`<div class="pdf-preview">
     <div class="pdf-preview-toolbar">
@@ -3035,8 +3402,10 @@ function openPdfPreview(){
   };
   ["#pdfShowExp","#pdfAnswersEnd","#pdfPremiumRetro"].forEach(selector=>$(selector).onchange=refresh);
   $("#previewBack").onclick=()=>{
+    if(state.test?.isMistakeBook)return renderMistakeBook();
+    if(state.test?.isFavoritesBook)return renderFavoritesBook();
     if(state.test?.data)return renderTest(state.test.xpath,state.test.data);
-    if(state.test?.returnModule==="cbt-history"&&state.test?.merged?.length)return renderTestScreen(state.test.test,state.test.merged,state.test.xpath,state.test.filter||"all",{returnModule:"cbt-history"});
+    if(state.test?.returnModule==="cbt-history"&&state.test?.merged?.length)return renderTestScreen(state.test.test,state.test.merged,state.test.xpath,state.test.filter||"all",{returnModule:"cbt-history",isExternal:true});
     if(state.test?.merged?.length)return renderTestScreen(state.test.test,state.test.merged,state.test.xpath,state.test.filter||"all",{returnModule:state.test.returnModule,isExternal:true});
     if(state.test?.returnModule)return selectModule(state.test.returnModule);
     renderCatalog();
@@ -4604,10 +4973,10 @@ window.addEventListener("message",event=>{
   const data=event.data;
   if(!data||typeof data!=="object")return;
   if(event.origin===location.origin&&data.type==="ROUTE_SYNC"&&data.path){
-    if(data.module==="pyq"||data.module==="neetprep"||data.module==="pwx")lastModuleRoutes[data.module]=data.path;
+    if(data.module&&Object.prototype.hasOwnProperty.call(lastModuleRoutes,data.module))lastModuleRoutes[data.module]=data.path;
     if(state.module===data.module&&!vaultState.overlay)setAppRoute(data.path,{replace:Boolean(data.replace)});
   }else if(event.origin===location.origin&&(data.type==="NEETPREP_SET_MAXIMIZED"||data.type==="PYQ_SET_MAXIMIZED"||data.type==="PWX_SET_MAXIMIZED"||data.type==="AIGURU_SET_MAXIMIZED"||data.type==="INFINITE_SET_MAXIMIZED"||data.type==="KIT_SET_MAXIMIZED"||data.type==="BATCH_TESTS_SET_MAXIMIZED"||data.type==="ALL_TESTS_SET_MAXIMIZED"||data.type==="AAKASH_SET_MAXIMIZED"||data.type==="PW_SET_MAXIMIZED"||data.type==="ALL_BATCHES_SET_MAXIMIZED"||data.type==="SIMULATIONS_SET_MAXIMIZED"||data.type==="QBANK_SET_MAXIMIZED"||data.type==="FAVORITES_SET_MAXIMIZED")){
-    const panel=$(data.type==="PYQ_SET_MAXIMIZED"?"#pyqPanel":data.type==="PWX_SET_MAXIMIZED"?"#pwxPanel":data.type==="AIGURU_SET_MAXIMIZED"?"#aiguruPanel":data.type==="INFINITE_SET_MAXIMIZED"?"#infinitePanel":data.type==="KIT_SET_MAXIMIZED"?"#kitPanel":data.type==="BATCH_TESTS_SET_MAXIMIZED"?"#batchTestsPanel":data.type==="ALL_TESTS_SET_MAXIMIZED"?"#allTestsPanel":data.type==="AAKASH_SET_MAXIMIZED"?"#aakashPanel":data.type==="PW_SET_MAXIMIZED"?"#pwPanel":data.type==="ALL_BATCHES_SET_MAXIMIZED"?"#allBatchesPanel":data.type==="SIMULATIONS_SET_MAXIMIZED"?"#simulationsPanel":data.type==="QBANK_SET_MAXIMIZED"?"#qbankPanel":data.type==="FAVORITES_SET_MAXIMIZED"?"#favoritesPanel":"#neetprepPanel");
+    const panel=$(data.type==="PYQ_SET_MAXIMIZED"?"#pyqPanel":data.type==="PWX_SET_MAXIMIZED"?"#pwxPanel":data.type==="AIGURU_SET_MAXIMIZED"?"#aiguruPanel":data.type==="INFINITE_SET_MAXIMIZED"?"#infinitePanel":data.type==="KIT_SET_MAXIMIZED"?"#kitPanel":data.type==="BATCH_TESTS_SET_MAXIMIZED"?"#batchTestsPanel":data.type==="ALL_TESTS_SET_MAXIMIZED"?"#allTestsPanel":data.type==="AAKASH_SET_MAXIMIZED"?"#aakashPanel":data.type==="PW_SET_MAXIMIZED"?"#pwPanel":data.type==="ALL_BATCHES_SET_MAXIMIZED"?"#allBatchesPanel":data.type==="SIMULATIONS_SET_MAXIMIZED"?"#simulationsPanel":data.type==="QBANK_SET_MAXIMIZED"?"#qbankPanel":"#neetprepPanel");
     const want=Boolean(data.maximized);
     panel?.classList.toggle("maximized",want);
     try{
@@ -4637,7 +5006,7 @@ window.addEventListener("message",event=>{
     launchExternalCbt(data.test,data.merged,{returnModule:"neetprep",sourceModule:"neetprep",sourceLabel:"NeetPrep",xpath:data.xpath,storageKey:data.storageKey});
   }else if(event.origin===location.origin&&data.type==="EXTERNAL_LAUNCH_CBT"&&Array.isArray(data.merged)){
     const sourceModule=data.sourceModule||data.returnModule||"external";
-    launchExternalCbt(data.test,data.merged,{returnModule:data.returnModule||"abhyas",sourceModule,sourceLabel:data.sourceLabel||cbtHistorySourceLabel(sourceModule),xpath:data.xpath,storageKey:data.storageKey,recordHistory:Boolean(data.recordHistory)});
+    launchExternalCbt(data.test,data.merged,{returnModule:data.returnModule||"abhyas",sourceModule,sourceLabel:data.sourceLabel||cbtHistorySourceLabel(sourceModule),xpath:data.xpath,storageKey:data.storageKey,recordHistory:Boolean(data.recordHistory),returnRoute:data.returnRoute||null});
   }else if(event.origin===location.origin&&data.type==="EXTERNAL_OPEN_PDF"&&Array.isArray(data.merged)){
     openExternalPdfModal(data.test,data.merged,data.opts||{},{canReroll:Boolean(data.canReroll),sourceWindow:event.source});
   }else if(event.origin===location.origin&&data.type==="EXTERNAL_OPEN_TEST"&&Array.isArray(data.merged)){
@@ -4647,8 +5016,16 @@ window.addEventListener("message",event=>{
   }else if(event.origin===location.origin&&data.type==="OPEN_VAULT_KIND"&&data.kind){
     openVaultModal({initialGate:false});
     setTimeout(()=>vaultState.overlay?.querySelector(`[data-vault-open="${data.kind}"]`)?.click(),30);
+  }else if(event.origin===location.origin&&data.type==="MISTAKE_BOOK_UPDATED"){
+    updateMistakeBookBadge();
+    if(state.module==="mistakes")renderMistakeBook();
+  }else if(event.origin===location.origin&&data.type==="MISTAKE_BOOK_RECORD"&&data.payload){
+    window.NtaDirectStore?.recordWrongIfNeeded?.(data.payload);
+  }else if(event.origin===location.origin&&data.type==="MISTAKE_BOOK_PRACTICE"&&Array.isArray(data.merged)&&data.merged.length){
+    launchExternalCbt(data.test,data.merged,{returnModule:"mistakes",returnRoute:"/mistakes",xpath:data.xpath||"/mistakes/practice",storageKey:`mistakes-cbt:${Date.now()}`,sourceModule:"mistakes",sourceLabel:"Mistake Book",recordHistory:Boolean(data.recordHistory)});
   }else if(event.origin===location.origin&&data.type==="FAVORITES_UPDATED"){
-    ["#favoritesFrame","#qbankFrame","#pyqFrame","#neetprepFrame","#pwxFrame","#kitFrame","#infiniteFrame","#allTestsFrame"].forEach(sel=>{
+    if(state.module==="favorites")loadFavoritesBook();
+    ["#qbankFrame","#pyqFrame","#neetprepFrame","#pwxFrame","#kitFrame","#infiniteFrame","#allTestsFrame"].forEach(sel=>{
       try{$(sel)?.contentWindow?.postMessage({type:"FAVORITES_UPDATED",key:data.key,active:data.active},location.origin);}catch{}
     });
   }else if(event.origin==="https://pw.muftukmall.live"&&data.type==="MUFTUKMALL_SESSION_CAPTURE"&&data.session){
@@ -4680,7 +5057,7 @@ screen.orientation?.addEventListener?.("change",()=>{
 
 document.addEventListener("fullscreenchange",()=>{
   if(!document.fullscreenElement){
-    [["#neetprepPanel","#neetprepFrame","NEETPREP_MAXIMIZE_SYNC"],["#pyqPanel","#pyqFrame","PYQ_MAXIMIZE_SYNC"],["#pwxPanel","#pwxFrame","PWX_MAXIMIZE_SYNC"],["#aiguruPanel","#aiguruFrame","AIGURU_MAXIMIZE_SYNC"],["#qbankPanel","#qbankFrame","QBANK_MAXIMIZE_SYNC"],["#favoritesPanel","#favoritesFrame","FAVORITES_MAXIMIZE_SYNC"]].forEach(([pSel,fSel,msgType])=>{
+    [["#neetprepPanel","#neetprepFrame","NEETPREP_MAXIMIZE_SYNC"],["#pyqPanel","#pyqFrame","PYQ_MAXIMIZE_SYNC"],["#pwxPanel","#pwxFrame","PWX_MAXIMIZE_SYNC"],["#aiguruPanel","#aiguruFrame","AIGURU_MAXIMIZE_SYNC"],["#qbankPanel","#qbankFrame","QBANK_MAXIMIZE_SYNC"],].forEach(([pSel,fSel,msgType])=>{
       const panel=$(pSel);
       if(panel?.classList.contains("maximized")){
         panel.classList.remove("maximized");
@@ -4891,6 +5268,11 @@ async function applyRouteFromUrl(){
       selectModule("favorites",{syncUrl:false});
       return;
     }
+    if(pathname.startsWith("/mistakes")){
+      lastModuleRoutes.mistakes=pathname+search;
+      selectModule("mistakes",{syncUrl:false});
+      return;
+    }
     selectModule("abhyas",{syncUrl:false});
     await applyAbhyasRoute(pathname,search);
   }finally{
@@ -4908,6 +5290,7 @@ async function bootApp(){
     }
   }catch{}
   updateKeysBadge();
+  updateMistakeBookBadge();
   const st=getCredentialStatus();
   const pathname=location.pathname||"/";
   const search=location.search||"";
@@ -5006,7 +5389,7 @@ async function bootApp(){
       const saved=JSON.parse(sessionStorage.getItem("externalCbtLaunch")||"null");
       sessionStorage.removeItem("externalCbtLaunch");
       if(saved&&Array.isArray(saved.merged)&&saved.merged.length){
-        launchExternalCbt(saved.test,saved.merged,{returnUrl:saved.returnUrl||"/neetprep/bank",xpath:saved.xpath,storageKey:saved.storageKey});
+        launchExternalCbt(saved.test,saved.merged,{returnUrl:saved.returnUrl||"/neetprep/bank",returnModule:saved.returnModule||null,sourceModule:saved.sourceModule||saved.returnModule||"external",sourceLabel:saved.sourceLabel||cbtHistorySourceLabel(saved.sourceModule||saved.returnModule||"external"),xpath:saved.xpath,storageKey:saved.storageKey,recordHistory:Boolean(saved.recordHistory),returnRoute:saved.returnRoute||null});
         if(st.allReady)loadCatalog({render:false});
         return;
       }
@@ -5032,7 +5415,7 @@ function selectModule(module,{syncUrl=true}={}){
   state.module=module;
   ensureModuleFrameLoaded(module);
   document.querySelectorAll(".module-tab").forEach(button=>button.classList.toggle("active",button.dataset.module===module));
-  $("#app").style.display=module==="abhyas"?"":"none";
+  $("#app").style.display=(module==="abhyas"||module==="mistakes"||module==="favorites")?"":"none";
   $("#pyqPanel").classList.toggle("active",module==="pyq");
   $("#neetprepPanel").classList.toggle("active",module==="neetprep");
   $("#pwxPanel").classList.toggle("active",module==="pwx");
@@ -5048,11 +5431,14 @@ function selectModule(module,{syncUrl=true}={}){
   $("#qbankPanel").classList.toggle("active",module==="qbank");
   $("#cbtPanel").classList.toggle("active",module==="cbt");
   $("#cbtHistoryPanel").classList.toggle("active",module==="cbt-history");
-  $("#favoritesPanel").classList.toggle("active",module==="favorites");
   updateNavExpandIndicator();
-  if(module==="pyq"||module==="neetprep"||module==="pwx"||module==="aiguru"||module==="infinite"||module==="kit"||module==="batch-tests"||module==="all-tests"||module==="aakash"||module==="pw"||module==="all-batches"||module==="simulations"||module==="qbank"||module==="cbt"||module==="cbt-history"||module==="favorites")fitPyqPanel();
+  if(module==="pyq"||module==="neetprep"||module==="pwx"||module==="aiguru"||module==="infinite"||module==="kit"||module==="batch-tests"||module==="all-tests"||module==="aakash"||module==="pw"||module==="all-batches"||module==="simulations"||module==="qbank"||module==="cbt"||module==="cbt-history")fitPyqPanel();
   if(module==="favorites"){
-    try{$("#favoritesFrame")?.contentWindow?.postMessage({type:"FAVORITES_UPDATED"},location.origin);}catch{}
+    loadFavoritesBook();
+  }
+  if(module==="mistakes"){
+    updateMistakeBookBadge();
+    renderMistakeBook();
   }
   if(module==="cbt-history"){
     try{$("#cbtHistoryFrame")?.contentWindow?.postMessage({type:"CBT_HISTORY_UPDATED"},location.origin);}catch{}
@@ -5077,7 +5463,6 @@ function fitPyqPanel(){
   $("#qbankPanel").style.height=h;
   $("#cbtPanel").style.height=h;
   $("#cbtHistoryPanel").style.height=h;
-  $("#favoritesPanel").style.height=h;
 }
 const priorityNavTabs=Array.from(document.querySelectorAll("#navPrimaryTrack .module-tab"));
 let navExpanded=false;

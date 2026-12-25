@@ -88,6 +88,7 @@ const server = http.createServer(async (req, res) => {
     }
     const ext = path.extname(filePath).toLowerCase();
     res.setHeader("Content-Type", MIME[ext] || "application/octet-stream");
+    res.setHeader("Cache-Control", "no-store");
     res.writeHead(200);
     fs.createReadStream(filePath).pipe(res);
   } catch (err) {

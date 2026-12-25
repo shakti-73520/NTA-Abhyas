@@ -1139,6 +1139,26 @@
       });
       const sol = $('sol-' + qi);
       if (sol && sol.innerHTML.trim()) sol.style.display = 'block';
+      if (window.NtaDirectStore?.recordWrongIfNeeded) {
+        const pickedCorrect = opts[oi] && Boolean(opts[oi].correct || opts[oi].isCorrect || (opts[oi]._id && solutions.includes(opts[oi]._id)));
+        if (!pickedCorrect) {
+          const qKey = `pwbook:${q._id || q.id || qi}`;
+          window.NtaDirectStore.recordWrongIfNeeded({
+            key: qKey,
+            sourceScreen: 'pw-book',
+            sourceLabel: 'PW Book',
+            test_name: state.activeBook?.title || 'PW Book Practice',
+            question_code: String(q.question_code || q.id || qi + 1),
+            sequence_number: qi + 1,
+            subject: q.subject || '',
+            chapter: q.chapter || '',
+            body_html: q.body || q.question || q.content || '',
+            explanation_html: q.explanation || q.solution || '',
+            answers: opts.map(o => ({ code: String(o.label || ''), body_html: String(o.body || o.text || ''), is_correct: Boolean(o.correct || o.isCorrect || (o._id && solutions.includes(o._id))) })),
+            selectedAnswer: oi
+          });
+        }
+      }
     }
   };
 

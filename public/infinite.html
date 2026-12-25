@@ -398,7 +398,33 @@
           const qObj = state.questions.find(x => (x.questionId || x._id || x.id) === qid);
           const optObj = (qObj?.options || []).find((o, i) => String(o._id || o.id || i) === oid);
           if (window.NtaDirectStore?.savePickedAnswer) {
-            window.NtaDirectStore.savePickedAnswer(`infinite:${qid}`, oid, optObj ? Boolean(optObj.isCorrect) : null);
+            const correct = optObj ? Boolean(optObj.isCorrect) : false;
+            const qKey = `infinite:${qid}`;
+            window.NtaDirectStore.savePickedAnswer(qKey, oid, correct);
+            if (!correct && window.NtaDirectStore.recordWrongIfNeeded && qObj) {
+              const opts = Array.isArray(qObj.options) ? qObj.options : [];
+              const { solTxt, vidUrl } = extractSol(qObj);
+              const oIdx = opts.findIndex(o => String(o._id || o.id || opts.indexOf(o)) === oid);
+              window.NtaDirectStore.recordWrongIfNeeded({
+                key: qKey,
+                aliases: [qObj.question_code, qid].filter(Boolean),
+                sourceScreen: 'infinite',
+                sourceLabel: 'PW Infinite',
+                test_name: qObj.testName || state.activeTitle || 'PW Infinite Practice',
+                question_code: String(qObj.question_code || qid),
+                sequence_number: qObj.seq || 0,
+                subject: qObj.subject || '',
+                section: qObj.section || '',
+                chapter: qObj.chapter || '',
+                body_html: qObj.body || qObj.question || '',
+                explanation_html: solTxt || '',
+                videoUrl: vidUrl || '',
+                pmarks: qObj.pmarks || 4,
+                nmarks: qObj.nmarks || 1,
+                answers: opts.map(o => ({ code: String(o.label || ''), body_html: o.body || o.text || '', is_correct: Boolean(o.isCorrect) })),
+                selectedAnswer: oIdx >= 0 ? oIdx : Number(oid) || 0
+              });
+            }
           }
           render();
         };

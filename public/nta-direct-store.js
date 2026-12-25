@@ -913,6 +913,15 @@
     sync();
   }
 
+  document.addEventListener('click', e => {
+    if (!e.target.closest('[data-stylushub-btn]') || window.selectModule) return;
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'OPEN_STYLUSHUB' }, location.origin);
+    } else {
+      location.href = '/stylushub';
+    }
+  });
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', installRetroSmartScrollbar, { once: true });
   } else {

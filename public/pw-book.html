@@ -1086,7 +1086,7 @@
       wrap.id = 'launchedTestWrap';
       $('practiceContent').appendChild(wrap);
     }
-    wrap.innerHTML = `<div class="panel" style="font:700 15px 'Inter',monospace">${esc(label)} — ${merged.length} Questions</div>` + html;
+    wrap.innerHTML = `<div class="panel" style="font:700 15px 'Inter',monospace;display:flex;align-items:center;gap:10px;flex-wrap:wrap">${esc(label)} — ${merged.length} Questions <span style="margin-left:auto"><button type="button" style="padding:5px 9px;border:1px solid #1e1a17;background:#f4eddc;cursor:pointer;font:700 11px Space Mono,monospace" type="button" data-stylushub-btn title="Open StylusHub" aria-label="StylusHub">🖊 StylusHub</button></span></div>` + html;
     wrap.querySelectorAll('[data-pwbook-fav]').forEach(btn => {
       const q = state.quizItems[Number(btn.dataset.pwbookFav)];
       if (!q || !window.NtaDirectStore?.isFavorited) return;

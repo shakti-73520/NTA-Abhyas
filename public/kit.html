@@ -359,6 +359,7 @@
           <button type="button" class="btn" id="tvUnlockBtn" style="background:${(() => { const m = computeUnlockMeta(state.questions, state.activeMappingId); return m.remaining > 0 ? '#2e8b4a' : '#27201c'; })()};color:#fff">${(() => { const m = computeUnlockMeta(state.questions, state.activeMappingId); return m.remaining > 0 ? `🔓 Unlock (${m.remaining} left)` : `✅ All ${m.total}/${m.total} Unlocked`; })()}</button>
           <button type="button" class="btn pri" id="tvPdfBtn">🖨 Print / PDF</button>
           <button type="button" class="btn dark" id="tvCbtBtn">▣ CBT</button>
+          <button type="button" class="btn dark" type="button" data-stylushub-btn title="Open StylusHub" aria-label="StylusHub">🖊 StylusHub</button>
         </div>
         <div class="qlist">${state.questions.map((q, idx) => {
           const qid = q.qbgQuestionId || q.questionId || q._id || String(idx);

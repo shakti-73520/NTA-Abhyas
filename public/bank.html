@@ -131,7 +131,7 @@ body.embedded .topbar{display:none}
 .answer-label{font-weight:700;color:#93c5fd;margin-right:7px}
 .answer.correct .answer-label{color:#6ee7b7}
 .explanation{margin-top:10px;padding:12px;background:#3b82f614;border-left:4px solid var(--blue)}
-.empty,.loading{text-align:center;padding:38px;color:var(--muted);border:2px dashed #c8b89a;background:#0f172a88}
+.empty,.loading{text-align:center;padding:38px;color:var(--muted);border:2px dashed #c8b89a;background:#fffaf0}
 .pager{display:flex;justify-content:center;align-items:center;gap:12px;margin:20px}
 .pager button{padding:8px 14px;border:2px solid var(--ink);background:#27201c;color:var(--gold);font:700 11px "Space Mono",monospace;box-shadow:3px 3px 0 #1e1a17;cursor:pointer}
 .pager button:disabled{opacity:.4;cursor:default}
@@ -149,6 +149,48 @@ body.embedded .topbar{display:none}
 .rich-table-scroll table{display:table!important;width:max-content!important;min-width:100%;max-width:none!important;table-layout:auto!important;border-collapse:collapse}
 @media(max-width:1150px){.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.filters input:first-child{grid-column:1/-1}}
 @media(max-width:600px){.wrap{padding:14px 12px 48px}.intro{align-items:flex-start}.filters{grid-template-columns:1fr}.filters input:first-child{grid-column:auto}.card-body{padding:12px}}
+
+/* Exact Test View question UI parity */
+.qlist{min-width:0;max-width:100%}
+.qlist .q{max-width:100%;min-width:0;overflow:visible;padding:0;margin:0 0 12px;border:2px solid #1e1a17;border-top:5px solid #d9a93a;background:#fffaf0;box-shadow:3px 3px 0 #dcc58f}
+.qlist .qhead{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 10px;margin:0;background:#27201c;color:#fff;border-bottom:2px solid #1e1a17}
+.qlist .qnum{margin:0;padding:4px 8px;background:#e0b24a;color:#1e1a17;font:700 14px "Inter","Courier New",monospace}
+.qlist .badge{padding:3px 6px;border:1px solid #d9a93a;background:#444;color:#fff;font-size:10px}
+.qlist .badge.bio{background:#1f6f3a;color:#fff}.qlist .badge.phy{background:#6b2d7a;color:#fff}.qlist .badge.chem{background:#1f4e8c;color:#fff}
+.qlist .badge.pos{background:#2e8b4a;color:#fff}.qlist .badge.neg{background:#b3261e;color:#fff}
+.qlist .badge.code{margin-left:auto;background:#27201c;color:#e0b24a}
+.qlist .qbody{min-width:0;width:100%;max-width:100%;margin:0;padding:12px 14px;font-size:14px;line-height:1.55;font-weight:700;overflow-wrap:normal;word-break:normal}
+.qlist .qbody.has-x-overflow,.qlist .option-content.has-x-overflow,.qlist .exp-content.has-x-overflow{position:relative;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#d9a93a #fffaf0}
+.qlist .qbody::-webkit-scrollbar:horizontal,.qlist .option-content::-webkit-scrollbar:horizontal,.qlist .exp-content::-webkit-scrollbar:horizontal{height:8px}
+.qlist .qbody::-webkit-scrollbar-thumb:horizontal,.qlist .option-content::-webkit-scrollbar-thumb:horizontal,.qlist .exp-content::-webkit-scrollbar-thumb:horizontal{background:#d9a93a}
+.qlist .qbody.has-x-overflow::after,.qlist .option-content.has-x-overflow::after,.qlist .exp-content.has-x-overflow::after,.exam-question-body.has-x-overflow::after,.exam-directive.has-x-overflow::after,.exam-option span.has-x-overflow::after,.exam-review-question.has-x-overflow::after,.exam-review-choice>span.has-x-overflow::after,.exam-review-explanation>div.has-x-overflow::after{content:"↔ Swipe to view more";position:sticky;left:8px;bottom:6px;display:table;width:max-content;max-width:calc(100% - 16px);margin:6px 0 2px;padding:4px 9px;border:1px solid #d9a93a;background:#27201c;color:#e0b24a;font:700 10px "Space Mono","Courier New",monospace;pointer-events:none}
+.qlist .qbody img,.qlist .opt img,.qlist .exp img,.qlist .qbody svg,.qlist .opt svg,.qlist .exp svg{max-width:100%!important;height:auto}
+.qlist .qbody pre,.qlist .opt pre,.qlist .exp pre{max-width:100%;overflow-x:auto;overflow-y:hidden;white-space:pre}
+.qlist .qbody mjx-container[display="true"],.qlist .opt mjx-container[display="true"],.qlist .exp mjx-container[display="true"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.rich-table-scroll{position:relative;display:block;width:100%;max-width:100%;min-width:0;border:1px solid #d9a93a;background:#fffaf0}
+.rich-table-scroll.has-x-overflow{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#d9a93a #fffaf0}
+.rich-table-scroll::-webkit-scrollbar{height:8px}.rich-table-scroll::-webkit-scrollbar-track{background:#f4eddc}.rich-table-scroll::-webkit-scrollbar-thumb{background:#d9a93a}
+.rich-table-scroll.has-x-overflow::after{content:"↔ Swipe to view more";position:sticky;left:8px;bottom:6px;display:table;width:max-content;max-width:calc(100% - 16px);margin:6px 0 2px;padding:4px 9px;border:1px solid #d9a93a;background:#27201c;color:#e0b24a;font:700 10px "Space Mono","Courier New",monospace;pointer-events:none}
+.rich-table-scroll table{display:table!important;width:max-content!important;min-width:100%;max-width:none!important;table-layout:auto!important;border-collapse:collapse}
+.rich-table-scroll td,.rich-table-scroll th{min-width:5.5rem;white-space:normal;word-break:normal;overflow-wrap:normal;vertical-align:middle}
+.qlist .opts{gap:0;padding:0 14px 12px}
+.qlist .opt{display:flex;align-items:stretch;gap:0;margin:0 0 7px;padding:0;border:1px solid #bdb4a2;border-left:1px solid #bdb4a2;background:#f4eddc;color:#1e1a17;font-size:13px;font-weight:400}
+.qlist .opt .lab{display:flex;flex:0 0 34px;align-items:center;justify-content:center;margin:0;background:#1e1a17;color:#e0b24a;font:700 13px "Inter","Courier New",monospace}
+.qlist .option-content{flex:1 1 0;min-width:0;max-width:100%;padding:8px 10px;overflow-wrap:normal;word-break:normal}
+.qlist .opt.correct{background:#d9f0de;border:2px solid #2e8b4a;color:#1e1a17;font-weight:700}
+.qlist .opt.correct::after{content:none}
+.qlist .opt.correct .lab{background:#2e8b4a;color:#fff}
+.qlist .opt.answer-choice{width:100%;text-align:left;font:inherit;box-shadow:none;cursor:pointer}
+.qlist .opt.answer-choice:hover,.qlist .opt.answer-choice:focus-visible{outline:2px solid #d9a93a;outline-offset:2px}
+.qlist .opt.incorrect{background:#f8dfd8;border:2px solid #b3261e;color:#1e1a17}
+.qlist .opt.incorrect .lab{background:#b3261e;color:#fff}
+.qlist .opt-mark{display:flex;align-items:center;padding:0 9px;color:#2e8b4a;font-weight:800}
+.qlist .exp{margin:0 14px 14px;padding:0;border:1px solid #1e1a17;border-left:4px solid #d9a93a;background:#fcf1cf;box-shadow:none}
+.qlist .exp h4{margin:0;padding:5px 9px;background:#1e1a17;color:#e0b24a;font:700 11px "Inter","Courier New",monospace}
+.qlist .exp-content{min-width:0;width:100%;max-width:100%;padding:9px 11px;font-size:13px;line-height:1.55;overflow-wrap:normal;word-break:normal}
+.qlist .exp.aakash-hints{border-left-color:#28559a;background:#edf3ff}
+.qlist .exp.aakash-hints h4{background:#17345c;color:#fff}
+.qlist .q{font:13px/1.55 "Space Mono","Courier New",monospace}
 
 /* Pixel Retro legibility overrides on dark bars */
 .topbar,.topbar .brand{color:#f5ebd7}.topbar .brand{color:#e0b24a}.topbar .brand span{color:#cfc6b2}
@@ -214,7 +256,7 @@ body.embedded .topbar{display:none}
     </div>
   </div>
   <div id="pendingBanner"></div>
-  <div class="list" id="list"><div class="loading">Connecting to live NTA Abhyas catalog…</div></div>
+  <div class="list qlist" id="list"><div class="loading">Connecting to live NTA Abhyas catalog…</div></div>
   <nav class="pager"><button id="prev">← Previous</button><span id="pageText" class="muted"></span><button id="next">Next →</button></nav>
 </main>
 
@@ -516,25 +558,30 @@ body.embedded .topbar{display:none}
 
   function cardHtml(q) {
     const fav = favoriteIds.has(String(q.id));
-    return `<article class="card" data-id="${escapeAttr(q.id)}">
-      <header class="card-head">
+    const answers = Array.isArray(q.answers) ? q.answers : [];
+    const correct = answers.find(a => a.is_correct);
+    const pos = Number(q.positive_marks ?? 4), neg = Number(q.negative_marks ?? 1);
+    const optsHtml = answers.map((a, i) => {
+      const label = a.code ? a.code.split('-').pop().toUpperCase() : String.fromCharCode(65 + i);
+      return `<div class="opt${a.is_correct ? ' correct' : ''}"><span class="lab">${escapeHtml(label)}</span><div class="option-content">${richHtml(a.body_html)}</div></div>`;
+    }).join('');
+    const explanation = q.explanation_html || correct?.explanation_html || '';
+    return `<article class="q" data-id="${escapeAttr(q.id)}">
+      <header class="qhead">
         <span class="qnum">Q${q.sequence_number || '?'}</span>
-        <span class="test">${escapeHtml(q.test_name)}</span>
-        ${q.subject && q.subject !== q.section ? `<span class="badge blue">${escapeHtml(q.subject)}</span>` : ''}
-        ${q.section ? `<span class="badge green">${escapeHtml(q.section)}</span>` : ''}
-        ${q.chapter ? `<span class="badge amber">${escapeHtml(q.chapter)}</span>` : ''}
+        ${q.test_name ? `<span class="badge">${escapeHtml(q.test_name)}</span>` : ''}
+        ${q.subject && q.subject !== q.section ? `<span class="badge phy">${escapeHtml(q.subject)}</span>` : ''}
+        ${q.section ? `<span class="badge chem">${escapeHtml(q.section)}</span>` : ''}
+        ${q.chapter ? `<span class="badge">${escapeHtml(q.chapter)}</span>` : ''}
         ${q.category ? `<span class="badge">${escapeHtml(q.category)}</span>` : ''}
-        <span class="badge">+${escapeHtml(q.positive_marks ?? 4)} / −${escapeHtml(q.negative_marks ?? 1)}</span>
-        ${q.question_code ? `<button class="copy-id" data-copy-id="${escapeAttr(q.question_code)}" title="Copy question ID">${escapeHtml(q.question_code)} ⧉</button>` : ''}
-        <button class="favorite-toggle ${fav ? 'active' : ''}" data-favorite-id="${escapeAttr(q.id)}" title="${fav ? 'Remove from' : 'Add to'} favorites" aria-label="${fav ? 'Remove from' : 'Add to'} favorites">
-          <svg class="retro-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg>
-        </button>
-        <button class="favorite-toggle ask-ai-btn" type="button" data-ask-ai title="Ask AI Guru" style="margin-left:4px">🤖</button>
+        <span class="badge pos">+${escapeHtml(pos)}</span><span class="badge neg">−${escapeHtml(neg)}</span>
+        ${q.question_code ? `<button class="copy-id badge code" data-copy-id="${escapeAttr(q.question_code)}" title="Copy question ID">${escapeHtml(q.question_code)} ⧉</button>` : ''}
+        <button class="fav-q-btn favorite-toggle${fav ? ' active' : ''}" data-favorite-id="${escapeAttr(q.id)}" title="${fav ? 'Remove from' : 'Add to'} favorites" aria-label="${fav ? 'Remove from' : 'Add to'} favorites"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17 3 10a4 4 0 0 1 6-5l1 1 1-1a4 4 0 0 1 6 5z"/></svg></button>
+        <button class="fav-q-btn" type="button" data-ask-ai title="Ask AI Guru">🤖</button>
       </header>
-      <div class="card-body">
-        <div class="question">${richHtml(q.body_html)}</div>
-        <details class="details"><summary>Show answer options and explanation</summary><div class="answers loading">Loading answers…</div></details>
-      </div>
+      <div class="qbody">${richHtml(q.body_html)}</div>
+      <div class="opts">${optsHtml}</div>
+      ${explanation ? `<div class="exp"><h4>DETAILED SOLUTION</h4><div class="exp-content">${richHtml(explanation)}</div></div>` : ''}
     </article>`;
   }
 
@@ -1075,17 +1122,6 @@ body.embedded .topbar{display:none}
       ? pageItems.map(cardHtml).join('')
       : `<div class="empty">${allQuestions.length ? 'No loaded questions match these filters. Try syncing, clicking ⚡ Load Matching above, or clicking 🖨️ RETRO PDF / ▣ OPEN IN CBT to auto-fetch!' : 'Tap ⚡ Sync All Papers above (or open 🖨️ RETRO PDF / ▣ OPEN IN CBT) to fetch live NTA Abhyas questions.'}</div>`;
 
-    el('list').querySelectorAll('.ask-ai-btn').forEach(btn => btn.addEventListener('click', async e => {
-      const card = btn.closest('.card');
-      if (card && !card.querySelector('.answer')) {
-        e.stopImmediatePropagation();
-        await loadDetails(card);
-        btn.click();
-      }
-    }, true));
-    el('list').querySelectorAll('details').forEach(d => d.addEventListener('toggle', () => {
-      if (d.open) loadDetails(d.closest('.card'));
-    }));
     el('list').querySelectorAll('.favorite-toggle[data-favorite-id]').forEach(btn => btn.addEventListener('click', () => {
       const id = btn.dataset.favoriteId;
       const q = allQuestions.find(x => String(x.id) === String(id));

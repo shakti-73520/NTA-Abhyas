@@ -5769,55 +5769,48 @@ function mountStylusHubPalette(){
   fab.innerHTML='<span>▦</span><small>PALETTE</small>';
   let pos=null;
   try{pos=JSON.parse(localStorage.getItem(SH_FAB_POS_KEY)||"null")}catch{}
-  const defLeft=14,defTop=Math.max(80,window.innerHeight-96);
   if(pos&&Number.isFinite(pos.x)&&Number.isFinite(pos.y)&&pos.x<window.innerWidth*0.45){
     fab.style.left=Math.max(4,Math.min(window.innerWidth-58,pos.x))+"px";
     fab.style.top=Math.max(4,Math.min(window.innerHeight-58,pos.y))+"px";
   }else{
-    fab.style.left=defLeft+"px";fab.style.top=defTop+"px";
+    fab.style.left="14px";fab.style.top=Math.max(80,window.innerHeight-96)+"px";
     try{localStorage.removeItem(SH_FAB_POS_KEY)}catch{}
   }
   fab.style.right="auto";fab.style.bottom="auto";
   document.body.appendChild(fab);
 
-  let dragging=false,moved=false,pid=null,sx=0,sy=0,ox=0,oy=0,lastDragAt=0,lastOpenAt=0;
+  let active=false,dragged=false,sx=0,sy=0,ox=0,oy=0,lastDragAt=0;
   const clamp=(v,max)=>Math.max(4,Math.min(max,v));
   const moveTo=(x,y)=>{fab.style.left=clamp(x,window.innerWidth-58)+"px";fab.style.top=clamp(y,window.innerHeight-58)+"px"};
   const savePos=()=>{const r=fab.getBoundingClientRect();try{localStorage.setItem(SH_FAB_POS_KEY,JSON.stringify({x:r.left,y:r.top}))}catch{}};
-  const openDialog=()=>{lastOpenAt=Date.now();openStylusHubPaletteDialog()};
-
-  fab.addEventListener("pointerdown",e=>{
-    if(e.cancelable)e.preventDefault();
-    dragging=true;moved=false;pid=e.pointerId;
-    const r=fab.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;
-    try{fab.setPointerCapture(pid)}catch{}
-  });
-  fab.addEventListener("pointermove",e=>{
-    if(!dragging||e.pointerId!==pid)return;
-    if(e.cancelable)e.preventDefault();
-    const dx=e.clientX-sx,dy=e.clientY-sy;
-    if(Math.abs(dx)>5||Math.abs(dy)>5)moved=true;
-    if(moved){lastDragAt=Date.now();moveTo(ox+dx,oy+dy)}
-  },{passive:false});
-  const finish=e=>{
-    if(!dragging||e.pointerId!==pid)return;
-    dragging=false;
-    try{fab.releasePointerCapture(pid)}catch{}
-    pid=null;
-    if(moved){lastDragAt=Date.now();savePos()}
-    else openDialog();
+  const start=(cx,cy)=>{active=true;dragged=false;sx=cx;sy=cy;const r=fab.getBoundingClientRect();ox=r.left;oy=r.top};
+  const move=(cx,cy,e)=>{
+    if(!active)return;
+    const dx=cx-sx,dy=cy-sy;
+    if(Math.abs(dx)>5||Math.abs(dy)>5){
+      dragged=true;
+      lastDragAt=Date.now();
+      moveTo(ox+dx,oy+dy);
+      if(e&&e.cancelable)e.preventDefault();
+    }
   };
-  fab.addEventListener("pointerup",finish);
-  fab.addEventListener("pointercancel",e=>{
-    if(!dragging||e.pointerId!==pid)return;
-    dragging=false;pid=null;
-    if(!moved)openDialog();
-  });
-  // Click fallback only for browsers/WebViews that suppress pointer events; never fights drag.
+  const end=()=>{
+    if(!active)return;
+    active=false;
+    if(dragged){lastDragAt=Date.now();savePos()}
+  };
+  fab.addEventListener("touchstart",e=>{if(e.touches[0])start(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+  fab.addEventListener("touchmove",e=>{if(e.touches[0])move(e.touches[0].clientX,e.touches[0].clientY,e)},{passive:false});
+  fab.addEventListener("touchend",end,{passive:true});
+  fab.addEventListener("touchcancel",end,{passive:true});
+  fab.addEventListener("mousedown",e=>{if(e.button===0)start(e.clientX,e.clientY)});
+  window.addEventListener("mousemove",e=>move(e.clientX,e.clientY,e));
+  window.addEventListener("mouseup",end);
+  // Single tap = normal click; suppressed only right after an actual drag.
   fab.addEventListener("click",e=>{
     e.stopPropagation();
-    if(Date.now()-lastDragAt<500||Date.now()-lastOpenAt<500)return;
-    openDialog();
+    if(Date.now()-lastDragAt<180)return;
+    openStylusHubPaletteDialog();
   });
 }
 document.addEventListener("click",e=>{

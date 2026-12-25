@@ -186,36 +186,60 @@
       const savedTouchAction = root.style.touchAction;
       const savedUserSelect = root.style.userSelect;
       const savedWebkitUserSelect = root.style.webkitUserSelect;
-      root.classList.add('af-crop-active');
-      document.body.style.overflow = 'hidden';
-      root.style.touchAction = 'none';
-      root.style.userSelect = 'none';
-      root.style.webkitUserSelect = 'none';
-
-      const ov = document.createElement('div');
-      ov.setAttribute('aria-label', 'Drag to select question area');
-      ov.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(15,12,10,.35);cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none';
-      const tip = document.createElement('div');
-      tip.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#27201c;color:#e0b24a;border:2px solid #e0b24a;padding:6px 10px;font:700 12px "Space Mono",monospace;box-shadow:3px 3px 0 #000;touch-action:none;user-select:none;-webkit-touch-callout:none';
-      tip.innerHTML = '<span>Drag to select question area</span>' +
-        '<button type="button" id="afCropCancelBtn" title="Cancel selection" aria-label="Cancel selection" style="border:1px solid #e0b24a;background:#b3261e;color:#fff;padding:2px 8px;font:900 12px Space Mono,monospace;cursor:pointer;line-height:1.2">✕</button>' +
-        (onAutoExtract ? '<button type="button" id="afCropAutoBtn" style="border:1px solid #e0b24a;background:#e0b24a;color:#1e1a17;padding:3px 8px;font:700 11px Space Mono,monospace;cursor:pointer">📝 Auto Extract Text</button>' : '');
-      const box = document.createElement('div');
-      box.style.cssText = 'position:fixed;border:2px dashed #e0b24a;background:rgba(224,178,74,.14);display:none;pointer-events:none';
-      ov.append(tip, box);
-      document.body.appendChild(ov);
-
-      let sx = 0, sy = 0, drawing = false, activePointer = null, cancelled = false;
-      const cleanup = () => {
-        window.removeEventListener('keydown', onKey, true);
-        document.removeEventListener('contextmenu', onBlock, true);
-        document.removeEventListener('selectstart', onBlock, true);
-        document.removeEventListener('touchmove', onTouchMove, { passive: false });
+      const lockPage = () => {
+        root.classList.add('af-crop-active');
+        document.body.style.overflow = 'hidden';
+        root.style.touchAction = 'none';
+        root.style.userSelect = 'none';
+        root.style.webkitUserSelect = 'none';
+      };
+      const unlockPage = () => {
         root.classList.remove('af-crop-active');
         document.body.style.overflow = savedOverflow;
         root.style.touchAction = savedTouchAction;
         root.style.userSelect = savedUserSelect;
         root.style.webkitUserSelect = savedWebkitUserSelect;
+      };
+      lockPage();
+
+      const ov = document.createElement('div');
+      ov.setAttribute('aria-label', 'Drag to select question area');
+      ov.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(15,12,10,.28);cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none';
+      const tip = document.createElement('div');
+      tip.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#27201c;color:#e0b24a;border:2px solid #e0b24a;padding:6px 10px;font:700 12px "Space Mono",monospace;box-shadow:3px 3px 0 #000;touch-action:none;user-select:none;-webkit-touch-callout:none;max-width:94vw';
+      const tipText = document.createElement('span');
+      tipText.textContent = 'Drag to select question area';
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.id = 'afCropCancelBtn';
+      cancelBtn.title = 'Cancel selection';
+      cancelBtn.setAttribute('aria-label', 'Cancel selection');
+      cancelBtn.textContent = '✕';
+      cancelBtn.style.cssText = 'border:1px solid #e0b24a;background:#b3261e;color:#fff;padding:2px 8px;font:900 12px Space Mono,monospace;cursor:pointer;line-height:1.2;flex:none';
+      tip.append(tipText, cancelBtn);
+      if (onAutoExtract) {
+        const autoBtn = document.createElement('button');
+        autoBtn.type = 'button';
+        autoBtn.id = 'afCropAutoBtn';
+        autoBtn.textContent = '📝 Auto Extract Text';
+        autoBtn.style.cssText = 'border:1px solid #e0b24a;background:#e0b24a;color:#1e1a17;padding:3px 8px;font:700 11px Space Mono,monospace;cursor:pointer;flex:none';
+        tip.append(autoBtn);
+      }
+      const box = document.createElement('div');
+      box.style.cssText = 'position:fixed;border:2px dashed #e0b24a;background:rgba(224,178,74,.14);display:none;pointer-events:none;box-shadow:0 0 0 9999px rgba(15,12,10,.18)';
+      ov.append(tip, box);
+      document.body.appendChild(ov);
+
+      let state = 'idle'; // 'idle' | 'selected'
+      let selection = null;
+      let sx = 0, sy = 0, drawing = false, activePointer = null, pendingSend = false, cancelled = false;
+
+      const cleanup = () => {
+        window.removeEventListener('keydown', onKey, true);
+        document.removeEventListener('contextmenu', onBlock, true);
+        document.removeEventListener('selectstart', onBlock, true);
+        document.removeEventListener('touchmove', onTouchMove, { passive: false });
+        unlockPage();
         ov.remove();
       };
       const cancelCrop = () => { if (cancelled) return; cancelled = true; cleanup(); onDone(null); };
@@ -227,11 +251,8 @@
       document.addEventListener('selectstart', onBlock, true);
       document.addEventListener('touchmove', onTouchMove, { passive: false });
 
-      const cancelBtn = tip.querySelector('#afCropCancelBtn');
-      if (cancelBtn) {
-        cancelBtn.addEventListener('pointerdown', e => e.stopPropagation());
-        cancelBtn.onclick = e => { e.stopPropagation(); cancelCrop(); };
-      }
+      cancelBtn.addEventListener('pointerdown', e => e.stopPropagation());
+      cancelBtn.onclick = e => { e.stopPropagation(); cancelCrop(); };
       const autoBtn = tip.querySelector('#afCropAutoBtn');
       if (autoBtn) {
         autoBtn.addEventListener('pointerdown', e => e.stopPropagation());
@@ -239,20 +260,77 @@
       }
       tip.addEventListener('pointerdown', e => e.stopPropagation());
 
-      const resetBox = () => { box.style.display = 'none'; box.style.width = '0px'; box.style.height = '0px'; };
+      const resetBox = () => { box.style.display = 'none'; box.style.width = '0px'; box.style.height = '0px'; selection = null; state = 'idle'; tipText.textContent = 'Drag to select question area'; };
       const updateBox = (cx, cy) => {
         const x = Math.min(sx, cx), y = Math.min(sy, cy);
         box.style.left = x + 'px'; box.style.top = y + 'px';
         box.style.width = Math.abs(cx - sx) + 'px'; box.style.height = Math.abs(cy - sy) + 'px';
         box.style.display = 'block';
       };
+      const insideSelection = (x, y) => Boolean(selection && x >= selection.x - 6 && y >= selection.y - 6 && x <= selection.x + selection.w + 6 && y <= selection.y + selection.h + 6);
+
+      const commitSelection = async () => {
+        const sel = selection;
+        if (!sel || cancelled) return;
+        drawing = false;
+        activePointer = null;
+        // Hide overlay and unlock page BEFORE elementFromPoint/html2canvas so the real question renders (not a white overlay).
+        ov.style.display = 'none';
+        unlockPage();
+        const withTimeout = (promise, ms) => Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej(new Error('capture timeout')), ms))]);
+        try {
+          const h2c = await loadHtml2Canvas();
+          const hit = document.elementFromPoint(sel.x + sel.w / 2, sel.y + sel.h / 2);
+          const card = hit?.closest('article, .q, .qcard, .card, .exam-question-card, .exam-review-card, .qbox, .np-qcard, .quiz-card, .pitara-reader');
+          let target = document.body, cx = sel.x + window.scrollX, cy = sel.y + window.scrollY;
+          if (card) {
+            const cr = card.getBoundingClientRect();
+            if (sel.x >= cr.left - 24 && sel.y >= cr.top - 24 && sel.x + sel.w <= cr.right + 24 && sel.y + sel.h <= cr.bottom + 24) {
+              target = card;
+              cx = Math.max(0, sel.x - cr.left);
+              cy = Math.max(0, sel.y - cr.top);
+            }
+          }
+          if (target === document.body) {
+            let p = hit;
+            while (p && p !== document.body) {
+              if (p.scrollTop > 0 || p.scrollLeft > 0) {
+                const pr = p.getBoundingClientRect();
+                target = p;
+                cx = Math.max(0, sel.x - pr.left + p.scrollLeft);
+                cy = Math.max(0, sel.y - pr.top + p.scrollTop);
+                break;
+              }
+              p = p.parentElement;
+            }
+          }
+          const scale = Math.max(1, Math.min(2, 1600 / Math.max(sel.w, sel.h)));
+          const canvas = await withTimeout(h2c(target, {
+            x: cx, y: cy, width: sel.w, height: sel.h,
+            backgroundColor: '#fffaf0', scale, useCORS: true, imageTimeout: 3500, logging: false
+          }), 8000);
+          cancelled = true;
+          cleanup();
+          onDone(canvas.toDataURL('image/png'));
+        } catch {
+          ov.style.display = '';
+          lockPage();
+          resetBox();
+        }
+      };
 
       ov.addEventListener('pointerdown', e => {
         if (cancelled || e.target.closest('#afCropCancelBtn,#afCropAutoBtn')) return;
         e.preventDefault(); e.stopPropagation();
-        drawing = true;
         activePointer = e.pointerId;
         try { ov.setPointerCapture(activePointer); } catch {}
+        if (state === 'selected' && insideSelection(e.clientX, e.clientY)) {
+          pendingSend = true;
+          return;
+        }
+        pendingSend = false;
+        if (state === 'selected') resetBox(); // tap outside clears the old selection and starts fresh
+        drawing = true;
         sx = e.clientX; sy = e.clientY;
         updateBox(sx, sy);
       });
@@ -261,63 +339,36 @@
         e.preventDefault();
         updateBox(e.clientX, e.clientY);
       }, { passive: false });
-      const finishTap = e => {
-        if (!drawing || e.pointerId !== activePointer) return;
+      ov.addEventListener('pointerup', e => {
+        if (e.pointerId !== activePointer) return;
         e.preventDefault();
-        drawing = false;
         try { ov.releasePointerCapture(activePointer); } catch {}
         activePointer = null;
+        if (pendingSend) {
+          pendingSend = false;
+          if (insideSelection(e.clientX, e.clientY)) { commitSelection(); return; }
+          resetBox();
+          return;
+        }
+        if (!drawing) return;
+        drawing = false;
         const x = Math.min(sx, e.clientX), y = Math.min(sy, e.clientY);
         const w = Math.abs(e.clientX - sx), h = Math.abs(e.clientY - sy);
         if (w < 12 || h < 12) { resetBox(); return; }
-        (async () => {
-          try {
-            const h2c = await loadHtml2Canvas();
-            const hit = document.elementFromPoint(x + w / 2, y + h / 2);
-            const card = hit?.closest('article, .q, .qcard, .card, .exam-question-card, .exam-review-card, .qbox, .np-qcard');
-            let target = document.body, cx = x + window.scrollX, cy = y + window.scrollY;
-            if (card) {
-              const cr = card.getBoundingClientRect();
-              if (x >= cr.left - 24 && y >= cr.top - 24 && x + w <= cr.right + 24 && y + h <= cr.bottom + 24) {
-                target = card;
-                cx = Math.max(0, x - cr.left);
-                cy = Math.max(0, y - cr.top);
-              }
-            }
-            if (target === document.body) {
-              let p = hit;
-              while (p && p !== document.body) {
-                if (p.scrollTop > 0 || p.scrollLeft > 0) {
-                  const pr = p.getBoundingClientRect();
-                  target = p;
-                  cx = Math.max(0, x - pr.left + p.scrollLeft);
-                  cy = Math.max(0, y - pr.top + p.scrollTop);
-                  break;
-                }
-                p = p.parentElement;
-              }
-            }
-            const canvas = await h2c(target, {
-              x: cx, y: cy, width: w, height: h,
-              backgroundColor: '#ffffff', scale: 2, useCORS: true, logging: false
-            });
-            cancelled = true;
-            cleanup();
-            onDone(canvas.toDataURL('image/png'));
-          } catch {
-            cancelled = true;
-            cleanup();
-            onDone(null);
-          }
-        })();
-      };
-      ov.addEventListener('pointerup', finishTap);
+        selection = { x, y, w, h };
+        state = 'selected';
+        box.style.left = x + 'px'; box.style.top = y + 'px';
+        box.style.width = w + 'px'; box.style.height = h + 'px';
+        box.style.display = 'block';
+        tipText.textContent = 'Tap inside box to send to AI · Tap outside to clear';
+      });
       ov.addEventListener('pointercancel', e => {
-        if (!drawing || e.pointerId !== activePointer) return;
+        if (e.pointerId !== activePointer) return;
         drawing = false;
+        pendingSend = false;
         try { ov.releasePointerCapture(activePointer); } catch {}
         activePointer = null;
-        resetBox();
+        if (state !== 'selected') resetBox();
       });
     }
 

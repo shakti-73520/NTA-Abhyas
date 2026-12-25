@@ -448,6 +448,7 @@ window.MathJax = {
       </div>
       <div class="npgen-ft">
         <div class="npgen-prog" id="npgen-prog">Ready to build.</div>
+        <button id="npgen-stylushub" type="button" style="padding:9px 12px;font-size:12px;border:2px solid #1e1a17;background:#27201c;color:#e0b24a;cursor:pointer;font:700 11px Space Mono,monospace;box-shadow:2px 2px 0 #000">🖊 StylusHub</button>
         <button id="npgen-go" type="button" class="g" style="padding:9px 16px;font-size:12px">🖨️ GENERATE RETRO PDF</button>
       </div>
     </div>
@@ -2791,6 +2792,55 @@ window.MathJax = {
     prio: $('#npgen-prio').value,
     groupMode: $('#npgen-group').value
   });
+
+  function buildNeetPrepCbtPayload(list, sampleOpts) {
+    const title = ($('#npgen-cbt-title').value || '').trim() || (defaultScopeTitle() + ' (CBT)');
+    const durSel = $('#npgen-cbt-dur').value;
+    const durationMinutes = durSel === 'auto' ? list.length : durSel === 'custom' ? Math.max(1, parseInt($('#npgen-cbt-custom-min').value) || list.length) : (parseInt(durSel) || 0);
+    const [posStr, negStr] = ($('#npgen-cbt-marks').value || '4:1').split(':');
+    const pmarks = Number(posStr) || 4, nmarks = Number(negStr) || 0;
+    const subjName = sid => TAX?.subjects?.find(s => s.id === sid)?.name || 'General';
+    const merged = list.map(q => {
+      const parts = parseQuestionParts(q);
+      const fullExp = buildCbtExplanationHtml(q);
+      return {
+        section: sampleOpts.groupMode === 'chapter' ? (q.chapterName || 'Chapter') : subjName(q.subjectId),
+        category: q.year ? `${q.exam || ''} ${q.year}`.trim() : 'NeetPrep',
+        chapter: q.chapterName || '', pmarks, nmarks,
+        question_code: `NP-${q.id}`, body: parts.stemHtml,
+        answers: parts.opts.map((optHtml, idx) => ({
+          code: `NP-${q.id}-${idx + 1}`, correct: idx === q.correctOptionIndex,
+          body: optHtml, explanation: idx === q.correctOptionIndex ? fullExp : ''
+        }))
+      };
+    });
+    return {
+      test: { id: `np-${Date.now()}`, testName: title, durationMinutes, maxMarks: merged.reduce((s, item) => s + item.pmarks, 0) },
+      merged,
+      xpath: `neetprep:${Date.now()}:${sampleOpts.seed}`
+    };
+  }
+  $('#npgen-stylushub').onclick = async () => {
+    if (genState.running) return;
+    genState.running = true;
+    const btn = $('#npgen-stylushub'), prog = $('#npgen-prog');
+    btn.disabled = true;
+    try {
+      const sampleOpts = buildGenSampleOpts();
+      const list = await sampleBalancedQuestions(sampleOpts, msg => { prog.textContent = msg; });
+      if (!list.length) throw new Error('No matching questions found for these filters.');
+      const payload = buildNeetPrepCbtPayload(list, sampleOpts);
+      genState.running = false;
+      npgen.classList.remove('on');
+      if (isMaximized) await setMaximized(false);
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'OPEN_STYLUSHUB_QUESTIONS', test: payload.test, merged: payload.merged, xpath: `stylushub:${payload.xpath}`, sourceLabel: 'NeetPrep' }, location.origin);
+      } else {
+        alert('Open NeetPrep inside Q-Hub to use StylusHub.');
+      }
+    } catch (err) { prog.textContent = '✕ ' + (err?.message || 'Failed'); }
+    finally { genState.running = false; btn.disabled = false; }
+  };
 
   $('#npgen-go').onclick = async () => {
     if (genState.running) return;

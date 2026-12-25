@@ -322,6 +322,7 @@ body.embedded .topbar{display:none}
     </div>
     <div class="npgen-ft">
       <div class="npgen-prog" id="qbgen-prog">Ready to build.</div>
+      <button id="qbgen-stylushub" type="button" class="btn" style="padding:9px 12px;font-size:12px;background:#27201c;color:#e0b24a;border:2px solid #1e1a17;box-shadow:2px 2px 0 #000">🖊 StylusHub</button>
       <button id="qbgen-go" type="button" class="btn primary" style="padding:9px 16px;font-size:12px">🖨️ GENERATE RETRO PDF</button>
     </div>
   </div>
@@ -1237,7 +1238,7 @@ body.embedded .topbar{display:none}
     el('qbgen-cbt-custom-min').style.display = el('qbgen-cbt-dur').value === 'custom' ? '' : 'none';
   };
 
-  el('qbgen-go').onclick = async () => {
+  async function runQbgen(targetMode = "cbt") {
     if (genState.running) return;
     genState.running = true;
     const goBtn = el('qbgen-go');
@@ -1248,7 +1249,7 @@ body.embedded .topbar{display:none}
     try {
       const list = await sampleBalancedQuestions(sampleOpts, msg => { prog.textContent = msg; });
       if (!list.length) throw new Error('No matching questions found for these filters.');
-      if (genState.mode === 'pdf') {
+      if (genState.mode === 'pdf' && targetMode !== 'stylushub') {
         const title = (el('qbgen-title').value || '').trim() || defaultScopeTitle();
         genState.lastTitle = title;
         const merged = list.map(q => store.toMergedQuestion(q));
@@ -1302,14 +1303,26 @@ body.embedded .topbar{display:none}
         };
         genState.running = false;
         qbgen.classList.remove('on');
-        store.launchInParentCbt({
-          test: testObj,
-          merged,
-          returnModule: 'qbank',
-          xpath: `qbank:${Date.now()}:${sampleOpts.seed}:${merged.length}`,
-          storageKey: `qbank-cbt:${testObj.testName}:${merged.length}`,
-          recordHistory: true
-        });
+        if (targetMode === 'stylushub') {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({
+              type: 'OPEN_STYLUSHUB_QUESTIONS',
+              test: testObj,
+              merged,
+              xpath: `stylushub:qbank:${Date.now()}:${sampleOpts.seed}:${merged.length}`,
+              sourceLabel: 'Question Bank'
+            }, location.origin);
+          } else alert('Open Question Bank inside Q-Hub to use StylusHub.');
+        } else {
+          store.launchInParentCbt({
+            test: testObj,
+            merged,
+            returnModule: 'qbank',
+            xpath: `qbank:${Date.now()}:${sampleOpts.seed}:${merged.length}`,
+            storageKey: `qbank-cbt:${testObj.testName}:${merged.length}`,
+            recordHistory: true
+          });
+        }
       }
     } catch (err) {
       prog.textContent = '✕ ' + (err?.message || 'Sampling failed');
@@ -1318,6 +1331,9 @@ body.embedded .topbar{display:none}
       goBtn.disabled = false;
     }
   };
+
+  el('qbgen-go').onclick = () => runQbgen(genState.mode === 'pdf' ? 'pdf' : 'cbt');
+  el('qbgen-stylushub').onclick = () => runQbgen('stylushub');
 
   async function toggleSyncAll() {
     const syncBtn = el('syncAllBtn');

@@ -5087,6 +5087,12 @@ window.addEventListener("message",event=>{
     openExternalPdfModal(data.test,data.merged,data.opts||{},{canReroll:Boolean(data.canReroll),sourceWindow:event.source});
   }else if(event.origin===location.origin&&data.type==="EXTERNAL_OPEN_TEST"&&Array.isArray(data.merged)){
     openExternalTest(data.test,data.merged,{returnModule:data.returnModule||"all-tests",xpath:data.xpath});
+  }else if(event.origin===location.origin&&data.type==="OPEN_STYLUSHUB_QUESTIONS"&&Array.isArray(data.merged)&&data.merged.length){
+    const testObj={...(data.test||{}),testName:String(data.test?.testName||data.sourceLabel||"StylusHub Set")};
+    const meta=upsertStylusHubCard(testObj,data.merged,data.xpath||`/stylushub/${Date.now()}`);
+    selectModule("stylushub",{syncUrl:false});
+    renderStylusHubTestView(meta.id);
+    setAppRoute(lastModuleRoutes.stylushub||"/stylushub",{replace:true});
   }else if(event.origin===location.origin&&data.type==="OPEN_STYLUSHUB"){
     selectModule("stylushub",{syncUrl:true});
   }else if(event.origin===location.origin&&data.type==="SWITCH_MODULE"&&data.module){

@@ -229,6 +229,7 @@ h1{font-family:"Inter",monospace;font-size:clamp(1.7rem,4vw,2.5rem);letter-spaci
       <div class="pool" id="poolMessage">Loading live NTA Abhyas catalog…</div>
       <div class="subjects-meter" id="subjectMeter"></div>
       <button class="cta" id="startBtn" type="button" disabled>⚡ Build and start mock test</button>
+      <button class="button" id="startStylusHubBtn" type="button" disabled style="width:100%;margin-top:8px;padding:10px;border:2px solid #1e1a17;background:#27201c;color:#e0b24a;font:700 12px "Space Mono",monospace;box-shadow:3px 3px 0 #1e1a17;cursor:pointer">🖊 StylusHub</button>
       <div class="features">
         <span class="tag">Direct NTA API</span>
         <span class="tag">IndexedDB Paper Cache</span>
@@ -436,6 +437,7 @@ h1{font-family:"Inter",monospace;font-size:clamp(1.7rem,4vw,2.5rem);letter-spaci
       ? `${actual} questions will be picked (${cachedMatch.toLocaleString()} cached locally + ${uncachedPapers} live API papers available in scope).`
       : 'No matching papers/MCQs found. Broaden the subject, chapter, or paper selection.';
     $('startBtn').disabled = approxTotal === 0 || sources.length === 0;
+    $('startStylusHubBtn').disabled = $('startBtn').disabled;
 
     const meterRows = [...subCounts.entries()]
       .filter(([, c]) => c > 0)
@@ -484,8 +486,8 @@ h1{font-family:"Inter",monospace;font-size:clamp(1.7rem,4vw,2.5rem);letter-spaci
     return picked;
   }
 
-  async function startExam() {
-    const btn = $('startBtn');
+  async function startExam(target = "cbt") {
+    const btn = target === "stylushub" ? $('startStylusHubBtn') : $('startBtn');
     const subs = selectedSubjects();
     const chaps = [...state.chapters];
     const wantCount = currentCount();
@@ -555,24 +557,37 @@ h1{font-family:"Inter",monospace;font-size:clamp(1.7rem,4vw,2.5rem);letter-spaci
       const titleSubs = subs.length ? subs.join(' + ') : 'All Subjects';
       const testName = `${state.mode === 'full' ? 'Full Mock Mix' : state.mode === 'chapterwise' ? 'Chapterwise Mix' : 'Custom Mock'} · ${titleSubs} (${merged.length} Qs)`;
 
-      store.launchInParentCbt({
-        test: {
-          id: 'custom-' + Date.now(),
-          testName,
-          durationMinutes: durMin,
-          maxMarks: merged.reduce((s, q) => s + q.pmarks, 0)
-        },
-        merged,
-        returnModule: 'cbt',
-        xpath: `custom-cbt:${Date.now()}:${merged.length}`,
-        storageKey: `custom-cbt:${testName}:${merged.length}`,
-        recordHistory: true
-      });
+      const testObj = {
+        id: 'custom-' + Date.now(),
+        testName,
+        durationMinutes: durMin,
+        maxMarks: merged.reduce((s, q) => s + q.pmarks, 0)
+      };
+      if (target === 'stylushub') {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: 'OPEN_STYLUSHUB_QUESTIONS',
+            test: testObj,
+            merged,
+            xpath: `stylushub:custom-cbt:${Date.now()}:${merged.length}`,
+            sourceLabel: 'CBT Builder'
+          }, location.origin);
+        } else alert('Open CBT Builder inside Q-Hub to use StylusHub.');
+      } else {
+        store.launchInParentCbt({
+          test: testObj,
+          merged,
+          returnModule: 'cbt',
+          xpath: `custom-cbt:${Date.now()}:${merged.length}`,
+          storageKey: `custom-cbt:${testName}:${merged.length}`,
+          recordHistory: true
+        });
+      }
     } catch (err) {
       alert(err?.message || 'Could not build custom mock.');
     } finally {
       btn.disabled = false;
-      btn.textContent = '⚡ Build and start mock test';
+      btn.textContent = target === 'stylushub' ? '🖊 StylusHub' : '⚡ Build and start mock test';
     }
   }
 
@@ -639,7 +654,8 @@ h1{font-family:"Inter",monospace;font-size:clamp(1.7rem,4vw,2.5rem);letter-spaci
     $('poolHelp').hidden = !open;
     $('poolHelpButton').setAttribute('aria-expanded', String(open));
   };
-  $('startBtn').onclick = startExam;
+  $('startBtn').onclick = () => startExam('cbt');
+  $('startStylusHubBtn').onclick = () => startExam('stylushub');
 
   document.addEventListener('click', event => {
     const navBtn = event.target.closest('[data-nav]');

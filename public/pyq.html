@@ -193,6 +193,7 @@ iframe.paper{flex:1;width:100%;border:0;border-top:2px solid var(--ink);backgrou
     </div>
     <div class="subj-dlg-ft">
       <span class="subj-note" id="subjDlgStatus">Ready.</span>
+      <button type="button" class="dk" id="subjDlgStylusHub" style="background:#27201c;color:#e0b24a;border-color:#1e1a17">🖊 StylusHub</button>
       <button type="button" class="gold" id="subjDlgGo">▶ GO</button>
     </div>
   </div>
@@ -823,7 +824,7 @@ $("subjDlgPresets").onclick=e=>{
   $("subjDlgCount").value=String(btn.dataset.n==="max"?max:Math.min(max,parseInt(btn.dataset.n)||45));
   updateSubjDialogUi();
 };
-$("subjDlgGo").onclick=async()=>{
+async function runSubjDialog(launchMode="cbt"){
   if(subjDlgState.running)return;
   const chks=[...$("subjYearGrid").querySelectorAll('input[type="checkbox"]')].filter(c=>c.checked);
   if(!chks.length)return;
@@ -854,7 +855,7 @@ $("subjDlgGo").onclick=async()=>{
     if(!picked.length)throw new Error("No questions found for selected years.");
     $("__pyqSubjDlg").classList.remove("on");
     subjDlgState.running=false;
-    if(subjDlgState.mode==="pdf"){
+    if(subjDlgState.mode==="pdf"&&launchMode!=="stylushub"){
       openSubjectPdfModal(subj,picked,{
         ansAtLast:$("subjDlgAnsLast").checked,
         randomize,
@@ -866,7 +867,15 @@ $("subjDlgGo").onclick=async()=>{
       const durMin=durVal==="auto"?picked.length:(parseInt(durVal)||0);
       const yrDesc=picked.length===pool.length&&!randomize?"Serial All Years":randomize?`Random ${picked.length}`:`${tickedYears.size} Years`;
       const cbtData={t:{id:`subj-${subj}`,title:`${subj} PYQ · ${yrDesc}`,marks:picked.length*4,durationMinutes:durMin,isSubjectwise:true,subject:subj},secs:[],qs:picked};
-      launchPyqCbtInParent(cbtData,`${subj} PYQ (${yrDesc})`,durMin,`subj-${subj}-${Date.now()}`);
+      if(launchMode==="stylushub"){
+        const merged=picked.map((q,i)=>pyqToCbtMerged(q,i,cbtData));
+        const test={testName:`${subj} PYQ (${yrDesc})`,durationMinutes:durMin,maxMarks:merged.reduce((sum,q)=>sum+(Number(q.pmarks)||4),0),category:"PYQ"};
+        if(window.parent&&window.parent!==window){
+          window.parent.postMessage({type:"OPEN_STYLUSHUB_QUESTIONS",test,merged,xpath:`/pyq/subject/${encodeURIComponent(subj)}-${Date.now()}`,sourceLabel:"PYQ Studio"},location.origin);
+        }else alert("Open PYQ Studio inside Q-Hub to use StylusHub.");
+      }else{
+        launchPyqCbtInParent(cbtData,`${subj} PYQ (${yrDesc})`,durMin,`subj-${subj}-${Date.now()}`);
+      }
     }
   }catch(err){
     $("subjDlgStatus").textContent=`Error: ${err.message}`;
@@ -875,6 +884,8 @@ $("subjDlgGo").onclick=async()=>{
     updateSubjDialogUi();
   }
 };
+$("subjDlgGo").onclick=()=>runSubjDialog(subjDlgState.mode==="pdf"?"pdf":"cbt");
+$("subjDlgStylusHub").onclick=()=>runSubjDialog("stylushub");
 function buildYearwisePreviewTest(rawData,filterSection=null){
   const secs=rawData.secs||[];
   const allQs=rawData.qs||[];

@@ -5769,27 +5769,24 @@ function mountStylusHubPalette(){
   fab.innerHTML='<span>▦</span><small>PALETTE</small>';
   let pos=null;
   try{pos=JSON.parse(localStorage.getItem(SH_FAB_POS_KEY)||"null")}catch{}
-  const defaultLeft=14,defaultTop=Math.max(80,window.innerHeight-96);
+  const defLeft=14,defTop=Math.max(80,window.innerHeight-96);
   if(pos&&Number.isFinite(pos.x)&&Number.isFinite(pos.y)&&pos.x<window.innerWidth*0.45){
     fab.style.left=Math.max(4,Math.min(window.innerWidth-58,pos.x))+"px";
     fab.style.top=Math.max(4,Math.min(window.innerHeight-58,pos.y))+"px";
-    fab.style.right="auto";fab.style.bottom="auto";
   }else{
-    fab.style.left=defaultLeft+"px";fab.style.top=defaultTop+"px";
-    fab.style.right="auto";fab.style.bottom="auto";
+    fab.style.left=defLeft+"px";fab.style.top=defTop+"px";
     try{localStorage.removeItem(SH_FAB_POS_KEY)}catch{}
   }
+  fab.style.right="auto";fab.style.bottom="auto";
   document.body.appendChild(fab);
-  let dragging=false,moved=false,pid=null,sx=0,sy=0,ox=0,oy=0,suppressClickUntil=0,pointerUsed=false;
-  const moveTo=(x,y)=>{
-    const nx=Math.max(4,Math.min(window.innerWidth-58,x));
-    const ny=Math.max(4,Math.min(window.innerHeight-58,y));
-    fab.style.left=nx+"px";fab.style.top=ny+"px";fab.style.right="auto";fab.style.bottom="auto";
-  };
+
+  let dragging=false,moved=false,pid=null,sx=0,sy=0,ox=0,oy=0,lastDragAt=0,lastOpenAt=0;
+  const clamp=(v,max)=>Math.max(4,Math.min(max,v));
+  const moveTo=(x,y)=>{fab.style.left=clamp(x,window.innerWidth-58)+"px";fab.style.top=clamp(y,window.innerHeight-58)+"px"};
   const savePos=()=>{const r=fab.getBoundingClientRect();try{localStorage.setItem(SH_FAB_POS_KEY,JSON.stringify({x:r.left,y:r.top}))}catch{}};
-  const openOnce=()=>{const now=Date.now();if(now<suppressClickUntil)return;suppressClickUntil=now+350;openStylusHubPaletteDialog()};
+  const openDialog=()=>{lastOpenAt=Date.now();openStylusHubPaletteDialog()};
+
   fab.addEventListener("pointerdown",e=>{
-    pointerUsed=true;
     if(e.cancelable)e.preventDefault();
     dragging=true;moved=false;pid=e.pointerId;
     const r=fab.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;
@@ -5799,24 +5796,29 @@ function mountStylusHubPalette(){
     if(!dragging||e.pointerId!==pid)return;
     if(e.cancelable)e.preventDefault();
     const dx=e.clientX-sx,dy=e.clientY-sy;
-    if(Math.abs(dx)>6||Math.abs(dy)>6)moved=true;
-    if(moved)moveTo(ox+dx,oy+dy);
+    if(Math.abs(dx)>5||Math.abs(dy)>5)moved=true;
+    if(moved){lastDragAt=Date.now();moveTo(ox+dx,oy+dy)}
   },{passive:false});
-  const finish=(e,cancelled)=>{
+  const finish=e=>{
     if(!dragging||e.pointerId!==pid)return;
     dragging=false;
     try{fab.releasePointerCapture(pid)}catch{}
     pid=null;
-    suppressClickUntil=Date.now()+350;
-    if(moved)savePos();else if(!cancelled)openOnce();
+    if(moved){lastDragAt=Date.now();savePos()}
+    else openDialog();
   };
-  fab.addEventListener("pointerup",e=>finish(e,false));
-  fab.addEventListener("pointercancel",e=>finish(e,true));
-  // Compatibility fallbacks for WebViews with weak pointer event support
-  fab.addEventListener("click",e=>{e.stopPropagation();if(!pointerUsed||Date.now()>=suppressClickUntil)openOnce()});
-  fab.addEventListener("touchstart",e=>{if(pointerUsed)return;const t=e.touches[0],r=fab.getBoundingClientRect();sx=t.clientX;sy=t.clientY;ox=r.left;oy=r.top;moved=false;dragging=true},{passive:true});
-  fab.addEventListener("touchmove",e=>{if(pointerUsed||!dragging)return;const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>6||Math.abs(dy)>6)moved=true;if(moved){if(e.cancelable)e.preventDefault();moveTo(ox+dx,oy+dy)}},{passive:false});
-  fab.addEventListener("touchend",e=>{if(pointerUsed||!dragging)return;dragging=false;suppressClickUntil=Date.now()+350;if(moved)savePos();else openOnce()});
+  fab.addEventListener("pointerup",finish);
+  fab.addEventListener("pointercancel",e=>{
+    if(!dragging||e.pointerId!==pid)return;
+    dragging=false;pid=null;
+    if(!moved)openDialog();
+  });
+  // Click fallback only for browsers/WebViews that suppress pointer events; never fights drag.
+  fab.addEventListener("click",e=>{
+    e.stopPropagation();
+    if(Date.now()-lastDragAt<500||Date.now()-lastOpenAt<500)return;
+    openDialog();
+  });
 }
 document.addEventListener("click",e=>{
   if(e.target.closest("[data-stylus-reset]")){resetStylusHubAnswers();return}

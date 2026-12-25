@@ -207,6 +207,16 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 @media(max-width:600px){.mb-toolbar .mb-field{flex:1 1 100%}.mb-toolbar .mb-actions,.mb-toolbar .mb-total{width:100%;justify-content:flex-start}}
 .module-tab.mistake-icon-btn{position:relative;padding:6px 9px;font-size:13px;line-height:1;border:1.5px solid #80382f;background:#261814;color:#ffd7a3}
 .module-tab.mistake-icon-btn.active{background:linear-gradient(135deg,#d97706,#b3261e);color:#fff;border-color:#ffe6a7}
+#app:has(#stylushubShell){padding:0!important;max-width:none!important;margin:0}
+.sh-shell{width:100%;min-height:calc(100dvh - 52px);background:#f5ebd7}
+.sh-bar{display:flex;align-items:center;gap:8px;min-height:34px;padding:4px 10px;background:#27201c;color:#e0b24a;border-bottom:2px solid #e0b24a;box-shadow:2px 2px 0 #1e1a17}
+.sh-bar>b{font:800 12px "Inter",sans-serif;letter-spacing:.04em;flex:1}
+.sh-max{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:3px;border:1.5px solid #e0b24a;background:#27201c;color:#e0b24a;cursor:pointer}
+.sh-max svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2}
+.sh-max:hover{background:#e0b24a;color:#1e1a17}
+.sh-body{min-height:0}
+#stylushubShell.maximized{position:fixed;inset:0;z-index:1700;display:flex;flex-direction:column;min-height:0}
+#stylushubShell.maximized .sh-body{flex:1}
 #mistakeCountBadge{position:absolute;top:-7px;right:-7px;min-width:16px;height:16px;padding:0 3px;border:1.5px solid #fff;background:#b3261e;color:#fff;border-radius:999px;font:700 9px/13px "Space Mono","Courier New",monospace;text-align:center}
 .nta-search-wrap{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
 .nta-search-btn{padding:8px 11px;border:2px solid #1e1a17;background:#fffaf0;color:#1e1a17;box-shadow:3px 3px 0 #1e1a17;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;transition:background .15s,transform .12s}
@@ -5426,11 +5436,18 @@ function ensureModuleFrameLoaded(module){
   }
 }
 function renderStylusHubPlaceholder(){
-  $("#app").innerHTML=`<div style="max-width:880px;margin:36px auto;padding:24px;border:2px solid #1e1a17;border-top:6px solid #e0b24a;background:#fffaf0;box-shadow:5px 5px 0 #1e1a17">
-    <div style="font:700 11px "Space Mono",monospace;color:#8a5a00;letter-spacing:.12em">STYLUS WORKSPACE</div>
-    <h1 style="font:800 26px "Inter",sans-serif;margin:8px 0 6px;color:#1e1a17">🖊 STYLUSHUB</h1>
-    <p style="color:#6f6458;font-size:13px;margin:0">StylusHub tab is ready. The annotation workspace will be integrated here next.</p>
-  </div>`;
+  $("#app").innerHTML=`<section class="sh-shell" id="stylushubShell">
+    <header class="sh-bar"><b>🖊 STYLUSHUB</b><button class="sh-max" type="button" id="shMaxBtn" title="Maximize" aria-label="Maximize"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button></header>
+    <div class="sh-body"></div>
+  </section>`;
+  const shell=$("#stylushubShell"),btn=$("#shMaxBtn");
+  btn.onclick=()=>{
+    const max=shell.classList.toggle("maximized");
+    btn.title=max?"Restore":"Maximize";
+    btn.setAttribute("aria-label",max?"Restore":"Maximize");
+    btn.innerHTML=max?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>';
+    try{max?shell.requestFullscreen?.().catch(()=>{}):(document.fullscreenElement&&document.exitFullscreen?.().catch(()=>{}))}catch{}
+  };
 }
 document.addEventListener("click",e=>{
   if(e.target.closest("[data-stylushub-btn]"))selectModule("stylushub",{syncUrl:true});

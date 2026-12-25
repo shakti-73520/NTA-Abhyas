@@ -726,7 +726,7 @@
         const opts = Array.isArray(q.options) ? q.options : [];
         return `
           <div class="quiz-card" data-qi="${qi}">
-            <div class="quiz-q"><b>Q${qi + 1}.</b> ${qText}</div>
+            <div class="quiz-q"><b>Q${qi + 1}.</b> ${qText} <button type="button" class="pwbook-fav-btn" data-pwbook-fav="${qi}" title="Add to favorites" aria-label="Toggle favorite" style="float:right;margin-left:8px;padding:2px 7px;border:1px solid #475569;background:#fffaf0;cursor:pointer">♡</button></div>
             <div class="quiz-opts">
               ${opts.map((o, oi) => `<button type="button" class="quiz-opt" data-qi="${qi}" data-oi="${oi}">${esc(String.fromCharCode(65 + oi))}. ${o.text || o.option || o}</button>`).join('')}
             </div>
@@ -1067,7 +1067,7 @@
       const hasSolBlock = Boolean(solHtml || vidTarget);
       return `
         <div class="quiz-card" data-qi="${qi}">
-          <div class="quiz-q"><b>Q${qi + 1}.</b> ${qText}</div>
+          <div class="quiz-q"><b>Q${qi + 1}.</b> ${qText} <button type="button" class="pwbook-fav-btn" data-pwbook-fav="${qi}" title="Add to favorites" aria-label="Toggle favorite" style="float:right;margin-left:8px;padding:2px 7px;border:1px solid #475569;background:#fffaf0;cursor:pointer">♡</button></div>
           <div class="quiz-opts">
             ${opts.map((o, oi) => `<button type="button" class="quiz-opt" data-qi="${qi}" data-oi="${oi}"><b>${esc(o.label || String.fromCharCode(65 + oi))}.</b> ${o.body || o.text || o}</button>`).join('')}
           </div>
@@ -1086,11 +1086,56 @@
       $('practiceContent').appendChild(wrap);
     }
     wrap.innerHTML = `<div class="panel" style="font:700 15px 'Inter',monospace">${esc(label)} — ${merged.length} Questions</div>` + html;
+    wrap.querySelectorAll('[data-pwbook-fav]').forEach(btn => {
+      const q = state.quizItems[Number(btn.dataset.pwbookFav)];
+      if (!q || !window.NtaDirectStore?.isFavorited) return;
+      const key = `pwbook:${q._id || q.id || Number(btn.dataset.pwbookFav)}`;
+      const active = window.NtaDirectStore.isFavorited(key);
+      btn.textContent = active ? '♥' : '♡';
+      btn.style.color = active ? '#be185d' : '#1e1a17';
+    });
     if (window.MathJax?.typesetPromise) window.MathJax.typesetPromise([wrap]).catch(() => {});
     showMsg('');
   }
 
+  function pwBookFavPayload(q, qi) {
+    const opts = Array.isArray(q.answers) ? q.answers : (Array.isArray(q.options) ? q.options : []);
+    const solutions = Array.isArray(q.solutions) ? q.solutions : [];
+    const solHtml = String(q.solution?.text || q.solutionHtml || q.explanation || (solutions[0]?.text || solutions[0]?.description || ''));
+    const rawVidUrl = String(q.pwWatchUrl || q.videoUrl || q.solution?.videoUrl || solutions?.[0]?.videoSolution?.url || '');
+    const key = `pwbook:${q._id || q.id || qi}`;
+    return {
+      key,
+      aliases: [key, q.question_code].filter(Boolean),
+      sourceScreen: 'pw-book',
+      sourceLabel: 'PW Book',
+      test_name: state.activeBook?.title || 'PW Book Practice',
+      question_code: String(q.question_code || q.id || qi + 1),
+      sequence_number: qi + 1,
+      subject: q.subject || '',
+      chapter: q.chapter || '',
+      body_html: String(q.body || q.question?.text || q.questionText || q.question || q.content || ''),
+      explanation_html: solHtml,
+      videoUrl: rawVidUrl,
+      answers: opts.map((o, i) => ({
+        code: String(o.label || String.fromCharCode(65 + i)),
+        body_html: String(o.body || o.text || o.option || o),
+        is_correct: Boolean(o.correct || o.isCorrect || (o._id && solutions.includes(o._id)))
+      }))
+    };
+  }
+
   $('practiceContent').onclick = async e => {
+    const favBtn = e.target.closest('[data-pwbook-fav]');
+    if (favBtn && window.NtaDirectStore?.toggleFavoriteRecord) {
+      const qi = Number(favBtn.dataset.pwbookFav);
+      const q = state.quizItems[qi];
+      if (!q) return;
+      const res = window.NtaDirectStore.toggleFavoriteRecord(pwBookFavPayload(q, qi));
+      favBtn.textContent = res.active ? '♥' : '♡';
+      favBtn.style.color = res.active ? '#be185d' : '#1e1a17';
+      return;
+    }
     const launchBtn = e.target.closest('[data-launch-test]');
     if (launchBtn) {
       const testId = launchBtn.dataset.launchTest;

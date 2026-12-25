@@ -1624,7 +1624,9 @@ button.violet{background:var(--violet);color:#fff}
         pmarks: q.pmarks,
         nmarks: q.nmarks,
         body: q.body,
-        answers: q.answers,
+        explanation_html: String(q.solText || '') + (q.solImg ? `<img src="${esc(q.solImg)}">` : ''),
+        videoUrl: q.videoUrl || '',
+        answers: (q.answers || []).map(a => ({ code: a.label || '', body_html: a.body || '', is_correct: Boolean(a.correct) })),
         mediaHtml: q.videoUrl ? `<a href="${esc(q.videoUrl)}" target="_blank" rel="noopener">▶ Video Solution${q.videoDuration ? ` (${esc(q.videoDuration)})` : ''}</a>` : ''
       });
       favBtn.classList.toggle('active', res.active);

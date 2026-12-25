@@ -207,6 +207,53 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 @media(max-width:600px){.mb-toolbar .mb-field{flex:1 1 100%}.mb-toolbar .mb-actions,.mb-toolbar .mb-total{width:100%;justify-content:flex-start}}
 .module-tab.mistake-icon-btn{position:relative;padding:6px 9px;font-size:13px;line-height:1;border:1.5px solid #80382f;background:#261814;color:#ffd7a3}
 .module-tab.mistake-icon-btn.active{background:linear-gradient(135deg,#d97706,#b3261e);color:#fff;border-color:#ffe6a7}
+/* StylusHub cards + dedicated Test View palette */
+.sh-hub{padding:6px 12px 30px;width:100%;max-width:1120px;margin:0 auto}
+.sh-hub #shList{display:flex;flex-direction:column;gap:8px}
+.sh-card{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;border:2px solid #1e1a17;border-left:6px solid #e0b24a;background:#fffaf0;color:#1e1a17;box-shadow:3px 3px 0 #dcc58f;cursor:pointer;touch-action:manipulation;transition:transform .08s,box-shadow .08s,background .08s}
+.sh-card:hover{background:#fcf1cf;transform:translate(-1px,-1px);box-shadow:4px 4px 0 #1e1a17}
+.sh-card:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #1e1a17}
+.sh-card .card-main{appearance:none;border:0;background:transparent;color:inherit;text-align:left;cursor:inherit;min-width:0;padding:9px 10px 9px 11px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title score" "meta meta";align-items:center;gap:5px 10px;font:inherit;touch-action:manipulation}
+.sh-card .card-title{grid-area:title;min-width:0;font:800 14px/1.25 "Inter","Courier New",monospace;overflow-wrap:anywhere}
+.sh-card .card-score{grid-area:score;display:inline-flex;align-items:baseline;gap:4px;padding:3px 7px;border:2px solid #1e1a17;background:#27201c;color:#e0b24a;white-space:nowrap;font:700 12px "Space Mono",monospace;box-shadow:2px 2px 0 #000}
+.sh-card .card-score small{color:#f5ebd7;font-size:8px;letter-spacing:.07em}
+.sh-card .card-score i{color:#c8b99f;font-size:10px;font-style:normal;font-weight:400}
+.sh-card .card-meta{grid-area:meta;display:flex;align-items:center;gap:5px 8px;flex-wrap:wrap;min-width:0;font-size:10px;line-height:1.35}
+.sh-card .card-date{padding:1px 5px;border:1px solid #b8ab96;background:#f4eddc;color:#51483d;white-space:nowrap;font-weight:700}
+.sh-card .card-subjects{min-width:0;color:#3f362c;font-weight:700;overflow-wrap:anywhere}
+.sh-card .card-counts{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;margin-left:auto}
+.sh-card .cnt{display:inline-flex;align-items:center;gap:3px;padding:1px 5px;border:1px solid #1e1a17;font-size:9px;font-weight:700;white-space:nowrap}
+.sh-card .cnt.right{background:#d9f0de;color:#175f31;border-color:#2e8b4a}
+.sh-card .cnt.wrong{background:#f8dfd8;color:#8c1d16;border-color:#b3261e}
+.sh-card .cnt.blank{background:#f4eddc;color:#51483d;border-color:#a99b85}
+.sh-card .card-actions{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:8px 9px 8px 0}
+.sh-card .card-btn{appearance:none;border:2px solid #1e1a17;padding:5px 8px;font:700 8px "Space Mono","Courier New",monospace;letter-spacing:.04em;box-shadow:2px 2px 0 #dcc58f;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.sh-card .card-btn.cbt{background:#27201c;color:#e0b24a}
+.sh-empty{padding:36px 16px;text-align:center;border:2px dashed #a99b85;background:#fffaf0;color:#6b6254;font:700 12px "Space Mono",monospace}
+.sh-stylus-view #paperAnalysisMount{display:none!important}
+.sh-stylus-view .answer-last-toggle{opacity:.9}
+#shPaletteFab{position:fixed;right:20px;bottom:20px;z-index:1500;width:54px;height:54px;border:3px solid #1e1a17;background:#27201c;color:#e0b24a;box-shadow:4px 4px 0 #1e1a17;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:10px;font:900 20px/1 "Space Mono",monospace}
+#shPaletteFab:active{cursor:grabbing}
+#shPaletteFab small{font:800 8px/1 "Space Mono",monospace;letter-spacing:.04em}
+.sh-palette-modal{position:fixed;inset:0;z-index:1600;background:rgba(30,26,23,.58);display:flex;align-items:center;justify-content:center;padding:14px}
+.sh-palette-card{width:min(640px,100%);max-height:84vh;display:flex;flex-direction:column;border:2px solid #1e1a17;border-top:6px solid #e0b24a;background:#fffaf0;box-shadow:6px 6px 0 #1e1a17;overflow:hidden}
+.sh-palette-hd{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#27201c;color:#e0b24a;border-bottom:2px solid #1e1a17}
+.sh-palette-hd b{font:800 14px "Inter",sans-serif;flex:1}
+.sh-palette-close{border:1.5px solid #e0b24a;background:#b3261e;color:#fff;width:28px;height:28px;cursor:pointer;font-weight:900}
+.sh-palette-stats{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px;background:#f4eddc;border-bottom:1px solid #d9c9a5}
+.sh-palette-stat{padding:4px 8px;border:1.5px solid #1e1a17;font:800 10px "Space Mono",monospace}
+.sh-palette-stat.correct{background:#d9f0de;color:#175f31;border-color:#2e8b4a}
+.sh-palette-stat.wrong{background:#f8dfd8;color:#8c1d16;border-color:#b3261e}
+.sh-palette-stat.unanswered{background:#f4eddc;color:#51483d}
+.sh-palette-filters{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 0}
+.sh-palette-filters button{padding:4px 9px;border:2px solid #1e1a17;background:#f4eddc;color:#1e1a17;font:800 10px "Space Mono",monospace;cursor:pointer;box-shadow:2px 2px 0 #dcc58f}
+.sh-palette-filters button.on{background:#e0b24a;box-shadow:2px 2px 0 #1e1a17}
+.sh-palette-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px;padding:12px;overflow-y:auto}
+.sh-qchip{height:42px;border:2px solid #a99b85;background:#f4eddc;color:#51483d;font:800 13px "Space Mono",monospace;cursor:pointer;box-shadow:2px 2px 0 #dcc58f}
+.sh-qchip.correct{background:#d9f0de;color:#175f31;border-color:#2e8b4a}
+.sh-qchip.wrong{background:#f8dfd8;color:#8c1d16;border-color:#b3261e}
+.sh-qchip.unanswered{background:#f4eddc;color:#51483d;border-color:#a99b85}
+.sh-qchip:active{transform:translate(1px,1px);box-shadow:none}
 #app:has(#stylushubShell){padding:0!important;max-width:none!important;margin:0}
 .sh-shell{width:100%;min-height:calc(100dvh - 52px);background:#f5ebd7}
 .sh-bar{display:flex;align-items:center;gap:8px;min-height:34px;padding:4px 10px;background:#27201c;color:#e0b24a;border-bottom:2px solid #e0b24a;box-shadow:2px 2px 0 #1e1a17}
@@ -1694,7 +1741,7 @@ function openExternalTest(testObj,merged,opts={}){
   return renderTestScreen(safeTest,merged,opts.xpath||`external:${Date.now()}`,opts.initialFilter||"all",{returnModule:opts.returnModule||"all-tests",isExternal:true});
 }
 function renderTestScreen(test,merged,xpath,initialFilter="all",opts={}){
-  state.test={test,merged,filter:initialFilter||"all",chapterFilter:null,analysisOpen:true,retroOrder:false,answersByQuestion:{},xpath,data:opts.data||null,returnModule:opts.returnModule||null,isMistakeBook:Boolean(opts.isMistakeBook),isFavoritesBook:Boolean(opts.isFavoritesBook)};
+  state.test={test,merged,filter:initialFilter||"all",chapterFilter:null,analysisOpen:true,retroOrder:false,answersByQuestion:{},xpath,data:opts.data||null,returnModule:opts.returnModule||null,isMistakeBook:Boolean(opts.isMistakeBook),isFavoritesBook:Boolean(opts.isFavoritesBook),isStylusView:Boolean(opts.isStylusView),stylusCardId:opts.stylusCardId||null};
   if(!opts.isExternal){
     const testUrl=`/abhyas/test?xpath=${encodeURIComponent(xpath)}${state.test.filter!=="all"?`&filter=${encodeURIComponent(state.test.filter)}`:""}`;
     lastModuleRoutes.abhyas=testUrl;
@@ -1712,7 +1759,7 @@ function renderTestScreen(test,merged,xpath,initialFilter="all",opts={}){
       AnsAtLast <b id="ansAtLastState">OFF</b>
     </label>
     <button class="btn green" onclick="openPdfPreview()">🖨 Print / PDF</button>
-    <button class="btn stylushub-btn" type="button" data-stylushub-btn title="Open StylusHub" aria-label="StylusHub">🖊 StylusHub</button>
+    ${opts.isStylusView?"":'<button class="btn stylushub-btn" type="button" data-stylushub-btn title="Open StylusHub" aria-label="StylusHub">🖊 StylusHub</button>'}
   </div>
   <p style="color:var(--muted);font-size:.85em;margin-bottom:16px;">${merged.length} Qs · ${test.maxMarks} marks · ${fmtMin(test.durationMinutes)} · ${summary}</p>
   <div class="filters" id="filters">
@@ -1833,6 +1880,7 @@ function renderTestScreen(test,merged,xpath,initialFilter="all",opts={}){
     const optionIndex=Number(choice.dataset.optionIndex);
     state.test.answersByQuestion[questionIndex]=optionIndex;
     recordTestViewAnswer(state.test.merged[questionIndex],optionIndex,questionIndex);
+    if(state.test?.isStylusView){persistStylusHubAnswers(state.test.answersByQuestion);if(document.getElementById("shPaletteModal"))openStylusHubPaletteDialog();}
     if(state.test?.isFavoritesBook){const q=state.test.merged[questionIndex];const fk=q?.favoriteKey||q?.id;if(fk)window.NtaDirectStore?.recordFavoriteAttempt?.(fk,Boolean(q?.answers?.[optionIndex]?.correct),q?.question_code||"");}
     renderQuestions();
   });
@@ -1846,7 +1894,7 @@ function renderTestScreen(test,merged,xpath,initialFilter="all",opts={}){
     state.test.filter=b.dataset.f;
     state.test.chapterFilter=null;
     $$("#filters .chip").forEach(x=>x.classList.toggle("active",x===b));
-    if(!state.test.isMistakeBook&&!state.test.isFavoritesBook){
+    if(!state.test.isMistakeBook&&!state.test.isFavoritesBook&&!state.test.isStylusView){
       const u=`/abhyas/test?xpath=${encodeURIComponent(xpath)}${state.test.filter!=="all"?`&filter=${encodeURIComponent(state.test.filter)}`:""}`;
       lastModuleRoutes.abhyas=u;
       if(state.module==="abhyas")setAppRoute(u,{replace:true});
@@ -1892,7 +1940,7 @@ function renderQuestions(){
     const hints=revealExplanation&&q.aakashHints?`<div class="exp aakash-hints"><h4>AAKASH HINTS</h4><div class="exp-content">${inlineImgs(q.aakashHints)}</div></div>`:"";
     const favKey=q.favoriteKey||`${state.test.xpath}#${q.question_code||idx}`;
     const isFav=window.NtaDirectStore?.isFavorited(favKey,q.question_code);
-    return `<article class="q" data-sec="${esc(q.section)}">
+    return `<article class="q" data-sec="${esc(q.section)}"${state.test?.isStylusView?` data-qidx="${idx-1}"`:""}>
       <header class="qhead">
         <span class="qnum">Q${String(idx).padStart(2,"0")}</span>
         ${q.section?`<span class="badge ${cls}">${esc(q.section)}</span>`:''}
@@ -3391,7 +3439,7 @@ function openExternalPdfModal(testObj,merged,opts={},extra={}){
 /* ============ FULL-PAGE PDF PREVIEW ============ */
 function openPdfPreview(){
   const {merged,test,xpath}=state.test;
-  const fromCbtHub=state.test?.returnModule==="cbt-history"||state.test?.isMistakeBook||state.test?.isFavoritesBook;
+  const fromCbtHub=state.test?.returnModule==="cbt-history"||state.test?.isMistakeBook||state.test?.isFavoritesBook||state.test?.isStylusView;
   const pdfUrl=`/abhyas/pdf?xpath=${encodeURIComponent(xpath)}`;
   if(!fromCbtHub){
     lastModuleRoutes.abhyas=pdfUrl;
@@ -3421,6 +3469,7 @@ function openPdfPreview(){
   $("#previewBack").onclick=()=>{
     if(state.test?.isMistakeBook)return renderMistakeBook();
     if(state.test?.isFavoritesBook)return renderFavoritesBook();
+    if(state.test?.isStylusView&&state.test?.stylusCardId)return renderStylusHubTestView(state.test.stylusCardId);
     if(state.test?.data)return renderTest(state.test.xpath,state.test.data);
     if(state.test?.returnModule==="cbt-history"&&state.test?.merged?.length)return renderTestScreen(state.test.test,state.test.merged,state.test.xpath,state.test.filter||"all",{returnModule:"cbt-history",isExternal:true});
     if(state.test?.merged?.length)return renderTestScreen(state.test.test,state.test.merged,state.test.xpath,state.test.filter||"all",{returnModule:state.test.returnModule,isExternal:true});
@@ -5435,10 +5484,114 @@ function ensureModuleFrameLoaded(module){
     frame.src=frame.dataset.src;
   }
 }
-function renderStylusHubPlaceholder(){
+const SH_CARDS_KEY="qhubStylusHubCardsV1";
+const SH_SNAP_PREFIX="qhubStylusHubSnapV1:";
+const SH_FAB_POS_KEY="qhubStylusHubFabPosV1";
+const stylusHubState={cards:[],activeCardId:null,paletteFilter:"all",palettePos:null};
+function getStylusHubCards(){
+  try{const a=JSON.parse(localStorage.getItem(SH_CARDS_KEY)||"[]");return Array.isArray(a)?a:[]}catch{return[]}
+}
+function getStylusHubSnapshot(id){
+  try{const r=JSON.parse(localStorage.getItem(SH_SNAP_PREFIX+String(id))||"null");return r&&r.merged&&r.test?r:null}catch{return null}
+}
+function saveStylusHubSnapshot(snap){
+  try{localStorage.setItem(SH_SNAP_PREFIX+String(snap.id),JSON.stringify(snap));return true}catch{return false}
+}
+function stylusHubCardId(test,merged,xpath){
+  return `sh:${String(xpath||test?.testName||"test")}:${merged.length}:${String(merged[0]?.question_code||"")}`;
+}
+function stylusHubCounts(merged,answersByQuestion){
+  let correct=0,wrong=0,blank=0;
+  merged.forEach((q,i)=>{
+    const sel=answersByQuestion?.[i];
+    if(sel===null||sel===undefined){blank++;return}
+    if(q.answers?.[sel]?.correct)correct++;else wrong++;
+  });
+  return{correct,wrong,blank,solved:correct+wrong};
+}
+function stylusHubSubjectsChapters(merged){
+  const subjects=new Map(),chapters=new Map();
+  merged.forEach(q=>{
+    const sec=String(q.section||q.subject||"General");
+    subjects.set(sec,(subjects.get(sec)||0)+1);
+    const ch=String(q.chapter||"General");
+    chapters.set(`${sec.toLocaleLowerCase()}::${ch.toLocaleLowerCase()}`,{section:sec,name:ch});
+  });
+  return{subjects:[...subjects.entries()].map(([name,count])=>({name,count})),chapters:[...chapters.values()]};
+}
+function upsertStylusHubCard(test,merged,xpath){
+  const id=stylusHubCardId(test,merged,xpath);
+  const cards=getStylusHubCards();
+  const prev=cards.find(c=>c.id===id);
+  const existingSnap=getStylusHubSnapshot(id);
+  const answersByQuestion=existingSnap?.answersByQuestion||{};
+  const counts=stylusHubCounts(merged,answersByQuestion);
+  const {subjects,chapters}=stylusHubSubjectsChapters(merged);
+  const meta={
+    id,
+    testName:String(test?.testName||test?.title||"Practice Test"),
+    xpath:String(xpath||""),
+    questionCount:merged.length,
+    maxMarks:Number(test?.maxMarks)||merged.reduce((s,q)=>s+(Number(q.pmarks)||4),0),
+    durationMinutes:Number(test?.durationMinutes)||0,
+    category:String(test?.category||""),
+    sourceLabel:String(test?.sourceLabel||""),
+    subjects,chapters,chapterCount:chapters.size,
+    createdAt:prev?.createdAt||Date.now(),
+    updatedAt:Date.now(),
+    ...counts
+  };
+  const next=[meta,...cards.filter(c=>c.id!==id)].slice(0,80);
+  try{localStorage.setItem(SH_CARDS_KEY,JSON.stringify(next))}catch{}
+  saveStylusHubSnapshot({id,test,merged,xpath:meta.xpath,answersByQuestion,updatedAt:meta.updatedAt});
+  stylusHubState.cards=next;
+  return meta;
+}
+function persistStylusHubAnswers(answersByQuestion){
+  const id=stylusHubState.activeCardId;
+  if(!id)return;
+  const snap=getStylusHubSnapshot(id);
+  if(!snap)return;
+  snap.answersByQuestion={...answersByQuestion};
+  snap.updatedAt=Date.now();
+  saveStylusHubSnapshot(snap);
+  const counts=stylusHubCounts(snap.merged,snap.answersByQuestion);
+  const cards=getStylusHubCards().map(c=>c.id===id?{...c,...counts,updatedAt:snap.updatedAt}:c);
+  try{localStorage.setItem(SH_CARDS_KEY,JSON.stringify(cards))}catch{}
+  stylusHubState.cards=cards;
+}
+function removeStylusHubPalette(){
+  document.getElementById("shPaletteFab")?.remove();
+  document.getElementById("shPaletteModal")?.remove();
+}
+function openStylusHubFromTestView(testObj){
+  const t=state.test;
+  if(!t?.merged?.length){selectModule("stylushub",{syncUrl:true});return}
+  const meta=upsertStylusHubCard(t.test,t.merged,t.xpath);
+  selectModule("stylushub",{syncUrl:false});
+  renderStylusHubTestView(meta.id);
+  setAppRoute(lastModuleRoutes.stylushub||"/stylushub",{replace:true});
+}
+function renderStylusHub(){
+  removeStylusHubPalette();
+  const cards=getStylusHubCards();
+  stylusHubState.cards=cards;
+  const fmtDate=ts=>{try{return new Date(ts).toLocaleString()}catch{return""}};
+  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
   $("#app").innerHTML=`<section class="sh-shell" id="stylushubShell">
     <header class="sh-bar"><b>🖊 STYLUSHUB</b><button class="sh-max" type="button" id="shMaxBtn" title="Maximize" aria-label="Maximize"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button></header>
-    <div class="sh-body"></div>
+    <div class="sh-hub"><div id="shList">${cards.length?cards.map(r=>{
+      const subjects=(r.subjects||[]).map(s=>`${esc(s.name)} ${s.count}`).join(" · ")||`General ${r.questionCount||0}`;
+      const name=esc(r.testName||"Practice Test");
+      return `<article class="sh-card" data-sh-open="${esc(r.id)}">
+        <button type="button" class="card-main" aria-label="Open StylusHub Test View for ${name}">
+          <span class="card-title">${name}</span>
+          <span class="card-score"><small>SOLVED</small><b>${r.solved||0}</b><i>/ ${r.questionCount||0}</i></span>
+          <span class="card-meta"><span class="card-date">${esc(fmtDate(r.updatedAt))}</span><span class="card-subjects">${subjects}</span><span class="card-counts"><span class="cnt right">RIGHT <b>${r.correct||0}</b></span><span class="cnt wrong">WRONG <b>${r.wrong||0}</b></span><span class="cnt blank">UNANSWERED <b>${r.blank||0}</b></span></span></span>
+        </button>
+        <div class="card-actions"><button type="button" class="card-btn cbt" data-sh-cbt="${esc(r.id)}" title="Open these questions in CBT mode">CBT</button></div>
+      </article>`;
+    }).join(""):'<div class="sh-empty">NO STYLUSHUB CARDS YET<br>Tap 🖊 StylusHub on any Test View to save it here.</div>'}</div></div>
   </section>`;
   const shell=$("#stylushubShell"),btn=$("#shMaxBtn");
   btn.onclick=()=>{
@@ -5449,11 +5602,146 @@ function renderStylusHubPlaceholder(){
     try{max?shell.requestFullscreen?.().catch(()=>{}):(document.fullscreenElement&&document.exitFullscreen?.().catch(()=>{}))}catch{}
   };
 }
+function renderStylusHubTestView(cardId){
+  const snap=getStylusHubSnapshot(cardId);
+  if(!snap){renderStylusHub();return}
+  stylusHubState.activeCardId=String(cardId);
+  stylusHubState.paletteFilter="all";
+  renderTestScreen(snap.test,snap.merged,snap.xpath,"all",{isExternal:true,returnModule:"stylushub",isStylusView:true,stylusCardId:String(cardId)});
+  $("#app").classList.add("sh-stylus-view");
+  $("#paperAnalysisMount").hidden=true;
+  const toggle=$("#ansAtLastToggle");
+  if(toggle){toggle.checked=true;toggle.disabled=true;toggle.title="Always ON in StylusHub Test View"}
+  $("#ansAtLastState").textContent="ON";
+  state.test.retroOrder=true;
+  state.test.answersByQuestion={...(snap.answersByQuestion||{})};
+  renderQuestions();
+  mountStylusHubPalette();
+}
+function stylusHubQuestionStatus(index){
+  const t=state.test;
+  if(!t?.isStylusView)return"unanswered";
+  const sel=t.answersByQuestion?.[index];
+  if(sel===null||sel===undefined)return"unanswered";
+  return t.merged[index]?.answers?.[sel]?.correct?"correct":"wrong";
+}
+function openStylusHubPaletteDialog(){
+  document.getElementById("shPaletteModal")?.remove();
+  const merged=state.test?.merged||[];
+  const counts={all:merged.length,correct:0,wrong:0,unanswered:0};
+  for(let i=0;i<merged.length;i++)counts[stylusHubQuestionStatus(i)]++;
+  const chips=merged.map((q,i)=>{
+    const st=stylusHubQuestionStatus(i);
+    return `<button type="button" class="sh-qchip ${st}" data-sh-goto="${i}" title="Question ${i+1} · ${st}">${i+1}</button>`;
+  }).join("");
+  const overlay=document.createElement("div");
+  overlay.className="sh-palette-modal";
+  overlay.id="shPaletteModal";
+  overlay.innerHTML=`<section class="sh-palette-card" role="dialog" aria-modal="true" aria-label="Question Palette">
+    <header class="sh-palette-hd"><b>QUESTION PALETTE</b><button type="button" class="sh-palette-close" id="shPaletteClose" aria-label="Close">✕</button></header>
+    <div class="sh-palette-stats">
+      <span class="sh-palette-stat correct">RIGHT ${counts.correct}</span>
+      <span class="sh-palette-stat wrong">WRONG ${counts.wrong}</span>
+      <span class="sh-palette-stat unanswered">UNANSWERED ${counts.unanswered}</span>
+      <span class="sh-palette-stat">TOTAL ${counts.all}</span>
+    </div>
+    <div class="sh-palette-filters">${["all","correct","wrong","unanswered"].map(f=>`<button type="button" data-sh-pfilter="${f}" class="${stylusHubState.paletteFilter===f?"on":""}">${f.toUpperCase()}</button>`).join("")}</div>
+    <div class="sh-palette-grid">${chips}</div>
+  </section>`;
+  document.body.appendChild(overlay);
+  const applyFilter=()=>{
+    overlay.querySelectorAll("[data-sh-goto]").forEach(btn=>{
+      const st=stylusHubQuestionStatus(Number(btn.dataset.shGoto));
+      btn.style.display=(stylusHubState.paletteFilter==="all"||stylusHubState.paletteFilter===st)?"":"none";
+    });
+    overlay.querySelectorAll("[data-sh-pfilter]").forEach(b=>b.classList.toggle("on",b.dataset.shPfilter===stylusHubState.paletteFilter));
+  };
+  applyFilter();
+  overlay.querySelector("#shPaletteClose").onclick=()=>overlay.remove();
+  overlay.onclick=e=>{if(e.target===overlay)overlay.remove()};
+  overlay.querySelectorAll("[data-sh-pfilter]").forEach(b=>b.onclick=()=>{stylusHubState.paletteFilter=b.dataset.shPfilter;applyFilter()});
+  overlay.querySelectorAll("[data-sh-goto]").forEach(btn=>btn.onclick=()=>{
+    const idx=Number(btn.dataset.shGoto);
+    overlay.remove();
+    let target=document.querySelector(`#qlist .q[data-qidx="${idx}"]`);
+    if(!target&&state.test.filter!=="all"){
+      state.test.filter="all";
+      $$("#filters .chip").forEach(x=>x.classList.toggle("active",x.dataset.f==="all"));
+      renderQuestions();
+      target=document.querySelector(`#qlist .q[data-qidx="${idx}"]`);
+    }
+    target?.scrollIntoView({behavior:"smooth",block:"center"});
+  });
+}
+function mountStylusHubPalette(){
+  removeStylusHubPalette();
+  const fab=document.createElement("button");
+  fab.type="button";
+  fab.id="shPaletteFab";
+  fab.title="Question Palette";
+  fab.setAttribute("aria-label","Question Palette");
+  fab.innerHTML='<span>▦</span><small>PALETTE</small>';
+  let pos=null;
+  try{pos=JSON.parse(localStorage.getItem(SH_FAB_POS_KEY)||"null")}catch{}
+  if(pos&&Number.isFinite(pos.x)&&Number.isFinite(pos.y)){
+    fab.style.left=Math.max(4,Math.min(window.innerWidth-58,pos.x))+"px";
+    fab.style.top=Math.max(4,Math.min(window.innerHeight-58,pos.y))+"px";
+    fab.style.right="auto";fab.style.bottom="auto";
+  }
+  document.body.appendChild(fab);
+  let dragging=false,moved=false,pid=null,sx=0,sy=0,ox=0,oy=0;
+  fab.addEventListener("pointerdown",e=>{
+    e.preventDefault();e.stopPropagation();
+    dragging=true;moved=false;pid=e.pointerId;
+    const r=fab.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;
+    try{fab.setPointerCapture(pid)}catch{}
+  });
+  fab.addEventListener("pointermove",e=>{
+    if(!dragging||e.pointerId!==pid)return;
+    e.preventDefault();
+    const dx=e.clientX-sx,dy=e.clientY-sy;
+    if(Math.abs(dx)>6||Math.abs(dy)>6)moved=true;
+    if(!moved)return;
+    const x=Math.max(4,Math.min(window.innerWidth-58,ox+dx));
+    const y=Math.max(4,Math.min(window.innerHeight-58,oy+dy));
+    fab.style.left=x+"px";fab.style.top=y+"px";fab.style.right="auto";fab.style.bottom="auto";
+  },{passive:false});
+  const end=e=>{
+    if(!dragging||e.pointerId!==pid)return;
+    dragging=false;
+    try{fab.releasePointerCapture(pid)}catch{}
+    pid=null;
+    if(moved){
+      const r=fab.getBoundingClientRect();
+      try{localStorage.setItem(SH_FAB_POS_KEY,JSON.stringify({x:r.left,y:r.top}))}catch{}
+    }else{
+      openStylusHubPaletteDialog();
+    }
+  };
+  fab.addEventListener("pointerup",end);
+  fab.addEventListener("pointercancel",()=>{dragging=false;pid=null});
+}
 document.addEventListener("click",e=>{
-  if(e.target.closest("[data-stylushub-btn]"))selectModule("stylushub",{syncUrl:true});
+  const btn=e.target.closest("[data-stylushub-btn]");
+  if(btn){
+    if(btn.closest(".sh-stylus-view"))return;
+    openStylusHubFromTestView();
+  }
+  const shOpen=e.target.closest("[data-sh-open],[data-sh-cbt]");
+  if(shOpen){
+    const id=shOpen.dataset.shCbt||shOpen.dataset.shOpen;
+    const snap=getStylusHubSnapshot(id);
+    if(!snap)return;
+    if(shOpen.dataset.shCbt){
+      launchExternalCbt({...snap.test,testName:snap.test?.testName||"StylusHub Test"},snap.merged,{returnModule:"stylushub",returnRoute:"/stylushub",xpath:snap.xpath||`/stylushub/${id}`,storageKey:`stylushub-cbt:${id}:${Date.now()}`,sourceModule:"stylushub",sourceLabel:"StylusHub",recordHistory:true});
+    }else{
+      renderStylusHubTestView(id);
+    }
+  }
 });
 function selectModule(module,{syncUrl=true}={}){
   state.module=module;
+  if(module!=="stylushub"||!state.test?.isStylusView)removeStylusHubPalette();
   ensureModuleFrameLoaded(module);
   document.querySelectorAll(".module-tab").forEach(button=>button.classList.toggle("active",button.dataset.module===module));
   $("#app").style.display=(module==="abhyas"||module==="mistakes"||module==="favorites"||module==="stylushub")?"":"none";
@@ -5482,7 +5770,7 @@ function selectModule(module,{syncUrl=true}={}){
     renderMistakeBook();
   }
   if(module==="stylushub"){
-    renderStylusHubPlaceholder();
+    renderStylusHub();
   }
   if(module==="cbt-history"){
     try{$("#cbtHistoryFrame")?.contentWindow?.postMessage({type:"CBT_HISTORY_UPDATED"},location.origin);}catch{}

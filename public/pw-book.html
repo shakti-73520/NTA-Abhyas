@@ -10,7 +10,8 @@
   <script>window.MathJax={loader:{load:['[tex]/mhchem']},tex:{packages:{'[+]':['mhchem']},inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],processEscapes:true,processEnvironments:true},svg:{fontCache:'global'}};</script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="/video-player.js"></script>
+  <script src="/ai-float.js"></script>
+<script src="/video-player.js"></script>
   <style>
     :root{
       --bg:#f5ebd7;--card:#fffaf0;--ink:#1e1a17;--muted:#6f6458;
@@ -726,7 +727,7 @@
         const opts = Array.isArray(q.options) ? q.options : [];
         return `
           <div class="quiz-card" data-qi="${qi}">
-            <div class="quiz-q"><b>Q${qi + 1}.</b> ${qText} <button type="button" class="pwbook-fav-btn" data-pwbook-fav="${qi}" title="Add to favorites" aria-label="Toggle favorite" style="float:right;margin-left:8px;padding:2px 7px;border:1px solid #475569;background:#fffaf0;cursor:pointer">♡</button></div>
+            <div class="quiz-q"><b>Q${qi + 1}.</b> ${qText} <button type="button" class="pwbook-fav-btn" data-ask-ai title="Ask AI Guru" aria-label="Ask AI Guru" style="margin-left:4px;padding:2px 7px;border:1px solid #475569;background:#fffaf0;cursor:pointer">🤖</button><button type="button" class="pwbook-fav-btn" data-pwbook-fav="${qi}" title="Add to favorites" aria-label="Toggle favorite" style="float:right;margin-left:8px;padding:2px 7px;border:1px solid #475569;background:#fffaf0;cursor:pointer">♡</button></div>
             <div class="quiz-opts">
               ${opts.map((o, oi) => `<button type="button" class="quiz-opt" data-qi="${qi}" data-oi="${oi}">${esc(String.fromCharCode(65 + oi))}. ${o.text || o.option || o}</button>`).join('')}
             </div>
@@ -1067,7 +1068,7 @@
       const hasSolBlock = Boolean(solHtml || vidTarget);
       return `
         <div class="quiz-card" data-qi="${qi}">
-          <div class="quiz-q"><b>Q${qi + 1}.</b> ${qText} <button type="button" class="pwbook-fav-btn" data-pwbook-fav="${qi}" title="Add to favorites" aria-label="Toggle favorite" style="float:right;margin-left:8px;padding:2px 7px;border:1px solid #475569;background:#fffaf0;cursor:pointer">♡</button></div>
+          <div class="quiz-q"><b>Q${qi + 1}.</b> ${qText} <button type="button" class="pwbook-fav-btn" data-ask-ai title="Ask AI Guru" aria-label="Ask AI Guru" style="margin-left:4px;padding:2px 7px;border:1px solid #475569;background:#fffaf0;cursor:pointer">🤖</button><button type="button" class="pwbook-fav-btn" data-pwbook-fav="${qi}" title="Add to favorites" aria-label="Toggle favorite" style="float:right;margin-left:8px;padding:2px 7px;border:1px solid #475569;background:#fffaf0;cursor:pointer">♡</button></div>
           <div class="quiz-opts">
             ${opts.map((o, oi) => `<button type="button" class="quiz-opt" data-qi="${qi}" data-oi="${oi}"><b>${esc(o.label || String.fromCharCode(65 + oi))}.</b> ${o.body || o.text || o}</button>`).join('')}
           </div>

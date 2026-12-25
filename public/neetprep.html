@@ -1203,6 +1203,7 @@ window.MathJax = {
           ${q.questionLevel ? `<span class="tg g2">${esc(q.questionLevel)}</span>` : ''}
           <span class="tg">+${esc(posM)} / −${esc(negM)}</span>
           <span class="tg red ans ${inlineMode ? 'inline-answer' : ''}">ANS ${esc(ansLabel)}</span>
+          <button type="button" class="np-fav-btn" data-ask-ai title="Ask AI Guru" aria-label="Ask AI Guru">🤖</button>
         </header>
         <div class="qb">
           ${subTags ? `<div class="badges">${subTags}</div>` : ''}
@@ -1323,6 +1324,7 @@ window.MathJax = {
 
     const practiceScript = ansAtLast ? `<script>(function(){var r=document.querySelector(".wrap");function pick(o){if(!document.body.classList.contains("practice"))return;var q=o.closest(".q");if(!q||q.classList.contains("answered"))return;q.classList.add("answered");var opts=[].slice.call(q.querySelectorAll(".practice-option"));opts.forEach(function(c){c.setAttribute("aria-disabled","true");c.setAttribute("aria-pressed",c===o?"true":"false");c.tabIndex=-1;if(c===o&&!c.classList.contains("k"))c.classList.add("wrong")});if(!o.classList.contains("k")&&q.dataset.mbPayload){try{var p=JSON.parse(q.dataset.mbPayload);p.selectedAnswer=opts.indexOf(o);window.parent.postMessage({type:"MISTAKE_BOOK_RECORD",payload:p},"*")}catch(e){}}}r.addEventListener("click",function(e){var o=e.target.closest(".practice-option");if(o)pick(o)});r.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.matches(".practice-option")){e.preventDefault();pick(e.target)}})})();<\/script>` : '';
 
+    const aiScript = `<script>(function(){function cleanNd(el){if(!el)return'';var c=el.cloneNode(true);[].forEach.call(c.querySelectorAll('.cr,.opt-mark,mjx-assistive-mml,.np-media-btn,.mx,.sg,.ex.practice-ex'),function(n){n.remove();});return (c.innerText||c.textContent||'').replace(/\\s+/g,' ').trim();}document.addEventListener('click',function(e){var ai=e.target.closest('[data-ask-ai]');if(!ai)return;e.stopPropagation();var card=ai.closest('article,.q');if(!card)return;var qEl=card.querySelector('.qt');var optEls=[].slice.call(card.querySelectorAll('.o li>div'));var imgEl=card.querySelector('.qt img');window.parent.postMessage({type:'ASK_AI_QUESTION',qData:{question:cleanNd(qEl),options:optEls.map(cleanNd).filter(Boolean),imageUrl:imgEl?imgEl.src:''}},'*');});})();<\/script>`;
     return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title>
       <link rel="preconnect" href="https://fonts.googleapis.com">
       <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
@@ -1340,7 +1342,7 @@ window.MathJax = {
       ${bodySections}
       ${tailHtml}
       <div class="band blk"><span>END OF PAPER</span><small>${list.length} questions</small></div>
-    </main></div>${practiceScript}</body></html>`;
+    </main></div>${practiceScript}${aiScript}</body></html>`;
   };
 
   let __pdfState = null;

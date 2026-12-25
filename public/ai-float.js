@@ -36,6 +36,8 @@
     #aiFloatFab{position:fixed;right:20px;bottom:20px;z-index:99990;display:none;align-items:center;justify-content:center;width:46px;height:46px;padding:0;background:#27201c;color:#e0b24a;border:3px solid #e0b24a;border-radius:12px;box-shadow:4px 4px 0 #1e1a17;cursor:grab;user-select:none;touch-action:none}
     #aiFloatFab:active{cursor:grabbing}
     #aiFloatFab svg{width:22px;height:22px;fill:currentColor;pointer-events:none}
+    html.af-crop-active,html.af-crop-active *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent!important;touch-action:none!important;overscroll-behavior:none!important}
+    html.af-crop-active #aiFloatFab,html.af-crop-active #aiFloatWin{display:none!important}
     #aiFloatFab.on{display:inline-flex}
   `;
   const st = document.createElement('style');
@@ -179,89 +181,143 @@
     }
     function startRegionCrop(onDone, onAutoExtract) {
       loadHtml2Canvas().catch(() => {});
+      const root = document.documentElement;
+      const savedOverflow = document.body.style.overflow;
+      const savedTouchAction = root.style.touchAction;
+      const savedUserSelect = root.style.userSelect;
+      const savedWebkitUserSelect = root.style.webkitUserSelect;
+      root.classList.add('af-crop-active');
+      document.body.style.overflow = 'hidden';
+      root.style.touchAction = 'none';
+      root.style.userSelect = 'none';
+      root.style.webkitUserSelect = 'none';
+
       const ov = document.createElement('div');
-      ov.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(15,12,10,.35);cursor:crosshair;user-select:none;touch-action:none';
+      ov.setAttribute('aria-label', 'Drag to select question area');
+      ov.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(15,12,10,.35);cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none';
       const tip = document.createElement('div');
-      tip.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#27201c;color:#e0b24a;border:2px solid #e0b24a;padding:6px 12px;font:700 12px "Space Mono",monospace;box-shadow:3px 3px 0 #000';
-      tip.innerHTML = '<span>Drag to select question area • Esc to cancel</span>' +
+      tip.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:#27201c;color:#e0b24a;border:2px solid #e0b24a;padding:6px 10px;font:700 12px "Space Mono",monospace;box-shadow:3px 3px 0 #000;touch-action:none;user-select:none;-webkit-touch-callout:none';
+      tip.innerHTML = '<span>Drag to select question area</span>' +
+        '<button type="button" id="afCropCancelBtn" title="Cancel selection" aria-label="Cancel selection" style="border:1px solid #e0b24a;background:#b3261e;color:#fff;padding:2px 8px;font:900 12px Space Mono,monospace;cursor:pointer;line-height:1.2">✕</button>' +
         (onAutoExtract ? '<button type="button" id="afCropAutoBtn" style="border:1px solid #e0b24a;background:#e0b24a;color:#1e1a17;padding:3px 8px;font:700 11px Space Mono,monospace;cursor:pointer">📝 Auto Extract Text</button>' : '');
       const box = document.createElement('div');
       box.style.cssText = 'position:fixed;border:2px dashed #e0b24a;background:rgba(224,178,74,.14);display:none;pointer-events:none';
       ov.append(tip, box);
       document.body.appendChild(ov);
 
-      let sx = 0, sy = 0, drawing = false;
-      const cleanup = () => { ov.remove(); window.removeEventListener('keydown', onKey); };
-      const onKey = e => { if (e.key === 'Escape') { cleanup(); onDone(null); } };
-      window.addEventListener('keydown', onKey);
+      let sx = 0, sy = 0, drawing = false, activePointer = null, cancelled = false;
+      const cleanup = () => {
+        window.removeEventListener('keydown', onKey, true);
+        document.removeEventListener('contextmenu', onBlock, true);
+        document.removeEventListener('selectstart', onBlock, true);
+        document.removeEventListener('touchmove', onTouchMove, { passive: false });
+        root.classList.remove('af-crop-active');
+        document.body.style.overflow = savedOverflow;
+        root.style.touchAction = savedTouchAction;
+        root.style.userSelect = savedUserSelect;
+        root.style.webkitUserSelect = savedWebkitUserSelect;
+        ov.remove();
+      };
+      const cancelCrop = () => { if (cancelled) return; cancelled = true; cleanup(); onDone(null); };
+      const onBlock = e => { e.preventDefault(); e.stopPropagation(); return false; };
+      const onTouchMove = e => { if (drawing) e.preventDefault(); };
+      const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); cancelCrop(); } };
+      window.addEventListener('keydown', onKey, true);
+      document.addEventListener('contextmenu', onBlock, true);
+      document.addEventListener('selectstart', onBlock, true);
+      document.addEventListener('touchmove', onTouchMove, { passive: false });
+
+      const cancelBtn = tip.querySelector('#afCropCancelBtn');
+      if (cancelBtn) {
+        cancelBtn.addEventListener('pointerdown', e => e.stopPropagation());
+        cancelBtn.onclick = e => { e.stopPropagation(); cancelCrop(); };
+      }
       const autoBtn = tip.querySelector('#afCropAutoBtn');
       if (autoBtn) {
         autoBtn.addEventListener('pointerdown', e => e.stopPropagation());
-        autoBtn.onclick = e => { e.stopPropagation(); cleanup(); onAutoExtract(); };
+        autoBtn.onclick = e => { e.stopPropagation(); cancelled = true; cleanup(); onAutoExtract(); };
       }
+      tip.addEventListener('pointerdown', e => e.stopPropagation());
+
+      const resetBox = () => { box.style.display = 'none'; box.style.width = '0px'; box.style.height = '0px'; };
+      const updateBox = (cx, cy) => {
+        const x = Math.min(sx, cx), y = Math.min(sy, cy);
+        box.style.left = x + 'px'; box.style.top = y + 'px';
+        box.style.width = Math.abs(cx - sx) + 'px'; box.style.height = Math.abs(cy - sy) + 'px';
+        box.style.display = 'block';
+      };
 
       ov.addEventListener('pointerdown', e => {
-        e.preventDefault();
+        if (cancelled || e.target.closest('#afCropCancelBtn,#afCropAutoBtn')) return;
+        e.preventDefault(); e.stopPropagation();
         drawing = true;
+        activePointer = e.pointerId;
+        try { ov.setPointerCapture(activePointer); } catch {}
         sx = e.clientX; sy = e.clientY;
-        box.style.left = sx + 'px'; box.style.top = sy + 'px';
-        box.style.width = '0px'; box.style.height = '0px';
-        box.style.display = 'block';
+        updateBox(sx, sy);
       });
       ov.addEventListener('pointermove', e => {
-        if (!drawing) return;
-        const x = Math.min(sx, e.clientX), y = Math.min(sy, e.clientY);
-        const w = Math.abs(e.clientX - sx), h = Math.abs(e.clientY - sy);
-        box.style.left = x + 'px'; box.style.top = y + 'px';
-        box.style.width = w + 'px'; box.style.height = h + 'px';
-      });
-      ov.addEventListener('pointerup', async e => {
-        if (!drawing) return;
+        if (!drawing || e.pointerId !== activePointer) return;
+        e.preventDefault();
+        updateBox(e.clientX, e.clientY);
+      }, { passive: false });
+      const finishTap = e => {
+        if (!drawing || e.pointerId !== activePointer) return;
+        e.preventDefault();
         drawing = false;
+        try { ov.releasePointerCapture(activePointer); } catch {}
+        activePointer = null;
         const x = Math.min(sx, e.clientX), y = Math.min(sy, e.clientY);
         const w = Math.abs(e.clientX - sx), h = Math.abs(e.clientY - sy);
-        cleanup();
-        if (w < 12 || h < 12) { onDone(null); return; }
-        try {
-          const h2c = await loadHtml2Canvas();
-          const hit = document.elementFromPoint(x + w / 2, y + h / 2);
-          const card = hit?.closest('article, .q, .qcard, .card, .exam-question-card, .exam-review-card, .qbox, .np-qcard');
-          let target = document.body, cx = x + window.scrollX, cy = y + window.scrollY;
-          if (card) {
-            const cr = card.getBoundingClientRect();
-            if (x >= cr.left - 24 && y >= cr.top - 24 && x + w <= cr.right + 24 && y + h <= cr.bottom + 24) {
-              target = card;
-              cx = Math.max(0, x - cr.left);
-              cy = Math.max(0, y - cr.top);
-            }
-          }
-          if (target === document.body) {
-            let p = hit;
-            while (p && p !== document.body) {
-              if (p.scrollTop > 0 || p.scrollLeft > 0) {
-                const pr = p.getBoundingClientRect();
-                target = p;
-                cx = Math.max(0, x - pr.left + p.scrollLeft);
-                cy = Math.max(0, y - pr.top + p.scrollTop);
-                break;
+        if (w < 12 || h < 12) { resetBox(); return; }
+        (async () => {
+          try {
+            const h2c = await loadHtml2Canvas();
+            const hit = document.elementFromPoint(x + w / 2, y + h / 2);
+            const card = hit?.closest('article, .q, .qcard, .card, .exam-question-card, .exam-review-card, .qbox, .np-qcard');
+            let target = document.body, cx = x + window.scrollX, cy = y + window.scrollY;
+            if (card) {
+              const cr = card.getBoundingClientRect();
+              if (x >= cr.left - 24 && y >= cr.top - 24 && x + w <= cr.right + 24 && y + h <= cr.bottom + 24) {
+                target = card;
+                cx = Math.max(0, x - cr.left);
+                cy = Math.max(0, y - cr.top);
               }
-              p = p.parentElement;
             }
+            if (target === document.body) {
+              let p = hit;
+              while (p && p !== document.body) {
+                if (p.scrollTop > 0 || p.scrollLeft > 0) {
+                  const pr = p.getBoundingClientRect();
+                  target = p;
+                  cx = Math.max(0, x - pr.left + p.scrollLeft);
+                  cy = Math.max(0, y - pr.top + p.scrollTop);
+                  break;
+                }
+                p = p.parentElement;
+              }
+            }
+            const canvas = await h2c(target, {
+              x: cx, y: cy, width: w, height: h,
+              backgroundColor: '#ffffff', scale: 2, useCORS: true, logging: false
+            });
+            cancelled = true;
+            cleanup();
+            onDone(canvas.toDataURL('image/png'));
+          } catch {
+            cancelled = true;
+            cleanup();
+            onDone(null);
           }
-          const canvas = await h2c(target, {
-            x: cx,
-            y: cy,
-            width: w,
-            height: h,
-            backgroundColor: '#ffffff',
-            scale: 2,
-            useCORS: true,
-            logging: false
-          });
-          onDone(canvas.toDataURL('image/png'));
-        } catch {
-          onDone(null);
-        }
+        })();
+      };
+      ov.addEventListener('pointerup', finishTap);
+      ov.addEventListener('pointercancel', e => {
+        if (!drawing || e.pointerId !== activePointer) return;
+        drawing = false;
+        try { ov.releasePointerCapture(activePointer); } catch {}
+        activePointer = null;
+        resetBox();
       });
     }
 
@@ -645,18 +701,18 @@
   document.addEventListener('click', e => {
     const btn = e.target.closest('[data-ask-ai]');
     if (!btn) return;
-    const card = btn.closest('article, .q, .qcard, .card, .exam-question-card, .exam-review-card, .qbox, .np-qcard') || btn.parentElement?.parentElement;
+    const card = btn.closest('article, .q, .qcard, .card, .exam-question-card, .exam-review-card, .qbox, .np-qcard, .quiz-card, .pitara-reader') || btn.parentElement?.parentElement;
     if (!card) return;
     const imgEl = card.querySelector('.qtext img, .qbody img, .q-prompt-img, .question img, .exam-question-body img, .exam-review-question img, .qt img');
     const hasMath = Boolean(card.querySelector('mjx-container, .katex, math, sup, sub'));
     const sendExtracted = () => {
       let qEl = null;
-      for (const sel of ['.qtext', '.q-prompt-txt', '.qtxt', '.question', '.exam-question-body', '.exam-review-question', '.qt', '.qbody', '.qb']) {
+      for (const sel of ['.qtext', '.q-prompt-txt', '.qtxt', '.question', '.exam-question-body', '.exam-review-question', '.qt', '.qbody', '.qb', '.quiz-q', '.reader']) {
         qEl = card.querySelector(sel);
         if (qEl) break;
       }
       let optEls = [];
-      for (const sel of ['.option-content', '.answer', '.exam-option > span:not(.lab)', '.exam-review-choice > span', '.opts li > div', '.opts li > .ot', '.opts li', '.o li > div']) {
+      for (const sel of ['.option-content', '.answer', '.exam-option > span:not(.lab)', '.exam-review-choice > span', '.opts li > div', '.opts li > .ot', '.opts li', '.o li > div', '.quiz-opt', '.quiz-option']) {
         const found = [...card.querySelectorAll(sel)];
         if (found.length) { optEls = found; break; }
       }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'qhub-shell-v26';
+const CACHE_NAME = 'qhub-shell-v27';
 const SHELL_ASSETS = [
   '/favicon.svg',
   '/icon-192.png',
@@ -7,6 +7,7 @@ const SHELL_ASSETS = [
   '/nta-direct-store.js',
   '/video-player.js',
   '/ai-float.js',
+  '/ai-providers.js',
   '/chem-render.js',
   '/ai-rich.js'
 ];

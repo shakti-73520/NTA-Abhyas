@@ -62,7 +62,18 @@
     "nta-show-option-ids",
     "qhubThemeModeV1",
     "qhubChemLibraryV1",
-    "qhubRichLibraryV1"
+    "qhubRichLibraryV1",
+    "geminiApiKeyV1",
+    "groqApiKeyV1",
+    "githubModelsKeyV1",
+    "openrouterApiKeyV1",
+    "cerebrasApiKeyV1",
+    "mistralApiKeyV1",
+    "sambanovaApiKeyV1",
+    "nvidiaApiKeyV1",
+    "cloudflareAiKeyV1",
+    "cloudflareAccountIdV1",
+    "qhubAiProviderModelsV1"
   ]);
 
   function isIdbFavKey(k) {

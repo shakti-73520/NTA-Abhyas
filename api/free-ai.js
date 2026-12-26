@@ -25,16 +25,64 @@ async function resolveImageData(imageInput) {
   return null;
 }
 
+const OPENAI_COMPAT = {
+  groq: {
+    name: "Groq",
+    url: "https://api.groq.com/openai/v1/chat/completions",
+    defaultModel: "llama-3.3-70b-versatile",
+    visionModel: "qwen/qwen3.8-27b"
+  },
+  github: {
+    name: "GitHub Models",
+    url: "https://models.inference.ai.azure.com/chat/completions",
+    defaultModel: "gpt-4o",
+    visionModel: "gpt-4o"
+  },
+  openrouter: {
+    name: "OpenRouter",
+    url: "https://openrouter.ai/api/v1/chat/completions",
+    defaultModel: "deepseek/deepseek-r1:free",
+    extraHeaders: { "HTTP-Referer": "https://localhost:3006", "X-Title": "Q-Hub AI Guru" }
+  },
+  cerebras: {
+    name: "Cerebras",
+    url: "https://api.cerebras.ai/v1/chat/completions",
+    defaultModel: "llama-3.3-70b"
+  },
+  mistral: {
+    name: "Mistral AI",
+    url: "https://api.mistral.ai/v1/chat/completions",
+    defaultModel: "mistral-small-latest",
+    visionModel: "pixtral-12b-2409"
+  },
+  sambanova: {
+    name: "SambaNova",
+    url: "https://api.sambanova.ai/v1/chat/completions",
+    defaultModel: "Meta-Llama-3.3-70B-Instruct"
+  },
+  nvidia: {
+    name: "NVIDIA NIM",
+    url: "https://integrate.api.nvidia.com/v1/chat/completions",
+    defaultModel: "meta/llama-3.3-70b-instruct"
+  }
+};
+
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   const body = parseBody(req);
-  const provider = String(body.provider || "gemini").toLowerCase() === "groq" ? "groq" : "gemini";
+  const rawProv = String(body.provider || "gemini").toLowerCase();
+  const provider = (rawProv === "gemini" || rawProv === "cloudflare" || OPENAI_COMPAT[rawProv]) ? rawProv : "gemini";
   const apiKey = String(body.apiKey || "").trim();
+  const accountId = String(body.accountId || "").trim();
+  const requestedModel = String(body.model || "").trim();
   const text = String(body.text || "").trim();
   const history = Array.isArray(body.history) ? body.history.slice(-10) : [];
 
   if (!apiKey) {
-    return res.status(401).json({ error: `Missing ${provider === "groq" ? "Groq" : "Gemini"} API Key. Add it in Keys.` });
+    return res.status(401).json({ error: `Missing ${provider.toUpperCase()} API Key. Add it in Vault → AI Configuration.` });
+  }
+  if (provider === "cloudflare" && !accountId) {
+    return res.status(401).json({ error: "Missing Cloudflare Account ID. Add it in Vault → AI Configuration." });
   }
   if (!text && !body.image) {
     return res.status(400).json({ error: "Message or image is required." });
@@ -54,6 +102,7 @@ export default async function handler(req, res) {
       "Use valid math expressions in `expr` with variable `x` (`+ - * / ^`, `sin cos tan exp ln log sqrt abs pi e`)."
     ].join("\n");
 
+    // ===== 1. Native Google Gemini =====
     if (provider === "gemini") {
       const contents = [];
       for (const h of history) {
@@ -75,7 +124,7 @@ export default async function handler(req, res) {
         signal: AbortSignal.timeout(30000)
       });
 
-      let r = await callGemini("gemini-3.5-flash-lite");
+      let r = await callGemini(requestedModel || "gemini-2.5-flash");
       let data = await r.json().catch(() => null);
       if (!r.ok && (r.status === 404 || /no longer available|not found/i.test(data?.error?.message || ""))) {
         const mr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, { signal: AbortSignal.timeout(10000) });
@@ -92,13 +141,21 @@ export default async function handler(req, res) {
       return res.status(200).json({ text: reply, provider: "gemini" });
     }
 
-    // Groq (dynamic active model with vision support)
+    // ===== 2. OpenAI-Compatible Providers (Groq, GitHub Models, OpenRouter, Cerebras, Mistral, SambaNova, NVIDIA, Cloudflare) =====
+    const cfg = provider === "cloudflare"
+      ? {
+          name: "Cloudflare AI",
+          url: `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/v1/chat/completions`,
+          defaultModel: "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+        }
+      : OPENAI_COMPAT[provider];
+
     const messages = [{ role: "system", content: sysPrompt }];
     for (const h of history) {
       if (!h?.text) continue;
       messages.push({ role: h.role === "bot" ? "assistant" : "user", content: String(h.text) });
     }
-    if (imgData) {
+    if (imgData && cfg.visionModel) {
       messages.push({
         role: "user",
         content: [
@@ -107,36 +164,49 @@ export default async function handler(req, res) {
         ]
       });
     } else {
-      messages.push({ role: "user", content: text });
+      messages.push({ role: "user", content: text || "Please explain." });
     }
 
-    const callGroq = model => fetch("https://api.groq.com/openai/v1/chat/completions", {
+    const chosenModel = (imgData && cfg.visionModel && !requestedModel)
+      ? cfg.visionModel
+      : (requestedModel || cfg.defaultModel);
+
+    const callOpenAi = model => fetch(cfg.url, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+        ...(cfg.extraHeaders || {})
+      },
       body: JSON.stringify({ model, messages, max_tokens: 2048 }),
-      signal: AbortSignal.timeout(30000)
+      signal: AbortSignal.timeout(35000)
     });
 
-    const preferred = imgData ? "qwen/qwen3.8-27b" : "llama-3.3-70b-versatile";
-    let r = await callGroq(preferred);
+    let r = await callOpenAi(chosenModel);
     let data = await r.json().catch(() => null);
-    if (!r.ok && (r.status === 404 || /does not exist|not found/i.test(data?.error?.message || ""))) {
+
+    // Graceful model fallback for Groq if model was deprecated
+    if (!r.ok && provider === "groq" && (r.status === 404 || /does not exist|not found/i.test(data?.error?.message || ""))) {
       const mr = await fetch("https://api.groq.com/openai/v1/models", {
         headers: { Authorization: `Bearer ${apiKey}` },
         signal: AbortSignal.timeout(10000)
       });
       const mj = await mr.json().catch(() => null);
-      const ids = (mj?.data || []).map(m => m.id).filter(id => !/whisper|tts|guard|embed/i.test(id));
-      const fallback = (imgData ? ids.find(id => /vision|qwen|vl|maverick|scout/i.test(id)) : null) || ids.find(id => /llama-3\.3|llama|qwen/i.test(id)) || ids[0];
-      if (fallback && fallback !== preferred) {
-        r = await callGroq(fallback);
+      const ids = (mj?.data || []).map(m => m.id).filter(Boolean);
+      const pick = ids.find(id => /llama-3\.3-70b|llama-3\.1|qwen/i.test(id)) || ids[0];
+      if (pick) {
+        r = await callOpenAi(pick);
         data = await r.json().catch(() => null);
       }
     }
-    if (!r.ok) return res.status(r.status).json({ error: data?.error?.message || `Groq HTTP ${r.status}` });
-    const reply = data?.choices?.[0]?.message?.content || "No response.";
-    return res.status(200).json({ text: reply, provider: "groq" });
+
+    if (!r.ok) {
+      const errMsg = data?.error?.message || data?.errors?.[0]?.message || data?.message || `${cfg.name} HTTP ${r.status}`;
+      return res.status(r.status).json({ error: errMsg });
+    }
+    const reply = data?.choices?.[0]?.message?.content || data?.result?.response || "No response.";
+    return res.status(200).json({ text: String(reply), provider });
   } catch (err) {
-    return res.status(500).json({ error: err?.message || "Free AI request failed." });
+    return res.status(502).json({ error: err?.message || "AI request failed" });
   }
 }

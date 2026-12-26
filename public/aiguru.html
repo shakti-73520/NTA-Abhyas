@@ -9,6 +9,7 @@
 <script>MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},svg:{fontCache:'global'}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <script src="/nta-direct-store.js"></script>
+<script src="/ai-providers.js"></script>
 <script src="/chem-render.js"></script>
 <script src="/ai-rich.js"></script>
 <style>
@@ -21,7 +22,14 @@ header.hd,header.hd *,#newChatBtn,.ag-hist-backdrop,.ag-hist-backdrop *{user-sel
 .ag-hist-backdrop{position:fixed;inset:0;z-index:3500;display:grid;place-items:center;padding:14px;background:rgba(12,10,8,.68);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-family:"Space Mono",ui-monospace,monospace}
 .ag-hist-card{width:100%;max-width:440px;max-height:80vh;display:flex;flex-direction:column;background:#18140f;border:2px solid #d49b35;box-shadow:0 22px 54px rgba(0,0,0,.7);color:#f6efe2;overflow:hidden}
 .ag-hist-hd{flex:none;display:flex;align-items:center;justify-content:space-between;padding:10px 13px;border-bottom:1px solid rgba(212,155,53,.35);font-size:12px;font-weight:800;color:#f5c35e}
-.ag-hist-tabs{flex:none;display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:0;border-bottom:1px solid rgba(212,155,53,.35)}
+.ag-hist-tabs{flex:none;display:grid;grid-template-columns:1fr 1fr .85fr 1fr;gap:0;border-bottom:1px solid rgba(212,155,53,.35)}
+.ag-hist-more-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:4px}
+.ag-hist-prov-card{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1.5px solid rgba(212,155,53,.35);background:#221d18;color:#f6efe2;cursor:pointer;text-align:left;box-shadow:none}
+.ag-hist-prov-card:hover,.ag-hist-prov-card.on{border-color:#f5c35e;background:rgba(212,155,53,.16)}
+.ag-hist-prov-dot{width:7px;height:7px;border-radius:999px;flex:none;background:#6b7280}
+.ag-hist-prov-dot.ok{background:#22c55e}
+.ag-hist-back-row{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-bottom:1px solid rgba(212,155,53,.28);background:#1b1611;font-size:10.5px;color:#f5c35e}
+.ag-hist-back-btn{padding:3px 8px;border:1px solid rgba(212,155,53,.45);background:#221d18;color:#f5c35e;font:700 9.5px "Space Mono",monospace;cursor:pointer;box-shadow:none}
 .ag-hist-tab{height:34px;border:0;background:#221d18;color:#d6cbb8;font:700 10.5px "Space Mono",ui-monospace,monospace;cursor:pointer;white-space:nowrap;padding:0 4px}
 .ag-hist-tab.on{background:#d49b35;color:#18140f}
 .ag-hist-search-row{flex:none;display:flex;align-items:stretch;border-bottom:1px solid rgba(212,155,53,.3);background:#221d18}
@@ -174,8 +182,11 @@ button.violet{background:var(--violet);color:#fff}
   .typing-dots span:nth-child(3){animation-delay:.4s}
   @keyframes tpBlink{0%,80%,100%{opacity:.2}40%{opacity:1}}
   .ag-api-wrap{position:relative;display:inline-flex;align-items:center}
-  #agApiPop{position:absolute;top:100%;right:0;margin-top:6px;display:none;gap:6px;padding:6px;background:#27201c;border:2px solid #e0b24a;box-shadow:4px 4px 0 #1e1a17;z-index:30}
+  #agApiPop{position:absolute;top:100%;right:0;margin-top:6px;display:none;flex-direction:column;gap:4px;min-width:175px;max-height:70vh;overflow-y:auto;padding:6px;background:#27201c;border:2px solid #e0b24a;box-shadow:4px 4px 0 #1e1a17;z-index:30}
   #agApiPop.on{display:flex}
+  #agApiPop .ag-prov-btn{justify-content:flex-start;gap:7px;width:100%;white-space:nowrap}
+  #agApiPop .ag-prov-dot{margin-left:auto;width:7px;height:7px;border-radius:999px;background:#6b7280}
+  #agApiPop .ag-prov-dot.ok{background:#22c55e}
   .ag-prov-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid #e0b24a;background:#1e1a17;color:#fff;padding:5px 8px;font:700 11px "Space Mono",monospace;cursor:pointer;white-space:nowrap}
   .ag-prov-btn.sel,.ag-prov-btn:hover{background:#e0b24a;color:#1e1a17}
   .ag-prov-btn img{width:16px;height:16px;border-radius:3px}
@@ -505,9 +516,17 @@ button.violet{background:var(--violet);color:#fff}
     const text = $('msgInput').value.trim();
     if (!text && !state.attachmentDataUrl) return;
     if (state.engine === 'api') {
-      const lsKey = state.apiProvider === 'groq' ? 'groqApiKeyV1' : 'geminiApiKeyV1';
+      const P = window.QHubAiProviders;
+      const pInfo = P?.byId(state.apiProvider) || { id: state.apiProvider, lsKey: state.apiProvider === 'groq' ? 'groqApiKeyV1' : 'geminiApiKeyV1' };
+      const lsKey = pInfo.lsKey;
       let freeKey = (localStorage.getItem(lsKey) || $('agKeyInput')?.value || '').trim();
-      if (!freeKey) { $('agKeyBar').classList.add('on'); $('agKeyInput').focus(); return; }
+      const accountId = pInfo.extraKey ? (localStorage.getItem(pInfo.extraKey) || '').trim() : '';
+      const chosenModel = P?.getModel?.(pInfo.id) || '';
+      if (!freeKey || (pInfo.extraKey && !accountId)) {
+        $('agKeyBar').classList.add('on');
+        $('agKeyInput').focus();
+        return;
+      }
       try { localStorage.setItem(lsKey, freeKey); } catch {}
       state.sending = true;
       $('sendBtn').disabled = true;
@@ -522,7 +541,7 @@ button.violet{background:var(--violet);color:#fff}
         const r = await fetch('/api/free-ai', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ provider: state.apiProvider, apiKey: freeKey, text, image: imgToSend, history: hist })
+          body: JSON.stringify({ provider: pInfo.id, apiKey: freeKey, accountId, model: chosenModel, text, image: imgToSend, history: hist })
         });
         const data = await r.json().catch(() => null);
         if (!r.ok) throw new Error(data?.error || `HTTP ${r.status}`);
@@ -600,23 +619,25 @@ button.violet{background:var(--violet);color:#fff}
   const MAX_CHATS_PER_PROV = 40;
   const MAX_MSGS_PER_CHAT = 80;
 
+  function getAllProviderIds() {
+    return window.QHubAiProviders?.PROVIDERS?.map(p => p.id) || ['gemini', 'groq'];
+  }
   function loadAllFreeChats() {
-    try {
-      const r = JSON.parse(localStorage.getItem(AI_CHATS_KEY) || '{}');
-      return {
-        gemini: r?.gemini && Array.isArray(r.gemini.chats) ? r.gemini : { activeId: '', chats: [] },
-        groq: r?.groq && Array.isArray(r.groq.chats) ? r.groq : { activeId: '', chats: [] }
-      };
-    } catch {
-      return { gemini: { activeId: '', chats: [] }, groq: { activeId: '', chats: [] } };
+    const ids = getAllProviderIds();
+    let r = {};
+    try { r = JSON.parse(localStorage.getItem(AI_CHATS_KEY) || '{}') || {}; } catch {}
+    const out = {};
+    for (const id of ids) {
+      out[id] = (r[id] && Array.isArray(r[id].chats)) ? r[id] : { activeId: '', chats: [] };
     }
+    return out;
   }
   function saveAllFreeChats(store) {
     try {
       localStorage.setItem(AI_CHATS_KEY, JSON.stringify(store));
     } catch {
       // If quota is tight, strip inline base64 images from older chats and retry once
-      for (const p of ['gemini', 'groq']) {
+      for (const p of getAllProviderIds()) {
         for (const c of (store[p]?.chats || [])) {
           for (const m of (c.messages || [])) {
             if (m.img && String(m.img).length > 80000) delete m.img;
@@ -627,7 +648,8 @@ button.violet{background:var(--violet);color:#fff}
     }
   }
   function getActiveFreeProvider() {
-    return state.apiProvider === 'groq' ? 'groq' : 'gemini';
+    const ids = getAllProviderIds();
+    return ids.includes(state.apiProvider) ? state.apiProvider : 'gemini';
   }
   function saveActiveFreeChat() {
     if (state.engine !== 'api') return;
@@ -783,16 +805,39 @@ button.violet{background:var(--violet);color:#fff}
       const chemCnt = allLib.filter(x => x.__kind === 'chem').length;
       const mmdCnt = allLib.filter(x => x.__kind === 'mermaid').length;
       const plotCnt = allLib.filter(x => x.__kind === 'plot').length;
+      const P = window.QHubAiProviders;
+      const extraProvs = (P?.PROVIDERS || []).filter(p => p.id !== 'gemini' && p.id !== 'groq');
+      const isMorePicker = tab === 'more';
+      const isExtraChat = tab !== 'gemini' && tab !== 'groq' && tab !== 'structures' && tab !== 'more';
       const headerHtml = `
         <div class="ag-hist-hd">
-          <span>${tab === 'structures' ? 'SAVED VISUALS' : 'SAVED CHATS'}</span>
+          <span>${tab === 'structures' ? 'SAVED VISUALS' : (isMorePicker ? 'MORE AI PROVIDERS' : 'SAVED CHATS')}</span>
           <small style="color:rgba(246,239,226,.6);font-weight:400">Tap outside to close</small>
         </div>
         <div class="ag-hist-tabs">
           <button type="button" class="ag-hist-tab ${tab === 'gemini' ? 'on' : ''}" data-hc-tab="gemini">✨ Gemini (${store.gemini.chats.length})</button>
           <button type="button" class="ag-hist-tab ${tab === 'groq' ? 'on' : ''}" data-hc-tab="groq">⚡ Groq (${store.groq.chats.length})</button>
-          <button type="button" class="ag-hist-tab ${tab === 'structures' ? 'on' : ''}" data-hc-tab="structures">⬡ Library (${libCount})</button>
+          <button type="button" class="ag-hist-tab ${(isMorePicker || isExtraChat) ? 'on' : ''}" data-hc-tab="more">⋯ More</button>
+          <button type="button" class="ag-hist-tab ${tab === 'structures' ? 'on' : ''}" data-hc-tab="structures">⬡ Lib (${libCount})</button>
         </div>`;
+      if (isMorePicker) {
+        const gridHtml = extraProvs.map(p => {
+          const cnt = (store[p.id]?.chats || []).length;
+          const ok = P?.isConfigured?.(p.id);
+          return `<button type="button" class="ag-hist-prov-card ${state.apiProvider === p.id ? 'on' : ''}" data-hc-pick="${p.id}">
+            <span style="font-size:16px">${p.icon}</span>
+            <span style="flex:1;min-width:0"><b style="display:block;font-size:10.5px">${esc(p.name)}</b><small style="font-size:9px;color:rgba(246,239,226,.6)">${cnt} chat${cnt === 1 ? '' : 's'}</small></span>
+            <span class="ag-hist-prov-dot ${ok ? 'ok' : ''}" title="${ok ? 'Key configured' : 'Key missing — add in Vault'}"></span>
+          </button>`;
+        }).join('');
+        overlay.innerHTML = `<div class="ag-hist-card" role="dialog" aria-modal="true" aria-label="More AI Providers">
+          ${headerHtml}
+          <div class="ag-hist-list"><div class="ag-hist-more-grid">${gridHtml}</div></div>
+        </div>`;
+        overlay.querySelectorAll('[data-hc-tab]').forEach(b => b.onclick = () => { tab = b.dataset.hcTab; renderModal(); });
+        overlay.querySelectorAll('[data-hc-pick]').forEach(b => b.onclick = () => { tab = b.dataset.hcPick; renderModal(); });
+        return;
+      }
       if (tab === 'structures') {
         overlay.innerHTML = `<div class="ag-hist-card" role="dialog" aria-modal="true" aria-label="Saved Visuals Library">
           ${headerHtml}
@@ -821,7 +866,11 @@ button.violet{background:var(--violet);color:#fff}
         printBtn.onclick = () => openLibraryPrintPreview(listEl);
         return;
       }
-      const bucket = store[tab];
+      const bucket = store[tab] || { activeId: '', chats: [] };
+      const tabInfo = P?.byId?.(tab) || { icon: '✨', name: tab };
+      const backBarHtml = isExtraChat
+        ? `<div class="ag-hist-back-row"><button type="button" class="ag-hist-back-btn" data-hc-tab="more">← All Providers</button><span>${tabInfo.icon} ${esc(tabInfo.name)} (${bucket.chats.length})</span></div>`
+        : '';
       const listHtml = bucket.chats.length
         ? bucket.chats.map(c => `
             <div class="ag-hist-item ${c.id === bucket.activeId && state.apiProvider === tab ? 'on' : ''}" data-hc-open="${esc(c.id)}">
@@ -831,10 +880,10 @@ button.violet{background:var(--violet);color:#fff}
               </div>
               <button type="button" class="ag-hist-del" data-hc-del="${esc(c.id)}" title="Delete chat">×</button>
             </div>`).join('')
-        : `<div class="ag-hist-empty">No saved ${tab === 'groq' ? 'Groq' : 'Gemini'} chats yet.</div>`;
+        : `<div class="ag-hist-empty">No saved ${esc(tabInfo.name)} chats yet.</div>`;
       overlay.innerHTML = `
         <div class="ag-hist-card" role="dialog" aria-modal="true" aria-label="Saved AI Chats">
-          ${headerHtml}
+          ${headerHtml}${backBarHtml}
           <div class="ag-hist-list">${listHtml}</div>
         </div>`;
       overlay.querySelectorAll('[data-hc-tab]').forEach(b => b.onclick = () => { tab = b.dataset.hcTab; renderModal(); });
@@ -1190,22 +1239,47 @@ button.violet{background:var(--violet);color:#fff}
   }
   state.engine = 'aiguru';
   state.apiProvider = localStorage.getItem('abhyas_free_ai_prov') || 'gemini';
+  function populateAgApiPop() {
+    const pop = $('agApiPop');
+    const P = window.QHubAiProviders;
+    if (!pop || !P) return;
+    pop.innerHTML = P.PROVIDERS.map(p => {
+      const ok = P.isConfigured(p.id);
+      return `<button type="button" class="ag-prov-btn ${p.id === state.apiProvider ? 'sel' : ''}" data-ag-prov="${p.id}"><span>${p.icon}</span><span>${esc(p.name)}</span><span class="ag-prov-dot ${ok ? 'ok' : ''}"></span></button>`;
+    }).join('');
+    pop.querySelectorAll('[data-ag-prov]').forEach(p => {
+      p.onclick = () => {
+        saveActiveFreeChat();
+        state.apiProvider = p.dataset.agProv;
+        try { localStorage.setItem('abhyas_free_ai_prov', state.apiProvider); } catch {}
+        state.engine = 'api';
+        pop.classList.remove('on');
+        syncAgApiUi();
+        loadActiveFreeChat(state.apiProvider);
+      };
+    });
+  }
   function syncAgApiUi() {
+    const P = window.QHubAiProviders;
+    const pInfo = P?.byId(state.apiProvider) || { id: state.apiProvider, icon: state.apiProvider === 'groq' ? '⚡' : '✨', short: state.apiProvider.toUpperCase(), name: state.apiProvider, lsKey: state.apiProvider === 'groq' ? 'groqApiKeyV1' : 'geminiApiKeyV1', placeholder: 'Paste API key…' };
     const btn = $('agApiBtn');
     const isApi = state.engine === 'api';
     btn.classList.toggle('gold', isApi);
-    btn.textContent = isApi ? (state.apiProvider === 'groq' ? '⚡ Groq' : '✨ Gemini') : '✨ API';
-    document.querySelectorAll('[data-ag-prov]').forEach(p => p.classList.toggle('sel', p.dataset.agProv === state.apiProvider));
-    const lsKey = state.apiProvider === 'groq' ? 'groqApiKeyV1' : 'geminiApiKeyV1';
-    const hasKey = Boolean((localStorage.getItem(lsKey) || '').trim());
+    btn.textContent = isApi ? `${pInfo.icon} ${pInfo.short}` : '✨ API';
+    populateAgApiPop();
+    const hasKey = P ? P.isConfigured(pInfo.id) : Boolean((localStorage.getItem(pInfo.lsKey) || '').trim());
     $('agKeyBar').classList.toggle('on', isApi && !hasKey);
-    $('agKeyInput').placeholder = state.apiProvider === 'groq' ? 'Paste free Groq API key (gsk_...)…' : 'Paste free Gemini API key (AIza...)…';
+    $('agKeyInput').placeholder = pInfo.extraKey
+      ? `Add ${pInfo.name} key & Account ID in Vault → AI Configuration`
+      : `Paste free ${pInfo.name} API key (${pInfo.placeholder})…`;
     applyHideRows(localStorage.getItem(HIDE_ROWS_KEY) === '1');
   }
   $('agKeySaveBtn').onclick = () => {
     const v = $('agKeyInput').value.trim();
     if (!v) return;
-    const lsKey = state.apiProvider === 'groq' ? 'groqApiKeyV1' : 'geminiApiKeyV1';
+    const P = window.QHubAiProviders;
+    const pInfo = P?.byId(state.apiProvider);
+    const lsKey = pInfo?.lsKey || (state.apiProvider === 'groq' ? 'groqApiKeyV1' : 'geminiApiKeyV1');
     try { localStorage.setItem(lsKey, v); } catch {}
     $('agKeyInput').value = '';
     syncAgApiUi();

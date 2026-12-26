@@ -15,12 +15,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/cbt-nta.css">
+<link rel="stylesheet" href="/stylus-ink.css">
+<link rel="stylesheet" href="/stylus-color-picker.css">
 <script>MathJax={loader:{load:['[tex]/mhchem']},tex:{packages:{'[+]':['mhchem']},inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],processEscapes:true},svg:{fontCache:'global'}};</script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="/nta-direct-store.js"></script>
+<script src="/vendor/perfect-freehand.js"></script>
+<script src="/stylus-icons.js"></script>
+<script src="/stylus-color-picker.js"></script>
+<script src="/stylus-ink.js"></script>
 <style>
 :root {
   --bg: #0b1220;
@@ -1760,11 +1766,11 @@ function renderTestScreen(test,merged,xpath,initialFilter="all",opts={}){
   const secs=[...new Set(merged.map(q=>q.section).filter(Boolean))];
   const secCounts={};merged.forEach(q=>secCounts[q.section||"Other"]=(secCounts[q.section||"Other"]||0)+1);
   const summary=Object.entries(secCounts).map(([s,c])=>`${s} ${c}`).join(" · ");
-  const backAction=opts.isMistakeBook?`leaveMistakeBook()`:(opts.isFavoritesBook?`leaveFavoritesBook()`:(opts.returnModule?`selectModule('${esc(opts.returnModule)}')`:`renderCatalog()`));
+  const backAction=opts.isStylusView?`leaveStylusHubTestView()`:(opts.isMistakeBook?`leaveMistakeBook()`:(opts.isFavoritesBook?`leaveFavoritesBook()`:(opts.returnModule?`selectModule('${esc(opts.returnModule)}')`:`renderCatalog()`)));
   let html=(opts.isMistakeBook&&opts.mistakeInfo?renderMistakeBookToolbar(opts.mistakeInfo):"")+(opts.isFavoritesBook&&opts.favoriteInfo?renderFavoritesBookToolbar(opts.favoriteInfo):"")+`<div class="backbar">
     <button class="btn ghost" onclick="${backAction}">← Back</button>
     <h2>${esc(test.testName)}</h2>
-    ${opts.isStylusView?'<button class="btn ghost" type="button" data-stylus-reset title="Clear all solved questions in this StylusHub test" aria-label="Reset solved questions">↺ Reset</button>':''}
+    ${opts.isStylusView?'<button class="btn ghost sh-filter-btn" type="button" data-stylus-filter title="Filter questions by status" aria-label="Filter questions">⊞ Filter</button><button class="btn ghost" type="button" data-stylus-reset title="Clear all solved questions in this StylusHub test" aria-label="Reset solved questions">↺ Reset</button>':''}
     <label class="answer-last-toggle" title="Move answers and explanations to the end of the question paper">
       <input id="ansAtLastToggle" type="checkbox" aria-label="AnsAtLast">
       AnsAtLast <b id="ansAtLastState">OFF</b>
@@ -1920,6 +1926,19 @@ function renderQuestions(){
   const {merged,filter,chapterFilter,retroOrder,answersByQuestion}=state.test;
   let list=filter==="all"?merged:merged.filter(q=>q.section===filter);
   if(chapterFilter)list=list.filter(q=>(String(q.chapter||"General").trim()||"General")===chapterFilter);
+  if(state.test?.isStylusView&&state.test.statusFilter&&state.test.statusFilter!=="all"){
+    const sf=state.test.statusFilter;
+    const workSet=state.test.workKeys||new Set();
+    list=list.filter(q=>{
+      const qIdx=merged.indexOf(q);
+      const st=stylusHubQuestionStatus(qIdx);
+      const wk=`${state.test.stylusCardId||"sh"}::${q.question_code||(qIdx+1)}`;
+      const fk=q.favoriteKey||`${state.test.xpath}#${q.question_code||(qIdx+1)}`;
+      if(sf==="work")return workSet.has(wk)||Boolean(window.StylusInk?.hasWork?.(wk));
+      if(sf==="favorites")return Boolean(window.NtaDirectStore?.isFavorited?.(fk,q.question_code));
+      return st===sf;
+    });
+  }
   const el=$("#qlist");
   if(!list.length){el.innerHTML=`<div class="cbt-muted" style="padding:28px 12px;border:1px dashed #c8b89a;background:#f5ebd7;text-align:center;font:700 13px "Space Mono","Courier New",monospace">${state.test?.isMistakeBook?"NO WRONG QUESTIONS YET · Wrong answers from every practice screen appear here automatically.":state.test?.isFavoritesBook?"NO FAVORITES YET · Tap ♥ on any question across Q-Hub to save it here.":"No questions match this filter."}</div>`;setTimeout(()=>{try{MathJax.typesetPromise([el])?.catch(()=>{});}catch(e){}},100);return}
   el.innerHTML=list.map(q=>{
@@ -1951,8 +1970,8 @@ function renderQuestions(){
     const hints=revealExplanation&&q.aakashHints?`<div class="exp aakash-hints"><h4>AAKASH HINTS</h4><div class="exp-content">${inlineImgs(q.aakashHints)}</div></div>`:"";
     const favKey=q.favoriteKey||`${state.test.xpath}#${q.question_code||idx}`;
     const isFav=window.NtaDirectStore?.isFavorited(favKey,q.question_code);
-    return `<article class="q" data-sec="${esc(q.section)}"${state.test?.isStylusView?` data-qidx="${idx-1}"`:""}>
-      <header class="qhead">
+    const shInkKey=state.test?.isStylusView?`${state.test.stylusCardId||"sh"}::${q.question_code||idx}`:"";
+    const qInner=`<header class="qhead">
         <span class="qnum">Q${String(idx).padStart(2,"0")}</span>
         ${q.section?`<span class="badge ${cls}">${esc(q.section)}</span>`:''}
         ${q.category?`<span class="badge">${esc(q.category)}</span>`:''}
@@ -1967,12 +1986,15 @@ function renderQuestions(){
       </header>
       ${q.directive?`<div class="exam-directive">${inlineImgs(q.directive)}</div>`:""}
       <div class="qbody">${inlineImgs(q.body)}</div>
-      <div class="opts">${opts}</div>
+      <div class="opts">${opts}</div>`;
+    return `<article class="q" data-sec="${esc(q.section)}"${state.test?.isStylusView?` data-qidx="${idx-1}"`:""}>
+      ${state.test?.isStylusView?`<div class="sh-ink-zone" data-sh-qkey="${esc(shInkKey)}">${qInner}</div>`:qInner}
       ${exp}
       ${hints}
       <div class="question-meta">Section: ${esc(q.section||"—")} · Marks: +${esc(q.pmarks||0)} / −${esc(q.nmarks||0)}${q.chapter?` · ${esc(q.chapter)}`:""}</div>
     </article>`;
   }).join("");
+  if(state.test?.isStylusView)window.StylusInk?.syncZones(state.test.stylusCardId);
   setTimeout(()=>{try{MathJax.typesetPromise([el])?.catch(()=>{});}catch(e){}},200);
 }
 
@@ -3034,11 +3056,12 @@ function buildBodyWeb(merged,test,settings){
         <span class="badge pos">+${esc(q.pmarks||0)}</span>
         <span class="badge neg">${esc(q.nmarks||0)}</span>
         <span class="badge code">${esc(q.question_code||"")}</span>`:pickBadge;
+    const inkEntry=(settings.includeInk&&settings.inkMap&&settings.stylusCardId)?settings.inkMap[`${settings.stylusCardId}::${q.question_code||qNum}`]:null;
+    const inkPad=inkEntry?.padH?`<div style="height:${Math.round(inkEntry.padH)}px;border-top:1px dashed rgba(140,118,84,.35);background:#fdf8ec;"></div>`:"";
+    const inkImg=inkEntry?.dataUrl?`<img src="${inkEntry.dataUrl}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:top left;pointer-events:none;z-index:5;">`:"";
+    const qCore=`<div class="qhead"><span class="qnum">Q${qNum}.</span>${meta}</div>${directive}<div class="qbody">${body(q.body)}</div><div class="opts">${opts}</div>${inkPad}`;
     return `<div class="q blk">
-      <div class="qhead"><span class="qnum">Q${qNum}.</span>${meta}</div>
-      ${directive}
-      <div class="qbody">${body(q.body)}</div>
-      <div class="opts">${opts}</div>
+      ${inkEntry?`<div style="position:relative;overflow:hidden;">${qCore}${inkImg}</div>`:qCore}
       ${exp}
     </div>`;
   }).join("");
@@ -3096,15 +3119,19 @@ function buildBodyRetro(merged,test,settings){
     const expContent=inline&&settings.showExp?pdfExpHtml(q,correctAns,body):"";
     const explanation=expContent?`<div class="ex"><div class="exh">DETAILED SOLUTION</div><div class="exb">${expContent}</div></div>`:"";
     const meta=settings.showMeta?`<div class="question-meta">Section: ${esc(q.section||"—")} · Marks: +${esc(q.pmarks||0)} / −${esc(q.nmarks||0)}${q.chapter?` · ${esc(q.chapter)}`:""}</div>`:"";
-    return `<article class="q blk">
-      <header class="qhd"><span class="qn">Q${String(qNum).padStart(2,"0")}</span>
+    const inkEntry=(settings.includeInk&&settings.inkMap&&settings.stylusCardId)?settings.inkMap[`${settings.stylusCardId}::${q.question_code||qNum}`]:null;
+    const inkPad=inkEntry?.padH?`<div style="height:${Math.round(inkEntry.padH)}px;border-top:1px dashed rgba(140,118,84,.35);background:#fdf8ec;"></div>`:"";
+    const inkImg=inkEntry?.dataUrl?`<img src="${inkEntry.dataUrl}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:top left;pointer-events:none;z-index:5;">`:"";
+    const qHeadHtml=`<header class="qhd"><span class="qn">Q${String(qNum).padStart(2,"0")}</span>
         ${settings.showMeta&&q.section?`<span class="tg">${esc(q.section)}</span>`:""}
         <span class="qs">${esc(q.chapter||q.category||test.testName)}</span>
         ${pick&&pick.marked?'<span class="tg">REVIEW</span>':""}
         ${settings.showMeta?`<span class="tg">+${esc(q.pmarks||0)} / −${esc(q.nmarks||0)}</span>`:""}
         ${answerTag}
-      </header>
-      <div class="qb">${directive}<div class="qt">${body(q.body)}</div><ul class="o">${options}</ul>${explanation}${meta}</div>
+      </header>`;
+    const qBodyTop=`${directive}<div class="qt">${body(q.body)}</div><ul class="o">${options}</ul>${inkPad}`;
+    return `<article class="q blk">
+      ${inkEntry?`<div style="position:relative;overflow:hidden;">${qHeadHtml}<div class="qb" style="padding-bottom:0">${qBodyTop}</div>${inkImg}</div><div class="qb" style="padding-top:0">${explanation}${meta}</div>`:`${qHeadHtml}<div class="qb">${qBodyTop}${explanation}${meta}</div>`}
     </article>`;
   }).join("");
 
@@ -3456,7 +3483,8 @@ function openPdfPreview(){
     lastModuleRoutes.abhyas=pdfUrl;
     if(state.module==="abhyas"&&!vaultState.overlay)setAppRoute(pdfUrl);
   }
-  const settings={...state.pdfSettings,paper:"letter",theme:"retro",order:"end",showExp:true,premiumRetro:true};
+  const isStylusPdf=Boolean(state.test?.isStylusView&&state.test?.stylusCardId);
+  const settings={...state.pdfSettings,paper:"letter",theme:"retro",order:"end",showExp:true,premiumRetro:true,includeInk:isStylusPdf,stylusCardId:state.test?.stylusCardId||null,inkMap:null};
   $("#app").innerHTML=`<div class="pdf-preview">
     <div class="pdf-preview-toolbar">
       <button class="btn ghost" id="previewBack">← Questions</button>
@@ -3464,6 +3492,7 @@ function openPdfPreview(){
       <label class="preview-toggle" title="Include explanations"><input id="pdfShowExp" type="checkbox" checked aria-label="Show explanations">EXP</label>
       <label class="preview-toggle" title="Put the answer key and explanations after all questions"><input id="pdfAnswersEnd" type="checkbox" checked aria-label="Put answers at the end">ANS END</label>
       <label class="preview-toggle" title="Use the premium pixel-retro style"><input id="pdfPremiumRetro" type="checkbox" checked aria-label="Premium retro style">RETRO</label>
+      ${isStylusPdf?'<label class="preview-toggle" title="Bake your StylusHub handwriting onto each question"><input id="pdfIncludeInk" type="checkbox" checked aria-label="Include my ink">MY INK</label>':''}
       <button class="btn" id="downloadPdf">⬇ Download PDF</button>
       <button class="btn green" id="printPdf">Print / Save PDF</button>
     </div>
@@ -3474,9 +3503,13 @@ function openPdfPreview(){
     settings.showExp=$("#pdfShowExp").checked;
     settings.order=$("#pdfAnswersEnd").checked?"end":"inline";
     settings.premiumRetro=$("#pdfPremiumRetro").checked;
+    if(isStylusPdf&&$("#pdfIncludeInk"))settings.includeInk=$("#pdfIncludeInk").checked;
     frame.srcdoc=buildPrintHTML(merged,test,settings);
   };
-  ["#pdfShowExp","#pdfAnswersEnd","#pdfPremiumRetro"].forEach(selector=>$(selector).onchange=refresh);
+  ["#pdfShowExp","#pdfAnswersEnd","#pdfPremiumRetro","#pdfIncludeInk"].forEach(selector=>{const el=$(selector);if(el)el.onchange=refresh;});
+  if(isStylusPdf&&window.StylusInk?.renderInkOverlayMap){
+    window.StylusInk.renderInkOverlayMap(settings.stylusCardId).then(map=>{settings.inkMap=map;refresh();}).catch(()=>{});
+  }
   $("#previewBack").onclick=()=>{
     if(state.test?.isMistakeBook)return renderMistakeBook();
     if(state.test?.isFavoritesBook)return renderFavoritesBook();
@@ -5504,7 +5537,24 @@ function ensureModuleFrameLoaded(module){
 const SH_CARDS_KEY="qhubStylusHubCardsV1";
 const SH_SNAP_PREFIX="qhubStylusHubSnapV1:";
 const SH_FAB_POS_KEY="qhubStylusHubFabPosV1";
-const stylusHubState={cards:[],activeCardId:null,paletteFilter:"all",palettePos:null,filter:"ALL"};
+const SH_RESUME_KEY="qhubStylusHubResumeV1";
+const stylusHubState={cards:[],activeCardId:null,paletteFilter:"all",palettePos:null,filter:"ALL",lastScrollY:0};
+function saveStylusHubResume(cardId,scrollY){
+  try{
+    if(!cardId){localStorage.removeItem(SH_RESUME_KEY);return;}
+    localStorage.setItem(SH_RESUME_KEY,JSON.stringify({cardId:String(cardId),scrollY:Math.max(0,Math.round(scrollY||0))}));
+  }catch{}
+}
+function loadStylusHubResume(){
+  try{return JSON.parse(localStorage.getItem(SH_RESUME_KEY)||"null");}catch{return null;}
+}
+function leaveStylusHubTestView(){
+  stylusHubState.activeCardId=null;
+  stylusHubState.lastScrollY=0;
+  saveStylusHubResume(null,0);
+  removeStylusHubPalette();
+  renderStylusHub();
+}
 function getStylusHubCards(){
   try{const a=JSON.parse(localStorage.getItem(SH_CARDS_KEY)||"[]");return Array.isArray(a)?a:[]}catch{return[]}
 }
@@ -5620,6 +5670,7 @@ function resetStylusHubAnswers(){
 function removeStylusHubPalette(){
   document.getElementById("shPaletteFab")?.remove();
   document.getElementById("shPaletteModal")?.remove();
+  window.StylusInk?.unmount();
 }
 function openStylusHubFromTestView(testObj){
   const t=state.test;
@@ -5689,9 +5740,9 @@ function renderStylusHub(){
     try{max?shell.requestFullscreen?.().catch(()=>{}):(document.fullscreenElement&&document.exitFullscreen?.().catch(()=>{}))}catch{}
   };
 }
-function renderStylusHubTestView(cardId){
+function renderStylusHubTestView(cardId,restoreScrollY){
   const snap=getStylusHubSnapshot(cardId);
-  if(!snap){renderStylusHub();return}
+  if(!snap){leaveStylusHubTestView();return}
   stylusHubState.activeCardId=String(cardId);
   stylusHubState.paletteFilter="all";
   renderTestScreen(snap.test,snap.merged,snap.xpath,"all",{isExternal:true,returnModule:"stylushub",isStylusView:true,stylusCardId:String(cardId)});
@@ -5700,9 +5751,19 @@ function renderStylusHubTestView(cardId){
   if(toggle){toggle.checked=true;toggle.disabled=false}
   $("#ansAtLastState").textContent="ON";
   state.test.retroOrder=true;
+  state.test.statusFilter="all";
   state.test.answersByQuestion={...(snap.answersByQuestion||{})};
   renderQuestions();
   mountStylusHubPalette();
+  window.StylusInk?.mount(String(cardId));
+  window.StylusInk?.getWorkKeys?.(String(cardId)).then(wk=>{if(state.test?.isStylusView&&state.test.stylusCardId===String(cardId)){state.test.workKeys=wk;}}).catch(()=>{});
+  const fBtn=document.querySelector("[data-stylus-filter]");
+  if(fBtn)fBtn.onclick=()=>openStylusHubStatusFilterDialog();
+  const targetY=Number.isFinite(restoreScrollY)?restoreScrollY:stylusHubState.lastScrollY;
+  saveStylusHubResume(String(cardId),targetY||0);
+  if(targetY>0){
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{window.scrollTo({top:targetY,behavior:"instant"});}));
+  }
 }
 function stylusHubQuestionStatus(index){
   const t=state.test;
@@ -5711,14 +5772,74 @@ function stylusHubQuestionStatus(index){
   if(sel===null||sel===undefined)return"unanswered";
   return t.merged[index]?.answers?.[sel]?.correct?"correct":"wrong";
 }
-function openStylusHubPaletteDialog(){
+async function openStylusHubStatusFilterDialog(){
+  document.getElementById("shTFilterModal")?.remove();
+  const t=state.test;
+  if(!t?.isStylusView)return;
+  const merged=t.merged||[];
+  const cardId=String(t.stylusCardId||"");
+  const workKeys=window.StylusInk?.getWorkKeys?await window.StylusInk.getWorkKeys(cardId):(t.workKeys||new Set());
+  t.workKeys=workKeys;
+  const counts={all:merged.length,correct:0,wrong:0,unanswered:0,work:0,favorites:0};
+  for(let i=0;i<merged.length;i++){
+    const q=merged[i];
+    counts[stylusHubQuestionStatus(i)]++;
+    const wk=`${cardId}::${q.question_code||(i+1)}`;
+    if(workKeys.has(wk)||window.StylusInk?.hasWork?.(wk))counts.work++;
+    const fk=q.favoriteKey||`${t.xpath}#${q.question_code||(i+1)}`;
+    if(window.NtaDirectStore?.isFavorited?.(fk,q.question_code))counts.favorites++;
+  }
+  const cur=t.statusFilter||"all";
+  const items=[
+    ["all","ALL",""],
+    ["correct","CORRECT","correct"],
+    ["wrong","WRONG","wrong"],
+    ["unanswered","UNANSWERED",""],
+    ["work","WITH WORK","work"],
+    ["favorites","FAVORITES","fav"]
+  ];
+  const overlay=document.createElement("div");
+  overlay.className="sh-tfilter-modal";
+  overlay.id="shTFilterModal";
+  overlay.innerHTML=`<section class="sh-tfilter-card" role="dialog" aria-modal="true" aria-label="Filter questions">
+    <div class="sh-tfilter-hd"><span>FILTER QUESTIONS</span><button type="button" class="sh-palette-close" data-tf-close aria-label="Close">✕</button></div>
+    <div class="sh-tfilter-grid">${items.map(([k,lbl,cls])=>`<button type="button" class="sh-tfilter-chip ${cls}${cur===k?" on":""}" data-tf="${k}"><span>${lbl}</span><span class="sh-tfilter-cnt">${counts[k]}</span></button>`).join("")}</div>
+  </section>`;
+  document.body.appendChild(overlay);
+  const close=()=>overlay.remove();
+  overlay.querySelector("[data-tf-close]").onclick=close;
+  overlay.onclick=e=>{if(e.target===overlay)close();};
+  overlay.querySelectorAll("[data-tf]").forEach(btn=>btn.onclick=()=>{
+    t.statusFilter=btn.dataset.tf;
+    const fBtn=document.querySelector("[data-stylus-filter]");
+    if(fBtn){
+      fBtn.classList.toggle("active",t.statusFilter!=="all");
+      fBtn.textContent=t.statusFilter==="all"?"⊞ Filter":`⊞ ${t.statusFilter.toUpperCase()} (${counts[t.statusFilter]||0})`;
+    }
+    renderQuestions();
+    close();
+  });
+}
+async function openStylusHubPaletteDialog(){
   document.getElementById("shPaletteModal")?.remove();
   const merged=state.test?.merged||[];
-  const counts={all:merged.length,correct:0,wrong:0,unanswered:0};
-  for(let i=0;i<merged.length;i++)counts[stylusHubQuestionStatus(i)]++;
+  const cardId=String(state.test?.stylusCardId||"");
+  const workKeys=window.StylusInk?.getWorkKeys?await window.StylusInk.getWorkKeys(cardId):(state.test?.workKeys||new Set());
+  if(state.test)state.test.workKeys=workKeys;
+  const counts={all:merged.length,correct:0,wrong:0,unanswered:0,work:0};
+  const hasWorkAt=i=>{
+    const q=merged[i];
+    const wk=`${cardId}::${q.question_code||(i+1)}`;
+    return workKeys.has(wk)||Boolean(window.StylusInk?.hasWork?.(wk));
+  };
+  for(let i=0;i<merged.length;i++){
+    counts[stylusHubQuestionStatus(i)]++;
+    if(hasWorkAt(i))counts.work++;
+  }
   const chips=merged.map((q,i)=>{
     const st=stylusHubQuestionStatus(i);
-    return `<button type="button" class="sh-qchip ${st}" data-sh-goto="${i}" title="Question ${i+1} · ${st}">${i+1}</button>`;
+    const w=hasWorkAt(i);
+    return `<button type="button" class="sh-qchip ${st}" data-sh-goto="${i}" title="Question ${i+1} · ${st}${w?" · has ink":""}">${i+1}${w?'<span class="sh-qchip-work" aria-hidden="true"></span>':""}</button>`;
   }).join("");
   const overlay=document.createElement("div");
   overlay.className="sh-palette-modal";
@@ -5729,16 +5850,18 @@ function openStylusHubPaletteDialog(){
       <span class="sh-palette-stat correct">RIGHT ${counts.correct}</span>
       <span class="sh-palette-stat wrong">WRONG ${counts.wrong}</span>
       <span class="sh-palette-stat unanswered">UNANSWERED ${counts.unanswered}</span>
-      <span class="sh-palette-stat">TOTAL ${counts.all}</span>
+      <span class="sh-palette-stat">WORK ${counts.work}</span>
     </div>
-    <div class="sh-palette-filters">${["all","correct","wrong","unanswered"].map(f=>`<button type="button" data-sh-pfilter="${f}" class="${stylusHubState.paletteFilter===f?"on":""}">${f.toUpperCase()}</button>`).join("")}</div>
+    <div class="sh-palette-filters">${[["all","ALL"],["correct","CORRECT"],["wrong","WRONG"],["unanswered","UNANSWERED"],["work","WITH WORK"]].map(([f,lbl])=>`<button type="button" data-sh-pfilter="${f}" class="${stylusHubState.paletteFilter===f?"on":""}">${lbl}</button>`).join("")}</div>
     <div class="sh-palette-grid">${chips}</div>
   </section>`;
   document.body.appendChild(overlay);
   const applyFilter=()=>{
     overlay.querySelectorAll("[data-sh-goto]").forEach(btn=>{
-      const st=stylusHubQuestionStatus(Number(btn.dataset.shGoto));
-      btn.style.display=(stylusHubState.paletteFilter==="all"||stylusHubState.paletteFilter===st)?"":"none";
+      const idx=Number(btn.dataset.shGoto);
+      const st=stylusHubQuestionStatus(idx);
+      const pf=stylusHubState.paletteFilter;
+      btn.style.display=(pf==="all"||(pf==="work"?hasWorkAt(idx):pf===st))?"":"none";
     });
     overlay.querySelectorAll("[data-sh-pfilter]").forEach(b=>b.classList.toggle("on",b.dataset.shPfilter===stylusHubState.paletteFilter));
   };
@@ -5833,6 +5956,11 @@ document.addEventListener("click",e=>{
   }
 });
 function selectModule(module,{syncUrl=true}={}){
+  // Save exact scroll position when leaving StylusHub Test View so returning resumes right there
+  if(state.module==="stylushub"&&module!=="stylushub"&&state.test?.isStylusView&&stylusHubState.activeCardId){
+    stylusHubState.lastScrollY=window.scrollY||document.documentElement.scrollTop||0;
+    saveStylusHubResume(stylusHubState.activeCardId,stylusHubState.lastScrollY);
+  }
   state.module=module;
   $("#app").classList.remove("sh-stylus-view");
   if(module!=="stylushub"||!state.test?.isStylusView)removeStylusHubPalette();
@@ -5864,7 +5992,12 @@ function selectModule(module,{syncUrl=true}={}){
     renderMistakeBook();
   }
   if(module==="stylushub"){
-    renderStylusHub();
+    const resume=stylusHubState.activeCardId?{cardId:stylusHubState.activeCardId,scrollY:stylusHubState.lastScrollY}:loadStylusHubResume();
+    if(resume?.cardId&&getStylusHubSnapshot(resume.cardId)){
+      renderStylusHubTestView(resume.cardId,resume.scrollY||0);
+    }else{
+      renderStylusHub();
+    }
   }
   if(module==="cbt-history"){
     try{$("#cbtHistoryFrame")?.contentWindow?.postMessage({type:"CBT_HISTORY_UPDATED"},location.origin);}catch{}

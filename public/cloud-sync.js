@@ -1404,6 +1404,7 @@
     if (!e || e.storageArea !== localStorage || isApplyingRemote || !session || !e.key) return;
     if (isSyncedKvKey(e.key)) {
       markKvDirty(e.key, e.newValue, e.newValue === null);
+      try { global.BackupManager?.markDirty?.(); } catch {}
     }
   });
 

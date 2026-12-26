@@ -60,7 +60,8 @@
     "abhyas_free_ai_prov",
     "pw_pdf_bank_exam",
     "nta-show-option-ids",
-    "qhubThemeModeV1"
+    "qhubThemeModeV1",
+    "qhubChemLibraryV1"
   ]);
 
   function isIdbFavKey(k) {

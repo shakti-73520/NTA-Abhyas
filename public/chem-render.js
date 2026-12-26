@@ -55,6 +55,39 @@
     return loadPromise;
   }
 
+  const CHEM_LIB_KEY = "qhubChemLibraryV1";
+  const CHEM_LIB_MAX = 120;
+
+  function loadLibrary() {
+    try {
+      const a = JSON.parse(localStorage.getItem(CHEM_LIB_KEY) || "[]");
+      return Array.isArray(a) ? a : [];
+    } catch { return []; }
+  }
+  function saveLibrary(list) {
+    try { localStorage.setItem(CHEM_LIB_KEY, JSON.stringify(list.slice(0, CHEM_LIB_MAX))); } catch {}
+  }
+  function addToLibrary(spec) {
+    if (!spec || (!spec.smiles && !Array.isArray(spec.reaction))) return;
+    const keyStr = `${String(spec.title || "").trim().toLowerCase()}|${Array.isArray(spec.reaction) ? spec.reaction.join(">>") : spec.smiles}`;
+    const list = loadLibrary();
+    const filtered = list.filter(item => item.key !== keyStr);
+    filtered.unshift({
+      id: `cl_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      key: keyStr,
+      title: String(spec.title || "Chemical Structure"),
+      smiles: Array.isArray(spec.reaction) ? "" : String(spec.smiles || ""),
+      reaction: Array.isArray(spec.reaction) ? spec.reaction.filter(Boolean) : null,
+      arrow: String(spec.arrow || ""),
+      labels: Array.isArray(spec.labels) ? spec.labels.map(String) : [],
+      createdAt: Date.now()
+    });
+    saveLibrary(filtered);
+  }
+  function removeFromLibrary(id) {
+    saveLibrary(loadLibrary().filter(item => String(item.id) !== String(id)));
+  }
+
   function isDarkMode() {
     try {
       return document.documentElement.getAttribute("data-qhub-theme") === "dim-night" ||
@@ -134,6 +167,7 @@
       card.innerHTML = `<div class="qhub-chem-err">Invalid chemical block: ${escHtml(raw)}</div>`;
       return;
     }
+    if (!card.hasAttribute("data-chem-nolib")) addToLibrary(spec);
 
     const themeName = isDarkMode() ? "dark" : "light";
     const title = String(spec.title || "Chemical Structure");
@@ -244,5 +278,13 @@
     }
   }
 
-  global.QHubChem = { extractBlocks, restoreBlocks, hydrate };
+  global.QHubChem = {
+    extractBlocks,
+    restoreBlocks,
+    hydrate,
+    CHEM_LIB_KEY,
+    loadLibrary,
+    addToLibrary,
+    removeFromLibrary
+  };
 })(window);

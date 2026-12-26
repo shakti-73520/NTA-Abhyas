@@ -16,13 +16,18 @@
   --red:#b3261e;--green:#2e8b4a;--blue:#2768a5;--violet:#7650a4;--mut:#6b6254
 }
 *{box-sizing:border-box;border-radius:0;-webkit-tap-highlight-color:transparent}
-#newChatBtn,.ag-hist-backdrop,.ag-hist-backdrop *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+header.hd,header.hd *,#newChatBtn,.ag-hist-backdrop,.ag-hist-backdrop *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .ag-hist-backdrop{position:fixed;inset:0;z-index:3500;display:grid;place-items:center;padding:14px;background:rgba(12,10,8,.68);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-family:"Space Mono",ui-monospace,monospace}
 .ag-hist-card{width:100%;max-width:440px;max-height:80vh;display:flex;flex-direction:column;background:#18140f;border:2px solid #d49b35;box-shadow:0 22px 54px rgba(0,0,0,.7);color:#f6efe2;overflow:hidden}
 .ag-hist-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;border-bottom:1px solid rgba(212,155,53,.35);font-size:12px;font-weight:800;color:#f5c35e}
-.ag-hist-tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid rgba(212,155,53,.35)}
-.ag-hist-tab{height:34px;border:0;background:#221d18;color:#d6cbb8;font:700 11px "Space Mono",ui-monospace,monospace;cursor:pointer}
+.ag-hist-tabs{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:0;border-bottom:1px solid rgba(212,155,53,.35)}
+.ag-hist-tab{height:34px;border:0;background:#221d18;color:#d6cbb8;font:700 10.5px "Space Mono",ui-monospace,monospace;cursor:pointer;white-space:nowrap;padding:0 4px}
 .ag-hist-tab.on{background:#d49b35;color:#18140f}
+.ag-hist-search{width:100%;padding:8px 10px;border:0;border-bottom:1px solid rgba(212,155,53,.3);background:#221d18;color:#f6efe2;font:600 11px "Space Mono",ui-monospace,monospace;outline:none;user-select:text;-webkit-user-select:text}
+.ag-hist-search::placeholder{color:rgba(246,239,226,.45)}
+.ag-hist-str-wrap{position:relative}
+.ag-hist-str-wrap .qhub-chem-card{margin:0}
+.ag-hist-str-del{position:absolute;top:6px;right:6px;z-index:2;border:1px solid rgba(239,68,68,.6);background:rgba(120,20,20,.88);color:#fecaca;width:22px;height:22px;padding:0;font-size:13px;line-height:1;box-shadow:none;cursor:pointer}
 .ag-hist-list{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:6px}
 .ag-hist-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.12);background:#221d18;color:#f2e9d8;cursor:pointer}
 .ag-hist-item.on{border-color:#f5c35e;background:rgba(212,155,53,.18)}
@@ -624,12 +629,69 @@ button.violet{background:var(--violet);color:#fff}
   }
   function openSavedChatsModal(initialTab) {
     document.getElementById('agSavedChatsModal')?.remove();
-    let tab = initialTab === 'groq' ? 'groq' : 'gemini';
+    let tab = (initialTab === 'groq' || initialTab === 'structures') ? initialTab : 'gemini';
+    let strQuery = '';
     const overlay = document.createElement('div');
     overlay.id = 'agSavedChatsModal';
     overlay.className = 'ag-hist-backdrop';
+    function renderStructuresList(listEl) {
+      const lib = window.QHubChem?.loadLibrary ? window.QHubChem.loadLibrary() : [];
+      const q = strQuery.trim().toLowerCase();
+      const filtered = q
+        ? lib.filter(it => {
+            const hay = [it.title, it.smiles, (it.reaction || []).join(' '), (it.labels || []).join(' '), it.arrow].join(' ').toLowerCase();
+            return hay.includes(q);
+          })
+        : lib;
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="ag-hist-empty">${q ? 'No structures match your search.' : 'No saved AI structures yet. Ask AI Guru to draw any molecule or reaction!'}</div>`;
+        return;
+      }
+      listEl.innerHTML = filtered.map(it => {
+        const spec = { title: it.title, smiles: it.smiles, reaction: it.reaction, arrow: it.arrow, labels: it.labels };
+        return `<div class="ag-hist-str-wrap">
+          <button type="button" class="ag-hist-str-del" data-str-del="${esc(it.id)}" title="Remove structure">×</button>
+          <div class="qhub-chem-card" data-chem="${esc(JSON.stringify(spec))}" data-chem-nolib="1"><div class="qhub-chem-err">Rendering…</div></div>
+        </div>`;
+      }).join('');
+      listEl.querySelectorAll('[data-str-del]').forEach(btn => {
+        btn.onclick = (ev) => {
+          ev.stopPropagation();
+          window.QHubChem?.removeFromLibrary?.(btn.dataset.strDel);
+          renderModal();
+        };
+      });
+      if (window.QHubChem?.hydrate) window.QHubChem.hydrate(listEl);
+    }
     function renderModal() {
       const store = loadAllFreeChats();
+      const libCount = window.QHubChem?.loadLibrary ? window.QHubChem.loadLibrary().length : 0;
+      const headerHtml = `
+        <div class="ag-hist-hd">
+          <span>${tab === 'structures' ? 'SAVED STRUCTURES' : 'SAVED CHATS'}</span>
+          <small style="color:rgba(246,239,226,.6);font-weight:400">Tap outside to close</small>
+        </div>
+        <div class="ag-hist-tabs">
+          <button type="button" class="ag-hist-tab ${tab === 'gemini' ? 'on' : ''}" data-hc-tab="gemini">✨ Gemini (${store.gemini.chats.length})</button>
+          <button type="button" class="ag-hist-tab ${tab === 'groq' ? 'on' : ''}" data-hc-tab="groq">⚡ Groq (${store.groq.chats.length})</button>
+          <button type="button" class="ag-hist-tab ${tab === 'structures' ? 'on' : ''}" data-hc-tab="structures">⬡ Structures (${libCount})</button>
+        </div>`;
+      if (tab === 'structures') {
+        overlay.innerHTML = `<div class="ag-hist-card" role="dialog" aria-modal="true" aria-label="Saved AI Structures">
+          ${headerHtml}
+          <input type="search" class="ag-hist-search" id="agStrSearch" placeholder="Search by title, label, or SMILES…" value="${esc(strQuery)}">
+          <div class="ag-hist-list" id="agStrList"></div>
+        </div>`;
+        overlay.querySelectorAll('[data-hc-tab]').forEach(b => b.onclick = () => { tab = b.dataset.hcTab; renderModal(); });
+        const listEl = overlay.querySelector('#agStrList');
+        const searchEl = overlay.querySelector('#agStrSearch');
+        renderStructuresList(listEl);
+        searchEl.oninput = () => {
+          strQuery = searchEl.value || '';
+          renderStructuresList(listEl);
+        };
+        return;
+      }
       const bucket = store[tab];
       const listHtml = bucket.chats.length
         ? bucket.chats.map(c => `
@@ -643,14 +705,7 @@ button.violet{background:var(--violet);color:#fff}
         : `<div class="ag-hist-empty">No saved ${tab === 'groq' ? 'Groq' : 'Gemini'} chats yet.</div>`;
       overlay.innerHTML = `
         <div class="ag-hist-card" role="dialog" aria-modal="true" aria-label="Saved AI Chats">
-          <div class="ag-hist-hd">
-            <span>SAVED CHATS</span>
-            <small style="color:rgba(246,239,226,.6);font-weight:400">Tap outside to close</small>
-          </div>
-          <div class="ag-hist-tabs">
-            <button type="button" class="ag-hist-tab ${tab === 'gemini' ? 'on' : ''}" data-hc-tab="gemini">✨ Gemini (${store.gemini.chats.length})</button>
-            <button type="button" class="ag-hist-tab ${tab === 'groq' ? 'on' : ''}" data-hc-tab="groq">⚡ Groq (${store.groq.chats.length})</button>
-          </div>
+          ${headerHtml}
           <div class="ag-hist-list">${listHtml}</div>
         </div>`;
       overlay.querySelectorAll('[data-hc-tab]').forEach(b => b.onclick = () => { tab = b.dataset.hcTab; renderModal(); });
@@ -690,22 +745,32 @@ button.violet{background:var(--violet);color:#fff}
   }
 
   // ---------- Event Handlers ----------
-  let ncHoldTimer = null, ncSkipClick = false;
+  let ncHoldTimer = null, ncSkipClick = false, ncOpenedByHold = false;
   const ncBtn = $('newChatBtn');
-  ncBtn.title = 'Tap: New chat · Long-press: Saved Gemini / Groq chats';
+  ncBtn.title = 'Tap: New chat · Long-press: Saved chats & structures';
+  ncBtn.style.touchAction = 'none';
   const ncClear = () => { if (ncHoldTimer) { clearTimeout(ncHoldTimer); ncHoldTimer = null; } };
-  ncBtn.addEventListener('pointerdown', () => {
-    ncSkipClick = false;
+  const ncTriggerHold = () => {
+    if (ncOpenedByHold) return;
+    ncOpenedByHold = true;
     ncClear();
-    ncHoldTimer = setTimeout(() => {
-      ncHoldTimer = null;
-      ncSkipClick = true;
-      try { if (navigator.vibrate) navigator.vibrate(14); } catch {}
-      openSavedChatsModal(getActiveFreeProvider());
-    }, 420);
+    ncSkipClick = true;
+    try { if (navigator.vibrate) navigator.vibrate(14); } catch {}
+    openSavedChatsModal(getActiveFreeProvider());
+  };
+  ncBtn.addEventListener('pointerdown', (e) => {
+    if (e.button && e.button !== 0) return;
+    ncSkipClick = false;
+    ncOpenedByHold = false;
+    try { ncBtn.setPointerCapture(e.pointerId); } catch {}
+    ncClear();
+    ncHoldTimer = setTimeout(ncTriggerHold, 380);
   });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => ncBtn.addEventListener(ev, ncClear));
-  ncBtn.addEventListener('contextmenu', e => e.preventDefault());
+  ncBtn.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    ncTriggerHold();
+  });
   ncBtn.onclick = () => {
     if (ncSkipClick) { ncSkipClick = false; return; }
     if (state.engine === 'api') {

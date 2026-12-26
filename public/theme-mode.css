@@ -1,0 +1,385 @@
+/* =====================================================================
+ * Q-Hub Whole-App Eye-Comfort Theme Switch
+ * - Classic (default / unset): ZERO overrides — 100% identical to original!
+ * - Soft Sepia: Warm low-blue-light paper tint
+ * - Dim Night: Warm low-glare espresso dark (never inverts photos/diagrams)
+ * - Pure Paper: Crisp neutral white for bright rooms
+ * - Print / PDF: Always resets to Classic print
+ * ===================================================================== */
+
+.theme-cycle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 8px;
+  min-width: 32px;
+  height: 30px;
+  border: 1.5px solid rgba(224, 178, 74, 0.55);
+  background: #231e19;
+  color: #f5ebd7;
+  cursor: pointer;
+  line-height: 1;
+  border-radius: 0;
+  flex: none;
+}
+
+.theme-cycle-btn:hover {
+  border-color: #e0b24a;
+  color: #e0b24a;
+}
+
+.theme-cycle-btn svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
+/* Tiny ephemeral toast when cycling modes */
+.qhub-theme-toast {
+  position: fixed;
+  top: 56px;
+  right: 12px;
+  z-index: 3500;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #18140f;
+  color: #f4c563;
+  border: 1.5px solid #d49b35;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  font: 700 10.5px/1 "Space Mono", ui-monospace, monospace;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.qhub-theme-toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media screen {
+  /* ===== 1. SOFT SEPIA (Warm Eye-Care) ===== */
+  html[data-qhub-theme="soft-sepia"],
+  html[data-qhub-theme="soft-sepia"] body {
+    background: #ebdcc0 !important;
+    color: #2c2319 !important;
+  }
+
+  html[data-qhub-theme="soft-sepia"] .q,
+  html[data-qhub-theme="soft-sepia"] .card,
+  html[data-qhub-theme="soft-sepia"] .sh-card,
+  html[data-qhub-theme="soft-sepia"] .panel,
+  html[data-qhub-theme="soft-sepia"] .item,
+  html[data-qhub-theme="soft-sepia"] .test-card,
+  html[data-qhub-theme="soft-sepia"] .exercise-card,
+  html[data-qhub-theme="soft-sepia"] .chapter-card {
+    background: #f3e6cc !important;
+    color: #2b2116 !important;
+    border-color: #7c684b !important;
+  }
+
+  html[data-qhub-theme="soft-sepia"] .opt,
+  html[data-qhub-theme="soft-sepia"] .exp,
+  html[data-qhub-theme="soft-sepia"] .sh-chips,
+  html[data-qhub-theme="soft-sepia"] .sh-hub {
+    background: #efe0c1 !important;
+    color: #2c2217 !important;
+  }
+
+  html[data-qhub-theme="soft-sepia"] .opt.correct {
+    background: #d5ebd8 !important;
+    color: #14532d !important;
+  }
+
+  html[data-qhub-theme="soft-sepia"] .opt.incorrect {
+    background: #f3d6cf !important;
+    color: #7f1d1d !important;
+  }
+
+  html[data-qhub-theme="soft-sepia"] img {
+    filter: sepia(0.08) brightness(0.96);
+  }
+
+  /* ===== 2. DIM NIGHT (True Warm Dark — Late-Night Protection) ===== */
+  html[data-qhub-theme="dim-night"],
+  html[data-qhub-theme="dim-night"] body {
+    background: #141210 !important;
+    color: #e8decb !important;
+    color-scheme: dark;
+  }
+
+  html[data-qhub-theme="dim-night"] .wrap,
+  html[data-qhub-theme="dim-night"] .sh-hub,
+  html[data-qhub-theme="dim-night"] .sh-shell,
+  html[data-qhub-theme="dim-night"] main,
+  html[data-qhub-theme="dim-night"] .container {
+    background: #141210 !important;
+    color: #e8decb !important;
+  }
+
+  html[data-qhub-theme="dim-night"] .q,
+  html[data-qhub-theme="dim-night"] .card,
+  html[data-qhub-theme="dim-night"] .sh-card,
+  html[data-qhub-theme="dim-night"] .panel,
+  html[data-qhub-theme="dim-night"] .item,
+  html[data-qhub-theme="dim-night"] .test-card,
+  html[data-qhub-theme="dim-night"] .exercise-card,
+  html[data-qhub-theme="dim-night"] .chapter-card,
+  html[data-qhub-theme="dim-night"] .mb-toolbar,
+  html[data-qhub-theme="dim-night"] .sh-chips {
+    background: #1e1a16 !important;
+    color: #e8decb !important;
+    border-color: #4f4334 !important;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55) !important;
+  }
+
+  html[data-qhub-theme="dim-night"] .qhead,
+  html[data-qhub-theme="dim-night"] .question-meta,
+  html[data-qhub-theme="dim-night"] .sh-card .card-date,
+  html[data-qhub-theme="dim-night"] .sh-card .card-subjects,
+  html[data-qhub-theme="dim-night"] .sh-chip {
+    background: #27211c !important;
+    color: #dfd3be !important;
+    border-color: #574939 !important;
+  }
+
+  html[data-qhub-theme="dim-night"] .sh-chip.on {
+    background: #d49b35 !important;
+    color: #18140f !important;
+  }
+
+  html[data-qhub-theme="dim-night"] .opt {
+    background: #25201b !important;
+    color: #ede4d3 !important;
+    border-color: #4b4032 !important;
+  }
+
+  html[data-qhub-theme="dim-night"] .opt:hover {
+    background: #2f2822 !important;
+  }
+
+  html[data-qhub-theme="dim-night"] .opt.correct {
+    background: #153121 !important;
+    color: #a7f3d0 !important;
+    border-color: #22c55e !important;
+  }
+
+  html[data-qhub-theme="dim-night"] .opt.incorrect {
+    background: #3a1818 !important;
+    color: #fecaca !important;
+    border-color: #ef4444 !important;
+  }
+
+  html[data-qhub-theme="dim-night"] .exp,
+  html[data-qhub-theme="dim-night"] .exam-directive,
+  html[data-qhub-theme="dim-night"] .exam-review-explanation {
+    background: #201c17 !important;
+    color: #e6dcc9 !important;
+    border-color: #574939 !important;
+  }
+
+  html[data-qhub-theme="dim-night"] .exp h4 {
+    color: #f4c563 !important;
+  }
+
+  html[data-qhub-theme="dim-night"] input,
+  html[data-qhub-theme="dim-night"] select,
+  html[data-qhub-theme="dim-night"] textarea {
+    background: #26201a !important;
+    color: #ede4d3 !important;
+    border-color: #594b3b !important;
+  }
+
+  html[data-qhub-theme="dim-night"] a {
+    color: #f4c563 !important;
+  }
+
+  html[data-qhub-theme="dim-night"] .sh-pad-launcher {
+    background: #1b1713 !important;
+    border-top-color: #4a3f32 !important;
+    color: #dfd3be !important;
+  }
+
+  /* Soft brightness reduction on diagrams/images — NEVER inverts colors! */
+  html[data-qhub-theme="dim-night"] img {
+    filter: brightness(0.86) contrast(1.04);
+    border-radius: 4px;
+  }
+
+  /* Keep StylusHub handwriting readable on dark paper without altering saved ink data */
+  html[data-qhub-theme="dim-night"] .sh-ink-zone > .sh-ink-canvas {
+    filter: brightness(1.18) contrast(1.08);
+  }
+
+  /* ===== 3. PURE PAPER (Crisp Neutral White) ===== */
+  html[data-qhub-theme="pure-paper"],
+  html[data-qhub-theme="pure-paper"] body {
+    background: #f6f7f9 !important;
+    color: #111827 !important;
+  }
+
+  html[data-qhub-theme="pure-paper"] .q,
+  html[data-qhub-theme="pure-paper"] .card,
+  html[data-qhub-theme="pure-paper"] .sh-card,
+  html[data-qhub-theme="pure-paper"] .panel,
+  html[data-qhub-theme="pure-paper"] .item {
+    background: #ffffff !important;
+    color: #111827 !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  html[data-qhub-theme="pure-paper"] .opt {
+    background: #f9fafb !important;
+    color: #111827 !important;
+    border-color: #d1d5db !important;
+  }
+
+  html[data-qhub-theme="pure-paper"] .exp {
+    background: #f8fafc !important;
+    color: #1f2937 !important;
+  }
+
+  html[data-qhub-theme="pure-paper"] .sh-chips,
+  html[data-qhub-theme="pure-paper"] .sh-hub {
+    background: #f3f4f6 !important;
+  }
+}
+
+/* Always print in crisp Classic mode (never waste ink printing dark backgrounds) */
+@media print {
+  html[data-qhub-theme],
+  html[data-qhub-theme] body,
+  html[data-qhub-theme] .q,
+  html[data-qhub-theme] .opt,
+  html[data-qhub-theme] .exp {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  html[data-qhub-theme] img,
+  html[data-qhub-theme] .sh-ink-zone > .sh-ink-canvas {
+    filter: none !important;
+  }
+}
+
+/* Long-press Eye-Comfort Theme Comparison Modal */
+.qhub-tguide-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 3600;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: rgba(12, 10, 8, 0.65);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font-family: "Space Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+.qhub-tguide-card {
+  width: 100%;
+  max-width: 620px;
+  max-height: 86vh;
+  overflow: auto;
+  border-radius: 14px;
+  background: #18140f;
+  border: 2px solid #d49b35;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+  color: #f6efe2;
+  padding: 13px 14px;
+  box-sizing: border-box;
+}
+
+.qhub-tguide-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 9px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid rgba(212, 155, 53, 0.35);
+}
+
+.qhub-tguide-hd b {
+  font-size: 12.5px;
+  color: #f5c35e;
+  letter-spacing: 0.03em;
+}
+
+.qhub-tguide-hd small {
+  font-size: 9.2px;
+  color: rgba(246, 239, 226, 0.62);
+}
+
+.qhub-tguide-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.qhub-tguide-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9.8px;
+  line-height: 1.4;
+}
+
+.qhub-tguide-tbl th {
+  text-align: left;
+  padding: 7px 8px;
+  color: #f5c35e;
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(212, 155, 53, 0.35);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.qhub-tguide-tbl td {
+  padding: 8px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: #ebe2d2;
+  vertical-align: top;
+}
+
+.qhub-tguide-tbl tr[data-tmode] {
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.qhub-tguide-tbl tr[data-tmode]:hover {
+  background: rgba(244, 197, 99, 0.08);
+}
+
+.qhub-tguide-tbl tr.active {
+  background: rgba(244, 197, 99, 0.16);
+}
+
+.qhub-tguide-tbl tr.active td:first-child {
+  color: #f5c35e;
+  font-weight: 800;
+}
+
+.qhub-tguide-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  vertical-align: middle;
+}
+
+.qhub-tguide-best {
+  color: #86efac;
+  font-weight: 800;
+}
+
+.qhub-tguide-low {
+  color: #fca5a5;
+}
+
+.qhub-tguide-hint {
+  margin-top: 8px;
+  font-size: 9.2px;
+  color: rgba(246, 239, 226, 0.58);
+  text-align: center;
+}

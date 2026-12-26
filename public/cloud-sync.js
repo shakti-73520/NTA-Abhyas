@@ -59,7 +59,8 @@
     "qhubPinnedTabsV1",
     "abhyas_free_ai_prov",
     "pw_pdf_bank_exam",
-    "nta-show-option-ids"
+    "nta-show-option-ids",
+    "qhubThemeModeV1"
   ]);
 
   function isIdbFavKey(k) {

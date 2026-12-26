@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="/cbt-nta.css">
 <link rel="stylesheet" href="/cloud-sync.css">
 <link rel="stylesheet" href="/backup-manager.css">
+<link rel="stylesheet" href="/theme-mode.css">
 <link rel="stylesheet" href="/test-attempts.css">
 <link rel="stylesheet" href="/stylus-ink.css">
 <link rel="stylesheet" href="/stylus-color-picker.css">
@@ -30,6 +31,7 @@
 <script src="/test-attempts-store.js"></script>
 <script src="/cloud-sync.js"></script>
 <script src="/backup-manager.js"></script>
+<script src="/theme-mode.js"></script>
 <script src="/vendor/perfect-freehand.js"></script>
 <script src="/vendor/perfect-arrows.js"></script>
 <script src="/stylus-icons.js"></script>
@@ -186,7 +188,8 @@ body {
 }
 *{border-radius:0!important}
 body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg);background-image:linear-gradient(rgba(30,26,23,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(30,26,23,.045) 1px,transparent 1px);background-size:16px 16px;color:var(--text)}
-.topbar{background:linear-gradient(180deg,#201c18 0%,#15120f 100%);border-top:2px solid #e0b24a;border-bottom:2px solid #e0b24a;padding:6px 12px;display:block;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.topbar{background:linear-gradient(180deg,#201c18 0%,#15120f 100%);border-top:2px solid #e0b24a;border-bottom:2px solid #e0b24a;padding:6px 12px;display:block;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 4px 14px rgba(0,0,0,.28);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.topbar *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .topbar-row{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;width:100%;min-height:36px}
 .brand{display:flex;align-items:center;gap:7px;flex:none}
 .brand h1{color:#fff;font-size:13px;white-space:nowrap}
@@ -674,6 +677,7 @@ button.pa-row.active .pa-cnt{background:#1e1a17;color:#e0b24a}
     <div class="nav-right-pin">
       <button class="module-tab mistake-icon-btn" type="button" data-module="mistakes" title="Mistake Book" aria-label="Mistake Book"><span aria-hidden="true">✕</span><small id="mistakeCountBadge" hidden>0</small></button>
       <button class="module-tab fav-icon-btn" type="button" data-module="favorites" title="Favorites" aria-label="Favorites">♥</button>
+      <button class="theme-cycle-btn" type="button" id="themeCycleBtn" title="Switch eye-comfort theme" aria-label="Switch theme"></button>
       <button class="keys-btn" type="button" id="keysBtn" title="Manage NTA Token, ECDH Key, PYQ &amp; Optional NeetPrep Login">🔑 KEYS 0/3</button>
       <button class="nav-expand-btn" type="button" id="navExpandBtn" title="Show all tabs" aria-label="Expand navigation" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></button>
     </div>

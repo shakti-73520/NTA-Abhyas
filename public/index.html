@@ -6388,21 +6388,29 @@ function layoutTopbarTabs(){
   const track=$("#navPrimaryTrack"),tray=$("#navOverflowTray");
   if(!track||!tray||!priorityNavTabs.length)return;
   const ordered=getOrderedPriorityTabs();
-  ordered.forEach(t=>track.appendChild(t));
   const avail=track.clientWidth;
+  if(!avail)return;
+  // Measure only if needed; avoid detaching/re-appending buttons when order & placement haven't changed
+  const prevTrack=[...track.children];
+  const sameOrder=prevTrack.length+tray.children.length===ordered.length&&ordered.every((t,i)=>t===track.children[i]||t===tray.children[i-prevTrack.length]);
+  ordered.forEach(t=>{if(t.parentNode!==track)track.appendChild(t);});
   let used=0;
-  const overflow=[];
+  const wantTrack=[];
+  const wantTray=[];
   ordered.forEach((btn,idx)=>{
     const w=btn.offsetWidth;
     const gap=idx>0&&used>0?6:0;
     if(used+gap+w<=avail){
       used+=gap+w;
+      wantTrack.push(btn);
     }else{
-      overflow.push(btn);
+      wantTray.push(btn);
     }
   });
-  overflow.forEach(btn=>tray.appendChild(btn));
-  updateNavExpandIndicator();
+  wantTrack.forEach((btn,i)=>{if(track.children[i]!==btn)track.insertBefore(btn,track.children[i]||null);});
+  wantTray.forEach((btn,i)=>{if(tray.children[i]!==btn)tray.insertBefore(btn,tray.children[i]||null);});
+  if(!sameOrder||wantTray.length!==tray.children.length)updateNavExpandIndicator();
+  else updateNavExpandIndicator();
   fitPyqPanel();
 }
 $("#navExpandBtn")?.addEventListener("click",()=>{
@@ -6418,7 +6426,7 @@ function collapseNavOverflow(){
   updateNavExpandIndicator();
   fitPyqPanel();
 }
-let navTapTimer=null,navLastTapMod="",navLastTapAt=0;
+let navLastTapMod="",navLastTapAt=0;
 document.querySelectorAll(".module-tab").forEach(button=>button.addEventListener("click",()=>{
   const mod=button.dataset.module;
   if(mod==="favorites"||mod==="abhyas"){
@@ -6427,24 +6435,15 @@ document.querySelectorAll(".module-tab").forEach(button=>button.addEventListener
     return;
   }
   const now=Date.now();
-  if(navLastTapMod===mod&&now-navLastTapAt<260){
-    clearTimeout(navTapTimer);
-    navTapTimer=null;
-    navLastTapMod="";
-    navLastTapAt=0;
+  const isDoubleTap=(navLastTapMod===mod&&now-navLastTapAt<320);
+  navLastTapMod=isDoubleTap?"":mod;
+  navLastTapAt=isDoubleTap?0:now;
+  if(isDoubleTap){
     togglePinnedNavModule(mod);
     return;
   }
-  navLastTapMod=mod;
-  navLastTapAt=now;
-  clearTimeout(navTapTimer);
-  navTapTimer=setTimeout(()=>{
-    navTapTimer=null;
-    navLastTapMod="";
-    navLastTapAt=0;
-    collapseNavOverflow();
-    selectModule(mod);
-  },260);
+  collapseNavOverflow();
+  selectModule(mod);
 }));
 window.addEventListener("resize",()=>{
   requestAnimationFrame(layoutTopbarTabs);

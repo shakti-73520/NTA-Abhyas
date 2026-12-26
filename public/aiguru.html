@@ -30,20 +30,26 @@ header.hd,header.hd *,#newChatBtn,.ag-hist-backdrop,.ag-hist-backdrop *{user-sel
 .ag-hist-print-btn{flex:none;width:40px;border:0;border-left:1px solid rgba(212,155,53,.3);background:rgba(212,155,53,.14);color:#f5c35e;font-size:15px;padding:0;cursor:pointer;box-shadow:none;display:grid;place-items:center}
 .ag-hist-print-btn:hover{background:#d49b35;color:#18140f}
 .ag-print-backdrop{position:fixed;inset:0;z-index:3800;display:grid;place-items:center;padding:12px;background:rgba(10,8,6,.78);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);font-family:"Space Mono",ui-monospace,monospace}
-.ag-print-dialog{width:100%;max-width:780px;max-height:90vh;display:flex;flex-direction:column;background:#18140f;border:2px solid #d49b35;box-shadow:0 24px 60px rgba(0,0,0,.78);color:#f6efe2;overflow:hidden}
+.ag-print-dialog{width:100%;max-width:860px;max-height:92vh;display:flex;flex-direction:column;background:#18140f;border:2px solid #d49b35;box-shadow:0 24px 60px rgba(0,0,0,.78);color:#f6efe2;overflow:hidden}
 .ag-print-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid rgba(212,155,53,.35);font-size:12px;font-weight:800;color:#f5c35e}
-.ag-print-body{flex:1;overflow-y:auto;padding:12px;background:#2a241d}
-.ag-print-sheet{background:#ffffff;color:#111827;padding:18px;border:1px solid #cbd5e1;font-family:Inter,-apple-system,Segoe UI,sans-serif}
-.ag-print-sheet-hd{border-bottom:2px solid #1e1a17;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.ag-print-sheet-hd b{font-size:15px;color:#111827}
+.ag-print-body{flex:1;overflow-y:auto;padding:14px;background:#2a241d;display:flex;flex-direction:column;align-items:center;gap:14px}
+.ag-pdf-page{width:100%;max-width:740px;aspect-ratio:210/297;background:#ffffff;color:#111827;padding:24px 26px 18px;border:1px solid #cbd5e1;box-shadow:0 10px 28px rgba(0,0,0,.45);display:flex;flex-direction:column;justify-content:space-between;font-family:Inter,-apple-system,Segoe UI,sans-serif;overflow:hidden;box-sizing:border-box}
+.ag-print-sheet-hd{border-bottom:2px solid #1e1a17;padding-bottom:6px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex:none}
+.ag-print-sheet-hd b{font-size:14px;color:#111827}
 .ag-print-sheet-hd small{font-size:10px;color:#64748b}
-.ag-print-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
-.ag-print-item{border:1px solid #cbd5e1;border-radius:6px;padding:10px;background:#fff;break-inside:avoid;page-break-inside:avoid}
-.ag-print-item-t{font-size:11.5px;font-weight:800;color:#1e1a17;margin-bottom:6px;border-bottom:1px solid #e2e8f0;padding-bottom:4px}
-.ag-print-item-s{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;min-height:60px}
-.ag-print-item-s svg{max-width:100%;height:auto;max-height:220px;display:block}
-.ag-print-item-labels{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;font-size:9px}
-.ag-print-item-labels span{padding:2px 6px;border:1px solid #cbd5e1;border-radius:999px;background:#f8fafc;color:#334155}
+.ag-pdf-page-content{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.ag-pdf-row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch;width:100%}
+.ag-pdf-single{display:flex;flex-direction:column;width:100%;height:100%;min-height:0}
+.ag-print-item{border:1px solid #cbd5e1;border-radius:8px;padding:12px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
+.ag-pdf-single .ag-print-item{flex:1;height:100%}
+.ag-print-item-t{font-size:12px;font-weight:800;color:#1e1a17;margin-bottom:8px;border-bottom:1px solid #e2e8f0;padding-bottom:5px;flex:none}
+.ag-print-item-s{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;overflow:hidden}
+.ag-print-item-s svg{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+.ag-pdf-single .ag-print-item-s svg{max-height:820px;width:auto}
+.ag-pdf-row2 .ag-print-item-s svg{max-height:360px}
+.ag-print-item-labels{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;padding-top:6px;border-top:1px dashed #e2e8f0;font-size:9px;flex:none}
+.ag-print-item-labels span{padding:2px 7px;border:1px solid #cbd5e1;border-radius:999px;background:#f8fafc;color:#334155}
+.ag-pdf-ft{border-top:1px solid #e2e8f0;padding-top:6px;margin-top:10px;display:flex;justify-content:space-between;font-size:9.5px;color:#64748b;flex:none}
 .ag-print-ft{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:10px 14px;border-top:1px solid rgba(212,155,53,.35);background:#18140f;flex-wrap:wrap}
 .ag-print-ft button{font:700 11px "Space Mono",ui-monospace,monospace;padding:7px 14px;border:1.5px solid #d49b35;box-shadow:none;cursor:pointer;text-transform:uppercase}
 .ag-print-cancel{background:#221d18;color:#f6efe2}
@@ -818,16 +824,46 @@ button.violet{background:var(--violet);color:#fff}
   function openLibraryPrintPreview(listEl) {
     document.getElementById('agLibPrintModal')?.remove();
     const cards = [...(listEl?.querySelectorAll('.qhub-chem-card, .qhub-mermaid-card, .qhub-plot-card') || [])];
-    const itemsHtml = cards.map((card, i) => {
+    const renderItemCard = (card, num) => {
       const titleEl = card.querySelector('.qhub-chem-title, .qhub-rich-title');
-      const title = titleEl ? titleEl.textContent.trim() : `Visual #${i + 1}`;
+      const title = titleEl ? titleEl.textContent.trim() : `Visual #${num}`;
       const stageEl = card.querySelector('.qhub-chem-stage, .qhub-mermaid-stage, .qhub-plot-stage');
       const stageHtml = stageEl ? stageEl.innerHTML : '<div style="font-size:10px;color:#64748b">Not rendered yet</div>';
       const tags = [...card.querySelectorAll('.qhub-chem-tag, .qhub-plot-leg-item')].map(el => `<span>${esc(el.textContent.trim())}</span>`).join('');
       return `<div class="ag-print-item">
-        <div class="ag-print-item-t">${i + 1}. ${esc(title)}</div>
+        <div class="ag-print-item-t">${num}. ${esc(title)}</div>
         <div class="ag-print-item-s">${stageHtml}</div>
         ${tags ? `<div class="ag-print-item-labels">${tags}</div>` : ''}
+      </div>`;
+    };
+
+    // Build exact A4 pages:
+    // - Each Mermaid flowchart gets its own full single A4 page
+    // - Chemical structures & graphs are placed 2 side-by-side (horizontal) per A4 page
+    const flowcharts = cards.filter(c => c.classList.contains('qhub-mermaid-card'));
+    const visuals = cards.filter(c => !c.classList.contains('qhub-mermaid-card'));
+    const pageSpecs = [];
+    for (let i = 0; i < visuals.length; i += 2) {
+      pageSpecs.push({ kind: 'pair', items: visuals.slice(i, i + 2) });
+    }
+    for (const fc of flowcharts) {
+      pageSpecs.push({ kind: 'single', items: [fc] });
+    }
+
+    let numCounter = 0;
+    const totalPages = pageSpecs.length;
+    const dateStr = new Date().toLocaleDateString();
+    const pagesHtml = pageSpecs.map((pg, pi) => {
+      const contentHtml = pg.kind === 'single'
+        ? `<div class="ag-pdf-single">${renderItemCard(pg.items[0], ++numCounter)}</div>`
+        : `<div class="ag-pdf-row2">${pg.items.map(it => renderItemCard(it, ++numCounter)).join('')}</div>`;
+      return `<div class="ag-pdf-page">
+        <div class="ag-print-sheet-hd">
+          <b>Q-Hub · ${pg.kind === 'single' ? 'Pathway / Flowchart' : 'Structures & Graphs'}</b>
+          <small>${dateStr}</small>
+        </div>
+        <div class="ag-pdf-page-content">${contentHtml}</div>
+        <div class="ag-pdf-ft"><span>Q-Hub Visuals Library</span><span>Page ${pi + 1} of ${totalPages}</span></div>
       </div>`;
     }).join('');
 
@@ -835,21 +871,13 @@ button.violet{background:var(--violet);color:#fff}
     pv.id = 'agLibPrintModal';
     pv.className = 'ag-print-backdrop';
     pv.innerHTML = `
-      <div class="ag-print-dialog" role="dialog" aria-modal="true" aria-label="Print Preview">
+      <div class="ag-print-dialog" role="dialog" aria-modal="true" aria-label="Real PDF Preview">
         <div class="ag-print-hd">
-          <span>🖨 PDF / PRINT PREVIEW · ${cards.length} ITEM${cards.length === 1 ? '' : 'S'}</span>
-          <small style="color:rgba(246,239,226,.65);font-weight:400">Tap Cancel or outside to close</small>
+          <span>📄 PDF PREVIEW · ${totalPages} PAGE${totalPages === 1 ? '' : 'S'} (${cards.length} item${cards.length === 1 ? '' : 's'})</span>
+          <small style="color:rgba(246,239,226,.65);font-weight:400">2 structures/page · 1 flowchart/page</small>
         </div>
         <div class="ag-print-body">
-          ${cards.length
-            ? `<div class="ag-print-sheet" id="agPrintSheet">
-                <div class="ag-print-sheet-hd">
-                  <b>Q-Hub · Saved Visuals Library</b>
-                  <small>${cards.length} item${cards.length === 1 ? '' : 's'} · ${new Date().toLocaleDateString()}</small>
-                </div>
-                <div class="ag-print-grid">${itemsHtml}</div>
-              </div>`
-            : `<div class="ag-hist-empty">No rendered structures, flowcharts, or graphs to print yet.</div>`}
+          ${cards.length ? pagesHtml : `<div class="ag-hist-empty">No rendered structures, flowcharts, or graphs to export yet.</div>`}
         </div>
         <div class="ag-print-ft">
           <button type="button" class="ag-print-cancel" data-pv-cancel>Cancel</button>
@@ -868,52 +896,53 @@ button.violet{background:var(--violet);color:#fff}
     const dlBtn = pv.querySelector('[data-pv-dl]');
 
     printBtn.onclick = () => {
-      const sheet = pv.querySelector('#agPrintSheet');
-      if (!sheet) return;
-      const w = window.open('', '_blank', 'width=900,height=700');
+      const pages = [...pv.querySelectorAll('.ag-pdf-page')];
+      if (!pages.length) return;
+      const w = window.open('', '_blank', 'width=920,height=720');
       if (!w) { alert('Please allow popups to print.'); return; }
       w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Q-Hub Visuals Library</title>
         <style>
-          @page{margin:12mm}
+          @page{size:A4 portrait;margin:0}
+          *{box-sizing:border-box}
           body{margin:0;background:#fff;color:#111827;font-family:Inter,-apple-system,Segoe UI,sans-serif}
-          .ag-print-sheet-hd{border-bottom:2px solid #1e1a17;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline}
-          .ag-print-sheet-hd b{font-size:16px}.ag-print-sheet-hd small{font-size:10px;color:#64748b}
-          .ag-print-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-          .ag-print-item{border:1px solid #cbd5e1;border-radius:6px;padding:10px;break-inside:avoid;page-break-inside:avoid}
-          .ag-print-item-t{font-size:11.5px;font-weight:800;margin-bottom:6px;border-bottom:1px solid #e2e8f0;padding-bottom:4px}
-          .ag-print-item-s{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
-          .ag-print-item-s svg{max-width:100%;height:auto;max-height:220px;display:block}
-          .ag-print-item-labels{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;font-size:9px}
-          .ag-print-item-labels span{padding:2px 6px;border:1px solid #cbd5e1;border-radius:999px;background:#f8fafc;color:#334155}
-        </style></head><body>${sheet.innerHTML}</body></html>`);
+          .ag-pdf-page{width:210mm;height:297mm;padding:12mm;display:flex;flex-direction:column;justify-content:space-between;page-break-after:always;break-after:page;overflow:hidden}
+          .ag-pdf-page:last-child{page-break-after:auto;break-after:auto}
+          .ag-print-sheet-hd{border-bottom:2px solid #1e1a17;padding-bottom:6px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline}
+          .ag-print-sheet-hd b{font-size:15px}.ag-print-sheet-hd small{font-size:10px;color:#64748b}
+          .ag-pdf-page-content{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+          .ag-pdf-row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%}
+          .ag-pdf-single{display:flex;flex-direction:column;width:100%;height:100%;min-height:0}
+          .ag-print-item{border:1px solid #cbd5e1;border-radius:8px;padding:12px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
+          .ag-pdf-single .ag-print-item{flex:1;height:100%}
+          .ag-print-item-t{font-size:12px;font-weight:800;margin-bottom:8px;border-bottom:1px solid #e2e8f0;padding-bottom:5px}
+          .ag-print-item-s{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;overflow:hidden}
+          .ag-print-item-s svg{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+          .ag-print-item-labels{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;padding-top:6px;border-top:1px dashed #e2e8f0;font-size:9px}
+          .ag-print-item-labels span{padding:2px 7px;border:1px solid #cbd5e1;border-radius:999px;background:#f8fafc;color:#334155}
+          .ag-pdf-ft{border-top:1px solid #e2e8f0;padding-top:6px;margin-top:10px;display:flex;justify-content:space-between;font-size:9.5px;color:#64748b}
+        </style></head><body>${pages.map(p => p.outerHTML).join('')}</body></html>`);
       w.document.close();
       setTimeout(() => { w.focus(); w.print(); }, 280);
     };
 
     dlBtn.onclick = async () => {
-      const sheet = pv.querySelector('#agPrintSheet');
-      if (!sheet) return;
+      const pages = [...pv.querySelectorAll('.ag-pdf-page')];
+      if (!pages.length) return;
       const oldText = dlBtn.textContent;
       dlBtn.disabled = true;
       dlBtn.textContent = 'Generating…';
       try {
         const { jspdf, h2c } = await ensurePdfLibs();
-        const canvas = await h2c(sheet, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
-        const imgData = canvas.toDataURL('image/jpeg', 0.94);
         const { jsPDF } = jspdf;
         const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-        const pageW = pdf.internal.pageSize.getWidth() - 16;
-        const pageH = pdf.internal.pageSize.getHeight() - 16;
-        const imgH = (canvas.height * pageW) / canvas.width;
-        let heightLeft = imgH;
-        let posY = 8;
-        pdf.addImage(imgData, 'JPEG', 8, posY, pageW, imgH);
-        heightLeft -= pageH;
-        while (heightLeft > 0) {
-          pdf.addPage();
-          posY = 8 - (imgH - heightLeft);
-          pdf.addImage(imgData, 'JPEG', 8, posY, pageW, imgH);
-          heightLeft -= pageH;
+        const pdfW = pdf.internal.pageSize.getWidth();
+        const pdfH = pdf.internal.pageSize.getHeight();
+        for (let i = 0; i < pages.length; i++) {
+          if (i > 0) pdf.addPage();
+          dlBtn.textContent = `Page ${i + 1}/${pages.length}…`;
+          const canvas = await h2c(pages[i], { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+          const imgData = canvas.toDataURL('image/jpeg', 0.95);
+          pdf.addImage(imgData, 'JPEG', 0, 0, pdfW, pdfH);
         }
         pdf.save(`QHub-Visuals-${new Date().toISOString().slice(0, 10)}.pdf`);
       } catch (err) {

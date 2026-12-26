@@ -569,6 +569,7 @@
     const chem = window.QHubChem ? window.QHubChem.extractBlocks(raw) : { text: raw, blocks: [] };
     const rich = window.QHubRich ? window.QHubRich.extractBlocks(chem.text) : { text: chem.text, blocks: [] };
     let s = esc(String(rich.text || '').trim());
+    s = s.replace(/&amp;(rarr|larr|harr|uarr|darr|times|deg|plusmn|alpha|beta|gamma|Delta|mu|le|ge|ne|approx);/gi, '&$1;');
     s = s.replace(/&lt;(\/?(?:strong|em|b|i|u|code|sup|sub|ul|ol|li|h3|h4|br))&gt;/gi, '<$1>');
     s = s.replace(/```([\s\S]*?)```/g, (_, c) => `<pre style="background:#f4eddc;padding:6px;overflow-x:auto">${c}</pre>`);
     s = s.replace(/`([^`]+)`/g, '<code>$1</code>');

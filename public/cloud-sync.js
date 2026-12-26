@@ -61,7 +61,8 @@
     "pw_pdf_bank_exam",
     "nta-show-option-ids",
     "qhubThemeModeV1",
-    "qhubChemLibraryV1"
+    "qhubChemLibraryV1",
+    "qhubRichLibraryV1"
   ]);
 
   function isIdbFavKey(k) {

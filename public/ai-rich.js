@@ -283,9 +283,49 @@
     return mermaidPromise;
   }
 
+  const RICH_LIB_KEY = "qhubRichLibraryV1";
+  const RICH_LIB_MAX = 120;
+
+  function loadLibrary() {
+    try {
+      const a = JSON.parse(localStorage.getItem(RICH_LIB_KEY) || "[]");
+      return Array.isArray(a) ? a : [];
+    } catch { return []; }
+  }
+  function saveLibrary(list) {
+    try { localStorage.setItem(RICH_LIB_KEY, JSON.stringify(list.slice(0, RICH_LIB_MAX))); } catch {}
+  }
+  function inferMermaidTitle(code) {
+    const m = String(code || "").match(/^\s*title\s+(.+)$/im);
+    if (m) return m[1].trim().slice(0, 60);
+    const lines = String(code || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const nodeMatch = lines.find(l => /\[([^\]]+)\]/.test(l))?.match(/\[([^\]]+)\]/);
+    if (nodeMatch) return `${nodeMatch[1].replace(/<[^>]+>/g, "").trim().slice(0, 40)} Flowchart`;
+    return "Mermaid Flowchart";
+  }
+  function addToLibrary(type, raw, title) {
+    if (!raw || (type !== "mermaid" && type !== "plot")) return;
+    const body = String(raw).trim();
+    const keyStr = `${type}|${body.replace(/\s+/g, " ").slice(0, 260)}`;
+    const list = loadLibrary().filter(item => item.key !== keyStr);
+    list.unshift({
+      id: `rl_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      key: keyStr,
+      type,
+      title: String(title || (type === "plot" ? "Graph" : inferMermaidTitle(body))).slice(0, 80),
+      body,
+      createdAt: Date.now()
+    });
+    saveLibrary(list);
+  }
+  function removeFromLibrary(id) {
+    saveLibrary(loadLibrary().filter(item => String(item.id) !== String(id)));
+  }
+
   async function renderMermaidCard(card, mermaid) {
     const code = card.getAttribute("data-rich-mermaid") || "";
     const dark = isDarkMode();
+    if (!card.hasAttribute("data-rich-nolib")) addToLibrary("mermaid", code, inferMermaidTitle(code));
     try {
       mermaid.initialize({
         startOnLoad: false,
@@ -455,6 +495,7 @@
     }
 
     const title = String(spec.title || "Graph");
+    if (!card.hasAttribute("data-rich-nolib")) addToLibrary("plot", raw, title);
     const svgHtml = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="background:${pal.bg};border:1px solid ${pal.border};border-radius:6px;font-family:'Space Mono',ui-monospace,monospace">
       <defs><clipPath id="${clipId}"><rect x="${mL}" y="${mT}" width="${pW}" height="${pH}"/></clipPath></defs>
       ${gridSvg}${axesSvg}
@@ -639,15 +680,13 @@
     }
   }
 
-  function buildQuizPrompt(topicText) {
-    const snippet = String(topicText || "").replace(/```[\s\S]*?```/g, "").replace(/\s+/g, " ").trim().slice(0, 600);
-    return `Generate 3 quick NEET-level MCQs to test me on the topic you just explained:\n"${snippet}"\n\nOutput ONLY a single fenced \`\`\`quiz JSON array with exact format:\n\`\`\`quiz\n[{"q":"Question text","options":["A","B","C","D"],"answer":0,"exp":"Brief explanation"}]\n\`\`\``;
-  }
-
   global.QHubRich = {
     extractBlocks,
     restoreBlocks,
     hydrate,
-    buildQuizPrompt
+    RICH_LIB_KEY,
+    loadLibrary,
+    addToLibrary,
+    removeFromLibrary
   };
 })(window);

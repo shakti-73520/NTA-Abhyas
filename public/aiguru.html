@@ -85,6 +85,11 @@ button.violet{background:var(--violet);color:#fff}
 .msg.bot .msg-bubble{background:var(--card);border-top:4px solid var(--gold);color:#1e1a17}
 .msg-body{font:13.5px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
 .msg-body p{margin:0 0 8px}.msg-body p:last-child{margin-bottom:0}
+.msg-body .md-tbl-wrap{overflow-x:auto;margin:8px 0}
+.msg-body table{border-collapse:collapse;width:100%;font-size:12px;line-height:1.4;border:1.5px solid rgba(138,90,8,.45)}
+.msg-body th,.msg-body td{border:1px solid rgba(138,90,8,.3);padding:6px 8px;text-align:left;vertical-align:top}
+.msg-body th{background:rgba(212,155,53,.22);font-weight:700}
+.msg-body tr:nth-child(even) td{background:rgba(212,155,53,.06)}
 .msg-body pre{background:#1e1a17;color:#f5ebd7;padding:8px;overflow-x:auto;font:12px "Space Mono",monospace}
 .msg-body img{max-width:100%;height:auto;border:1.5px solid var(--ink);margin:6px 0;display:block}
 .msg-meta{margin-top:8px;padding-top:6px;border-top:1px dotted #b9b09c;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:10px;color:var(--mut)}
@@ -328,10 +333,37 @@ button.violet{background:var(--violet);color:#fff}
   $('maxBtn').onclick = () => setMaximized(!state.maximized);
 
   // ---------- Markdown / LaTeX Helper ----------
+  function renderMdTables(text) {
+    const lines = String(text || '').split('\n');
+    const out = [];
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i].trim();
+      const next = (lines[i + 1] || '').trim();
+      if (/^\|.+\|$/.test(l) && /^\|[\s:|-]+\|$/.test(next)) {
+        const parseRow = row => row.replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+        const headers = parseRow(l);
+        const rows = [];
+        i += 2;
+        while (i < lines.length && /^\|.+\|$/.test(lines[i].trim())) {
+          rows.push(parseRow(lines[i].trim()));
+          i++;
+        }
+        i--;
+        const thead = `<thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>`;
+        const tbody = `<tbody>${rows.map(r => `<tr>${headers.map((_, ci) => `<td>${r[ci] || ''}</td>`).join('')}</tr>`).join('')}</tbody>`;
+        out.push(`<div class="md-tbl-wrap"><table>${thead}${tbody}</table></div>`);
+      } else {
+        out.push(lines[i]);
+      }
+    }
+    return out.join('\n');
+  }
+
   function formatBotHtml(raw) {
     const chem = window.QHubChem ? window.QHubChem.extractBlocks(raw) : { text: raw, blocks: [] };
     const rich = window.QHubRich ? window.QHubRich.extractBlocks(chem.text) : { text: chem.text, blocks: [] };
     let s = esc(String(rich.text || '').trim());
+    s = s.replace(/&amp;(rarr|larr|harr|uarr|darr|times|deg|plusmn|alpha|beta|gamma|Delta|mu|le|ge|ne|approx);/gi, '&$1;');
     s = s.replace(/&lt;(\/?(?:strong|em|b|i|u|code|sup|sub|ul|ol|li|h3|h4|br))&gt;/gi, '<$1>');
     s = s.replace(/```([\s\S]*?)```/g, (_, c) => `<pre>${c}</pre>`);
     s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
@@ -342,6 +374,7 @@ button.violet{background:var(--violet);color:#fff}
     s = s.replace(/(^|\n)#\s+([^\n]+)/g, '$1<h3 style="margin:10px 0 4px;font-size:15px;color:var(--ink)">$2</h3>');
     s = s.replace(/(^|\n)---+\s*(?=\n|$)/g, '$1<hr style="border:0;border-top:1px dashed rgba(138,90,8,.35);margin:8px 0">');
     s = s.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+    s = renderMdTables(s);
     s = s.replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
     let html = `<p>${s}</p>`;
     if (rich.blocks.length && window.QHubRich) html = window.QHubRich.restoreBlocks(html, rich.blocks);
@@ -365,16 +398,12 @@ button.violet{background:var(--violet);color:#fff}
         const fbHtml = !isUser && m.id
           ? `<span class="fb-btns">Was this helpful? <button type="button" class="fb-btn${m.feedback === 'up' ? ' on' : ''}" data-fb="up" data-idx="${idx}">👍</button><button type="button" class="fb-btn down${m.feedback === 'down' ? ' on' : ''}" data-fb="down" data-idx="${idx}">👎</button></span>`
           : '';
-        const isQuizMsg = !isUser && /```quiz/i.test(m.text || '');
-        const testMeHtml = (!isUser && !isQuizMsg && (m.text || '').length > 40)
-          ? `<button type="button" class="qhub-testme-btn" data-testme-idx="${idx}" title="Generate 3 quick NEET MCQs on this topic">⚡ Test Me</button>`
-          : '';
         return `<div class="msg ${isUser ? 'user' : 'bot'}">
           <div class="msg-av">${isUser ? 'U' : 'G'}</div>
           <div class="msg-bubble">
             ${!isUser ? `<button type="button" class="copy-msg-btn" data-copy-idx="${idx}" title="Copy response">📋</button>` : ''}
             <div class="msg-body">${isUser ? `<p>${esc(m.text)}</p>` : formatBotHtml(m.text)}${m.img ? `<img src="${esc(m.img)}" alt="">` : ''}${vids}</div>
-            <div class="msg-meta"><span>${esc(m.time || '')}</span>${testMeHtml}${fbHtml}</div>
+            <div class="msg-meta"><span>${esc(m.time || '')}</span>${fbHtml}</div>
           </div>
         </div>`;
       }).join('') + (state.sending
@@ -643,51 +672,70 @@ button.violet{background:var(--violet);color:#fff}
     overlay.id = 'agSavedChatsModal';
     overlay.className = 'ag-hist-backdrop';
     function renderStructuresList(listEl) {
-      const lib = window.QHubChem?.loadLibrary ? window.QHubChem.loadLibrary() : [];
+      const chemLib = (window.QHubChem?.loadLibrary ? window.QHubChem.loadLibrary() : []).map(it => ({ ...it, __kind: 'chem' }));
+      const richLib = (window.QHubRich?.loadLibrary ? window.QHubRich.loadLibrary() : []).map(it => ({ ...it, __kind: it.type }));
+      const combined = [...chemLib, ...richLib].sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
       const q = strQuery.trim().toLowerCase();
       const filtered = q
-        ? lib.filter(it => {
-            const hay = [it.title, it.smiles, (it.reaction || []).join(' '), (it.labels || []).join(' '), it.arrow].join(' ').toLowerCase();
+        ? combined.filter(it => {
+            const hay = it.__kind === 'chem'
+              ? [it.title, it.smiles, (it.reaction || []).join(' '), (it.labels || []).join(' '), it.arrow].join(' ').toLowerCase()
+              : [it.title, it.__kind, it.body].join(' ').toLowerCase();
             return hay.includes(q);
           })
-        : lib;
+        : combined;
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="ag-hist-empty">${q ? 'No structures match your search.' : 'No saved AI structures yet. Ask AI Guru to draw any molecule or reaction!'}</div>`;
+        listEl.innerHTML = `<div class="ag-hist-empty">${q ? 'No saved items match your search.' : 'No saved structures, flowcharts, or graphs yet.'}</div>`;
         return;
       }
       listEl.innerHTML = filtered.map(it => {
-        const spec = { title: it.title, smiles: it.smiles, reaction: it.reaction, arrow: it.arrow, labels: it.labels };
+        if (it.__kind === 'chem') {
+          const spec = { title: it.title, smiles: it.smiles, reaction: it.reaction, arrow: it.arrow, labels: it.labels };
+          return `<div class="ag-hist-str-wrap">
+            <button type="button" class="ag-hist-str-del" data-lib-del="${esc(it.id)}" data-lib-kind="chem" title="Remove structure">×</button>
+            <div class="qhub-chem-card" data-chem="${esc(JSON.stringify(spec))}" data-chem-nolib="1"><div class="qhub-chem-err">Rendering…</div></div>
+          </div>`;
+        }
+        if (it.__kind === 'mermaid') {
+          return `<div class="ag-hist-str-wrap">
+            <button type="button" class="ag-hist-str-del" data-lib-del="${esc(it.id)}" data-lib-kind="rich" title="Remove flowchart">×</button>
+            <div class="qhub-rich-card qhub-mermaid-card" data-rich-mermaid="${esc(it.body)}" data-rich-nolib="1"><div class="qhub-rich-err">Rendering diagram…</div></div>
+          </div>`;
+        }
         return `<div class="ag-hist-str-wrap">
-          <button type="button" class="ag-hist-str-del" data-str-del="${esc(it.id)}" title="Remove structure">×</button>
-          <div class="qhub-chem-card" data-chem="${esc(JSON.stringify(spec))}" data-chem-nolib="1"><div class="qhub-chem-err">Rendering…</div></div>
+          <button type="button" class="ag-hist-str-del" data-lib-del="${esc(it.id)}" data-lib-kind="rich" title="Remove graph">×</button>
+          <div class="qhub-rich-card qhub-plot-card" data-rich-plot="${esc(it.body)}" data-rich-nolib="1"><div class="qhub-rich-err">Rendering graph…</div></div>
         </div>`;
       }).join('');
-      listEl.querySelectorAll('[data-str-del]').forEach(btn => {
+      listEl.querySelectorAll('[data-lib-del]').forEach(btn => {
         btn.onclick = (ev) => {
           ev.stopPropagation();
-          window.QHubChem?.removeFromLibrary?.(btn.dataset.strDel);
+          if (btn.dataset.libKind === 'chem') window.QHubChem?.removeFromLibrary?.(btn.dataset.libDel);
+          else window.QHubRich?.removeFromLibrary?.(btn.dataset.libDel);
           renderModal();
         };
       });
       if (window.QHubChem?.hydrate) window.QHubChem.hydrate(listEl);
+      if (window.QHubRich?.hydrate) window.QHubRich.hydrate(listEl);
     }
     function renderModal() {
       const store = loadAllFreeChats();
-      const libCount = window.QHubChem?.loadLibrary ? window.QHubChem.loadLibrary().length : 0;
+      const libCount = (window.QHubChem?.loadLibrary ? window.QHubChem.loadLibrary().length : 0)
+        + (window.QHubRich?.loadLibrary ? window.QHubRich.loadLibrary().length : 0);
       const headerHtml = `
         <div class="ag-hist-hd">
-          <span>${tab === 'structures' ? 'SAVED STRUCTURES' : 'SAVED CHATS'}</span>
+          <span>${tab === 'structures' ? 'SAVED VISUALS' : 'SAVED CHATS'}</span>
           <small style="color:rgba(246,239,226,.6);font-weight:400">Tap outside to close</small>
         </div>
         <div class="ag-hist-tabs">
           <button type="button" class="ag-hist-tab ${tab === 'gemini' ? 'on' : ''}" data-hc-tab="gemini">✨ Gemini (${store.gemini.chats.length})</button>
           <button type="button" class="ag-hist-tab ${tab === 'groq' ? 'on' : ''}" data-hc-tab="groq">⚡ Groq (${store.groq.chats.length})</button>
-          <button type="button" class="ag-hist-tab ${tab === 'structures' ? 'on' : ''}" data-hc-tab="structures">⬡ Structures (${libCount})</button>
+          <button type="button" class="ag-hist-tab ${tab === 'structures' ? 'on' : ''}" data-hc-tab="structures">⬡ Library (${libCount})</button>
         </div>`;
       if (tab === 'structures') {
-        overlay.innerHTML = `<div class="ag-hist-card" role="dialog" aria-modal="true" aria-label="Saved AI Structures">
+        overlay.innerHTML = `<div class="ag-hist-card" role="dialog" aria-modal="true" aria-label="Saved Visuals Library">
           ${headerHtml}
-          <input type="search" class="ag-hist-search" id="agStrSearch" placeholder="Search by title, label, or SMILES…" value="${esc(strQuery)}">
+          <input type="search" class="ag-hist-search" id="agStrSearch" placeholder="Search structures, flowcharts, graphs…" value="${esc(strQuery)}">
           <div class="ag-hist-list" id="agStrList"></div>
         </div>`;
         overlay.querySelectorAll('[data-hc-tab]').forEach(b => b.onclick = () => { tab = b.dataset.hcTab; renderModal(); });
@@ -945,16 +993,6 @@ button.violet{background:var(--violet);color:#fff}
   };
 
   $('chatThread').addEventListener('click', async e => {
-    const testBtn = e.target.closest('[data-testme-idx]');
-    if (testBtn) {
-      if (state.sending) return;
-      const m = state.messages[Number(testBtn.dataset.testmeIdx)];
-      if (m?.text && window.QHubRich?.buildQuizPrompt) {
-        $('msgInput').value = window.QHubRich.buildQuizPrompt(m.text);
-        sendMessage();
-      }
-      return;
-    }
     const copyBtn = e.target.closest('[data-copy-idx]');
     if (copyBtn) {
       const m = state.messages[Number(copyBtn.dataset.copyIdx)];

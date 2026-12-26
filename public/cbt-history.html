@@ -75,6 +75,7 @@ button,input,select{font:inherit}
 .empty b{display:block;margin-bottom:5px;color:var(--ink);font:800 15px "Inter","Courier New",monospace}
 @media(max-width:680px){.hub{padding:10px 9px 28px}.hub-title h1{font-size:17px}.card-main{padding:8px 7px 8px 9px;gap:4px 7px}.card-title{font-size:12.5px}.card-meta{font-size:9px}.card-counts{margin-left:0;width:100%}.card-score{padding:2px 5px}.card-score b{font-size:11px}.card-actions{padding:7px 7px 7px 0;gap:4px}.card-btn{padding:5px 6px;font-size:7px}.inc-main{padding:8px 6px 8px 8px;gap:4px}.inc-main .card-title{font-size:12.5px}.inc-main .card-meta{font-size:9px}.inc-actions{padding:7px 7px 7px 0;gap:4px}.inc-btn{padding:5px 6px;font-size:8px}}
 </style>
+<link rel="stylesheet" href="/test-attempts.css">
 </head>
 <body>
 <main class="hub">
@@ -189,7 +190,19 @@ document.querySelector("#incompleteList").onclick=event=>{
   if(open&&!open.disabled)send("CBT_INCOMPLETE_OPEN",open.dataset.incompleteOpen);
 };
 window.addEventListener("storage",event=>{if(event.key===META||event.key===INC_META)load()});
-window.addEventListener("message",event=>{if(event.origin===location.origin&&event.data?.type==="CBT_HISTORY_UPDATED")load()});
+window.addEventListener("message",event=>{
+  if(event.origin!==location.origin)return;
+  if(event.data?.type==="CBT_HISTORY_UPDATED")load();
+  else if(event.data?.type==="FLASH_CBT_CARD"&&event.data.cbtId){
+    load();
+    const id=String(event.data.cbtId);
+    setTimeout(()=>{
+      const el=document.querySelector(`[data-open="${CSS.escape(id)}"], [data-incomplete-open="${CSS.escape(id)}"]`);
+      const card=el?.closest(".card,.inc-card")||el;
+      if(card){card.scrollIntoView({behavior:"smooth",block:"center"});card.classList.add("ta-flash");setTimeout(()=>card.classList.remove("ta-flash"),3200);}
+    },120);
+  }
+});
 load();
 </script>
 </body>

@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script src="/nta-direct-store.js"></script>
+<script src="/used-questions-store.js"></script>
 <style>
 [hidden]{display:none!important}
 :root{--bg:#f5ebd7;--panel:#fffaf0;--panel2:#f4eddc;--line:#d9a93a;--text:#1e1a17;--muted:#6f6458;--blue:#28559a;--cyan:#2e8b4a;--green:#2e8b4a;--red:#b3261e;--amber:#d99a26;--violet:#7650a4;--gold:#e0b24a;--ink:#1e1a17}
@@ -430,13 +431,15 @@ h1{font-family:"Inter",monospace;font-size:clamp(1.7rem,4vw,2.5rem);letter-spaci
     }
 
     const approxTotal = cachedMatch + uncachedEst;
-    $('available').textContent = approxTotal.toLocaleString();
-    $('sourceTotal').textContent = approxTotal.toLocaleString();
-    const actual = Math.min(count, approxTotal);
-    $('poolMessage').textContent = approxTotal
-      ? `${actual} questions will be picked (${cachedMatch.toLocaleString()} cached locally + ${uncachedPapers} live API papers available in scope).`
-      : 'No matching papers/MCQs found. Broaden the subject, chapter, or paper selection.';
-    $('startBtn').disabled = approxTotal === 0 || sources.length === 0;
+    const usedCnt = window.UsedQuestionsStore ? window.UsedQuestionsStore.getUsedCount('nta') : 0;
+    const uniqueTotal = Math.max(0, approxTotal - usedCnt);
+    $('available').textContent = `${uniqueTotal.toLocaleString()} unique`;
+    $('sourceTotal').textContent = uniqueTotal.toLocaleString();
+    const actual = Math.min(count, uniqueTotal);
+    $('poolMessage').textContent = uniqueTotal
+      ? `${actual} unique questions will be picked (${cachedMatch.toLocaleString()} cached + ${uncachedPapers} live papers${usedCnt ? ` · ${usedCnt.toLocaleString()} used excluded` : ''}).`
+      : 'No new unique questions left in scope (all already used). Broaden filters.';
+    $('startBtn').disabled = uniqueTotal === 0 || sources.length === 0;
     $('startStylusHubBtn').disabled = $('startBtn').disabled;
 
     const meterRows = [...subCounts.entries()]
@@ -540,11 +543,15 @@ h1{font-family:"Inter",monospace;font-size:clamp(1.7rem,4vw,2.5rem);letter-spaci
         renderSources();
       }
 
-      if (!matched.length) {
-        throw new Error('No matching questions found in the selected pool. Broaden your subject/chapter filter.');
+      const unusedMatched = window.UsedQuestionsStore
+        ? window.UsedQuestionsStore.filterUnused('nta', matched, q => q.id || q.question_code || q.code)
+        : matched;
+      if (!unusedMatched.length) {
+        throw new Error('No new unique questions left in the selected pool (all already used). Broaden your filter.');
       }
 
-      const selected = pickBalancedQuestions(matched, wantCount, randomize);
+      const selected = pickBalancedQuestions(unusedMatched, wantCount, randomize);
+      window.UsedQuestionsStore?.markUsed?.('nta', selected, q => q.id || q.question_code || q.code);
       const pmarks = currentMarks('positiveMarks', 'customPositive', 4);
       const nmarks = currentMarks('negativeMarks', 'customNegative', 1);
       const durMin = currentDuration();

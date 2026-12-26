@@ -148,3 +148,105 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Floating pill shown during on-demand single-snapshot fetch from cloud */
+.cs-load-pill {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 2600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #18140f;
+  color: #f4c563;
+  border: 2px solid #d49b35;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  font: 700 11px/1 "Space Mono", ui-monospace, monospace;
+  letter-spacing: 0.03em;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.cs-load-spin {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid rgba(244, 197, 99, 0.3);
+  border-top-color: #f4c563;
+  animation: csSpin 0.7s linear infinite;
+}
+
+@keyframes csSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Cloud Storage Meter inside Vault -> Cloud Sync */
+.cs-meter {
+  margin-top: 9px;
+  padding: 8px 10px;
+  border: 1.5px solid #1e1a17;
+  background: rgba(255, 250, 240, 0.85);
+}
+
+.cs-meter-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: 700 9.5px/1.2 "Space Mono", ui-monospace, monospace;
+  color: #4b3d28;
+  margin-bottom: 5px;
+}
+
+.cs-meter-hd b {
+  color: #1e1a17;
+}
+
+.cs-meter-ref {
+  border: 1px solid #1e1a17;
+  background: #fff;
+  color: #1e1a17;
+  font: 700 9.5px/1 "Space Mono", ui-monospace, monospace;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+
+.cs-meter-bar {
+  width: 100%;
+  height: 7px;
+  border: 1.5px solid #1e1a17;
+  background: #efe5cf;
+  overflow: hidden;
+}
+
+.cs-meter-fill {
+  height: 100%;
+  background: #16a34a;
+  transition: width 0.25s ease;
+}
+
+.cs-meter-fill.warn { background: #d97706; }
+.cs-meter-fill.crit { background: #dc2626; }
+
+.cs-meter-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 5px;
+  font: 700 9.5px/1.3 "Space Mono", ui-monospace, monospace;
+  color: #4b3d28;
+}
+
+.cs-meter-foot .cs-warn-idle {
+  color: #b45309;
+}
+
+.cs-meter-foot .cs-crit-idle {
+  color: #b91c1c;
+}

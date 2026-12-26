@@ -34,9 +34,15 @@ export default function handler(req, res) {
     fileEnv.SUPABASE_ANON_KEY ||
     ""
   ).trim();
+  const googleDriveClientId = String(
+    process.env.GOOGLE_DRIVE_CLIENT_ID ||
+    fileEnv.GOOGLE_DRIVE_CLIENT_ID ||
+    ""
+  ).trim();
   res.status(200).json({
     configured: Boolean(url && anonKey),
     url,
-    anonKey
+    anonKey,
+    googleDriveClientId
   });
 }

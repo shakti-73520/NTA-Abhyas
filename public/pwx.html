@@ -208,6 +208,8 @@ button.violet{background:var(--violet);color:#fff}
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script src="/video-player.js"></script>
 <script src="/ai-float.js"></script>
+<link rel="stylesheet" href="/test-attempts.css">
+<script src="/test-attempts-store.js"></script>
 </head>
 <body>
 <header class="hd">
@@ -842,11 +844,14 @@ button.violet{background:var(--violet);color:#fff}
           const checked = state.selectedExIds.has(ex.testId);
           const prog = state.solveProgress[ex.testId];
           const progTxt = prog ? `✓ ${prog.correct || 0}/${prog.total || ex.count} solved` : '';
-          return `<div class="ex-row">
+          const taKey = `pwx:${ex.testId}`;
+          const ta = window.TestAttemptsStore?.getStatus(taKey) || { color: 'red' };
+          const taChip = window.TestAttemptsStore ? window.TestAttemptsStore.chipHtml(taKey, ex.title, 'PWX') : '';
+          return `<div class="ex-row ta-card-${ta.color}">
             <div class="ex-row-l">
               <input type="checkbox" class="ex-chk" data-mix-ex="${esc(ex.testId)}"${checked ? ' checked' : ''} aria-label="Select ${esc(ex.title)}">
               <div>
-                <div class="ex-name">${esc(ex.title)}</div>
+                <div class="ex-name">${esc(ex.title)} ${taChip}</div>
                 <div class="ex-sub">${ex.count ? `${ex.count} Questions` : 'Practice Set'}${progTxt ? ` · ${esc(progTxt)}` : ''}</div>
               </div>
             </div>

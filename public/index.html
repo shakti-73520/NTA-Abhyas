@@ -16,6 +16,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/cbt-nta.css">
 <link rel="stylesheet" href="/cloud-sync.css">
+<link rel="stylesheet" href="/backup-manager.css">
+<link rel="stylesheet" href="/test-attempts.css">
 <link rel="stylesheet" href="/stylus-ink.css">
 <link rel="stylesheet" href="/stylus-color-picker.css">
 <script>MathJax={loader:{load:['[tex]/mhchem']},tex:{packages:{'[+]':['mhchem']},inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],processEscapes:true},svg:{fontCache:'global'}};</script>
@@ -24,7 +26,10 @@
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script src="/nta-direct-store.js"></script>
+<script src="/used-questions-store.js"></script>
+<script src="/test-attempts-store.js"></script>
 <script src="/cloud-sync.js"></script>
+<script src="/backup-manager.js"></script>
 <script src="/vendor/perfect-freehand.js"></script>
 <script src="/vendor/perfect-arrows.js"></script>
 <script src="/stylus-icons.js"></script>
@@ -698,13 +703,13 @@ const lastModuleRoutes={abhyas:"/abhyas",pyq:"/pyq",neetprep:"/neetprep",pwx:"/p
 const CBT_HISTORY_META_KEY="qhubCbtHistoryMetaV1";
 const CBT_HISTORY_DB_NAME="QHubCbtHistoryV1";
 const CBT_HISTORY_DB_STORE="attempts";
-const CBT_HISTORY_LIMIT=80;
+const CBT_HISTORY_LIMIT=2000;
 const CBT_SOURCE_LABELS={abhyas:"NTA Abhyas",pyq:"PYQ Studio",neetprep:"NeetPrep",pwx:"PWX Books",aiguru:"AI Guru",infinite:"PW Infinite",kit:"PW Kit","batch-tests":"PW Batch Tests","all-tests":"PW All Tests",aakash:"Aakash","all-batches":"All Batches",simulations:"Simulations",qbank:"Question Bank",cbt:"CBT Builder",favorites:"Favorites",external:"External Test"};
 const CBT_HISTORY_FALLBACK_PREFIX="qhubCbtHistorySnapshot:";
 const CBT_INCOMPLETE_META_KEY="qhubCbtIncompleteMetaV1";
 const CBT_INCOMPLETE_DB_NAME="QHubCbtIncompleteV1";
 const CBT_INCOMPLETE_DB_STORE="attempts";
-const CBT_INCOMPLETE_LIMIT=80;
+const CBT_INCOMPLETE_LIMIT=1000;
 const CBT_INCOMPLETE_FALLBACK_PREFIX="qhubCbtIncompleteSnapshot:";
 const CBT_DRAFT_PREFIX="qhubCbtDraftV1:";
 const cbtIncompleteWrites=new Map();
@@ -1029,18 +1034,26 @@ async function putCbtHistorySnapshot(record,skipSync){
   });
 }
 async function getCbtHistorySnapshot(id){
+  const sid=String(id);
+  const cloudTs=Number(window.CloudSync?.getCloudSnapshotUpdatedAt?.("cbt_history",sid)||0);
+  let local=null;
   try{
     const db=await openCbtHistoryDb();
-    const result=await new Promise((resolve,reject)=>{
-      const tx=db.transaction(CBT_HISTORY_DB_STORE,"readonly"),request=tx.objectStore(CBT_HISTORY_DB_STORE).get(String(id));
+    local=await new Promise((resolve,reject)=>{
+      const tx=db.transaction(CBT_HISTORY_DB_STORE,"readonly"),request=tx.objectStore(CBT_HISTORY_DB_STORE).get(sid);
       request.onsuccess=()=>resolve(request.result||null);
       request.onerror=()=>reject(request.error||new Error("Could not read CBT history"));
       tx.oncomplete=()=>db.close();
       tx.onerror=()=>{db.close();reject(tx.error||new Error("Could not read CBT history"))};
     });
-    if(result)return result;
   }catch{}
-  try{return JSON.parse(localStorage.getItem(CBT_HISTORY_FALLBACK_PREFIX+String(id))||"null")}catch{return null}
+  if(!local){try{local=JSON.parse(localStorage.getItem(CBT_HISTORY_FALLBACK_PREFIX+sid)||"null")}catch{local=null}}
+  const localTs=Number(local?.updatedAt||(local?.submittedAt?Date.parse(local.submittedAt):0)||0);
+  if((!local||cloudTs>localTs)&&window.CloudSync?.fetchSnapshotOnDemand){
+    const remote=await window.CloudSync.fetchSnapshotOnDemand("cbt_history",sid);
+    if(remote)return remote;
+  }
+  return local;
 }
 async function pruneCbtHistorySnapshots(keepIds){
   const keep=new Set(keepIds.map(String)),db=await openCbtHistoryDb();
@@ -1099,18 +1112,26 @@ window.clearAllCbtSnapshotsLocal=async function(){
   try{const db=await openCbtIncompleteDb();await new Promise(resolve=>{const tx=db.transaction(CBT_INCOMPLETE_DB_STORE,"readwrite");tx.objectStore(CBT_INCOMPLETE_DB_STORE).clear();tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();resolve()}});}catch{}
 };
 async function getCbtIncompleteSnapshot(id){
+  const sid=String(id);
+  const cloudTs=Number(window.CloudSync?.getCloudSnapshotUpdatedAt?.("cbt_incomplete",sid)||0);
+  let local=null;
   try{
     const db=await openCbtIncompleteDb();
-    const result=await new Promise((resolve,reject)=>{
-      const tx=db.transaction(CBT_INCOMPLETE_DB_STORE,"readonly"),request=tx.objectStore(CBT_INCOMPLETE_DB_STORE).get(String(id));
+    local=await new Promise((resolve,reject)=>{
+      const tx=db.transaction(CBT_INCOMPLETE_DB_STORE,"readonly"),request=tx.objectStore(CBT_INCOMPLETE_DB_STORE).get(sid);
       request.onsuccess=()=>resolve(request.result||null);
       request.onerror=()=>reject(request.error||new Error("Could not read incomplete CBT"));
       tx.oncomplete=()=>db.close();
       tx.onerror=()=>{db.close();reject(tx.error||new Error("Could not read incomplete CBT"))};
     });
-    if(result)return result;
   }catch{}
-  try{return JSON.parse(localStorage.getItem(CBT_INCOMPLETE_FALLBACK_PREFIX+String(id))||"null")}catch{return null}
+  if(!local){try{local=JSON.parse(localStorage.getItem(CBT_INCOMPLETE_FALLBACK_PREFIX+sid)||"null")}catch{local=null}}
+  const localTs=Number(local?.updatedAt||0);
+  if((!local||cloudTs>localTs)&&window.CloudSync?.fetchSnapshotOnDemand){
+    const remote=await window.CloudSync.fetchSnapshotOnDemand("cbt_incomplete",sid);
+    if(remote)return remote;
+  }
+  return local;
 }
 async function deleteCbtIncompleteSnapshot(id){
   try{
@@ -1146,9 +1167,7 @@ function readCbtIncompleteMeta(){
 }
 function writeCbtIncompleteMeta(list){
   const next=Array.isArray(list)?list.slice(0,CBT_INCOMPLETE_LIMIT):[];
-  try{localStorage.setItem(CBT_INCOMPLETE_META_KEY,JSON.stringify(next));return true}catch{
-    try{localStorage.setItem(CBT_INCOMPLETE_META_KEY,JSON.stringify(next.slice(0,10)));return true}catch{return false}
-  }
+  try{localStorage.setItem(CBT_INCOMPLETE_META_KEY,JSON.stringify(next));return true}catch{return false}
 }
 function cbtIncompleteMetaEntry(cbt,savedAt=Date.now()){
   const subjects=new Map();
@@ -1194,6 +1213,8 @@ function upsertCbtIncompleteMeta(cbt,{savedAt=Date.now(),notify=false}={}){
       }catch{}
     }
   }
+  const isNewInc=!previous.some(item=>String(item.id)===String(entry.id));
+  try{window.TestAttemptsStore?.recordCbtIncomplete?.(cbt.xpath||cbt.test?.testName||entry.id,{title:cbt.test?.testName||"CBT Test",module:cbt.sourceLabel||cbt.returnModule||"CBT",cbtId:entry.id,isNew:isNewInc})}catch{}
   if(removed.length)pruneCbtIncompleteSnapshots(next.map(item=>item.id)).catch(()=>{});
   if(notify)notifyCbtHub();
 }
@@ -1365,10 +1386,14 @@ async function saveCbtHistoryAttempt(cbt,result){
   let previous=[];
   try{const parsed=JSON.parse(localStorage.getItem(CBT_HISTORY_META_KEY)||"[]");if(Array.isArray(parsed))previous=parsed}catch{}
   const next=[meta,...previous.filter(item=>item?.id!==record.id)].slice(0,CBT_HISTORY_LIMIT);
-  try{localStorage.setItem(CBT_HISTORY_META_KEY,JSON.stringify(next))}catch{try{localStorage.setItem(CBT_HISTORY_META_KEY,JSON.stringify(next.slice(0,20)))}catch{}}
-  const keepIds=next.map(item=>item.id);
-  for(const item of previous){if(!keepIds.includes(item.id)){try{localStorage.removeItem(CBT_HISTORY_FALLBACK_PREFIX+item.id)}catch{}}}
-  try{await pruneCbtHistorySnapshots(keepIds)}catch{}
+  let metaSaved=false;
+  try{localStorage.setItem(CBT_HISTORY_META_KEY,JSON.stringify(next));metaSaved=true}catch{}
+  if(metaSaved){
+    const keepIds=next.map(item=>item.id);
+    for(const item of previous){if(!keepIds.includes(item.id)){try{localStorage.removeItem(CBT_HISTORY_FALLBACK_PREFIX+item.id)}catch{}}}
+    try{await pruneCbtHistorySnapshots(keepIds)}catch{}
+  }
+  try{window.TestAttemptsStore?.recordCbtSubmitted?.(record.xpath||record.test?.testName||record.id,{title:record.test?.testName||"CBT Test",module:record.sourceLabel||sourceModule,cbtId:record.id})}catch{}
   try{$("#cbtHistoryFrame")?.contentWindow?.postMessage({type:"CBT_HISTORY_UPDATED"},location.origin)}catch{}
   return meta;
 }
@@ -1571,11 +1596,13 @@ function testCardHtml(t){
   const isFull=t.category==="full-test";
   const cls=isFull?"full":subClass(t.subject);
   const chapter=t.chapter?`📖 ${esc(t.chapter)}`:(isFull?"All subjects":"");
-  return `<div class="tcard" data-xpath="${esc(t.xpath)}">
+  const ta=window.TestAttemptsStore?.getStatus(t.xpath)||{color:"red"};
+  const chip=window.TestAttemptsStore?window.TestAttemptsStore.chipHtml(t.xpath,t.testName,"NTA Abhyas"):"";
+  return `<div class="tcard ta-card-${ta.color}" data-xpath="${esc(t.xpath)}">
     <div class="icon ${cls}">${isFull?"FULL":"CH"}</div>
     <div class="info">
       <div class="name">${esc(t.testName)}</div>
-      <div class="meta"><span>${chapter}</span><span>${t.questions} Qs</span><span>${t.maxMarks} marks</span><span>${fmtMin(t.durationMinutes)}</span></div>
+      <div class="meta"><span>${chapter}</span><span>${t.questions} Qs</span><span>${t.maxMarks} marks</span><span>${fmtMin(t.durationMinutes)}</span>${chip}</div>
     </div>
     <div class="go">›</div>
     <button class="print-launch" type="button" data-print-launch aria-label="Print ${esc(t.testName)}" title="Print this test"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/><path d="M17 11h.01"/></svg></button>
@@ -2872,7 +2899,7 @@ function submitCbt(expired){
       if(cbt.recordHistory){
       const hist=JSON.parse(localStorage.getItem("ntaCustomCbtHistory")||"[]");
       const entry={at:Date.now(),title:cbt.test.testName,questionCount:cbt.merged.length,score:r.score,maximumScore:r.maximum,correctCount:r.correct,accuracy:r.accuracy};
-      const next=[entry,...(Array.isArray(hist)?hist:[])].slice(0,25);
+      const next=[entry,...(Array.isArray(hist)?hist:[])].slice(0,500);
       localStorage.setItem("ntaCustomCbtHistory",JSON.stringify(next));
       try{$("#cbtFrame")?.contentWindow?.postMessage({type:"CBT_HISTORY_UPDATED"},location.origin);}catch{}
       }
@@ -4373,6 +4400,7 @@ function renderVaultView(){
     </div>
     <div class="vault-body">
       <div id="cloudSyncVaultMount"></div>
+      <div id="backupVaultMount"></div>
       <div class="vault-meter">
         <div class="vault-meter-row">
           <span>${st.allReady?`✓ ALL ${st.total} REQUIRED CREDENTIALS READY — READY TO LAUNCH`:"TAP ANY CREDENTIAL BELOW TO OPEN ITS PIXEL RETRO WEBVIEW CAPTURE"}</span>
@@ -4454,6 +4482,7 @@ function renderVaultView(){
   $("#vaultGroqKey")?.addEventListener("input",e=>{const v=e.target.value.trim();try{localStorage.setItem("groqApiKeyV1",v);}catch{}pushVaultToServer({groqApiKey:v});});
   const VAULT_BACKUP_KEYS=["ntaToken","ntaEcdhKeyJwk","pyqStudioHeaders","neetprepStudioHeaders","pwAiGuruHeadersV1","geminiApiKeyV1","groqApiKeyV1","pwBatchTestsCfgV1","studyPandaCookieV1","muftukmallSessionV1","aakashAceTokenV1","aakashExamCookieV1"];
   window.CloudSync?.renderVaultCard?.(overlay.querySelector("#cloudSyncVaultMount"));
+  window.BackupManager?.renderVaultCard?.(overlay.querySelector("#backupVaultMount"));
   const buildVaultBackupPayload=()=>{
     const keys={};
     for(const k of VAULT_BACKUP_KEYS){
@@ -5155,10 +5184,29 @@ window.addEventListener("message",event=>{
     openExternalTest(data.test,data.merged,{returnModule:data.returnModule||"all-tests",xpath:data.xpath});
   }else if(event.origin===location.origin&&data.type==="OPEN_STYLUSHUB_QUESTIONS"&&Array.isArray(data.merged)&&data.merged.length){
     const testObj={...(data.test||{}),testName:String(data.test?.testName||data.sourceLabel||"StylusHub Set")};
-    const meta=upsertStylusHubCard(testObj,data.merged,data.xpath||`/stylushub/${Date.now()}`);
+    const shXpath=data.xpath||`/stylushub/${Date.now()}`;
+    const meta=upsertStylusHubCard(testObj,data.merged,shXpath);
+    try{window.TestAttemptsStore?.recordStylusOpened?.(shXpath,{title:testObj.testName,module:data.sourceLabel||"StylusHub",stylusCardId:meta.id})}catch{}
     selectModule("stylushub",{syncUrl:false});
     renderStylusHubTestView(meta.id);
     setAppRoute(lastModuleRoutes.stylushub||"/stylushub",{replace:true});
+  }else if(event.origin===location.origin&&data.type==="JUMP_TO_STYLUSHUB_CARD"&&data.cardId){
+    stylusHubState.activeCardId=null;
+    stylusHubState.lastScrollY=0;
+    stylusHubState.filter="ALL";
+    saveStylusHubResume(null,0);
+    selectModule("stylushub",{syncUrl:true});
+    renderStylusHub();
+    requestAnimationFrame(()=>{
+      const cardEl=document.querySelector(`[data-sh-open="${CSS.escape(String(data.cardId))}"]`);
+      if(cardEl){cardEl.scrollIntoView({behavior:"smooth",block:"center"});cardEl.classList.add("ta-flash");setTimeout(()=>cardEl.classList.remove("ta-flash"),3200);}
+    });
+  }else if(event.origin===location.origin&&data.type==="JUMP_TO_CBT_CARD"&&data.cbtId){
+    selectModule("cbt-history",{syncUrl:true});
+    setTimeout(()=>{try{$("#cbtHistoryFrame")?.contentWindow?.postMessage({type:"FLASH_CBT_CARD",cbtId:String(data.cbtId)},location.origin)}catch{}},350);
+  }else if(event.origin===location.origin&&data.type==="TEST_ATTEMPTS_UPDATED"){
+    if(state.module==="abhyas"&&!state.test&&!state.cbt)renderCatalog();
+    else if(state.module==="stylushub"&&!state.test?.isStylusView)renderStylusHub();
   }else if(event.origin===location.origin&&data.type==="OPEN_STYLUSHUB"){
     selectModule("stylushub",{syncUrl:true});
   }else if(event.origin===location.origin&&data.type==="SWITCH_MODULE"&&data.module){
@@ -5568,9 +5616,146 @@ function ensureModuleFrameLoaded(module){
 }
 const SH_CARDS_KEY="qhubStylusHubCardsV1";
 const SH_SNAP_PREFIX="qhubStylusHubSnapV1:";
+const SH_SNAP_DB="shStylusSnapsV1";
+const SH_SNAP_STORE="snaps";
+const SH_SNAP_LRU_MAX=6;
 const SH_FAB_POS_KEY="qhubStylusHubFabPosV1";
 const SH_RESUME_KEY="qhubStylusHubResumeV1";
 const stylusHubState={cards:[],activeCardId:null,paletteFilter:"all",palettePos:null,filter:"ALL",lastScrollY:0};
+const stylusSnapMem=new Map();
+function setStylusSnapMem(id,snap){
+  const sid=String(id);
+  if(stylusSnapMem.has(sid))stylusSnapMem.delete(sid);
+  stylusSnapMem.set(sid,snap);
+  while(stylusSnapMem.size>SH_SNAP_LRU_MAX){
+    const oldest=stylusSnapMem.keys().next().value;
+    stylusSnapMem.delete(oldest);
+  }
+}
+function getStylusSnapMem(id){
+  const sid=String(id);
+  if(!stylusSnapMem.has(sid))return null;
+  const v=stylusSnapMem.get(sid);
+  stylusSnapMem.delete(sid);
+  stylusSnapMem.set(sid,v);
+  return v;
+}
+let shSnapDbPromise=null;
+function openShSnapDb(){
+  if(shSnapDbPromise)return shSnapDbPromise;
+  shSnapDbPromise=new Promise(resolve=>{
+    try{
+      if(!window.indexedDB){resolve(null);return}
+      const req=indexedDB.open(SH_SNAP_DB,1);
+      req.onupgradeneeded=()=>{
+        const db=req.result;
+        if(!db.objectStoreNames.contains(SH_SNAP_STORE))db.createObjectStore(SH_SNAP_STORE,{keyPath:"id"});
+      };
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>resolve(null);
+    }catch{resolve(null)}
+  });
+  return shSnapDbPromise;
+}
+function idbPutShSnap(snap){
+  return openShSnapDb().then(db=>new Promise(resolve=>{
+    if(!db){resolve(false);return}
+    try{
+      const tx=db.transaction(SH_SNAP_STORE,"readwrite");
+      tx.objectStore(SH_SNAP_STORE).put({...snap,id:String(snap.id)});
+      tx.oncomplete=()=>resolve(true);
+      tx.onerror=()=>resolve(false);
+    }catch{resolve(false)}
+  }));
+}
+function idbGetShSnap(id){
+  return openShSnapDb().then(db=>new Promise(resolve=>{
+    if(!db){resolve(null);return}
+    try{
+      const tx=db.transaction(SH_SNAP_STORE,"readonly");
+      const req=tx.objectStore(SH_SNAP_STORE).get(String(id));
+      req.onsuccess=()=>{const r=req.result;resolve(r&&r.merged&&r.test?r:null)};
+      req.onerror=()=>resolve(null);
+    }catch{resolve(null)}
+  }));
+}
+function idbDeleteShSnap(id){
+  return openShSnapDb().then(db=>new Promise(resolve=>{
+    if(!db){resolve(false);return}
+    try{
+      const tx=db.transaction(SH_SNAP_STORE,"readwrite");
+      tx.objectStore(SH_SNAP_STORE).delete(String(id));
+      tx.oncomplete=()=>resolve(true);
+      tx.onerror=()=>resolve(false);
+    }catch{resolve(false)}
+  }));
+}
+function idbGetAllShSnaps(){
+  return openShSnapDb().then(db=>new Promise(resolve=>{
+    if(!db){resolve([]);return}
+    try{
+      const tx=db.transaction(SH_SNAP_STORE,"readonly");
+      const req=tx.objectStore(SH_SNAP_STORE).getAll();
+      req.onsuccess=()=>resolve(Array.isArray(req.result)?req.result.filter(r=>r&&r.id&&r.merged&&r.test):[]);
+      req.onerror=()=>resolve([]);
+    }catch{resolve([])}
+  }));
+}
+async function hydrateStylusHubSnapshots(){
+  // Only migrate legacy localStorage snapshots into IndexedDB & free up the 5MB quota.
+  // Do NOT load all IndexedDB snapshots into RAM -> 0 hang even with 500+ tests!
+  const lsKeys=[];
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i);
+      if(k&&k.startsWith(SH_SNAP_PREFIX))lsKeys.push(k);
+    }
+  }catch{}
+  for(const k of lsKeys){
+    try{
+      const r=JSON.parse(localStorage.getItem(k)||"null");
+      if(r&&r.merged&&r.test){
+        const sid=String(r.id||k.slice(SH_SNAP_PREFIX.length));
+        const normalized={...r,id:sid};
+        const ok=await idbPutShSnap(normalized);
+        if(ok)try{localStorage.removeItem(k)}catch{}
+      }
+    }catch{}
+  }
+}
+hydrateStylusHubSnapshots();
+window.getAllStylusSnapsForSync=async function(){
+  await hydrateStylusHubSnapshots();
+  const all=await idbGetAllShSnaps();
+  return all.map(snap=>({kind:"stylus_snap",itemId:String(snap.id),payload:snap}));
+};
+window.applyRemoteStylusSnap=async function(id,payload){
+  const sid=String(id||"");
+  if(!sid)return;
+  if(!payload||!payload.merged||!payload.test){
+    stylusSnapMem.delete(sid);
+    try{localStorage.removeItem(SH_SNAP_PREFIX+sid)}catch{}
+    await idbDeleteShSnap(sid);
+    return;
+  }
+  const normalized={...payload,id:sid};
+  setStylusSnapMem(sid,normalized);
+  const ok=await idbPutShSnap(normalized);
+  if(ok)try{localStorage.removeItem(SH_SNAP_PREFIX+sid)}catch{}
+};
+window.clearAllStylusSnapsLocal=async function(){
+  stylusSnapMem.clear();
+  const db=await openShSnapDb();
+  if(!db)return;
+  await new Promise(resolve=>{
+    try{
+      const tx=db.transaction(SH_SNAP_STORE,"readwrite");
+      tx.objectStore(SH_SNAP_STORE).clear();
+      tx.oncomplete=()=>resolve();
+      tx.onerror=()=>resolve();
+    }catch{resolve()}
+  });
+};
 function saveStylusHubResume(cardId,scrollY){
   try{
     if(!cardId){localStorage.removeItem(SH_RESUME_KEY);return;}
@@ -5591,10 +5776,48 @@ function getStylusHubCards(){
   try{const a=JSON.parse(localStorage.getItem(SH_CARDS_KEY)||"[]");return Array.isArray(a)?a:[]}catch{return[]}
 }
 function getStylusHubSnapshot(id){
-  try{const r=JSON.parse(localStorage.getItem(SH_SNAP_PREFIX+String(id))||"null");return r&&r.merged&&r.test?r:null}catch{return null}
+  const sid=String(id);
+  const mem=getStylusSnapMem(sid);
+  if(mem&&mem.merged&&mem.test)return mem;
+  try{
+    const r=JSON.parse(localStorage.getItem(SH_SNAP_PREFIX+sid)||"null");
+    if(r&&r.merged&&r.test){
+      const normalized={...r,id:sid};
+      setStylusSnapMem(sid,normalized);
+      return normalized;
+    }
+  }catch{}
+  return null;
 }
-function saveStylusHubSnapshot(snap){
-  try{localStorage.setItem(SH_SNAP_PREFIX+String(snap.id),JSON.stringify(snap));return true}catch{return false}
+async function ensureStylusHubSnapshot(id){
+  const sid=String(id);
+  const cloudTs=Number(window.CloudSync?.getCloudSnapshotUpdatedAt?.("stylus_snap",sid)||0);
+  let local=getStylusHubSnapshot(sid);
+  if(!local){
+    const fromIdb=await idbGetShSnap(sid);
+    if(fromIdb){setStylusSnapMem(sid,fromIdb);local=fromIdb}
+  }
+  const localTs=Number(local?.updatedAt||0);
+  if((!local||cloudTs>localTs)&&window.CloudSync?.fetchSnapshotOnDemand){
+    const remote=await window.CloudSync.fetchSnapshotOnDemand("stylus_snap",sid);
+    if(remote&&remote.merged&&remote.test){
+      const normalized={...remote,id:sid};
+      setStylusSnapMem(sid,normalized);
+      return normalized;
+    }
+  }
+  return local;
+}
+function saveStylusHubSnapshot(snap,{skipSync=false}={}){
+  if(!snap||!snap.id||!snap.merged||!snap.test)return false;
+  const sid=String(snap.id);
+  const normalized={...snap,id:sid};
+  setStylusSnapMem(sid,normalized);
+  idbPutShSnap(normalized).then(ok=>{
+    if(ok)try{localStorage.removeItem(SH_SNAP_PREFIX+sid)}catch{}
+  });
+  if(!skipSync)window.CloudSync?.markSnapshotDirty?.("stylus_snap",sid,normalized,false);
+  return true;
 }
 function stylusHubCardId(test,merged,xpath){
   return `sh:${String(xpath||test?.testName||"test")}:${merged.length}:${String(merged[0]?.question_code||"")}`;
@@ -5661,7 +5884,7 @@ function upsertStylusHubCard(test,merged,xpath){
     updatedAt:Date.now(),
     ...counts
   };
-  const next=[meta,...cards.filter(c=>c.id!==id)].slice(0,80);
+  const next=[meta,...cards.filter(c=>c.id!==id)].slice(0,5000);
   try{localStorage.setItem(SH_CARDS_KEY,JSON.stringify(next))}catch{}
   saveStylusHubSnapshot({id,test,merged,xpath:meta.xpath,answersByQuestion,updatedAt:meta.updatedAt});
   stylusHubState.cards=next;
@@ -5726,6 +5949,7 @@ function openStylusHubFromTestView(testObj){
     xpath=`${t.xpath||"/stylushub"}#batch-${Date.now()}-${batch}`;
   }
   const meta=upsertStylusHubCard(test,merged,xpath);
+  window.TestAttemptsStore?.recordStylusOpened?.(xpath||meta.id,{title:test?.testName||"Practice Test",module:t.returnModule||"StylusHub",stylusCardId:meta.id});
   selectModule("stylushub",{syncUrl:false});
   renderStylusHubTestView(meta.id);
   setAppRoute(lastModuleRoutes.stylushub||"/stylushub",{replace:true});
@@ -5747,13 +5971,16 @@ function renderStylusHub(){
     <div class="sh-hub"><div id="shList">${shown.length?shown.map(r=>{
       const subjects=(r.subjects||[]).map(s=>`${esc(s.name)} ${s.count}`).join(" · ")||`General ${r.questionCount||0}`;
       const name=esc(r.testName||"Practice Test");
-      return `<article class="sh-card" data-sh-open="${esc(r.id)}">
+      const taKey=r.xpath||r.id;
+      const ta=window.TestAttemptsStore?.getStatus(taKey)||{color:"blue"};
+      const taChip=window.TestAttemptsStore?window.TestAttemptsStore.chipHtml(taKey,r.testName,"StylusHub"):"";
+      return `<article class="sh-card ta-card-${ta.color}" data-sh-open="${esc(r.id)}">
         <button type="button" class="card-main" aria-label="Open StylusHub Test View for ${name}">
           <span class="card-title">${name}</span>
           <span class="card-score"><small>SOLVED</small><b>${r.solved||0}</b><i>/ ${r.questionCount||0}</i></span>
           <span class="card-meta"><span class="card-date">${esc(fmtDate(r.updatedAt))}</span><span class="card-subjects">${subjects}</span><span class="card-counts"><span class="cnt right">RIGHT <b>${r.correct||0}</b></span><span class="cnt wrong">WRONG <b>${r.wrong||0}</b></span><span class="cnt blank">UNANSWERED <b>${r.blank||0}</b></span></span></span>
         </button>
-        <div class="card-actions"><button type="button" class="card-btn cbt" data-sh-cbt="${esc(r.id)}" title="Open these questions in CBT mode">CBT</button></div>
+        <div class="card-actions">${taChip}<button type="button" class="card-btn cbt" data-sh-cbt="${esc(r.id)}" title="Open these questions in CBT mode">CBT</button></div>
       </article>`;
     }).join(""):'<div class="sh-empty">'+(cards.length?"NO CARDS FOR THIS FILTER":"NO STYLUSHUB CARDS YET<br>Tap 🖊 StylusHub on any Test View to save it here.")+'</div>'}</div></div>
   </section>`;
@@ -5772,8 +5999,8 @@ function renderStylusHub(){
     try{max?shell.requestFullscreen?.().catch(()=>{}):(document.fullscreenElement&&document.exitFullscreen?.().catch(()=>{}))}catch{}
   };
 }
-function renderStylusHubTestView(cardId,restoreScrollY){
-  const snap=getStylusHubSnapshot(cardId);
+async function renderStylusHubTestView(cardId,restoreScrollY){
+  const snap=await ensureStylusHubSnapshot(cardId);
   if(!snap){leaveStylusHubTestView();return}
   stylusHubState.activeCardId=String(cardId);
   stylusHubState.paletteFilter="all";
@@ -5978,13 +6205,14 @@ document.addEventListener("click",e=>{
   const shOpen=e.target.closest("[data-sh-open],[data-sh-cbt]");
   if(shOpen){
     const id=shOpen.dataset.shCbt||shOpen.dataset.shOpen;
-    const snap=getStylusHubSnapshot(id);
-    if(!snap)return;
-    if(shOpen.dataset.shCbt){
-      launchExternalCbt({...snap.test,testName:snap.test?.testName||"StylusHub Test"},snap.merged,{returnModule:"stylushub",returnRoute:"/stylushub",xpath:snap.xpath||`/stylushub/${id}`,storageKey:`stylushub-cbt:${id}:${Date.now()}`,sourceModule:"stylushub",sourceLabel:"StylusHub",recordHistory:true});
-    }else{
-      renderStylusHubTestView(id);
-    }
+    ensureStylusHubSnapshot(id).then(snap=>{
+      if(!snap)return;
+      if(shOpen.dataset.shCbt){
+        launchExternalCbt({...snap.test,testName:snap.test?.testName||"StylusHub Test"},snap.merged,{returnModule:"stylushub",returnRoute:"/stylushub",xpath:snap.xpath||`/stylushub/${id}`,storageKey:`stylushub-cbt:${id}:${Date.now()}`,sourceModule:"stylushub",sourceLabel:"StylusHub",recordHistory:true});
+      }else{
+        renderStylusHubTestView(id);
+      }
+    });
   }
 });
 function selectModule(module,{syncUrl=true}={}){

@@ -129,6 +129,8 @@
       .print-page img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
     }
   </style>
+<link rel="stylesheet" href="/test-attempts.css">
+<script src="/test-attempts-store.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -683,10 +685,14 @@
       testActionsHtml = `<div class="panel">
         <div style="font:700 15px 'Inter',monospace;margin-bottom:10px">Practice Tests (${linkedTests.length})</div>
         <div class="chapter-list">
-          ${linkedTests.map(t => `
-            <div class="chapter-row" style="cursor:default">
+          ${linkedTests.map(t => {
+            const taKey = `/pw-book/${t.testId}`;
+            const ta = window.TestAttemptsStore?.getStatus(taKey) || { color: 'red' };
+            const taChip = window.TestAttemptsStore ? window.TestAttemptsStore.chipHtml(taKey, t.label, 'PW Book') : '';
+            return `
+            <div class="chapter-row ta-card-${ta.color}" style="cursor:default">
               <div>
-                <div class="chapter-title">${esc(t.label)}</div>
+                <div class="chapter-title">${esc(t.label)} ${taChip}</div>
                 ${t.count ? `<div class="chapter-stats">${esc(t.count)}</div>` : ''}
               </div>
               <div class="row-actions">
@@ -696,7 +702,7 @@
                 <button type="button" data-launch-test="${esc(t.testId)}" data-launch-name="${esc(t.label)}" data-launch-mode="inline">▶ Solve Here</button>
               </div>
             </div>
-          `).join('')}
+          `; }).join('')}
         </div>
       </div>`;
     }

@@ -91,6 +91,8 @@
     .choice input{width:auto;margin:0}
     .custom-summary{background:#efe4ce;border:2px solid var(--border);padding:8px 10px;font:600 11px "JetBrains Mono",monospace;margin:6px 0 12px}
   </style>
+<link rel="stylesheet" href="/test-attempts.css">
+<script src="/test-attempts-store.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -656,12 +658,16 @@
         return;
       }
       for (const pr of list) {
+        const taKey = `/aakash/${pr.test_id}`;
+        const ta = window.TestAttemptsStore?.getStatus(taKey) || { color: 'red' };
+        const taChip = window.TestAttemptsStore ? window.TestAttemptsStore.chipHtml(taKey, pr.title || `Test #${pr.test_id}`, 'Aakash Practice') : '';
         const card = document.createElement('div');
-        card.className = 'card';
+        card.className = `card ta-card-${ta.color}`;
         card.innerHTML = `
           <div>
             <div class="card-top">
               <span class="badge practice">${esc(pr.sub_type || 'Quiz')}</span>
+              ${taChip}
               <span class="date-tag">${pr.total_questions || 0} Qs</span>
             </div>
             <div class="card-title">${esc(pr.title)}</div>
@@ -979,7 +985,10 @@
 
   function renderTestCard(t, mode) {
     const card = document.createElement('div');
-    card.className = 'card';
+    const taKey = `/aakash/${t.test_id || t.id}`;
+    const ta = window.TestAttemptsStore?.getStatus(taKey) || { color: 'red' };
+    const taChip = window.TestAttemptsStore ? window.TestAttemptsStore.chipHtml(taKey, t.title || t.name || `Test ${t.id}`, 'Aakash') : '';
+    card.className = `card ta-card-${ta.color}`;
     const title = t.title || t.name || `Test ${t.id}`;
     const dateText = t.startDate ? fmtAakashDate(t.startDate) : '';
     const endText = t.endDate ? fmtAakashDate(t.endDate) : '';
@@ -1008,6 +1017,7 @@
       <div>
         <div class="card-top">
           <span class="badge practice">${esc(mode === 'scheduled' ? (t.testType || 'Scheduled') : mode === 'custom' ? 'Custom' : (t.testType || 'Practice'))}</span>
+          ${taChip}
           <span class="date-tag">${esc(testCardTag(t, mode))}</span>
         </div>
         <div class="card-title">${esc(title)}</div>

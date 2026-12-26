@@ -22,6 +22,7 @@ window.MathJax = {
 </script>
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <script src="/nta-direct-store.js"></script>
+<script src="/used-questions-store.js"></script>
 <script src="/video-player.js"></script>
 <script src="/ai-float.js"></script>
 <style>
@@ -2621,8 +2622,10 @@ window.MathJax = {
     $('#npgen-go').textContent = isPdf ? '🖨️ GENERATE RETRO PDF' : '▣ LAUNCH CBT EXAM';
     const avail = getDialogAvailCount();
     const uncounted = BANK.tasks.filter(t => t.totalCount === null).length;
-    $('#npgen-avail-num').textContent = `${avail.toLocaleString()} available${uncounted ? '+' : ''}`;
-    $('#npgen-scope-meta').textContent = `${BANK.scope.length} chapters · ${BANK.list.length} already loaded${uncounted ? ` · counting ${uncounted} tasks…` : ''}`;
+    const usedCnt = window.UsedQuestionsStore ? window.UsedQuestionsStore.getUsedCount('neetprep') : 0;
+    const uniqueAvail = Math.max(0, avail - usedCnt);
+    $('#npgen-avail-num').textContent = `${uniqueAvail.toLocaleString()} unique available${uncounted ? '+' : ''}`;
+    $('#npgen-scope-meta').textContent = `${BANK.scope.length} chapters · ${BANK.list.length} already loaded${usedCnt ? ` · ${usedCnt.toLocaleString()} used (excluded)` : ''}${uncounted ? ` · counting ${uncounted} tasks…` : ''}`;
     const tags = [];
     const activeSubs = SEL.sub.size ? TAX.subjects.filter(s => SEL.sub.has(s.id)).map(s => s.name) : ['All Subjects'];
     tags.push(`<span class="npgen-pill">${esc(activeSubs.join(', '))}</span>`);
@@ -2940,8 +2943,12 @@ window.MathJax = {
     btn.disabled = true;
     try {
       const sampleOpts = buildGenSampleOpts();
-      const list = await sampleBalancedQuestions(sampleOpts, msg => { prog.textContent = msg; });
-      if (!list.length) throw new Error('No matching questions found for these filters.');
+      const rawList = await sampleBalancedQuestions(sampleOpts, msg => { prog.textContent = msg; });
+      const list = window.UsedQuestionsStore
+        ? window.UsedQuestionsStore.filterUnused('neetprep', rawList, q => q.question_code || q.qid || q.id || q.key)
+        : rawList;
+      if (!list.length) throw new Error('No new unique questions left for these filters (all already used).');
+      window.UsedQuestionsStore?.markUsed?.('neetprep', list, q => q.question_code || q.qid || q.id || q.key);
       const payload = buildNeetPrepCbtPayload(list, sampleOpts);
       genState.running = false;
       npgen.classList.remove('on');
@@ -2963,8 +2970,12 @@ window.MathJax = {
     goBtn.disabled = true;
     const sampleOpts = buildGenSampleOpts();
     try {
-      const list = await sampleBalancedQuestions(sampleOpts, msg => { prog.textContent = msg; });
-      if (!list.length) throw new Error('No matching questions found for these filters.');
+      const rawList = await sampleBalancedQuestions(sampleOpts, msg => { prog.textContent = msg; });
+      const list = window.UsedQuestionsStore
+        ? window.UsedQuestionsStore.filterUnused('neetprep', rawList, q => q.question_code || q.qid || q.id || q.key)
+        : rawList;
+      if (!list.length) throw new Error('No new unique questions left for these filters (all already used).');
+      window.UsedQuestionsStore?.markUsed?.('neetprep', list, q => q.question_code || q.qid || q.id || q.key);
       if (genState.mode === 'pdf') {
         const title = ($('#npgen-title').value || '').trim() || defaultScopeTitle();
         const pdfOpts = {
@@ -2976,7 +2987,12 @@ window.MathJax = {
           marksStr: ($('#npgen-marks').value || '4 / -1').trim(),
           rerollFn: async () => {
             genState.seed++;
-            return sampleBalancedQuestions({ ...sampleOpts, seed: genState.seed }, () => {});
+            const nextRaw = await sampleBalancedQuestions({ ...sampleOpts, seed: genState.seed }, () => {});
+            const nextList = window.UsedQuestionsStore
+              ? window.UsedQuestionsStore.filterUnused('neetprep', nextRaw, q => q.question_code || q.qid || q.id || q.key)
+              : nextRaw;
+            window.UsedQuestionsStore?.markUsed?.('neetprep', nextList, q => q.question_code || q.qid || q.id || q.key);
+            return nextList;
           }
         };
         genState.running = false;

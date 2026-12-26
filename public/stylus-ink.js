@@ -25,7 +25,7 @@
     pen: { style: "fountain", color: "#1d4ed8", size: 3.2, thinning: 0.65, smoothing: 0.55, curve: "normal" },
     highlighter: { color: "#fde047", size: 18, opacity: 0.36, straight: false },
     eraser: { mode: "stroke", size: 18 },
-    shapes: { kind: "line", color: "#b91c1c", size: 2.6, fill: "none", fillOpacity: 0.22 },
+    shapes: { kind: "line", color: "#b91c1c", size: 2.6, fill: "none", fillOpacity: 0.22, holdSnap: true },
     laser: { color: "#ef4444", size: 6, duration: 900, glow: true },
     visible: true,
     orientation: "horizontal",
@@ -1575,7 +1575,7 @@
             s.pts.push([pt.nx, pt.ny, pt.p]);
           }
           // Hold-to-Snap Perfect Shapes ("Draw & Hold" 350ms while drawing with Pen)
-          if (s.type === "pen") {
+          if (s.type === "pen" && prefs.shapes.holdSnap !== false) {
             const last = zonePoint(zone, e);
             if (!snapAnchor || Math.hypot(last.x - snapAnchor[0], last.y - snapAnchor[1]) > 7) {
               snapAnchor = [last.x, last.y];
@@ -2105,6 +2105,9 @@
         <div class="sh-ink-pop-sec">
           <div class="sh-ink-pop-lbl"><span>Thickness</span><span class="sh-ink-pop-val" id="shShSzVal">${prefs.shapes.size.toFixed(1)}px</span></div>
           <input class="sh-ink-range" type="range" min="1" max="10" step="0.2" value="${prefs.shapes.size}" data-s-size>
+        </div>
+        <div class="sh-ink-pop-sec">
+          <label class="sh-ink-toggle-row"><span>Hold-to-snap (Draw &amp; Hold)</span><input type="checkbox" data-s-holdsnap ${prefs.shapes.holdSnap !== false ? "checked" : ""}></label>
         </div>`;
     } else if (tool === "laser") {
       title = "Laser Pointer";
@@ -2236,6 +2239,7 @@
       const t = ev.target;
       if (t.matches("[data-h-straight]")) { prefs.highlighter.straight = t.checked; savePrefs(); }
       else if (t.matches("[data-lz-glow]")) { prefs.laser.glow = t.checked; savePrefs(); }
+      else if (t.matches("[data-s-holdsnap]")) { prefs.shapes.holdSnap = t.checked; savePrefs(); }
     });
   }
 

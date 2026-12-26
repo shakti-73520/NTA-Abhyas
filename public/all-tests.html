@@ -61,6 +61,8 @@
     .modal-hd b{font:700 15px "Inter",monospace;color:var(--gold)}
     .modal-body{padding:14px;overflow:auto;font-size:13px;line-height:1.6}
   </style>
+<link rel="stylesheet" href="/test-attempts.css">
+<script src="/test-attempts-store.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -191,11 +193,15 @@
 
     $('cardsGrid').innerHTML = list.map(t => {
       const upcoming = t.status === 'Upcoming';
+      const taKey = `/all-tests/${t.testId}`;
+      const ta = window.TestAttemptsStore?.getStatus(taKey) || { color: 'red' };
+      const taChip = window.TestAttemptsStore ? window.TestAttemptsStore.chipHtml(taKey, t.name, 'All Tests') : '';
       return `
-        <div class="card" data-id="${esc(t.testId)}">
+        <div class="card ta-card-${ta.color}" data-id="${esc(t.testId)}">
           <div>
             <div class="card-top">
               <span class="badge ${esc(t.status)}">${esc(t.status)}</span>
+              ${taChip}
               <span class="date-tag">${esc(formatDate(t.startTime))}</span>
             </div>
             <div class="card-title">${esc(t.name)}</div>

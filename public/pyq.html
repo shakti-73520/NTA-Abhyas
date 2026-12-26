@@ -7,7 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/test-attempts.css">
 <script src="/nta-direct-store.js"></script>
+<script src="/test-attempts-store.js"></script>
 <script src="/ai-float.js"></script>
 <style>
 :root{--ink:#1e1a17;--ink2:#27201c;--gold:#e0b24a;--cream:#f5ebd7;--card:#fffaf0;--tan:#f4eddc;--shade:#dcc58f;--red:#b3261e;--green:#2e8b4a;--mut:#6b6254}
@@ -356,12 +358,17 @@ function renderList(){
     $("testList").innerHTML=subjList.length?subjList.map(s=>{
       const cnt=subjectTotalCount(s.name);
       const yrs=PYQ_UNLOCKED_META.filter(m=>(m.counts[s.name]||0)>0).length;
-      return `<div class="item" role="group">
+      const taKey=`/pyq/subject/${s.name.toLowerCase()}`;
+      const ta=window.TestAttemptsStore?.getStatus(taKey)||{color:"red",solvedQ:0};
+      const taChip=window.TestAttemptsStore?window.TestAttemptsStore.chipHtml(taKey,`${s.name} PYQ`,"PYQ Subjectwise"):"";
+      const solvedChip=`<span class="ta-pyq-chip" title="Unique questions solved so far">${ta.solvedQ||0} / ${cnt} solved</span>`;
+      return `<div class="item ta-card-${ta.color}" role="group">
         <button class="item-open" type="button" data-sub-open="${escapeHtml(s.name)}">
           <span class="tag">${s.icon} SUBJ</span>
-          <span class="txt"><b>${escapeHtml(s.name)} PYQ (${cnt.toLocaleString()} Qs)</b><small>${yrs} years merged · ${escapeHtml(s.desc)}</small></span>
+          <span class="txt"><b>${escapeHtml(s.name)} PYQ (${cnt.toLocaleString()} Qs)</b><small>${yrs} years merged · ${escapeHtml(s.desc)} ${solvedChip}</small></span>
           <span aria-hidden="true">›</span>
         </button>
+        ${taChip}
         <button class="print-launch" type="button" data-sub-pdf="${escapeHtml(s.name)}" aria-label="${escapeHtml(s.name)} PDF builder" title="${escapeHtml(s.name)} PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/><path d="M17 11h.01"/></svg></button>
         <button class="cbt-launch" type="button" data-sub-cbt="${escapeHtml(s.name)}" aria-label="${escapeHtml(s.name)} CBT builder">▣ CBT</button>
       </div>`;
@@ -372,7 +379,13 @@ function renderList(){
   const list=[...manual,...entries].filter(item=>!term||item.title.toLowerCase().includes(term));
   $("backFolder").style.display=folders.length>1?"":"none";
   $("crumb").textContent=folders.map(folder=>folder.name).join(" › ");
-  $("testList").innerHTML=list.length?list.map(item=>`<div class="item ${item.kind==="folder"?"folder":""}" role="group"><button class="item-open" type="button" data-key="${escapeHtml(item.key)}"><span class="tag">${item.kind==="folder"?"DIR":"TEST"}</span><span class="txt"><b>${escapeHtml(item.title)}</b><small>${item.kind==="folder"?"Folder":`Test ID ${escapeHtml(item.tid)}${item.extra?` · ${escapeHtml(item.extra)}`:""}`}</small></span><span aria-hidden="true">›</span></button>${item.kind==="test"?'<button class="print-launch" type="button" data-print-key aria-label="Print this test" title="Print this test"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/><path d="M17 11h.01"/></svg></button><button class="cbt-launch" type="button" data-cbt-key aria-label="Start this test in CBT mode">▣ CBT</button>':""}</div>`).join(""):'<div class="empty">NO TESTS YET<br>Save login or use Find by ID.</div>';
+  $("testList").innerHTML=list.length?list.map(item=>{
+    const taKey=item.kind==="test"?`/pyq/cbt/${encodeURIComponent(String(item.tid))}`:"";
+    const ta=taKey&&window.TestAttemptsStore?window.TestAttemptsStore.getStatus(taKey):null;
+    const taCls=ta?` ta-card-${ta.color}`:"";
+    const taChip=ta&&window.TestAttemptsStore?` ${window.TestAttemptsStore.chipHtml(taKey,item.title,"PYQ Studio")}`:"";
+    return `<div class="item ${item.kind==="folder"?"folder":""}${taCls}" role="group"><button class="item-open" type="button" data-key="${escapeHtml(item.key)}"><span class="tag">${item.kind==="folder"?"DIR":"TEST"}</span><span class="txt"><b>${escapeHtml(item.title)}</b><small>${item.kind==="folder"?"Folder":`Test ID ${escapeHtml(item.tid)}${item.extra?` · ${escapeHtml(item.extra)}`:""}`}</small></span><span aria-hidden="true">›</span></button>${taChip}${item.kind==="test"?'<button class="print-launch" type="button" data-print-key aria-label="Print this test" title="Print this test"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/><path d="M17 11h.01"/></svg></button><button class="cbt-launch" type="button" data-cbt-key aria-label="Start this test in CBT mode">▣ CBT</button>':""}</div>`;
+  }).join(""):'<div class="empty">NO TESTS YET<br>Save login or use Find by ID.</div>';
 }
 function parseIds(value){const ids=[];for(const token of value.split(/[ ,]+/).filter(Boolean)){const range=token.match(/^(\d+)-(\d+)$/);if(range){for(let id=Number(range[1]);id<=Math.min(Number(range[2]),Number(range[1])+200);id++)ids.push(String(id))}else if(/^\d+$/.test(token))ids.push(token)}return ids}
 function imageProxy(source){if(/^data:/i.test(source))return source;const url=/^https?:/i.test(source)?source:new URL(source,"https://app.bewiseclasses.com").href;return`/api/pyq?action=image&url=${encodeURIComponent(url)}`}
@@ -871,6 +884,11 @@ async function runSubjDialog(launchMode="cbt"){
         const merged=picked.map((q,i)=>pyqToCbtMerged(q,i,cbtData));
         const test={testName:`${subj} PYQ (${yrDesc})`,durationMinutes:durMin,maxMarks:merged.reduce((sum,q)=>sum+(Number(q.pmarks)||4),0),category:"PYQ"};
         if(window.parent&&window.parent!==window){
+          const shSubjKey=`/pyq/subject/${subj.toLowerCase()}`;
+          picked.forEach((q,idx)=>{
+            const qk=String(q.id||q.question_code||`${subj}-${idx}`);
+            window.TestAttemptsStore?.recordSolvedQuestion?.(shSubjKey,qk,{title:`${subj} PYQ`,module:"PYQ Subjectwise"});
+          });
           window.parent.postMessage({type:"OPEN_STYLUSHUB_QUESTIONS",test,merged,xpath:`/pyq/subject/${encodeURIComponent(subj)}-${Date.now()}`,sourceLabel:"PYQ Studio"},location.origin);
         }else alert("Open PYQ Studio inside Q-Hub to use StylusHub.");
       }else{

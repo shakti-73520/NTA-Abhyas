@@ -11,6 +11,7 @@
 <script>MathJax={loader:{load:['[tex]/mhchem']},tex:{packages:{'[+]':['mhchem']},inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']],processEscapes:true},svg:{fontCache:'global'}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <script src="/nta-direct-store.js"></script>
+<script src="/used-questions-store.js"></script>
 <script src="/ai-float.js"></script>
 <style>
 :root{--bg:#f5ebd7;--panel:#fffaf0;--line:rgba(255,255,255,.12);--text:#1e1a17;--muted:#6f6458;--blue:#28559a;--green:#2e8b4a;--amber:#d99a26;--red:#b3261e;--gold:#e0b24a;--ink:#1e1a17}
@@ -1224,8 +1225,10 @@ body.embedded .topbar{display:none}
     el('qbgen-go').textContent = isPdf ? '🖨️ GENERATE RETRO PDF' : '▣ LAUNCH CBT EXAM';
 
     const scope = getScopeSummary();
-    el('qbgen-avail-num').textContent = `${scope.avail.toLocaleString()} available`;
-    el('qbgen-scope-meta').textContent = `${scope.chapterCount} chapters · ${filteredQuestions.length.toLocaleString()} loaded · ${scope.unsynced.length} unsynced papers`;
+    const usedCnt = window.UsedQuestionsStore ? window.UsedQuestionsStore.getUsedCount('nta') : 0;
+    const uniqueAvail = Math.max(0, scope.avail - usedCnt);
+    el('qbgen-avail-num').textContent = `${uniqueAvail.toLocaleString()} unique available`;
+    el('qbgen-scope-meta').textContent = `${scope.chapterCount} chapters · ${filteredQuestions.length.toLocaleString()} loaded${usedCnt ? ` · ${usedCnt.toLocaleString()} used (excluded)` : ''} · ${scope.unsynced.length} unsynced papers`;
 
     const tags = [];
     const activeSubs = filterSelections.subject.size ? [...filterSelections.subject] : ['All Subjects'];
@@ -1299,8 +1302,12 @@ body.embedded .topbar{display:none}
     const sampleOpts = buildGenSampleOpts();
     genState.lastSampleOpts = sampleOpts;
     try {
-      const list = await sampleBalancedQuestions(sampleOpts, msg => { prog.textContent = msg; });
-      if (!list.length) throw new Error('No matching questions found for these filters.');
+      const rawList = await sampleBalancedQuestions(sampleOpts, msg => { prog.textContent = msg; });
+      const list = window.UsedQuestionsStore
+        ? window.UsedQuestionsStore.filterUnused('nta', rawList, q => q.id || q.question_code || q.code)
+        : rawList;
+      if (!list.length) throw new Error('No new unique questions left for these filters (all already used).');
+      window.UsedQuestionsStore?.markUsed?.('nta', list, q => q.id || q.question_code || q.code);
       if (genState.mode === 'pdf' && targetMode !== 'stylushub') {
         const title = (el('qbgen-title').value || '').trim() || defaultScopeTitle();
         genState.lastTitle = title;

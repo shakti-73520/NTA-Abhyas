@@ -2,7 +2,7 @@
 
 > **Personal use only.** This is a private deployment for studying NEET mock tests offline. **Do NOT** share, redistribute, or make publicly accessible. Content is copyright of NTA and respective platforms. Violating these terms may result in account bans or legal action.
 
-**Q-Hub** is a pixel-retro installable PWA that unifies **NTA Abhyas**, **AI Guru**, **PW Hub**, **NeetPrep**, **PYQ Studio**, **Aakash**, **All Batches (StudyPanda & MuftukMall)**, **PW All Tests**, **Batch Tests**, **Infinite Practice**, **Kit**, **PWX Books**, **Question Bank**, **CBT Builder**, **Simulations**, and **Favorites** in a single compact workspace.
+**Q-Hub** is a pixel-retro installable PWA that unifies **NTA Abhyas**, **StylusHub** (active-stylus annotation studio), **Supabase Live Cloud Sync**, **AI Guru**, **PW Hub**, **NeetPrep**, **PYQ Studio**, **Aakash**, **All Batches (StudyPanda & MuftukMall)**, **PW All Tests**, **Batch Tests**, **Infinite Practice**, **Kit**, **PWX Books**, **Question Bank**, **CBT Builder**, **Simulations**, **Mistake Book**, and **Favorites** in a single compact workspace.
 
 ---
 
@@ -16,7 +16,11 @@
 - 📝 **PW All Tests (`/all-tests`), Batch Tests (`/batch-tests`), Kit (`/kit`), Infinite (`/infinite`), Pitara (`/pitara`), Concept Lab (`/concept-lab`), PDF Bank (`/pdf-bank`) & PWX Books (`/pwx`)** — Unlocked solutions, Open Test view, CBT mode, and Retro PDF export
 - ⚛️ **Simulations (`/simulations`)** — Interactive physics/chemistry simulations
 - 🎬 **Inline Video Solution Player ([video-player.js](public/video-player.js))** — Signed HLS (`.m3u8`) and ClearKey DASH playback inside the app with **0.5x–4x speed control** and **in-browser decrypted video download (`⬇`)**
-- ❤️ **Favorites (`/favorites`)** — Save questions across screens with source-screen filters, solve progress, and inline video solution playback
+- 🖊 **StylusHub (`/stylushub`)** — Active-stylus-only annotation engine (`perfect-freehand` + `perfect-arrows`) where finger scrolling/tapping stays untouched; floating auto-rotating toolbar, 4-action grip handle, Eye peek/collapse, Info guide, Expandable Rough-Work Pad (`Ruled`/`Unruled`), 9 shapes with fill & opacity, **Hold-to-snap (Draw & Hold) with toggle**, `Soft`/`Normal`/`Firm` pressure curves, inline 3D-flipped Color Picker with instant eyedropper, idle-clear Laser Pointer, Question Palette `WITH WORK` filter, status filter dialog, and `MY INK` PDF export
+- ☁️ **Supabase Live Cloud Sync ([SUPABASE.md](SUPABASE.md))** — Offline-first, per-student isolated cloud sync with AES-256-GCM encrypted Credential Vault, live Realtime WebSockets, persistent offline outbox, IndexedDB snapshot storage (`shStylusSnapsV1`), LRU RAM cache, paginated pulls, on-demand lazy loading with loading pill, **Supabase Storage gzipped `.json.gz` snapshots**, **Cloud Storage Meter** (`X saved / Y cards · Z ink Qs · MB` + 7d pause reminder), and **password-protected Account Deletion**
+- 💾 **Cold Backup & Restore (`.zip` + Google Drive)** — Compressed `.zip` backup/restore (`public/backup-manager.js`) covering all 8 data groups (including Mistake Book, full Favorites, Ink, Snapshots, Attempt Tracking & Zero-Repeat pools; automatically fetches any missing cloud snapshots before zipping), optional **one-way Google Drive auto-backup** (5m idle debounce + manual push, rolling 7 daily backups), explicit Drive Student Register/Login (PBKDF2 password hash), **Strict Student Pairing Guard** (`Supabase === Drive`), Supabase-logout-first safe restore, and **password-protected Drive Profile deletion**
+- 📊 **Global Test Card Attempt Tracking & Zero-Repeat Questions** — Red/Yellow/Blue/Green bottom-edge status bars and attempt breakdown dialogs with 1-tap Jump & Flash across all modules (`public/test-attempts-store.js`), plus zero-repeat unique question pools for NeetPrep, Question Bank, and CBT Builder (`public/used-questions-store.js`)
+- ❤️ **Favorites (`/favorites`) & Mistake Book (`/mistakes`)** — Save questions across screens with source-screen filters, full IndexedDB record sync, solve progress, and inline video solution playback
 - 🧪 **Question Bank (`/bank`), CBT Builder (`/cbt`) & Retro PDF Dialog** — Timers, section tabs, answer palette, review flags, score analysis, and zero-margin Letter PDF export
 - 🔐 **Credential Vault (`🔑 KEYS 3/3`) & Backup (`/api/vault`)** — Supports credentials `01`–`08` (NTA email/password login, ECDH, PYQ mobile+OTP login, NeetPrep, PW AI Guru, StudyPanda SMS/WhatsApp OTP login, Aakash token/cookie/mobile+password login, MuftukMall session) with Export / Import / Paste JSON backup
 - 📱 **Compact Priority Topbar & PWA** — Collapsed-by-default single-row header with width-aware priority tabs, pinned `♥` + `🔑 KEYS` + `▾` expand tray, custom [favicon.svg](public/favicon.svg), HD `icon-192.png` / `icon-512.png`, and local Node server ([server.mjs](server.mjs), [termux-start.sh](termux-start.sh)) on port `3005` (or `PORT` env var)
@@ -48,10 +52,17 @@ NtaAbhyas/
 ├── .gitignore
 ├── .env.example
 ├── README.md
+├── SUPABASE.md
 ├── package.json
 ├── server.mjs
 ├── termux-start.sh
 ├── vercel.json
+├── supabase/
+│   ├── delete_account_storage.sql
+│   ├── schema.sql
+│   ├── storage_snapshots.sql
+│   ├── test_attempts.sql
+│   └── used_questions.sql
 ├── api/
 │   ├── aakash.js
 │   ├── aiguru.js
@@ -76,6 +87,7 @@ NtaAbhyas/
 │   ├── status.js
 │   ├── studypanda-login.js
 │   ├── studypanda.js
+│   ├── sync-config.js
 │   ├── test.js
 │   └── vault.js
 └── public/
@@ -84,9 +96,14 @@ NtaAbhyas/
     ├── aiguru.html
     ├── all-batches.html
     ├── all-tests.html
+    ├── backup-manager.css
+    ├── backup-manager.js
     ├── bank.html
     ├── batch-tests.html
+    ├── cbt-history.html
     ├── cbt.html
+    ├── cloud-sync.css
+    ├── cloud-sync.js
     ├── concept-lab.html
     ├── favicon.svg
     ├── favorites.html
@@ -105,7 +122,15 @@ NtaAbhyas/
     ├── pwx.html
     ├── pyq.html
     ├── simulations.html
+    ├── stylus-color-picker.css
+    ├── stylus-color-picker.js
+    ├── stylus-icons.js
+    ├── stylus-ink.css
+    ├── stylus-ink.js
     ├── sw.js
+    ├── test-attempts-store.js
+    ├── test-attempts.css
+    ├── used-questions-store.js
     └── video-player.js
 ```
 
@@ -369,6 +394,8 @@ Violating these terms may result in:
 · v1.0.0 — Initial release: Retro PDF, ZIP export, Vercel deploy support.
 · v1.1.0 — Added mobile-optimized tabletInterface UI, updated to JSON ECDH key generation, removed terminal dependency, fixed Vercel config errors.
 · v2.0.0 — Rebranded to **Q-Hub** with custom SVG favicon & HD PWA icons, collapsed priority topbar, inline NTA catalog search, Aakash & All Batches (StudyPanda + MuftukMall with live Turnstile countdown), Simulations, and direct credential logins (`01`–`08`).
+· v2.1.0 — Added **StylusHub** active-stylus annotation studio (with `perfect-freehand`, `perfect-arrows`, Hold-to-Snap toggle, Rough-Work Pad, inline Color Picker, Laser Pointer), **Supabase Live Cloud Sync** ([SUPABASE.md](SUPABASE.md)) with AES-256-GCM vault encryption, **Global Zero-Repeat Question Tracker**, **Global Test Card Attempt Tracking**, IndexedDB StylusHub snapshots (`shStylusSnapsV1`), LRU RAM cache, paginated delta sync, and lazy on-demand snapshot loading.
+· v2.2.0 — Added **Supabase Storage gzipped `.json.gz` snapshots** (`storage_snapshots.sql`), **Cloud Storage Meter** (with 7d free-tier pause warning), **Local `.zip` + Google Drive One-Way Cold Backup & Safe Restore** (`public/backup-manager.js`, `GOOGLE_DRIVE_CLIENT_ID`), **Strict Student Pairing Guard** (Supabase ↔ Drive), and **password-protected deletion** for both Supabase accounts (`delete_account_storage.sql`) and Drive Student profiles.
 
 ---
 

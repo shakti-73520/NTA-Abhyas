@@ -89,6 +89,40 @@
   const rawSetItem = Storage.prototype.setItem;
   const rawRemoveItem = Storage.prototype.removeItem;
 
+  const CLOUD_SNAP_INDEX_KEY = "qhubCloudSnapIndexV1";
+  const inflightSnapFetches = new Map();
+
+  function loadSnapIndex() {
+    try {
+      const o = JSON.parse(rawGetItem.call(localStorage, CLOUD_SNAP_INDEX_KEY) || "{}");
+      return o && typeof o === "object" ? o : {};
+    } catch { return {}; }
+  }
+  function saveSnapIndex(idx) {
+    try { rawSetItem.call(localStorage, CLOUD_SNAP_INDEX_KEY, JSON.stringify(idx)); } catch {}
+  }
+  function recordSnapIndexMeta(kind, itemId, updatedAt, deleted) {
+    const idx = loadSnapIndex();
+    const k = `${kind}:${itemId}`;
+    if (deleted) {
+      if (k in idx) { delete idx[k]; saveSnapIndex(idx); }
+      return;
+    }
+    const ts = Number(updatedAt) || 0;
+    if (!idx[k] || ts >= idx[k]) {
+      idx[k] = ts;
+      saveSnapIndex(idx);
+    }
+  }
+  function getCloudSnapshotUpdatedAt(kind, itemId) {
+    const idx = loadSnapIndex();
+    return Number(idx[`${kind}:${itemId}`] || 0);
+  }
+  function hasCloudSnapshot(kind, itemId) {
+    const idx = loadSnapIndex();
+    return Object.prototype.hasOwnProperty.call(idx, `${kind}:${itemId}`);
+  }
+
   let cfg = { url: "", anonKey: "", configured: false };
   let session = null; // { userId, username, email, accessToken, refreshToken, expiresAt, encSecret }
   let status = "offline"; // "live" | "syncing" | "offline" | "error"
@@ -101,6 +135,8 @@
   let kvFlushTimer = null;
   let inkFlushTimer = null;
   let snapFlushTimer = null;
+  let usedFlushTimer = null;
+  let attemptsFlushTimer = null;
   let authTab = "login";
   let showCfgForm = false;
   let activeVaultMount = null;
@@ -108,6 +144,8 @@
   const pendingKv = new Map();     // key -> { value, deleted, updatedAt }
   const pendingInk = new Map();    // qKey -> { row, deleted, updatedAt }
   const pendingSnaps = new Map();  // `${kind}::${itemId}` -> { kind, itemId, payload, deleted, updatedAt }
+  const pendingUsed = new Map();   // `${source}::${qKey}` -> { source, qKey, usedAt }
+  const pendingAttempts = new Map(); // testKey -> entry
 
   const DEVICE_ID = getDeviceId();
 
@@ -121,11 +159,16 @@
   }
 
   function saveSession(s) {
+    const prevName = String(session?.username || "").trim().toLowerCase();
+    const nextName = String(s?.username || "").trim().toLowerCase();
     session = s;
     try {
       if (s) rawSetItem.call(localStorage, SESSION_KEY, JSON.stringify(s));
       else rawRemoveItem.call(localStorage, SESSION_KEY);
     } catch {}
+    if (prevName !== nextName) {
+      try { global.BackupManager?.onSupabaseAuthChange?.(s?.username || ""); } catch {}
+    }
   }
 
   function loadCustomCfg() {
@@ -323,6 +366,9 @@
   }
 
   async function registerStudent(name, password) {
+    if (global.BackupManager?.isPreviewMode?.()) {
+      throw new Error("Exit Preview Mode before registering a Supabase account.");
+    }
     if (!cfg.configured) throw new Error("Add your Supabase URL & Publishable Key first.");
     const email = usernameToEmail(name);
     if (!email) throw new Error("Enter a valid Student Name (min 2 chars).");
@@ -359,18 +405,30 @@
       pendingKv.clear();
       pendingInk.clear();
       pendingSnaps.clear();
+      pendingUsed.clear();
+      pendingAttempts.clear();
       if (kvFlushTimer) { clearTimeout(kvFlushTimer); kvFlushTimer = null; }
       if (inkFlushTimer) { clearTimeout(inkFlushTimer); inkFlushTimer = null; }
       if (snapFlushTimer) { clearTimeout(snapFlushTimer); snapFlushTimer = null; }
+      if (usedFlushTimer) { clearTimeout(usedFlushTimer); usedFlushTimer = null; }
+      if (attemptsFlushTimer) { clearTimeout(attemptsFlushTimer); attemptsFlushTimer = null; }
 
       const keysToRemove = [];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (!k) continue;
-        if (isSyncedKvKey(k) || isStylusSnapKey(k) || k === LAST_PULL_KEY) keysToRemove.push(k);
+        if (isSyncedKvKey(k) || isStylusSnapKey(k) || k === LAST_PULL_KEY || k === CLOUD_SNAP_INDEX_KEY) keysToRemove.push(k);
       }
       for (const k of keysToRemove) rawRemoveItem.call(localStorage, k);
 
+      // Clear Test Attempts tracker local store
+      if (global.TestAttemptsStore?.clearLocalOnly) {
+        global.TestAttemptsStore.clearLocalOnly();
+      }
+      // Clear Used Questions tracker local store
+      if (global.UsedQuestionsStore?.clearLocalOnly) {
+        global.UsedQuestionsStore.clearLocalOnly();
+      }
       // Clear Favorites full question records IndexedDB
       if (global.NtaDirectStore?.clearAllFavoritesLocalOnly) {
         await global.NtaDirectStore.clearAllFavoritesLocalOnly();
@@ -378,6 +436,10 @@
       // Clear StylusHub ink IndexedDB
       if (global.StylusInk?.clearAllLocalInk) {
         await global.StylusInk.clearAllLocalInk();
+      }
+      // Clear StylusHub snapshots IndexedDB
+      if (typeof global.clearAllStylusSnapsLocal === "function") {
+        await global.clearAllStylusSnapsLocal();
       }
       // Clear CBT History & Incomplete IndexedDB
       if (typeof global.clearAllCbtSnapshotsLocal === "function") {
@@ -400,7 +462,19 @@
     }
   }
 
+  async function purgeAllUserCloudRows(userId) {
+    const uid = encodeURIComponent(String(userId || ""));
+    if (!uid) return;
+    const tables = ["sync_kv", "sync_ink", "sync_snapshots", "sync_used_questions", "sync_test_attempts"];
+    for (const t of tables) {
+      await sbFetch(`/rest/v1/${t}?user_id=eq.${uid}`, { method: "DELETE" }).catch(() => {});
+    }
+  }
+
   async function loginStudent(name, password) {
+    if (global.BackupManager?.isPreviewMode?.()) {
+      throw new Error("Exit Preview Mode before logging into Supabase (prevents overwriting cloud data).");
+    }
     if (!cfg.configured) throw new Error("Add your Supabase URL & Publishable Key first.");
     const email = usernameToEmail(name);
     if (!email) throw new Error("Enter your Student Name.");
@@ -414,15 +488,54 @@
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.error_description || d.msg || "Invalid Student Name or Password.");
 
+    const actualUsername = d.user?.user_metadata?.student_name || String(name).trim();
+    const pendingRestore = (() => {
+      try { return JSON.parse(rawGetItem.call(localStorage, "qhubPendingRestorePushV1") || "null"); } catch { return null; }
+    })();
+
     saveSession({
       userId: d.user.id,
-      username: d.user?.user_metadata?.student_name || String(name).trim(),
+      username: actualUsername,
       email,
       accessToken: d.access_token,
       refreshToken: d.refresh_token,
       expiresAt: Date.now() + (d.expires_in || 3600) * 1000,
       encSecret: String(password)
     });
+
+    if (pendingRestore && String(pendingRestore.studentName || "").trim().toLowerCase() === actualUsername.toLowerCase()) {
+      const doRollback = global.BackupManager?.showPremiumDialog
+        ? await global.BackupManager.showPremiumDialog({
+            title: "Sync Restored Rollback to Supabase?",
+            badge: "Rollback",
+            danger: true,
+            bodyHtml: `<div>Pending restore detected for <b>${escapeHtml(actualUsername)}</b> (<code>${escapeHtml(pendingRestore.backupName || "backup.zip")}</code>).</div>`,
+            warning: "Old Supabase rows and unused .json.gz files in Storage will be DELETED first so your cloud storage stays clean and matches this exact restore.",
+            confirmText: "Replace Cloud with Restore",
+            cancelText: "Pull Latest Cloud Instead"
+          })
+        : confirm(`Replace Supabase data for "${actualUsername}" with the restored backup?`);
+
+      if (doRollback) {
+        setStatus("syncing", "Purging old cloud files & rows…");
+        await deleteAllUserStorageObjects(session.userId);
+        await purgeAllUserCloudRows(session.userId);
+        rawRemoveItem.call(localStorage, "qhubPendingRestorePushV1");
+        rawRemoveItem.call(localStorage, CLOUD_SNAP_INDEX_KEY);
+        setStatus("syncing", "Uploading restored backup to Supabase…");
+        await pushAllLocalToCloud();
+        connectRealtime();
+        setStatus("live", `Live as ${session.username} (rolled back)`);
+        renderVaultCard(activeVaultMount);
+        setTimeout(() => { try { location.reload(); } catch {} }, 350);
+        return;
+      }
+      rawRemoveItem.call(localStorage, "qhubPendingRestorePushV1");
+    } else if (pendingRestore) {
+      // Different student logged in -> ignore previous student's pending restore
+      rawRemoveItem.call(localStorage, "qhubPendingRestorePushV1");
+    }
+
     setStatus("syncing", "Clearing old local data…");
     await clearAllLocalSyncedData();
     setStatus("syncing", "Loading fresh cloud account…");
@@ -440,24 +553,88 @@
     renderVaultCard(activeVaultMount);
   }
 
+  async function deleteAllUserStorageObjects(userId) {
+    if (!cfg.url || !cfg.anonKey || !session?.accessToken || !userId) return;
+    const headers = {
+      apikey: cfg.anonKey,
+      Authorization: `Bearer ${session.accessToken}`,
+      "Content-Type": "application/json"
+    };
+    const kinds = ["stylus_snap", "cbt_history", "cbt_incomplete"];
+    for (const kind of kinds) {
+      const prefix = `${userId}/${kind}`;
+      let offset = 0;
+      while (true) {
+        try {
+          const listRes = await fetch(`${cfg.url}/storage/v1/object/list/${SNAP_BUCKET}`, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ prefix, limit: 100, offset })
+          });
+          if (!listRes.ok) break;
+          const items = await listRes.json();
+          if (!Array.isArray(items) || !items.length) break;
+          const paths = items.filter(it => it && it.name).map(it => `${prefix}/${it.name}`);
+          if (paths.length) {
+            await fetch(`${cfg.url}/storage/v1/object/${SNAP_BUCKET}`, {
+              method: "DELETE",
+              headers,
+              body: JSON.stringify({ prefixes: paths })
+            }).catch(() => {});
+          }
+          if (items.length < 100) break;
+          offset += 100;
+        } catch {
+          break;
+        }
+      }
+    }
+  }
+
   async function deleteMyAccount() {
     if (!session || !cfg.configured) return;
     const expected = String(session.username || "").trim();
-    const typed = prompt(`To permanently delete cloud account "${expected}" and ALL its cloud data, type the Student Name:`);
-    if (typed === null) return;
-    if (typed.trim().toLowerCase() !== expected.toLowerCase()) {
-      setStatus("error", "Delete canceled — Student Name did not match.");
+    const pwd = global.BackupManager?.showPremiumDialog
+      ? await global.BackupManager.showPremiumDialog({
+          title: "Delete Supabase Account",
+          badge: "Permanent",
+          danger: true,
+          bodyHtml: `<div>Permanently delete cloud account <b>${escapeHtml(expected)}</b> and ALL synced tables + compressed Storage snapshots.</div>`,
+          warning: "This action cannot be undone. Enter your student password to confirm.",
+          requirePassword: true,
+          passwordPlaceholder: "Enter Supabase student password",
+          confirmText: "Delete Forever",
+          cancelText: "Cancel"
+        })
+      : prompt(`To permanently delete Supabase account "${expected}", enter your PASSWORD:`);
+    if (pwd === null || pwd === false) return;
+    if (!pwd) {
+      setStatus("error", "Delete canceled — password is required.");
       return;
     }
-    setStatus("syncing", "Deleting cloud account…");
+    setStatus("syncing", "Verifying password…");
     try {
+      // 0. Verify student password against Supabase Auth before deleting anything
+      const verifyRes = await fetch(`${cfg.url}/auth/v1/token?grant_type=password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: cfg.anonKey },
+        body: JSON.stringify({ email: session.email, password: pwd })
+      });
+      if (!verifyRes.ok) {
+        setStatus("error", "Delete canceled — incorrect password.");
+        return;
+      }
+      setStatus("syncing", "Deleting cloud storage & account…");
+      // 1. Delete physical .json.gz snapshot files from Supabase Storage first
+      await deleteAllUserStorageObjects(session.userId);
+      // 2. Call server RPC (also removes any remaining storage.objects rows & cascades all 5 tables)
       const r = await sbFetch(`/rest/v1/rpc/delete_my_account`, {
         method: "POST",
         body: "{}"
       });
       if (!r.ok) {
         const msg = await r.text().catch(() => "");
-        throw new Error(msg || `Delete failed (HTTP ${r.status}). Make sure you ran the updated schema.sql.`);
+        throw new Error(msg || `Delete failed (HTTP ${r.status}). Make sure you ran delete_account_storage.sql.`);
       }
       disconnectRealtime();
       pendingKv.clear();
@@ -525,6 +702,25 @@
     outboxPut({ id: `snap:${k}`, table: "snap", key: k, data: entry });
     if (snapFlushTimer) clearTimeout(snapFlushTimer);
     snapFlushTimer = setTimeout(flushSnapQueue, 1200);
+  }
+
+  async function sbFetchAllPages(basePath, pageSize = 500) {
+    const out = [];
+    let offset = 0;
+    const sep = basePath.includes("?") ? "&" : "?";
+    while (true) {
+      const r = await sbFetch(`${basePath}${sep}limit=${pageSize}&offset=${offset}`);
+      if (!r.ok) {
+        const body = await r.text().catch(() => "");
+        throw new Error(`HTTP ${r.status}${body ? `: ${body.slice(0, 80)}` : ""}`);
+      }
+      const rows = await r.json();
+      if (!Array.isArray(rows) || !rows.length) break;
+      out.push(...rows);
+      if (rows.length < pageSize) break;
+      offset += pageSize;
+    }
+    return out;
   }
 
   async function postInChunks(endpoint, payload, chunkSize, label) {
@@ -603,6 +799,85 @@
     }
   }
 
+  const SNAP_BUCKET = "qhub-snapshots";
+
+  async function gzipJsonBlob(obj) {
+    const json = JSON.stringify(obj);
+    const origBytes = new TextEncoder().encode(json).byteLength;
+    if (typeof CompressionStream === "function") {
+      const cs = new CompressionStream("gzip");
+      const stream = new Blob([json], { type: "application/json" }).stream().pipeThrough(cs);
+      const blob = await new Response(stream).blob();
+      return { blob, gz: true, contentType: "application/gzip", origBytes, gzBytes: blob.size };
+    }
+    const blob = new Blob([json], { type: "application/json" });
+    return { blob, gz: false, contentType: "application/json", origBytes, gzBytes: blob.size };
+  }
+
+  async function gunzipJsonResponse(res, isGz) {
+    if (isGz && typeof DecompressionStream === "function") {
+      const ds = new DecompressionStream("gzip");
+      const stream = res.body.pipeThrough(ds);
+      const text = await new Response(stream).text();
+      return JSON.parse(text);
+    }
+    return res.json();
+  }
+
+  function snapshotStoragePath(userId, kind, itemId) {
+    const safeId = encodeURIComponent(String(itemId || "")).replace(/%/g, "_");
+    return `${userId}/${String(kind || "snap")}/${safeId}.json.gz`;
+  }
+
+  function isStoragePointerPayload(p) {
+    return Boolean(p && typeof p === "object" && p.__storage === "supabase" && p.path);
+  }
+
+  async function uploadSnapshotToStorage(entry) {
+    if (!session || !cfg.url || !cfg.anonKey || !session.accessToken) return null;
+    const path = snapshotStoragePath(session.userId, entry.kind, entry.itemId);
+    const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+    if (entry.deleted || !entry.payload) {
+      await fetch(`${cfg.url}/storage/v1/object/${SNAP_BUCKET}/${encodedPath}`, {
+        method: "DELETE",
+        headers: { apikey: cfg.anonKey, Authorization: `Bearer ${session.accessToken}` }
+      }).catch(() => {});
+      return { deleted: true };
+    }
+    const packed = await gzipJsonBlob(entry.payload);
+    const res = await fetch(`${cfg.url}/storage/v1/object/${SNAP_BUCKET}/${encodedPath}`, {
+      method: "POST",
+      headers: {
+        apikey: cfg.anonKey,
+        Authorization: `Bearer ${session.accessToken}`,
+        "Content-Type": packed.contentType,
+        "x-upsert": "true"
+      },
+      body: packed.blob
+    });
+    if (!res.ok) return null; // Bucket missing or disabled -> gracefully fall back to Postgres payload
+    return {
+      pointer: {
+        __storage: "supabase",
+        bucket: SNAP_BUCKET,
+        path,
+        gz: packed.gz,
+        origBytes: packed.origBytes,
+        gzBytes: packed.gzBytes
+      }
+    };
+  }
+
+  async function downloadSnapshotFromStorage(ptr) {
+    if (!session || !cfg.url || !cfg.anonKey || !session.accessToken || !ptr?.path) return null;
+    const encodedPath = String(ptr.path).split("/").map(encodeURIComponent).join("/");
+    const res = await fetch(`${cfg.url}/storage/v1/object/authenticated/${SNAP_BUCKET}/${encodedPath}`, {
+      headers: { apikey: cfg.anonKey, Authorization: `Bearer ${session.accessToken}` }
+    });
+    if (!res.ok) return null;
+    return gunzipJsonResponse(res, ptr.gz !== false);
+  }
+
   async function flushSnapQueue() {
     if (!session || !cfg.configured || !pendingSnaps.size) return;
     if (!navigator.onLine) { setStatus("offline", "Offline — snapshots queued"); return; }
@@ -610,17 +885,25 @@
     pendingSnaps.clear();
     setStatus("syncing", `Syncing ${entries.length} tests…`);
     try {
-      const payload = entries.map(([, entry]) => ({
-        user_id: session.userId,
-        kind: entry.kind,
-        item_id: entry.itemId,
-        payload: entry.payload,
-        updated_at: entry.updatedAt,
-        device_id: DEVICE_ID,
-        deleted: entry.deleted
-      }));
-      await postInChunks(`/rest/v1/sync_snapshots?on_conflict=user_id,kind,item_id`, payload, 5, "Snap sync");
-      for (const [k] of entries) await outboxDelete(`snap:${k}`);
+      for (const [k, entry] of entries) {
+        let finalPayload = entry.payload;
+        try {
+          const uploaded = await uploadSnapshotToStorage(entry);
+          if (uploaded?.pointer) finalPayload = uploaded.pointer;
+        } catch {}
+        const row = {
+          user_id: session.userId,
+          kind: entry.kind,
+          item_id: entry.itemId,
+          payload: entry.deleted ? null : finalPayload,
+          updated_at: entry.updatedAt,
+          device_id: DEVICE_ID,
+          deleted: entry.deleted
+        };
+        await postInChunks(`/rest/v1/sync_snapshots?on_conflict=user_id,kind,item_id`, [row], 1, "Snap sync");
+        await outboxDelete(`snap:${k}`);
+        recordSnapIndexMeta(entry.kind, entry.itemId, entry.updatedAt, entry.deleted);
+      }
       setStatus("live", `Live as ${session.username}`);
     } catch (e) {
       for (const [k, entry] of entries) pendingSnaps.set(k, entry);
@@ -628,10 +911,78 @@
     }
   }
 
+  function markUsedQuestionsDirty(source, keys) {
+    if (isApplyingRemote || !session || !Array.isArray(keys) || !keys.length) return;
+    const src = source === "neetprep" ? "neetprep" : "nta";
+    const now = Date.now();
+    for (const k of keys) {
+      const qKey = String(k || "").trim();
+      if (!qKey) continue;
+      pendingUsed.set(`${src}::${qKey}`, { source: src, qKey, usedAt: now });
+    }
+    if (usedFlushTimer) clearTimeout(usedFlushTimer);
+    usedFlushTimer = setTimeout(flushUsedQueue, 800);
+  }
+
+  async function flushUsedQueue() {
+    if (!session || !cfg.configured || !pendingUsed.size) return;
+    if (!navigator.onLine) return;
+    const entries = [...pendingUsed.entries()];
+    pendingUsed.clear();
+    try {
+      const payload = entries.map(([, e]) => ({
+        user_id: session.userId,
+        source: e.source,
+        q_key: e.qKey,
+        used_at: e.usedAt,
+        device_id: DEVICE_ID
+      }));
+      await postInChunks(`/rest/v1/sync_used_questions?on_conflict=user_id,source,q_key`, payload, 100, "Used Q sync");
+    } catch {
+      // Gracefully keep queued if standalone used_questions.sql hasn't been run yet
+      for (const [k, e] of entries) pendingUsed.set(k, e);
+    }
+  }
+
+  function markTestAttemptDirty(entry) {
+    if (isApplyingRemote || !session || !entry || !entry.testKey) return;
+    pendingAttempts.set(entry.testKey, entry);
+    if (attemptsFlushTimer) clearTimeout(attemptsFlushTimer);
+    attemptsFlushTimer = setTimeout(flushAttemptsQueue, 700);
+  }
+
+  async function flushAttemptsQueue() {
+    if (!session || !cfg.configured || !pendingAttempts.size) return;
+    if (!navigator.onLine) return;
+    const entries = [...pendingAttempts.entries()];
+    pendingAttempts.clear();
+    try {
+      const payload = entries.map(([, e]) => ({
+        user_id: session.userId,
+        test_key: e.testKey,
+        title: String(e.title || ""),
+        module: String(e.module || ""),
+        cbt_completed: Number(e.cbtCompleted) || 0,
+        cbt_incomplete: Number(e.cbtIncomplete) || 0,
+        stylus_completed: Number(e.stylusCompleted) || 0,
+        solved_q_keys: Array.isArray(e.solvedQKeys) ? e.solvedQKeys : [],
+        last_cbt_id: String(e.lastCbtId || ""),
+        last_stylus_card_id: String(e.lastStylusCardId || ""),
+        updated_at: Number(e.updatedAt) || Date.now(),
+        device_id: DEVICE_ID
+      }));
+      await postInChunks(`/rest/v1/sync_test_attempts?on_conflict=user_id,test_key`, payload, 30, "Attempts sync");
+    } catch {
+      for (const [k, e] of entries) pendingAttempts.set(k, e);
+    }
+  }
+
   function flushAllQueues() {
     flushKvQueue();
     flushInkQueue();
     flushSnapQueue();
+    flushUsedQueue();
+    flushAttemptsQueue();
   }
 
   // ===== Full Initial Push / Pull =====
@@ -665,19 +1016,40 @@
         markInkDirty(row.key, row, false);
       }
     }
-    // 3. CBT History & Incomplete snapshots from IndexedDB
+    // 3. CBT History, Incomplete & StylusHub snapshots from IndexedDB
+    if (typeof global.getAllStylusSnapsForSync === "function") {
+      const shSnaps = await global.getAllStylusSnapsForSync();
+      for (const s of shSnaps || []) {
+        markSnapshotDirty(s.kind, s.itemId, s.payload, false);
+      }
+    }
     if (typeof global.getAllCbtSnapshotsForSync === "function") {
       const snaps = await global.getAllCbtSnapshotsForSync();
       for (const s of snaps || []) {
         markSnapshotDirty(s.kind, s.itemId, s.payload, false);
       }
     }
-    await Promise.all([flushKvQueue(), flushInkQueue(), flushSnapQueue()]);
+    // 4. Used / Unique Questions tracker
+    if (global.UsedQuestionsStore?.loadAll) {
+      const usedAll = global.UsedQuestionsStore.loadAll();
+      if (usedAll.neetprep?.length) markUsedQuestionsDirty("neetprep", usedAll.neetprep);
+      if (usedAll.nta?.length) markUsedQuestionsDirty("nta", usedAll.nta);
+    }
+    // 5. Test Attempts tracker
+    if (global.TestAttemptsStore?.loadAll) {
+      const taAll = global.TestAttemptsStore.loadAll();
+      for (const entry of Object.values(taAll || {})) {
+        if (entry?.testKey) markTestAttemptDirty(entry);
+      }
+    }
+    await Promise.all([flushKvQueue(), flushInkQueue(), flushSnapQueue(), flushUsedQueue(), flushAttemptsQueue()]);
   }
 
   async function applyRemoteKvRow(row, skipOwnDevice = false) {
     if (!row) return;
     if (skipOwnDevice && row.device_id === DEVICE_ID) return;
+    // Never overwrite a newer local change that is still queued for upload
+    if (pendingKv.has(row.key)) return;
     isApplyingRemote = true;
     try {
       // Full Favorite question record stored in IndexedDB (`ntaAbhyasDirectCacheV1` -> `favorites`)
@@ -703,13 +1075,20 @@
         try { window.postMessage({ type: "FAVORITES_UPDATED", key: favKey, active: !row.deleted }, location.origin); } catch {}
         return;
       }
+      // Protect non-empty local Credential Vault values from stale remote empty/delete pulls
+      const isVault = VAULT_KEYS.has(row.key);
+      const localVal = isVault ? String(rawGetItem.call(localStorage, row.key) || "").trim() : "";
       if (row.deleted) {
+        if (isVault && localVal && !skipOwnDevice) return;
         rawRemoveItem.call(localStorage, row.key);
         return;
       }
-      if (row.encrypted || VAULT_KEYS.has(row.key)) {
+      if (row.encrypted || isVault) {
         const plain = await decryptVaultValue(row.value);
-        if (plain !== null) rawSetItem.call(localStorage, row.key, plain);
+        if (plain !== null) {
+          if (isVault && !String(plain).trim() && localVal) return;
+          rawSetItem.call(localStorage, row.key, plain);
+        }
       } else if (row.value != null) {
         rawSetItem.call(localStorage, row.key, typeof row.value === "string" ? row.value : JSON.stringify(row.value));
       }
@@ -744,18 +1123,97 @@
   async function applyRemoteSnapRow(row, skipOwnDevice = false) {
     if (!row) return;
     if (skipOwnDevice && row.device_id === DEVICE_ID) return;
+    // Pointer rows only reference a gzipped file in Supabase Storage — never overwrite local IDB with the pointer!
+    if (!row.deleted && isStoragePointerPayload(row.payload)) {
+      recordSnapIndexMeta(row.kind, row.item_id, row.updated_at, false);
+      return;
+    }
     isApplyingRemote = true;
     try {
       if (row.kind === "stylus_snap") {
-        const lsKey = `qhubStylusHubSnapV1:${row.item_id}`;
-        if (row.deleted || !row.payload) rawRemoveItem.call(localStorage, lsKey);
-        else rawSetItem.call(localStorage, lsKey, JSON.stringify(row.payload));
+        if (typeof global.applyRemoteStylusSnap === "function") {
+          await global.applyRemoteStylusSnap(row.item_id, row.deleted ? null : row.payload);
+        } else {
+          const lsKey = `qhubStylusHubSnapV1:${row.item_id}`;
+          try {
+            if (row.deleted || !row.payload) rawRemoveItem.call(localStorage, lsKey);
+            else rawSetItem.call(localStorage, lsKey, JSON.stringify(row.payload));
+          } catch {}
+        }
       } else if (typeof global.applyRemoteCbtSnapshot === "function") {
         await global.applyRemoteCbtSnapshot(row.kind, row.item_id, row.deleted ? null : row.payload);
       }
+      recordSnapIndexMeta(row.kind, row.item_id, row.updated_at, row.deleted);
     } finally {
       isApplyingRemote = false;
     }
+  }
+
+  let cloudLoadCount = 0;
+  function showCloudLoadPill(label = "Loading test from cloud…") {
+    cloudLoadCount++;
+    let el = document.getElementById("csCloudLoadPill");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "csCloudLoadPill";
+      el.className = "cs-load-pill";
+      el.innerHTML = `<span class="cs-load-spin" aria-hidden="true"></span><span class="cs-load-txt"></span>`;
+      document.body.appendChild(el);
+    }
+    const txt = el.querySelector(".cs-load-txt");
+    if (txt) txt.textContent = label;
+    el.hidden = false;
+  }
+  function hideCloudLoadPill() {
+    cloudLoadCount = Math.max(0, cloudLoadCount - 1);
+    if (cloudLoadCount === 0) {
+      const el = document.getElementById("csCloudLoadPill");
+      if (el) el.remove();
+    }
+  }
+
+  async function fetchSnapshotOnDemand(kind, itemId) {
+    if (!session || !cfg.configured || !navigator.onLine) return null;
+    const k = String(kind || "");
+    const id = String(itemId || "");
+    if (!k || !id) return null;
+    const key = `${k}:${id}`;
+    if (inflightSnapFetches.has(key)) return inflightSnapFetches.get(key);
+    const label = k === "stylus_snap"
+      ? "Loading StylusHub test from cloud…"
+      : k === "cbt_incomplete"
+        ? "Resuming draft from cloud…"
+        : "Loading CBT test from cloud…";
+    const promise = (async () => {
+      showCloudLoadPill(label);
+      try {
+        const res = await sbFetch(
+          `/rest/v1/sync_snapshots?select=kind,item_id,payload,updated_at,deleted,device_id&user_id=eq.${encodeURIComponent(session.userId)}&kind=eq.${encodeURIComponent(k)}&item_id=eq.${encodeURIComponent(id)}&limit=1`
+        );
+        if (!res.ok) return null;
+        const rows = await res.json();
+        const row = Array.isArray(rows) ? rows[0] : null;
+        if (!row) return null;
+        if (row.deleted) {
+          await applyRemoteSnapRow({ ...row, payload: null }, false);
+          return null;
+        }
+        let fullPayload = row.payload;
+        if (isStoragePointerPayload(fullPayload)) {
+          fullPayload = await downloadSnapshotFromStorage(fullPayload);
+          if (!fullPayload) return null;
+        }
+        await applyRemoteSnapRow({ ...row, payload: fullPayload }, false);
+        return fullPayload;
+      } catch {
+        return null;
+      } finally {
+        hideCloudLoadPill();
+        inflightSnapFetches.delete(key);
+      }
+    })();
+    inflightSnapFetches.set(key, promise);
+    return promise;
   }
 
   async function pullAllFromCloud({ initialMerge = false, forceFullPull = false } = {}) {
@@ -764,23 +1222,55 @@
     // Subtract 2-minute clock-skew overlap so updates from other devices are never missed
     const lastPull = rawLast > 120000 ? rawLast - 120000 : 0;
     const filter = lastPull > 0 ? `&updated_at=gt.${lastPull}` : "";
-    const [kvRes, inkRes, snapRes] = await Promise.all([
-      sbFetch(`/rest/v1/sync_kv?select=*&user_id=eq.${encodeURIComponent(session.userId)}${filter}`),
-      sbFetch(`/rest/v1/sync_ink?select=*&user_id=eq.${encodeURIComponent(session.userId)}${filter}`),
-      sbFetch(`/rest/v1/sync_snapshots?select=*&user_id=eq.${encodeURIComponent(session.userId)}${filter}`)
-    ]);
-    if (!kvRes.ok) throw new Error(`Pull KV HTTP ${kvRes.status}`);
-    if (!inkRes.ok) throw new Error(`Pull Ink HTTP ${inkRes.status}`);
-    if (!snapRes.ok) throw new Error(`Pull Snap HTTP ${snapRes.status}`);
-    const [kvRows, inkRows, snapRows] = await Promise.all([
-      kvRes.json(),
-      inkRes.json(),
-      snapRes.json()
+    const uid = encodeURIComponent(session.userId);
+    // Paginated pulls prevent Supabase's 1,000-row silent truncation!
+    // For sync_snapshots, pull ONLY lightweight metadata (no giant payload JSONs) -> 0 hang!
+    const [kvRows, inkRows, snapMetaRows] = await Promise.all([
+      sbFetchAllPages(`/rest/v1/sync_kv?select=*&user_id=eq.${uid}${filter}`, 500),
+      sbFetchAllPages(`/rest/v1/sync_ink?select=*&user_id=eq.${uid}${filter}`, 500),
+      sbFetchAllPages(`/rest/v1/sync_snapshots?select=kind,item_id,updated_at,deleted&user_id=eq.${uid}${filter}`, 1000)
     ]);
     // NEVER skip own deviceId on pull (e.g., logging back into same device after local wipe!)
     for (const r of kvRows) await applyRemoteKvRow(r, false);
     for (const r of inkRows) await applyRemoteInkRow(r, false);
-    for (const r of snapRows) await applyRemoteSnapRow(r, false);
+    if (snapMetaRows.length) {
+      const idx = loadSnapIndex();
+      for (const m of snapMetaRows) {
+        const key = `${m.kind}:${m.item_id}`;
+        if (m.deleted) {
+          delete idx[key];
+          await applyRemoteSnapRow({ ...m, payload: null }, false);
+        } else {
+          idx[key] = Math.max(Number(idx[key] || 0), Number(m.updated_at || 0));
+        }
+      }
+      saveSnapIndex(idx);
+    }
+    const snapRows = snapMetaRows;
+    // Pull standalone sync_used_questions (non-fatal if SQL not run yet)
+    try {
+      const uRes = await sbFetch(`/rest/v1/sync_used_questions?select=source,q_key&user_id=eq.${encodeURIComponent(session.userId)}`);
+      if (uRes.ok) {
+        const uRows = await uRes.json();
+        const bySrc = { neetprep: [], nta: [] };
+        for (const row of uRows || []) {
+          if (row.source === "neetprep") bySrc.neetprep.push(row.q_key);
+          else if (row.source === "nta") bySrc.nta.push(row.q_key);
+        }
+        if (bySrc.neetprep.length) global.UsedQuestionsStore?.mergeRemoteKeys?.("neetprep", bySrc.neetprep);
+        if (bySrc.nta.length) global.UsedQuestionsStore?.mergeRemoteKeys?.("nta", bySrc.nta);
+      }
+    } catch {}
+    // Pull standalone sync_test_attempts (non-fatal if SQL not run yet)
+    try {
+      const aRes = await sbFetch(`/rest/v1/sync_test_attempts?select=*&user_id=eq.${encodeURIComponent(session.userId)}`);
+      if (aRes.ok) {
+        const aRows = await aRes.json();
+        for (const row of aRows || []) {
+          global.TestAttemptsStore?.mergeRemoteEntry?.(row);
+        }
+      }
+    } catch {}
     rawSetItem.call(localStorage, LAST_PULL_KEY, String(Date.now()));
     if (initialMerge && !kvRows.length && !inkRows.length && !snapRows.length) {
       await pushAllLocalToCloud();
@@ -813,7 +1303,9 @@
             postgres_changes: [
               { event: "*", schema: "public", table: "sync_kv", filter: `user_id=eq.${session.userId}` },
               { event: "*", schema: "public", table: "sync_ink", filter: `user_id=eq.${session.userId}` },
-              { event: "*", schema: "public", table: "sync_snapshots", filter: `user_id=eq.${session.userId}` }
+              { event: "*", schema: "public", table: "sync_snapshots", filter: `user_id=eq.${session.userId}` },
+              { event: "INSERT", schema: "public", table: "sync_used_questions", filter: `user_id=eq.${session.userId}` },
+              { event: "*", schema: "public", table: "sync_test_attempts", filter: `user_id=eq.${session.userId}` }
             ]
           },
           access_token: session.accessToken
@@ -837,6 +1329,11 @@
       if (tbl === "sync_kv") await applyRemoteKvRow(rec, true);
       else if (tbl === "sync_ink") await applyRemoteInkRow(rec, true);
       else if (tbl === "sync_snapshots") await applyRemoteSnapRow(rec, true);
+      else if (tbl === "sync_used_questions" && rec.device_id !== DEVICE_ID) {
+        global.UsedQuestionsStore?.mergeRemoteKeys?.(rec.source, [rec.q_key]);
+      } else if (tbl === "sync_test_attempts" && rec.device_id !== DEVICE_ID) {
+        global.TestAttemptsStore?.mergeRemoteEntry?.(rec);
+      }
     };
 
     ws.onclose = () => {
@@ -852,6 +1349,7 @@
     rawSetItem.call(this, k, v);
     if (this === localStorage && !isApplyingRemote && (isSyncedKvKey(k) || isStylusSnapKey(k))) {
       markKvDirty(k, v, false);
+      try { global.BackupManager?.markDirty?.(); } catch {}
     }
   };
   Storage.prototype.removeItem = function (k) {
@@ -867,6 +1365,110 @@
       markKvDirty(e.key, e.newValue, e.newValue === null);
     }
   });
+
+  const LAST_BACKUP_KEY = "qhubCloudLastBackupAtV1";
+  const SUPABASE_FREE_LIMIT_MB = 500;
+
+  function formatAgo(ts) {
+    const n = Number(ts) || 0;
+    if (!n) return "Never";
+    const diffMs = Math.max(0, Date.now() - n);
+    const min = Math.floor(diffMs / 60000);
+    if (min < 1) return "Just now";
+    if (min < 60) return `${min}m ago`;
+    const hr = Math.floor(min / 60);
+    if (hr < 24) return `${hr}h ago`;
+    const d = Math.floor(hr / 24);
+    return `${d}d ago`;
+  }
+
+  function safeJsonArrayLen(key) {
+    try {
+      const a = JSON.parse(rawGetItem.call(localStorage, key) || "[]");
+      return Array.isArray(a) ? a.length : 0;
+    } catch { return 0; }
+  }
+
+  async function computeStorageMeterStats() {
+    // 1. Test count (max of local metadata vs cloud snapshot index)
+    const shCards = safeJsonArrayLen("qhubStylusHubCardsV1");
+    const cbtHist = safeJsonArrayLen("qhubCbtHistoryMetaV1");
+    const cbtInc = safeJsonArrayLen("qhubCbtIncompleteMetaV1");
+    const localTests = shCards + cbtHist + cbtInc;
+    const cloudSnaps = Object.keys(loadSnapIndex()).length;
+    const tests = Math.max(localTests, cloudSnaps);
+
+    // 2. Ink Qs count from IndexedDB
+    let inkQs = 0;
+    try {
+      if (global.StylusInk?.getAllLocalRows) {
+        const rows = await global.StylusInk.getAllLocalRows();
+        inkQs = Array.isArray(rows) ? rows.length : 0;
+      }
+    } catch {}
+
+    // 3. Approximate bytes (localStorage synced keys + IndexedDB usage estimate)
+    let lsBytes = 0;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        if (isSyncedKvKey(k) || isStylusSnapKey(k)) {
+          const v = rawGetItem.call(localStorage, k) || "";
+          lsBytes += (k.length + v.length) * 2;
+        }
+      }
+    } catch {}
+
+    let idbBytes = 0;
+    try {
+      if (navigator.storage?.estimate) {
+        const est = await navigator.storage.estimate();
+        if (Number.isFinite(est?.usage)) idbBytes = est.usage;
+      }
+    } catch {}
+
+    const totalMB = (lsBytes + idbBytes) / (1024 * 1024);
+    const pct = Math.min(100, Math.max(0.5, (totalMB / SUPABASE_FREE_LIMIT_MB) * 100));
+    const lastSyncTs = Math.max(
+      Number(rawGetItem.call(localStorage, LAST_BACKUP_KEY) || "0"),
+      Number(rawGetItem.call(localStorage, LAST_PULL_KEY) || "0")
+    );
+    const idleDays = lastSyncTs ? Math.floor((Date.now() - lastSyncTs) / 86400000) : 99;
+    return { tests, cloudSnaps, inkQs, totalMB, pct, lastSyncTs, idleDays, shCards, cbtHist, cbtInc };
+  }
+
+  async function refreshStorageMeter(mount) {
+    const host = mount?.querySelector?.("[data-cs-meter]");
+    if (!host) return;
+    const stats = await computeStorageMeterStats();
+    const curHost = mount?.querySelector?.("[data-cs-meter]");
+    if (!curHost) return;
+    const barCls = stats.pct >= 85 ? "crit" : stats.pct >= 60 ? "warn" : "";
+    const idleCls = stats.idleDays >= 6 ? "cs-crit-idle" : stats.idleDays >= 4 ? "cs-warn-idle" : "";
+    const pauseNote = stats.idleDays >= 5 && stats.lastSyncTs
+      ? ` · Keep active (7d pause)`
+      : "";
+    const testsLabel = stats.cloudSnaps > 0 && stats.cloudSnaps < stats.tests
+      ? `<b>${stats.cloudSnaps}</b> saved / <b>${stats.tests}</b> cards`
+      : `<b>${stats.tests}</b> tests`;
+    curHost.innerHTML = `
+      <div class="cs-meter-hd">
+        <span>${testsLabel} · <b>${stats.inkQs}</b> ink Qs · <b>${stats.totalMB.toFixed(1)} MB</b></span>
+        <button type="button" class="cs-meter-ref" data-cs-meter-ref title="Recalculate storage">↻</button>
+      </div>
+      <div class="cs-meter-bar" title="Estimated usage vs Supabase 500 MB free limit">
+        <div class="cs-meter-fill ${barCls}" style="width:${stats.pct.toFixed(1)}%"></div>
+      </div>
+      <div class="cs-meter-foot">
+        <span class="${idleCls}">Last sync/backup: <b>${formatAgo(stats.lastSyncTs)}</b>${pauseNote}</span>
+        <span>${stats.pct.toFixed(1)}% of 500 MB</span>
+      </div>`;
+    curHost.querySelector("[data-cs-meter-ref]")?.addEventListener("click", () => {
+      curHost.innerHTML = `<div class="cs-meter-hd"><span>Calculating usage…</span></div>`;
+      refreshStorageMeter(mount);
+    });
+  }
 
   // ===== Credential Vault UI Card =====
   function updateVaultBadge() {
@@ -915,8 +1517,10 @@
           <button class="cs-cfg-toggle" type="button" data-cs-togglecfg>Supabase Config</button>
         </div>
         <div class="cs-msg${status === "error" ? " err" : ""}" data-cs-msg>${escapeHtml(statusMsg || "Vault keys are AES-256 encrypted before upload. All 6 data groups sync live.")}</div>
+        <div class="cs-meter" data-cs-meter><div class="cs-meter-hd"><span>Calculating storage meter…</span></div></div>
         ${cfgSection}
       </div>`;
+      refreshStorageMeter(mount);
     } else {
       mount.innerHTML = `<div class="cs-card">
         <div class="cs-hd">
@@ -1013,13 +1617,49 @@
 
   boot();
 
+  function recordBackupCompleted(ts = Date.now()) {
+    try { rawSetItem.call(localStorage, LAST_BACKUP_KEY, String(ts)); } catch {}
+    if (activeVaultMount) refreshStorageMeter(activeVaultMount);
+  }
+
+  function getSyncedKvMapForBackup() {
+    const out = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !isSyncedKvKey(k) || isIdbFavKey(k)) continue;
+        const v = rawGetItem.call(localStorage, k);
+        if (v !== null && v !== undefined) out[k] = v;
+      }
+    } catch {}
+    return out;
+  }
+
   global.CloudSync = {
     renderVaultCard,
     markKvDirty,
     markInkDirty,
     markSnapshotDirty,
+    markUsedQuestionsDirty,
+    markTestAttemptDirty,
     pushAllLocalToCloud,
     pullAllFromCloud,
+    fetchSnapshotOnDemand,
+    getCloudSnapshotUpdatedAt,
+    hasCloudSnapshot,
+    getCloudSnapshotKeys: () => {
+      const idx = loadSnapIndex();
+      return Object.entries(idx).map(([k, ts]) => {
+        const colon = k.indexOf(":");
+        if (colon <= 0) return null;
+        return { kind: k.slice(0, colon), itemId: k.slice(colon + 1), updatedAt: Number(ts) || 0 };
+      }).filter(Boolean);
+    },
+    clearAllLocalSyncedData,
+    recordBackupCompleted,
+    getSyncedKvMapForBackup,
+    isSyncedKvKey,
+    getSessionUsername: () => session?.username || "",
     isLoggedIn: () => Boolean(session)
   };
 })(window);

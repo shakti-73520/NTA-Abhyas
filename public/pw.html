@@ -145,6 +145,8 @@
     .kz-view-more-btn{padding:9px 28px;border:1.5px solid #d7d3e8;border-radius:8px;background:#fff;color:#1b1926;font:600 13px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;cursor:pointer;box-shadow:0 1px 4px rgba(20,16,45,.05);transition:all .12s}
     .kz-view-more-btn:hover{border-color:#5a4bda;color:#5a4bda;background:#f7f5ff}
   </style>
+<link rel="stylesheet" href="/test-attempts.css">
+<script src="/test-attempts-store.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -594,11 +596,16 @@
         $('cardsGrid').innerHTML = `<div class="card"><b>No DPP quizzes found.</b><div class="card-meta">Try another chapter or tab.</div></div>`;
         return;
       }
-      $('cardsGrid').innerHTML = list.map(t => `
-        <div class="card" data-id="${esc(t.testId)}">
+      $('cardsGrid').innerHTML = list.map(t => {
+        const taKey = `/pw/${t.testId}`;
+        const ta = window.TestAttemptsStore?.getStatus(taKey) || { color: 'red' };
+        const taChip = window.TestAttemptsStore ? window.TestAttemptsStore.chipHtml(taKey, t.name, 'PW DPP') : '';
+        return `
+        <div class="card ta-card-${ta.color}" data-id="${esc(t.testId)}">
           <div>
             <div class="card-top">
               <span class="badge ${esc(t.status === 'Attempted' ? 'Attempted' : 'Available')}">${esc(t.status === 'Attempted' ? 'Attempted' : 'Available')}</span>
+              ${taChip}
               <span class="card-meta">DPP Quiz</span>
             </div>
             <div class="card-title">${esc(t.name)}</div>
@@ -611,7 +618,7 @@
             <button type="button" class="btn" data-act="info" data-id="${esc(t.testId)}">📋 Syllabus</button>
           </div>
         </div>
-      `).join('');
+      `; }).join('');
       return;
     }
 
@@ -683,11 +690,16 @@
       return;
     }
 
-    $('cardsGrid').innerHTML = list.map(t => `
-      <div class="card" data-id="${esc(t.testId)}">
+    $('cardsGrid').innerHTML = list.map(t => {
+      const taKey = `/pw/${t.testId}`;
+      const ta = window.TestAttemptsStore?.getStatus(taKey) || { color: 'red' };
+      const taChip = window.TestAttemptsStore ? window.TestAttemptsStore.chipHtml(taKey, t.name, 'PW Test') : '';
+      return `
+      <div class="card ta-card-${ta.color}" data-id="${esc(t.testId)}">
         <div>
           <div class="card-top">
             <span class="badge ${esc(t.status === 'Attempted' ? 'Attempted' : 'Available')}">${esc(t.status === 'Attempted' ? 'Attempted' : 'Available')}</span>
+            ${taChip}
             <span class="card-meta">Attempts: ${t.attempts}</span>
           </div>
           <div class="card-title">${esc(t.name)}</div>
@@ -700,7 +712,7 @@
           <button type="button" class="btn" data-act="info" data-id="${esc(t.testId)}" title="View Syllabus">📋 Syllabus</button>
         </div>
       </div>
-    `).join('');
+    `; }).join('');
   }
 
   async function openHubCard(card) {

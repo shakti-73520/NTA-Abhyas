@@ -435,6 +435,41 @@
     if (s.style === "ballpoint") {
       return { size, thinning: Math.min(0.42, s.thinning ?? 0.35), smoothing: s.smoothing ?? 0.55, streamline: 0.5, easing, simulatePressure: !s.hasRealPressure, last: isComplete };
     }
+    if (s.style === "brush") {
+      return {
+        size: size * 1.45,
+        thinning: Math.max(0.75, s.thinning ?? 0.82),
+        smoothing: Math.max(0.55, s.smoothing ?? 0.65),
+        streamline: 0.58,
+        easing,
+        simulatePressure: !s.hasRealPressure,
+        start: { taper: Math.min(size * 3.2, 22), cap: true },
+        end: { taper: Math.min(size * 3.8, 26), cap: true },
+        last: isComplete
+      };
+    }
+    if (s.style === "marker") {
+      return {
+        size: size * 1.85,
+        thinning: 0.1,
+        smoothing: 0.45,
+        streamline: 0.5,
+        easing,
+        simulatePressure: false,
+        last: isComplete
+      };
+    }
+    if (s.style === "pencil") {
+      return {
+        size: Math.max(1.0, size * 0.9),
+        thinning: 0.38,
+        smoothing: 0.35,
+        streamline: 0.35,
+        easing,
+        simulatePressure: !s.hasRealPressure,
+        last: isComplete
+      };
+    }
     return {
       size,
       thinning: s.thinning ?? 0.65,
@@ -448,10 +483,93 @@
     };
   }
 
+  // Cached tiny 16x16 graphite grain pattern for Pencil brush (zero per-frame allocation!)
+  const pencilPatternCache = new Map();
+  function getPencilPattern(ctx, color) {
+    const key = String(color || "#1a1612");
+    if (pencilPatternCache.has(key)) return pencilPatternCache.get(key);
+    const pcv = document.createElement("canvas");
+    pcv.width = 16; pcv.height = 16;
+    const pc = pcv.getContext("2d");
+    pc.fillStyle = key;
+    for (let y = 0; y < 16; y += 2) {
+      for (let x = 0; x < 16; x += 2) {
+        const h = ((x * 37 + y * 91) ^ 0x5a) & 15;
+        if (h > 3) {
+          pc.globalAlpha = h > 10 ? 0.95 : 0.45;
+          pc.fillRect(x, y, 2, 2);
+        }
+      }
+    }
+    const pat = ctx.createPattern(pcv, "repeat");
+    if (pencilPatternCache.size > 24) pencilPatternCache.clear();
+    if (pat) pencilPatternCache.set(key, pat);
+    return pat;
+  }
+
+  function drawCalligraphyStroke(ctx, scaled, s, w) {
+    const size = Math.max(2, (s.size || 3.2) * (w / Math.max(1, s.refW || w)));
+    const nibLen = size * 1.85;
+    const ang = -Math.PI * 0.22; // ~-40° classic chisel nib angle
+    const hx = Math.cos(ang) * nibLen * 0.5;
+    const hy = Math.sin(ang) * nibLen * 0.5;
+    ctx.save();
+    ctx.fillStyle = s.color || "#1d4ed8";
+    ctx.strokeStyle = s.color || "#1d4ed8";
+    if (scaled.length === 1) {
+      const [x, y] = scaled[0];
+      ctx.lineWidth = Math.max(1.2, size * 0.45);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x - hx, y - hy);
+      ctx.lineTo(x + hx, y + hy);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    // Single-pass ribbon polygon (0 lag, razor-thin cross-strokes, thick downstrokes!)
+    for (let i = 0; i < scaled.length - 1; i++) {
+      const [ax, ay] = scaled[i];
+      const [bx, by] = scaled[i + 1];
+      ctx.beginPath();
+      ctx.moveTo(ax - hx, ay - hy);
+      ctx.lineTo(ax + hx, ay + hy);
+      ctx.lineTo(bx + hx, by + hy);
+      ctx.lineTo(bx - hx, by - hy);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function drawFreehand(ctx, s, w, isComplete) {
     const pts = s.pts;
     if (!pts || !pts.length) return;
     const scaled = pts.map(([nx, ny, p]) => [nx * w, ny * w, p]);
+
+    // Dashed vector pen (ideal for construction lines & ray diagrams)
+    if (s.type !== "highlighter" && s.style === "dashed") {
+      const size = Math.max(1, (s.size || 3) * (w / Math.max(1, s.refW || w)));
+      ctx.save();
+      ctx.strokeStyle = s.color || "#1d4ed8";
+      ctx.lineWidth = size;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.setLineDash([Math.max(5, size * 2.6), Math.max(4, size * 1.9)]);
+      ctx.beginPath();
+      ctx.moveTo(scaled[0][0], scaled[0][1]);
+      for (let i = 1; i < scaled.length; i++) ctx.lineTo(scaled[i][0], scaled[i][1]);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    // Calligraphy flat-nib pen
+    if (s.type !== "highlighter" && s.style === "calligraphy") {
+      drawCalligraphyStroke(ctx, scaled, s, w);
+      return;
+    }
+
     const pf = global.PerfectFreehand;
     if (!pf) return;
     const outline = pf.getStroke(scaled, strokeOptionsFor(s, w, isComplete));
@@ -461,8 +579,16 @@
     if (s.type === "highlighter") {
       ctx.globalAlpha = s.opacity ?? 0.36;
       ctx.globalCompositeOperation = "multiply";
+      ctx.fillStyle = s.color || "#fde047";
+    } else if (s.style === "marker") {
+      ctx.globalAlpha = 0.82;
+      ctx.fillStyle = s.color || "#1d4ed8";
+    } else if (s.style === "pencil") {
+      ctx.globalAlpha = 0.78;
+      ctx.fillStyle = getPencilPattern(ctx, s.color) || s.color || "#1a1612";
+    } else {
+      ctx.fillStyle = s.color || "#1d4ed8";
     }
-    ctx.fillStyle = s.color || "#1d4ed8";
     ctx.beginPath();
     ctx.moveTo(outline[0][0], outline[0][1]);
     for (let i = 0; i < outline.length; i++) {
@@ -2431,8 +2557,8 @@
         <div class="sh-ink-preview"><svg width="210" height="26" viewBox="0 0 210 26"><path d="M12 18 Q 52 4, 102 15 T 198 10" fill="none" stroke="${prefs.pen.color}" stroke-width="${Math.max(1.2, prefs.pen.size)}" stroke-linecap="round"/></svg></div>
         <div class="sh-ink-pop-sec">
           <div class="sh-ink-pop-lbl"><span>Style</span></div>
-          <div class="sh-ink-seg">
-            ${[["fountain", "Fountain"], ["ballpoint", "Ballpoint"], ["fine", "Fine"]].map(([k, l]) => `<button type="button" data-p-style="${k}" class="${prefs.pen.style === k ? "on" : ""}">${l}</button>`).join("")}
+          <div class="sh-ink-seg" style="grid-template-columns:repeat(4,1fr)">
+            ${[["fountain", "Fountain"], ["ballpoint", "Ball"], ["fine", "Fine"], ["calligraphy", "Callig"], ["brush", "Brush"], ["marker", "Marker"], ["dashed", "Dashed"], ["pencil", "Pencil"]].map(([k, l]) => `<button type="button" data-p-style="${k}" class="${prefs.pen.style === k ? "on" : ""}">${l}</button>`).join("")}
           </div>
         </div>
         <div class="sh-ink-pop-sec">

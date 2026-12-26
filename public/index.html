@@ -5325,8 +5325,7 @@ document.addEventListener("fullscreenchange",()=>{
   if(tBtn)tBtn.textContent=document.fullscreenElement?"🗗":"⛶";
 });
 $("#brandHomeBtn")?.addEventListener("click",()=>{
-  selectModule("abhyas",{syncUrl:true});
-  try{renderCatalog();}catch{}
+  location.href="/";
 });
 $("#topMaxBtn")?.addEventListener("click",async()=>{
   if(document.fullscreenElement){try{await document.exitFullscreen()}catch{}}

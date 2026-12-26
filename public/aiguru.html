@@ -57,10 +57,24 @@ header.hd,header.hd *,#newChatBtn,.ag-hist-backdrop,.ag-hist-backdrop *{user-sel
 .ag-print-cancel{background:#221d18;color:#f6efe2}
 .ag-print-dl{background:#2563eb;color:#fff;border-color:#60a5fa!important}
 .ag-print-go{background:#d49b35;color:#18140f}
+.ag-hist-filter-row{display:flex;gap:5px;padding:6px 8px;border-bottom:1px solid rgba(212,155,53,.28);background:#1b1611;overflow-x:auto}
+.ag-hist-fpill{flex:0 0 auto;border:1px solid rgba(212,155,53,.4);background:#221d18;color:#d6cbb8;font:700 9.5px "Space Mono",ui-monospace,monospace;padding:3px 8px;cursor:pointer;box-shadow:none;text-transform:uppercase;white-space:nowrap}
+.ag-hist-fpill.on{background:#d49b35;color:#18140f;border-color:#d49b35}
+.ag-hist-meta-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 8px;background:#272019;border:1px solid rgba(212,155,53,.35);border-bottom:0;font-size:9.5px;color:#f5c35e}
+.ag-hist-meta-title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;cursor:pointer}
+.ag-hist-tag{flex:none;padding:1px 6px;border:1px solid rgba(212,155,53,.55);background:rgba(212,155,53,.16);color:#fde68a;font-size:8.5px;font-weight:700;cursor:pointer}
+.ag-hist-edit-btn{flex:none;border:1px solid rgba(212,155,53,.5);background:transparent;color:#f5c35e;font-size:10px;padding:1px 5px;cursor:pointer;box-shadow:none}
+.ag-hist-edit-row{display:flex;gap:4px;padding:5px 6px;background:#1b1611;border:1px solid #d49b35;border-bottom:0}
+.ag-hist-edit-row input{flex:1;min-width:0;padding:4px 6px;border:1px solid rgba(212,155,53,.4);background:#221d18;color:#f6efe2;font:600 10px "Space Mono",ui-monospace,monospace;outline:none;user-select:text;-webkit-user-select:text}
+.ag-hist-edit-row button{flex:none;padding:3px 7px;font:700 9px "Space Mono",ui-monospace,monospace;border:1px solid #d49b35;background:#d49b35;color:#18140f;box-shadow:none;cursor:pointer}
+.ag-hist-edit-row button.cancel{background:#221d18;color:#d6cbb8}
+.ag-followup-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding-top:7px;border-top:1px dashed rgba(138,90,8,.3)}
+.ag-followup-chip{padding:3px 9px;font:700 10px "Space Mono",ui-monospace,monospace;background:rgba(212,155,53,.14);color:var(--ink);border:1px solid rgba(138,90,8,.5);cursor:pointer;box-shadow:none;text-transform:none}
+.ag-followup-chip:hover{background:#d49b35;color:#18140f;border-color:#d49b35}
 .ag-hist-str-wrap{position:relative}
 .ag-hist-str-wrap .qhub-chem-card,.ag-hist-str-wrap .qhub-rich-card{margin:0}
 .ag-hist-str-wrap .qhub-chem-hd,.ag-hist-str-wrap .qhub-rich-hd{padding-right:32px}
-.ag-hist-str-del{position:absolute;top:6px;right:6px;z-index:2;border:1px solid rgba(239,68,68,.6);background:rgba(120,20,20,.88);color:#fecaca;width:22px;height:22px;padding:0;font-size:13px;line-height:1;box-shadow:none;cursor:pointer}
+.ag-hist-str-del{position:absolute;top:3px;right:4px;z-index:2;border:1px solid rgba(239,68,68,.6);background:rgba(120,20,20,.88);color:#fecaca;width:20px;height:20px;padding:0;font-size:12px;line-height:1;box-shadow:none;cursor:pointer}
 .ag-hist-list{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:6px}
 .ag-hist-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.12);background:#221d18;color:#f2e9d8;cursor:pointer}
 .ag-hist-item.on{border-color:#f5c35e;background:rgba(212,155,53,.18)}
@@ -392,11 +406,20 @@ button.violet{background:var(--violet);color:#fff}
         const fbHtml = !isUser && m.id
           ? `<span class="fb-btns">Was this helpful? <button type="button" class="fb-btn${m.feedback === 'up' ? ' on' : ''}" data-fb="up" data-idx="${idx}">👍</button><button type="button" class="fb-btn down${m.feedback === 'down' ? ' on' : ''}" data-fb="down" data-idx="${idx}">👎</button></span>`
           : '';
+        const isLastBot = !isUser && idx === state.messages.length - 1 && !state.sending && (m.text || '').length > 25;
+        const followHtml = isLastBot
+          ? `<div class="ag-followup-row">
+              <button type="button" class="ag-followup-chip" data-fu="simple" data-fu-idx="${idx}">💡 Explain simpler</button>
+              <button type="button" class="ag-followup-chip" data-fu="trick" data-fu-idx="${idx}">⚡ Give NEET trick</button>
+              <button type="button" class="ag-followup-chip" data-fu="exception" data-fu-idx="${idx}">⚠️ Show exception</button>
+            </div>`
+          : '';
         return `<div class="msg ${isUser ? 'user' : 'bot'}">
           <div class="msg-av">${isUser ? 'U' : 'G'}</div>
           <div class="msg-bubble">
             ${!isUser ? `<button type="button" class="copy-msg-btn" data-copy-idx="${idx}" title="Copy response">📋</button>` : ''}
             <div class="msg-body">${isUser ? `<p>${esc(m.text)}</p>` : formatBotHtml(m.text)}${m.img ? `<img src="${esc(m.img)}" alt="">` : ''}${vids}</div>
+            ${followHtml}
             <div class="msg-meta"><span>${esc(m.time || '')}</span>${fbHtml}</div>
           </div>
         </div>`;
@@ -662,43 +685,62 @@ button.violet{background:var(--violet);color:#fff}
     document.getElementById('agSavedChatsModal')?.remove();
     let tab = (initialTab === 'groq' || initialTab === 'structures') ? initialTab : 'gemini';
     let strQuery = '';
+    let libFilter = 'all';
+    let editingId = '';
     const overlay = document.createElement('div');
     overlay.id = 'agSavedChatsModal';
     overlay.className = 'ag-hist-backdrop';
-    function renderStructuresList(listEl) {
+    function getAllLibItems() {
       const chemLib = (window.QHubChem?.loadLibrary ? window.QHubChem.loadLibrary() : []).map(it => ({ ...it, __kind: 'chem' }));
       const richLib = (window.QHubRich?.loadLibrary ? window.QHubRich.loadLibrary() : []).map(it => ({ ...it, __kind: it.type }));
-      const combined = [...chemLib, ...richLib].sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+      return [...chemLib, ...richLib].sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+    }
+    function renderStructuresList(listEl) {
+      const combined = getAllLibItems();
       const q = strQuery.trim().toLowerCase();
-      const filtered = q
-        ? combined.filter(it => {
-            const hay = it.__kind === 'chem'
-              ? [it.title, it.smiles, (it.reaction || []).join(' '), (it.labels || []).join(' '), it.arrow].join(' ').toLowerCase()
-              : [it.title, it.__kind, it.body].join(' ').toLowerCase();
-            return hay.includes(q);
-          })
-        : combined;
+      const filtered = combined.filter(it => {
+        if (libFilter !== 'all' && it.__kind !== libFilter) return false;
+        if (!q) return true;
+        const hay = it.__kind === 'chem'
+          ? [it.title, it.tag, it.smiles, (it.reaction || []).join(' '), (it.labels || []).join(' '), it.arrow].join(' ').toLowerCase()
+          : [it.title, it.tag, it.__kind, it.body].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="ag-hist-empty">${q ? 'No saved items match your search.' : 'No saved structures, flowcharts, or graphs yet.'}</div>`;
+        listEl.innerHTML = `<div class="ag-hist-empty">${q || libFilter !== 'all' ? 'No saved items match this filter.' : 'No saved structures, flowcharts, or graphs yet.'}</div>`;
         return;
       }
       listEl.innerHTML = filtered.map(it => {
+        const libKind = it.__kind === 'chem' ? 'chem' : 'rich';
+        const tagText = String(it.tag || '').trim();
+        const metaBar = editingId === it.id
+          ? `<div class="ag-hist-edit-row" data-edit-box="${esc(it.id)}">
+              <input type="text" data-ed-title placeholder="Title" value="${esc(it.title || '')}">
+              <input type="text" data-ed-tag placeholder="Tag (e.g. GOC)" value="${esc(tagText)}" style="max-width:110px">
+              <button type="button" data-ed-save="${esc(it.id)}" data-ed-kind="${libKind}">Save</button>
+              <button type="button" class="cancel" data-ed-cancel>✕</button>
+            </div>`
+          : `<div class="ag-hist-meta-bar">
+              <span class="ag-hist-meta-title" data-ed-open="${esc(it.id)}" title="Tap to rename or add chapter tag">${esc(it.title || 'Untitled')}</span>
+              ${tagText ? `<span class="ag-hist-tag" data-ed-open="${esc(it.id)}">${esc(tagText)}</span>` : ''}
+              <button type="button" class="ag-hist-edit-btn" data-ed-open="${esc(it.id)}" title="Rename / Tag">✎</button>
+              <span style="width:20px;flex:none"></span>
+            </div>`;
+        const delBtn = `<button type="button" class="ag-hist-str-del" data-lib-del="${esc(it.id)}" data-lib-kind="${libKind}" title="Remove item">×</button>`;
+        const cardAttr = `data-lib-title="${esc(it.title || '')}" data-lib-tag="${esc(tagText)}"`;
         if (it.__kind === 'chem') {
           const spec = { title: it.title, smiles: it.smiles, reaction: it.reaction, arrow: it.arrow, labels: it.labels };
-          return `<div class="ag-hist-str-wrap">
-            <button type="button" class="ag-hist-str-del" data-lib-del="${esc(it.id)}" data-lib-kind="chem" title="Remove structure">×</button>
-            <div class="qhub-chem-card" data-chem="${esc(JSON.stringify(spec))}" data-chem-nolib="1"><div class="qhub-chem-err">Rendering…</div></div>
+          return `<div class="ag-hist-str-wrap">${delBtn}${metaBar}
+            <div class="qhub-chem-card" ${cardAttr} data-chem="${esc(JSON.stringify(spec))}" data-chem-nolib="1"><div class="qhub-chem-err">Rendering…</div></div>
           </div>`;
         }
         if (it.__kind === 'mermaid') {
-          return `<div class="ag-hist-str-wrap">
-            <button type="button" class="ag-hist-str-del" data-lib-del="${esc(it.id)}" data-lib-kind="rich" title="Remove flowchart">×</button>
-            <div class="qhub-rich-card qhub-mermaid-card" data-rich-mermaid="${esc(it.body)}" data-rich-nolib="1"><div class="qhub-rich-err">Rendering diagram…</div></div>
+          return `<div class="ag-hist-str-wrap">${delBtn}${metaBar}
+            <div class="qhub-rich-card qhub-mermaid-card" ${cardAttr} data-rich-mermaid="${esc(it.body)}" data-rich-nolib="1"><div class="qhub-rich-err">Rendering diagram…</div></div>
           </div>`;
         }
-        return `<div class="ag-hist-str-wrap">
-          <button type="button" class="ag-hist-str-del" data-lib-del="${esc(it.id)}" data-lib-kind="rich" title="Remove graph">×</button>
-          <div class="qhub-rich-card qhub-plot-card" data-rich-plot="${esc(it.body)}" data-rich-nolib="1"><div class="qhub-rich-err">Rendering graph…</div></div>
+        return `<div class="ag-hist-str-wrap">${delBtn}${metaBar}
+          <div class="qhub-rich-card qhub-plot-card" ${cardAttr} data-rich-plot="${esc(it.body)}" data-rich-nolib="1"><div class="qhub-rich-err">Rendering graph…</div></div>
         </div>`;
       }).join('');
       listEl.querySelectorAll('[data-lib-del]').forEach(btn => {
@@ -709,13 +751,38 @@ button.violet{background:var(--violet);color:#fff}
           renderModal();
         };
       });
+      listEl.querySelectorAll('[data-ed-open]').forEach(el => {
+        el.onclick = (ev) => {
+          ev.stopPropagation();
+          editingId = el.dataset.edOpen;
+          renderStructuresList(listEl);
+          listEl.querySelector(`[data-edit-box="${editingId}"] [data-ed-title]`)?.focus();
+        };
+      });
+      listEl.querySelectorAll('[data-ed-cancel]').forEach(btn => {
+        btn.onclick = () => { editingId = ''; renderStructuresList(listEl); };
+      });
+      listEl.querySelectorAll('[data-ed-save]').forEach(btn => {
+        btn.onclick = () => {
+          const box = listEl.querySelector(`[data-edit-box="${btn.dataset.edSave}"]`);
+          const newTitle = box?.querySelector('[data-ed-title]')?.value || '';
+          const newTag = box?.querySelector('[data-ed-tag]')?.value || '';
+          if (btn.dataset.edKind === 'chem') window.QHubChem?.updateLibraryItem?.(btn.dataset.edSave, { title: newTitle, tag: newTag });
+          else window.QHubRich?.updateLibraryItem?.(btn.dataset.edSave, { title: newTitle, tag: newTag });
+          editingId = '';
+          renderStructuresList(listEl);
+        };
+      });
       if (window.QHubChem?.hydrate) window.QHubChem.hydrate(listEl);
       if (window.QHubRich?.hydrate) window.QHubRich.hydrate(listEl);
     }
     function renderModal() {
       const store = loadAllFreeChats();
-      const libCount = (window.QHubChem?.loadLibrary ? window.QHubChem.loadLibrary().length : 0)
-        + (window.QHubRich?.loadLibrary ? window.QHubRich.loadLibrary().length : 0);
+      const allLib = getAllLibItems();
+      const libCount = allLib.length;
+      const chemCnt = allLib.filter(x => x.__kind === 'chem').length;
+      const mmdCnt = allLib.filter(x => x.__kind === 'mermaid').length;
+      const plotCnt = allLib.filter(x => x.__kind === 'plot').length;
       const headerHtml = `
         <div class="ag-hist-hd">
           <span>${tab === 'structures' ? 'SAVED VISUALS' : 'SAVED CHATS'}</span>
@@ -730,12 +797,19 @@ button.violet{background:var(--violet);color:#fff}
         overlay.innerHTML = `<div class="ag-hist-card" role="dialog" aria-modal="true" aria-label="Saved Visuals Library">
           ${headerHtml}
           <div class="ag-hist-search-row">
-            <input type="search" class="ag-hist-search" id="agStrSearch" placeholder="Search structures, flowcharts, graphs…" value="${esc(strQuery)}">
+            <input type="search" class="ag-hist-search" id="agStrSearch" placeholder="Search title, tag, SMILES…" value="${esc(strQuery)}">
             <button type="button" class="ag-hist-print-btn" id="agStrPrintBtn" title="Preview & Print / Download PDF">🖨</button>
+          </div>
+          <div class="ag-hist-filter-row">
+            <button type="button" class="ag-hist-fpill ${libFilter === 'all' ? 'on' : ''}" data-lib-f="all">All (${libCount})</button>
+            <button type="button" class="ag-hist-fpill ${libFilter === 'chem' ? 'on' : ''}" data-lib-f="chem">Chem (${chemCnt})</button>
+            <button type="button" class="ag-hist-fpill ${libFilter === 'mermaid' ? 'on' : ''}" data-lib-f="mermaid">Flowcharts (${mmdCnt})</button>
+            <button type="button" class="ag-hist-fpill ${libFilter === 'plot' ? 'on' : ''}" data-lib-f="plot">Graphs (${plotCnt})</button>
           </div>
           <div class="ag-hist-list" id="agStrList"></div>
         </div>`;
         overlay.querySelectorAll('[data-hc-tab]').forEach(b => b.onclick = () => { tab = b.dataset.hcTab; renderModal(); });
+        overlay.querySelectorAll('[data-lib-f]').forEach(b => b.onclick = () => { libFilter = b.dataset.libF; editingId = ''; renderModal(); });
         const listEl = overlay.querySelector('#agStrList');
         const searchEl = overlay.querySelector('#agStrSearch');
         const printBtn = overlay.querySelector('#agStrPrintBtn');
@@ -829,7 +903,10 @@ button.violet{background:var(--violet);color:#fff}
     const cards = [...(listEl?.querySelectorAll('.qhub-chem-card, .qhub-mermaid-card, .qhub-plot-card') || [])];
     const renderItemCard = (card, num) => {
       const titleEl = card.querySelector('.qhub-chem-title, .qhub-rich-title');
-      const title = titleEl ? titleEl.textContent.trim() : `Visual #${num}`;
+      const libTitle = (card.getAttribute('data-lib-title') || '').trim();
+      const libTag = (card.getAttribute('data-lib-tag') || '').trim();
+      const title = libTitle || (titleEl ? titleEl.textContent.trim() : `Visual #${num}`);
+      const tagBadge = libTag ? ` <span style="float:right;font-size:9px;font-weight:700;padding:1px 7px;border:1px solid #cbd5e1;border-radius:999px;background:#f1f5f9;color:#334155">${esc(libTag)}</span>` : '';
       const stageEl = card.querySelector('.qhub-chem-stage, .qhub-mermaid-stage, .qhub-plot-stage');
       let stageHtml = '<div style="font-size:10px;color:#64748b">Not rendered yet</div>';
       const isRxn = Boolean(stageEl?.classList?.contains('is-rxn'));
@@ -860,7 +937,7 @@ button.violet{background:var(--violet);color:#fff}
       }
       const tags = [...card.querySelectorAll('.qhub-chem-tag, .qhub-plot-leg-item')].map(el => `<span>${esc(el.textContent.trim())}</span>`).join('');
       return `<div class="ag-print-item">
-        <div class="ag-print-item-t">${num}. ${esc(title)}</div>
+        <div class="ag-print-item-t">${num}. ${esc(title)}${tagBadge}</div>
         <div class="ag-print-item-s${isRxn ? ' is-rxn' : ''}">${stageHtml}</div>
         ${tags ? `<div class="ag-print-item-labels">${tags}</div>` : ''}
       </div>`;
@@ -1189,6 +1266,21 @@ button.violet{background:var(--violet);color:#fff}
   };
 
   $('chatThread').addEventListener('click', async e => {
+    const fuBtn = e.target.closest('[data-fu]');
+    if (fuBtn) {
+      if (state.sending) return;
+      const mode = fuBtn.dataset.fu;
+      const m = state.messages[Number(fuBtn.dataset.fuIdx)];
+      const topic = String(m?.text || '').replace(/```[\s\S]*?```/g, '').replace(/\s+/g, ' ').trim().slice(0, 320);
+      const prompts = {
+        simple: `Explain your previous answer much more simply using short NCERT-friendly bullet points:\n"${topic}"`,
+        trick: `Give me the best quick NEET memory trick / mnemonic / shortcut to remember this:\n"${topic}"`,
+        exception: `List the important NEET exam exceptions, edge cases, and common traps related to this:\n"${topic}"`
+      };
+      $('msgInput').value = prompts[mode] || prompts.simple;
+      sendMessage();
+      return;
+    }
     const copyBtn = e.target.closest('[data-copy-idx]');
     if (copyBtn) {
       const m = state.messages[Number(copyBtn.dataset.copyIdx)];

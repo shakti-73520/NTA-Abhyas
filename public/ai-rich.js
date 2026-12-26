@@ -333,6 +333,16 @@
   function removeFromLibrary(id) {
     saveLibrary(loadLibrary().filter(item => String(item.id) !== String(id)));
   }
+  function updateLibraryItem(id, patch) {
+    const list = loadLibrary().map(item => {
+      if (String(item.id) !== String(id)) return item;
+      const next = { ...item };
+      if (patch && typeof patch.title === "string") next.title = patch.title.trim().slice(0, 80) || next.title;
+      if (patch && typeof patch.tag === "string") next.tag = patch.tag.trim().slice(0, 40);
+      return next;
+    });
+    saveLibrary(list);
+  }
 
   async function renderMermaidCard(card, mermaid) {
     const code = card.getAttribute("data-rich-mermaid") || "";
@@ -851,6 +861,7 @@
     RICH_LIB_KEY,
     loadLibrary,
     addToLibrary,
-    removeFromLibrary
+    removeFromLibrary,
+    updateLibraryItem
   };
 })(window);

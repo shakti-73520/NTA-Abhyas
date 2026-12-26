@@ -24,8 +24,31 @@ header.hd,header.hd *,#newChatBtn,.ag-hist-backdrop,.ag-hist-backdrop *{user-sel
 .ag-hist-tabs{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:0;border-bottom:1px solid rgba(212,155,53,.35)}
 .ag-hist-tab{height:34px;border:0;background:#221d18;color:#d6cbb8;font:700 10.5px "Space Mono",ui-monospace,monospace;cursor:pointer;white-space:nowrap;padding:0 4px}
 .ag-hist-tab.on{background:#d49b35;color:#18140f}
-.ag-hist-search{width:100%;padding:8px 10px;border:0;border-bottom:1px solid rgba(212,155,53,.3);background:#221d18;color:#f6efe2;font:600 11px "Space Mono",ui-monospace,monospace;outline:none;user-select:text;-webkit-user-select:text}
+.ag-hist-search-row{display:flex;align-items:stretch;border-bottom:1px solid rgba(212,155,53,.3);background:#221d18}
+.ag-hist-search{flex:1;min-width:0;padding:8px 10px;border:0;background:transparent;color:#f6efe2;font:600 11px "Space Mono",ui-monospace,monospace;outline:none;user-select:text;-webkit-user-select:text}
 .ag-hist-search::placeholder{color:rgba(246,239,226,.45)}
+.ag-hist-print-btn{flex:none;width:40px;border:0;border-left:1px solid rgba(212,155,53,.3);background:rgba(212,155,53,.14);color:#f5c35e;font-size:15px;padding:0;cursor:pointer;box-shadow:none;display:grid;place-items:center}
+.ag-hist-print-btn:hover{background:#d49b35;color:#18140f}
+.ag-print-backdrop{position:fixed;inset:0;z-index:3800;display:grid;place-items:center;padding:12px;background:rgba(10,8,6,.78);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);font-family:"Space Mono",ui-monospace,monospace}
+.ag-print-dialog{width:100%;max-width:780px;max-height:90vh;display:flex;flex-direction:column;background:#18140f;border:2px solid #d49b35;box-shadow:0 24px 60px rgba(0,0,0,.78);color:#f6efe2;overflow:hidden}
+.ag-print-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid rgba(212,155,53,.35);font-size:12px;font-weight:800;color:#f5c35e}
+.ag-print-body{flex:1;overflow-y:auto;padding:12px;background:#2a241d}
+.ag-print-sheet{background:#ffffff;color:#111827;padding:18px;border:1px solid #cbd5e1;font-family:Inter,-apple-system,Segoe UI,sans-serif}
+.ag-print-sheet-hd{border-bottom:2px solid #1e1a17;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ag-print-sheet-hd b{font-size:15px;color:#111827}
+.ag-print-sheet-hd small{font-size:10px;color:#64748b}
+.ag-print-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.ag-print-item{border:1px solid #cbd5e1;border-radius:6px;padding:10px;background:#fff;break-inside:avoid;page-break-inside:avoid}
+.ag-print-item-t{font-size:11.5px;font-weight:800;color:#1e1a17;margin-bottom:6px;border-bottom:1px solid #e2e8f0;padding-bottom:4px}
+.ag-print-item-s{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;min-height:60px}
+.ag-print-item-s svg{max-width:100%;height:auto;max-height:220px;display:block}
+.ag-print-item-labels{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;font-size:9px}
+.ag-print-item-labels span{padding:2px 6px;border:1px solid #cbd5e1;border-radius:999px;background:#f8fafc;color:#334155}
+.ag-print-ft{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:10px 14px;border-top:1px solid rgba(212,155,53,.35);background:#18140f;flex-wrap:wrap}
+.ag-print-ft button{font:700 11px "Space Mono",ui-monospace,monospace;padding:7px 14px;border:1.5px solid #d49b35;box-shadow:none;cursor:pointer;text-transform:uppercase}
+.ag-print-cancel{background:#221d18;color:#f6efe2}
+.ag-print-dl{background:#2563eb;color:#fff;border-color:#60a5fa!important}
+.ag-print-go{background:#d49b35;color:#18140f}
 .ag-hist-str-wrap{position:relative}
 .ag-hist-str-wrap .qhub-chem-card{margin:0}
 .ag-hist-str-del{position:absolute;top:6px;right:6px;z-index:2;border:1px solid rgba(239,68,68,.6);background:rgba(120,20,20,.88);color:#fecaca;width:22px;height:22px;padding:0;font-size:13px;line-height:1;box-shadow:none;cursor:pointer}
@@ -697,17 +720,22 @@ button.violet{background:var(--violet);color:#fff}
       if (tab === 'structures') {
         overlay.innerHTML = `<div class="ag-hist-card" role="dialog" aria-modal="true" aria-label="Saved Visuals Library">
           ${headerHtml}
-          <input type="search" class="ag-hist-search" id="agStrSearch" placeholder="Search structures, flowcharts, graphs…" value="${esc(strQuery)}">
+          <div class="ag-hist-search-row">
+            <input type="search" class="ag-hist-search" id="agStrSearch" placeholder="Search structures, flowcharts, graphs…" value="${esc(strQuery)}">
+            <button type="button" class="ag-hist-print-btn" id="agStrPrintBtn" title="Preview & Print / Download PDF">🖨</button>
+          </div>
           <div class="ag-hist-list" id="agStrList"></div>
         </div>`;
         overlay.querySelectorAll('[data-hc-tab]').forEach(b => b.onclick = () => { tab = b.dataset.hcTab; renderModal(); });
         const listEl = overlay.querySelector('#agStrList');
         const searchEl = overlay.querySelector('#agStrSearch');
+        const printBtn = overlay.querySelector('#agStrPrintBtn');
         renderStructuresList(listEl);
         searchEl.oninput = () => {
           strQuery = searchEl.value || '';
           renderStructuresList(listEl);
         };
+        printBtn.onclick = () => openLibraryPrintPreview(listEl);
         return;
       }
       const bucket = store[tab];
@@ -760,6 +788,143 @@ button.violet{background:var(--violet);color:#fff}
     document.addEventListener('keydown', onEsc);
     renderModal();
     document.body.appendChild(overlay);
+  }
+
+  function loadPrintLibScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
+  async function ensurePdfLibs() {
+    let jspdf = window.jspdf || (window.parent && window.parent !== window ? window.parent.jspdf : null);
+    let h2c = window.html2canvas || (window.parent && window.parent !== window ? window.parent.html2canvas : null);
+    if (!jspdf) {
+      await loadPrintLibScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+      jspdf = window.jspdf;
+    }
+    if (!h2c) {
+      await loadPrintLibScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
+      h2c = window.html2canvas;
+    }
+    return { jspdf, h2c };
+  }
+
+  function openLibraryPrintPreview(listEl) {
+    document.getElementById('agLibPrintModal')?.remove();
+    const cards = [...(listEl?.querySelectorAll('.qhub-chem-card, .qhub-mermaid-card, .qhub-plot-card') || [])];
+    const itemsHtml = cards.map((card, i) => {
+      const titleEl = card.querySelector('.qhub-chem-title, .qhub-rich-title');
+      const title = titleEl ? titleEl.textContent.trim() : `Visual #${i + 1}`;
+      const stageEl = card.querySelector('.qhub-chem-stage, .qhub-mermaid-stage, .qhub-plot-stage');
+      const stageHtml = stageEl ? stageEl.innerHTML : '<div style="font-size:10px;color:#64748b">Not rendered yet</div>';
+      const tags = [...card.querySelectorAll('.qhub-chem-tag, .qhub-plot-leg-item')].map(el => `<span>${esc(el.textContent.trim())}</span>`).join('');
+      return `<div class="ag-print-item">
+        <div class="ag-print-item-t">${i + 1}. ${esc(title)}</div>
+        <div class="ag-print-item-s">${stageHtml}</div>
+        ${tags ? `<div class="ag-print-item-labels">${tags}</div>` : ''}
+      </div>`;
+    }).join('');
+
+    const pv = document.createElement('div');
+    pv.id = 'agLibPrintModal';
+    pv.className = 'ag-print-backdrop';
+    pv.innerHTML = `
+      <div class="ag-print-dialog" role="dialog" aria-modal="true" aria-label="Print Preview">
+        <div class="ag-print-hd">
+          <span>🖨 PDF / PRINT PREVIEW · ${cards.length} ITEM${cards.length === 1 ? '' : 'S'}</span>
+          <small style="color:rgba(246,239,226,.65);font-weight:400">Tap Cancel or outside to close</small>
+        </div>
+        <div class="ag-print-body">
+          ${cards.length
+            ? `<div class="ag-print-sheet" id="agPrintSheet">
+                <div class="ag-print-sheet-hd">
+                  <b>Q-Hub · Saved Visuals Library</b>
+                  <small>${cards.length} item${cards.length === 1 ? '' : 's'} · ${new Date().toLocaleDateString()}</small>
+                </div>
+                <div class="ag-print-grid">${itemsHtml}</div>
+              </div>`
+            : `<div class="ag-hist-empty">No rendered structures, flowcharts, or graphs to print yet.</div>`}
+        </div>
+        <div class="ag-print-ft">
+          <button type="button" class="ag-print-cancel" data-pv-cancel>Cancel</button>
+          <button type="button" class="ag-print-dl" data-pv-dl ${cards.length ? '' : 'disabled'}>↓ Download PDF</button>
+          <button type="button" class="ag-print-go" data-pv-print ${cards.length ? '' : 'disabled'}>🖨 Print</button>
+        </div>
+      </div>`;
+
+    const close = () => { document.removeEventListener('keydown', onEsc); pv.remove(); };
+    const onEsc = (e) => { if (e.key === 'Escape') close(); };
+    pv.addEventListener('click', (e) => { if (e.target === pv) close(); });
+    pv.querySelector('[data-pv-cancel]').onclick = close;
+    document.addEventListener('keydown', onEsc);
+
+    const printBtn = pv.querySelector('[data-pv-print]');
+    const dlBtn = pv.querySelector('[data-pv-dl]');
+
+    printBtn.onclick = () => {
+      const sheet = pv.querySelector('#agPrintSheet');
+      if (!sheet) return;
+      const w = window.open('', '_blank', 'width=900,height=700');
+      if (!w) { alert('Please allow popups to print.'); return; }
+      w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Q-Hub Visuals Library</title>
+        <style>
+          @page{margin:12mm}
+          body{margin:0;background:#fff;color:#111827;font-family:Inter,-apple-system,Segoe UI,sans-serif}
+          .ag-print-sheet-hd{border-bottom:2px solid #1e1a17;padding-bottom:8px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline}
+          .ag-print-sheet-hd b{font-size:16px}.ag-print-sheet-hd small{font-size:10px;color:#64748b}
+          .ag-print-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+          .ag-print-item{border:1px solid #cbd5e1;border-radius:6px;padding:10px;break-inside:avoid;page-break-inside:avoid}
+          .ag-print-item-t{font-size:11.5px;font-weight:800;margin-bottom:6px;border-bottom:1px solid #e2e8f0;padding-bottom:4px}
+          .ag-print-item-s{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+          .ag-print-item-s svg{max-width:100%;height:auto;max-height:220px;display:block}
+          .ag-print-item-labels{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;font-size:9px}
+          .ag-print-item-labels span{padding:2px 6px;border:1px solid #cbd5e1;border-radius:999px;background:#f8fafc;color:#334155}
+        </style></head><body>${sheet.innerHTML}</body></html>`);
+      w.document.close();
+      setTimeout(() => { w.focus(); w.print(); }, 280);
+    };
+
+    dlBtn.onclick = async () => {
+      const sheet = pv.querySelector('#agPrintSheet');
+      if (!sheet) return;
+      const oldText = dlBtn.textContent;
+      dlBtn.disabled = true;
+      dlBtn.textContent = 'Generating…';
+      try {
+        const { jspdf, h2c } = await ensurePdfLibs();
+        const canvas = await h2c(sheet, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+        const imgData = canvas.toDataURL('image/jpeg', 0.94);
+        const { jsPDF } = jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const pageW = pdf.internal.pageSize.getWidth() - 16;
+        const pageH = pdf.internal.pageSize.getHeight() - 16;
+        const imgH = (canvas.height * pageW) / canvas.width;
+        let heightLeft = imgH;
+        let posY = 8;
+        pdf.addImage(imgData, 'JPEG', 8, posY, pageW, imgH);
+        heightLeft -= pageH;
+        while (heightLeft > 0) {
+          pdf.addPage();
+          posY = 8 - (imgH - heightLeft);
+          pdf.addImage(imgData, 'JPEG', 8, posY, pageW, imgH);
+          heightLeft -= pageH;
+        }
+        pdf.save(`QHub-Visuals-${new Date().toISOString().slice(0, 10)}.pdf`);
+      } catch (err) {
+        alert(`PDF download failed: ${err?.message || err}. Use Print → Save as PDF.`);
+      } finally {
+        dlBtn.disabled = false;
+        dlBtn.textContent = oldText;
+      }
+    };
+
+    document.body.appendChild(pv);
   }
 
   // ---------- Event Handlers ----------

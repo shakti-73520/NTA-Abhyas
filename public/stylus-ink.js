@@ -978,24 +978,60 @@
     return rec;
   }
 
+  function wrapCanvasText(ctx, text, maxW) {
+    const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+    if (!words.length) return [];
+    const lines = [];
+    let cur = words[0];
+    for (let i = 1; i < words.length; i++) {
+      const next = cur + " " + words[i];
+      if (ctx.measureText(next).width <= maxW) cur = next;
+      else { lines.push(cur); cur = words[i]; }
+    }
+    lines.push(cur);
+    return lines;
+  }
+
   function drawChemStamp(ctx, s, w, zoneForRedraw) {
-    const scale = s.refW ? (w / s.refW) : 1;
+    const baseScale = s.refW ? (w / s.refW) : 1;
+    const scale = baseScale * Math.max(0.45, Math.min(2.6, Number(s.scaleFactor) || 1));
     const svgs = Array.isArray(s.svgs) ? s.svgs : [];
     const isRxn = svgs.length > 1;
-    const cw = Math.min(w - 16, (isRxn ? 360 : 250) * scale);
+    const arrowGap = isRxn ? 76 * scale : 0;
+    const cw = Math.min(w - 12, (isRxn ? 400 : 270) * scale);
     const pad = 10 * scale;
     const hdH = 22 * scale;
-    const imgW = isRxn ? (cw - pad * 2 - 44 * scale) / svgs.length : (cw - pad * 2);
-    const imgH = (isRxn ? 105 : 140) * scale;
+    const imgW = isRxn ? Math.max(40, (cw - pad * 2 - arrowGap * (svgs.length - 1)) / svgs.length) : (cw - pad * 2);
+    const imgH = (isRxn ? 112 : 148) * scale;
     const labels = Array.isArray(s.labels) ? s.labels : [];
-    const lblH = labels.length ? (Math.ceil(labels.length / 2) * 18 + 8) * scale : 0;
+
+    // Pre-measure wrapped label pills so NOTHING is ever truncated or overflows the card!
+    const lblFs = Math.max(7, 8.5 * scale);
+    ctx.save();
+    ctx.font = `700 ${lblFs}px "Space Mono", ui-monospace, monospace`;
+    const pillRects = [];
+    let lx = pad, ly = 0;
+    const pillH = Math.max(12, 14 * scale);
+    if (labels.length) {
+      for (const lbl of labels) {
+        const clean = String(lbl || "").replace(/\$/g, "").trim();
+        if (!clean) continue;
+        const tw = Math.min(cw - pad * 2, ctx.measureText(clean).width + 10 * scale);
+        if (lx + tw > cw - pad && lx > pad) {
+          lx = pad;
+          ly += pillH + 4 * scale;
+        }
+        pillRects.push({ text: clean, rx: lx, ry: ly, tw });
+        lx += tw + 4 * scale;
+      }
+    }
+    const lblH = pillRects.length ? (ly + pillH + 8 * scale) : 0;
     const ch = hdH + imgH + lblH + pad * 1.4;
-    const x = s.x * w;
+    const x = Math.max(4, Math.min(w - cw - 4, s.x * w));
     const y = s.y * w;
     s._bw = cw / w;
     s._bh = ch / w;
 
-    ctx.save();
     // Crisp cream/amber card container
     ctx.shadowColor = "rgba(0,0,0,0.16)";
     ctx.shadowBlur = 7 * scale;
@@ -1009,13 +1045,13 @@
     ctx.shadowColor = "transparent";
     ctx.stroke();
 
-    // Title
+    // Title (never truncated!)
     ctx.fillStyle = "#8a5a08";
-    ctx.font = `700 ${Math.max(9, 10.5 * scale)}px "Space Mono", ui-monospace, monospace`;
+    ctx.font = `700 ${Math.max(8.5, 10.5 * scale)}px "Space Mono", ui-monospace, monospace`;
     ctx.textBaseline = "middle";
-    ctx.fillText(`⬡ ${String(s.title || "Structure").slice(0, 34)}`, x + pad, y + hdH * 0.62);
+    ctx.fillText(`⬡ ${String(s.title || "Structure")}`, x + pad, y + hdH * 0.62, cw - pad * 2);
 
-    // SVG structure(s)
+    // SVG structure(s) + wrapped reagent arrow (never cuts off "50-60°C"!)
     let curX = x + pad;
     const imgY = y + hdH;
     for (let i = 0; i < svgs.length; i++) {
@@ -1028,43 +1064,41 @@
       }
       curX += imgW;
       if (i < svgs.length - 1) {
+        const acx = curX + arrowGap / 2;
         ctx.fillStyle = "#4b3d28";
-        ctx.font = `700 ${Math.max(10, 14 * scale)}px system-ui, sans-serif`;
         ctx.textAlign = "center";
-        ctx.fillText("→", curX + 22 * scale, imgY + imgH * 0.5);
         if (s.arrow) {
-          ctx.font = `700 ${Math.max(6.5, 7.5 * scale)}px "Space Mono", monospace`;
-          ctx.fillText(String(s.arrow).slice(0, 18), curX + 22 * scale, imgY + imgH * 0.34);
+          const afs = Math.max(6.2, 7.2 * scale);
+          ctx.font = `700 ${afs}px "Space Mono", ui-monospace, monospace`;
+          const aLines = wrapCanvasText(ctx, String(s.arrow), arrowGap - 6 * scale);
+          const lineH = afs * 1.25;
+          const startY = imgY + imgH * 0.44 - ((aLines.length - 1) * lineH);
+          for (let li = 0; li < aLines.length; li++) {
+            ctx.fillText(aLines[li], acx, startY + li * lineH, arrowGap - 4 * scale);
+          }
         }
+        ctx.font = `700 ${Math.max(10, 15 * scale)}px system-ui, sans-serif`;
+        ctx.fillText("→", acx, imgY + imgH * 0.57);
         ctx.textAlign = "left";
-        curX += 44 * scale;
+        curX += arrowGap;
       }
     }
 
-    // Label pills
-    if (labels.length) {
-      let lx = x + pad;
-      let ly = imgY + imgH + 5 * scale;
-      const fs = Math.max(7.5, 8.5 * scale);
-      ctx.font = `700 ${fs}px "Space Mono", ui-monospace, monospace`;
+    // Label pills (all wrapped, nothing hidden!)
+    if (pillRects.length) {
+      const baseLy = imgY + imgH + 5 * scale;
+      ctx.font = `700 ${lblFs}px "Space Mono", ui-monospace, monospace`;
       ctx.textBaseline = "middle";
-      for (const lbl of labels) {
-        const clean = String(lbl || "").replace(/\$/g, "").slice(0, 26);
-        const tw = ctx.measureText(clean).width + 10 * scale;
-        if (lx + tw > x + cw - pad && lx > x + pad) {
-          lx = x + pad;
-          ly += 17 * scale;
-        }
+      for (const pr of pillRects) {
         ctx.fillStyle = "rgba(212,155,53,0.2)";
         ctx.strokeStyle = "rgba(212,155,53,0.6)";
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.roundRect ? ctx.roundRect(lx, ly, tw, 13 * scale, 6 * scale) : ctx.rect(lx, ly, tw, 13 * scale);
+        ctx.roundRect ? ctx.roundRect(x + pr.rx, baseLy + pr.ry, pr.tw, pillH, pillH / 2) : ctx.rect(x + pr.rx, baseLy + pr.ry, pr.tw, pillH);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = "#5b3b06";
-        ctx.fillText(clean, lx + 5 * scale, ly + 6.8 * scale);
-        lx += tw + 4 * scale;
+        ctx.fillText(pr.text, x + pr.rx + 5 * scale, baseLy + pr.ry + pillH / 2 + 0.5, pr.tw - 6 * scale);
       }
     }
     ctx.restore();
@@ -1453,6 +1487,24 @@
         ctx.setLineDash([5, 3]);
         ctx.fillRect(minX - pad, minY - pad, maxX - minX + pad * 2, maxY - minY + pad * 2);
         ctx.strokeRect(minX - pad, minY - pad, maxX - minX + pad * 2, maxY - minY + pad * 2);
+        // Show crisp bottom-right resize handle when a chemical structure card is selected!
+        const hasChemSel = rec.strokes.some(st => lassoSel.ids.has(st.id) && st.type === "chem");
+        if (hasChemSel) {
+          const hx = maxX + pad, hy = maxY + pad;
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#e0b24a";
+          ctx.strokeStyle = "#18140f";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(hx, hy, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#18140f";
+          ctx.font = "900 10px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("⤢", hx, hy + 0.5);
+        }
         ctx.restore();
       }
     }
@@ -1969,6 +2021,25 @@
           if (b.maxX > maxX) maxX = b.maxX;
           if (b.maxY > maxY) maxY = b.maxY;
         }
+        const selChem = rec.strokes.find(st => lassoSel.ids.has(st.id) && st.type === "chem");
+        if (selChem) {
+          const hx = maxX + 6, hy = maxY + 6;
+          if (Math.hypot(pt.x - hx, pt.y - hy) <= 22) {
+            pushUndo(rec);
+            activeSession = {
+              pointerId: e.pointerId,
+              zone,
+              key,
+              mode: "chem-resize",
+              target: selChem,
+              originX: selChem.x * pt.w,
+              originY: selChem.y * pt.w,
+              startDist: Math.max(20, Math.hypot(pt.x - selChem.x * pt.w, pt.y - selChem.y * pt.w)),
+              startScale: Number(selChem.scaleFactor) || 1
+            };
+            return;
+          }
+        }
         if (pt.x >= minX - 10 && pt.x <= maxX + 10 && pt.y >= minY - 10 && pt.y <= maxY + 10) {
           pushUndo(rec);
           activeSession = {
@@ -2227,6 +2298,17 @@
           activeSession.poly.push([pt.nx, pt.ny]);
         }
         renderZone(zone);
+        return;
+      }
+
+      if (activeSession.mode === "chem-resize" && activeSession.target) {
+        const pt = zonePoint(zone, e);
+        const curDist = Math.max(20, Math.hypot(pt.x - activeSession.originX, pt.y - activeSession.originY));
+        const nextScale = Math.max(0.5, Math.min(2.4, activeSession.startScale * (curDist / activeSession.startDist)));
+        activeSession.target.scaleFactor = Math.round(nextScale * 100) / 100;
+        scheduleFlush(key);
+        renderZone(zone);
+        positionLassoBar();
         return;
       }
 

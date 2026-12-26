@@ -213,10 +213,29 @@
     return `${slug}@student.qhub.local`;
   }
 
+  function updateTopbarDot() {
+    const btn = document.getElementById("keysBtn");
+    if (!btn) return;
+    let dot = btn.querySelector(".cs-topbar-dot");
+    if (!session) {
+      if (dot) dot.remove();
+      return;
+    }
+    if (!dot) {
+      dot = document.createElement("span");
+      dot.className = "cs-topbar-dot";
+      dot.setAttribute("aria-hidden", "true");
+      btn.appendChild(dot);
+    }
+    dot.className = `cs-topbar-dot ${status || "offline"}`;
+    dot.title = statusMsg || `Cloud Sync: ${status}`;
+  }
+
   function setStatus(next, msg) {
     status = next;
     if (msg !== undefined) statusMsg = msg;
     updateVaultBadge();
+    updateTopbarDot();
   }
 
   // ===== Client-Side AES-256-GCM Encryption for Vault Keys (Group 1) =====
@@ -330,39 +349,56 @@
   }
 
   // ===== Supabase REST + Auth Helpers =====
-  async function refreshAuthIfNeeded() {
+  let inflightRefresh = null;
+
+  async function refreshAuthIfNeeded(force = false) {
     if (!session || !cfg.configured) return false;
-    if (session.expiresAt && Date.now() < session.expiresAt - 60000) return true;
+    if (!force && session.expiresAt && Date.now() < session.expiresAt - 120000) return true;
     if (!session.refreshToken) return true;
-    try {
-      const r = await fetch(`${cfg.url}/auth/v1/token?grant_type=refresh_token`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", apikey: cfg.anonKey },
-        body: JSON.stringify({ refresh_token: session.refreshToken })
-      });
-      if (!r.ok) return false;
-      const d = await r.json();
-      saveSession({
-        ...session,
-        accessToken: d.access_token,
-        refreshToken: d.refresh_token || session.refreshToken,
-        expiresAt: Date.now() + (d.expires_in || 3600) * 1000
-      });
-      return true;
-    } catch {
-      return false;
-    }
+    if (inflightRefresh) return inflightRefresh;
+    inflightRefresh = (async () => {
+      try {
+        const r = await fetch(`${cfg.url}/auth/v1/token?grant_type=refresh_token`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", apikey: cfg.anonKey },
+          body: JSON.stringify({ refresh_token: session.refreshToken })
+        });
+        if (!r.ok) return false;
+        const d = await r.json();
+        if (!d?.access_token) return false;
+        saveSession({
+          ...session,
+          accessToken: d.access_token,
+          refreshToken: d.refresh_token || session.refreshToken,
+          expiresAt: Date.now() + (d.expires_in || 3600) * 1000
+        });
+        return true;
+      } catch {
+        return false;
+      } finally {
+        inflightRefresh = null;
+      }
+    })();
+    return inflightRefresh;
   }
 
   async function sbFetch(path, opts) {
-    await refreshAuthIfNeeded();
-    const headers = {
+    await refreshAuthIfNeeded(false);
+    const makeHeaders = () => ({
       apikey: cfg.anonKey,
       Authorization: `Bearer ${session?.accessToken || cfg.anonKey}`,
       "Content-Type": "application/json",
       ...((opts && opts.headers) || {})
-    };
-    return fetch(`${cfg.url}${path}`, { ...(opts || {}), headers });
+    });
+    const res = await fetch(`${cfg.url}${path}`, { ...(opts || {}), headers: makeHeaders() });
+    // Auto-recover from expired JWT (PGRST303 / HTTP 401) by refreshing once and retrying
+    if (res.status === 401 && session?.refreshToken) {
+      const refreshed = await refreshAuthIfNeeded(true);
+      if (refreshed) {
+        return fetch(`${cfg.url}${path}`, { ...(opts || {}), headers: makeHeaders() });
+      }
+    }
+    return res;
   }
 
   async function registerStudent(name, password) {
@@ -1619,6 +1655,8 @@
   window.addEventListener("pagehide", () => { flushAllQueues(); });
 
   boot();
+  document.addEventListener("DOMContentLoaded", updateTopbarDot);
+  setTimeout(updateTopbarDot, 300);
 
   function recordBackupCompleted(ts = Date.now()) {
     try { rawSetItem.call(localStorage, LAST_BACKUP_KEY, String(ts)); } catch {}

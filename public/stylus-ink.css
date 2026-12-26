@@ -778,6 +778,113 @@
   padding: 0 6px;
 }
 
+/* Text / Sticky Note inline editor modal */
+.sh-note-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2800;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(12, 10, 8, 0.55);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  font-family: "Space Mono", ui-monospace, monospace;
+}
+
+.sh-note-card {
+  width: 100%;
+  max-width: 320px;
+  border-radius: 14px;
+  background: #18140f;
+  border: 2px solid #d49b35;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  color: #f6efe2;
+  padding: 13px 14px;
+}
+
+.sh-note-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #f5c35e;
+  margin-bottom: 9px;
+}
+
+.sh-note-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 76px;
+  resize: vertical;
+  border-radius: 9px;
+  border: 1.5px solid rgba(212, 155, 53, 0.55);
+  background: #0f0c09;
+  color: #fff;
+  padding: 9px 10px;
+  font: 700 13px/1.4 "Inter", system-ui, sans-serif;
+  outline: none;
+}
+
+.sh-note-ft {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.sh-note-btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(246, 239, 226, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f6efe2;
+  font: 700 10.5px "Space Mono", ui-monospace, monospace;
+  cursor: pointer;
+}
+
+.sh-note-btn.ok {
+  border-color: #d49b35;
+  background: linear-gradient(180deg, #e7ad3e 0%, #c07a1d 100%);
+  color: #18140f;
+}
+
+.sh-note-btn.del {
+  margin-right: auto;
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.18);
+  color: #fecaca;
+}
+
+.sh-ink-more-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.sh-ink-more-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f6efe2;
+  font: 700 10.5px "Space Mono", ui-monospace, monospace;
+  cursor: pointer;
+}
+
+.sh-ink-more-btn.on {
+  border-color: #f4c563;
+  background: rgba(244, 197, 99, 0.22);
+  color: #fde68a;
+}
+
 .sh-ink-seg button.on {
   background: #f4c563;
   color: #1b1610;

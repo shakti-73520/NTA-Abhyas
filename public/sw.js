@@ -1,4 +1,4 @@
-const CACHE_NAME = 'qhub-shell-v8';
+const CACHE_NAME = 'qhub-shell-v9';
 const SHELL_ASSETS = [
   '/favicon.svg',
   '/icon-192.png',
@@ -8,10 +8,20 @@ const SHELL_ASSETS = [
   '/video-player.js',
   '/ai-float.js'
 ];
+const MATHJAX_CDN_PREFIX = 'https://cdn.jsdelivr.net/npm/mathjax@3/';
+const MATHJAX_PRECACHE = [
+  'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js',
+  'https://cdn.jsdelivr.net/npm/mathjax@3/es5/input/tex/extensions/mhchem.js'
+];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE_NAME).then((c) => c.addAll(SHELL_ASSETS).catch(() => {})).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((c) =>
+      Promise.allSettled([
+        c.addAll(SHELL_ASSETS),
+        ...MATHJAX_PRECACHE.map((u) => fetch(u, { mode: 'cors' }).then((r) => { if (r && r.ok) return c.put(u, r); }))
+      ])
+    ).then(() => self.skipWaiting())
   );
 });
 
@@ -25,7 +35,22 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
-  const url = new URL(e.request.url);
+  const reqUrl = e.request.url;
+  // Cache MathJax (including mhchem.js) so chemistry formulas load instantly offline
+  if (reqUrl.startsWith(MATHJAX_CDN_PREFIX)) {
+    e.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match(e.request);
+        const networkPromise = fetch(e.request).then((res) => {
+          if (res && res.ok) cache.put(e.request, res.clone());
+          return res;
+        }).catch(() => cached);
+        return cached || networkPromise;
+      })
+    );
+    return;
+  }
+  const url = new URL(reqUrl);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
 

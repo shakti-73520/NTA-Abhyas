@@ -27,10 +27,88 @@
     eraser: { mode: "stroke", size: 18 },
     shapes: { kind: "line", color: "#b91c1c", size: 2.6, fill: "none", fillOpacity: 0.22, holdSnap: true },
     laser: { color: "#ef4444", size: 6, duration: 900, glow: true },
+    text: { style: "sticky", color: "#1a1612", bg: "#fef3c7", size: 13, bold: true, italic: false, align: "left" },
+    tape: { mode: "straight", texture: "stripes", color: "#eab308", height: 24 },
     visible: true,
     orientation: "horizontal",
     collapsed: false
   };
+
+  const TAPE_TEXTURES = [
+    ["stripes", "Stripes"],
+    ["grid", "Grid"],
+    ["dots", "Dots"],
+    ["solid", "Solid"],
+    ["hatch", "Hatch"],
+    ["frosted", "Frost"]
+  ];
+  const TAPE_COLORS = ["#eab308", "#27201c", "#f43f5e", "#10b981", "#3b82f6", "#8b5cf6"];
+  const NOTE_BG_COLORS = ["#fef3c7", "#dbeafe", "#dcfce7", "#fce7f3", "#f3e8ff", "#ffffff"];
+
+  function darkenHex(hex, amt = 0.22) {
+    const h = String(hex || "#eab308").replace("#", "");
+    if (h.length !== 6) return "#451a03";
+    const r = Math.max(0, Math.round(parseInt(h.slice(0, 2), 16) * (1 - amt)));
+    const g = Math.max(0, Math.round(parseInt(h.slice(2, 4), 16) * (1 - amt)));
+    const b = Math.max(0, Math.round(parseInt(h.slice(4, 6), 16) * (1 - amt)));
+    return `rgb(${r},${g},${b})`;
+  }
+
+  function makeTapePattern(ctx, texture, baseColor) {
+    const pcv = document.createElement("canvas");
+    const sz = 16;
+    pcv.width = sz;
+    pcv.height = sz;
+    const p = pcv.getContext("2d");
+    const dark = darkenHex(baseColor, 0.28);
+    if (texture === "frosted") {
+      p.fillStyle = "rgba(255,255,255,0.72)";
+      p.fillRect(0, 0, sz, sz);
+      p.fillStyle = baseColor;
+      p.globalAlpha = 0.28;
+      p.fillRect(0, 0, sz, sz);
+    } else {
+      p.fillStyle = baseColor;
+      p.fillRect(0, 0, sz, sz);
+    }
+    p.globalAlpha = 1;
+    if (texture === "stripes") {
+      p.strokeStyle = dark;
+      p.lineWidth = 4;
+      p.beginPath();
+      p.moveTo(-4, 12); p.lineTo(12, -4);
+      p.moveTo(4, 20); p.lineTo(20, 4);
+      p.stroke();
+    } else if (texture === "grid") {
+      p.strokeStyle = dark;
+      p.globalAlpha = 0.45;
+      p.lineWidth = 1;
+      p.beginPath();
+      p.moveTo(0, 8); p.lineTo(sz, 8);
+      p.moveTo(8, 0); p.lineTo(8, sz);
+      p.stroke();
+    } else if (texture === "dots") {
+      p.fillStyle = dark;
+      p.globalAlpha = 0.55;
+      p.beginPath();
+      p.arc(4, 4, 2, 0, Math.PI * 2);
+      p.arc(12, 12, 2, 0, Math.PI * 2);
+      p.fill();
+    } else if (texture === "hatch") {
+      p.strokeStyle = dark;
+      p.globalAlpha = 0.45;
+      p.lineWidth = 1.4;
+      p.beginPath();
+      p.moveTo(0, sz); p.lineTo(sz, 0);
+      p.moveTo(0, 0); p.lineTo(sz, sz);
+      p.stroke();
+    }
+    return ctx.createPattern(pcv, "repeat");
+  }
+
+  function haptic(pattern) {
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch {}
+  }
 
   function loadPrefs() {
     try {
@@ -43,7 +121,9 @@
         highlighter: { ...DEFAULT_PREFS.highlighter, ...(raw.highlighter || {}) },
         eraser: { ...DEFAULT_PREFS.eraser, ...(raw.eraser || {}) },
         shapes: { ...DEFAULT_PREFS.shapes, ...(raw.shapes || {}) },
-        laser: { ...DEFAULT_PREFS.laser, ...(raw.laser || {}) }
+        laser: { ...DEFAULT_PREFS.laser, ...(raw.laser || {}) },
+        text: { ...DEFAULT_PREFS.text, ...(raw.text || {}) },
+        tape: { ...DEFAULT_PREFS.tape, ...(raw.tape || {}) }
       };
     } catch {
       return structuredClone(DEFAULT_PREFS);
@@ -63,6 +143,8 @@
   let popTool = null;
   let lassoBarEl = null;
   let resizeObs = null;
+  let zoneVisObs = null;
+  const visibleZones = new Set();
   let mounted = false;
 
   // Per-question in-memory state: key -> { strokes: [], padH: 0, padPattern: "ruled", padCollapsed: false, undo: [], redo: [], loaded: bool }
@@ -503,8 +585,256 @@
     ctx.restore();
   }
 
+  function drawTextNote(ctx, s, w) {
+    const scale = s.refW ? (w / s.refW) : 1;
+    const x = s.x * w;
+    const y = s.y * w;
+    const fs = Math.max(10, (s.size || 13) * scale);
+    const lines = String(s.text || "").split(/\r?\n/);
+    const lh = fs * 1.34;
+    const weight = s.bold === false ? "500" : "700";
+    const slant = s.italic ? "italic " : "";
+    const style = s.style || "sticky";
+    ctx.save();
+    ctx.font = `${slant}${weight} ${fs}px "Inter", system-ui, sans-serif`;
+    ctx.textBaseline = "top";
+    let maxW = 0;
+    for (const ln of lines) maxW = Math.max(maxW, ctx.measureText(ln).width);
+    const padX = style === "plain" ? 2 * scale : (style === "pill" ? 11 * scale : 9 * scale);
+    const padY = style === "plain" ? 1 * scale : 5 * scale;
+    const bw = maxW + padX * 2;
+    const bh = lines.length * lh + padY * 2;
+    s._bw = bw / w;
+    s._bh = bh / w;
+    if (style === "sticky" || style === "pill") {
+      const bg = s.bg || "#fef3c7";
+      const border = darkenHex(bg, 0.32);
+      ctx.shadowColor = "rgba(0,0,0,0.22)";
+      ctx.shadowBlur = 6 * scale;
+      ctx.shadowOffsetY = 2 * scale;
+      ctx.fillStyle = bg;
+      ctx.strokeStyle = border;
+      ctx.lineWidth = Math.max(1.2, 1.4 * scale);
+      const r = style === "pill" ? bh / 2 : 6 * scale;
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(x, y, bw, bh, r) : ctx.rect(x, y, bw, bh);
+      ctx.fill();
+      ctx.shadowColor = "transparent";
+      ctx.stroke();
+    }
+    ctx.fillStyle = s.color || "#1a1612";
+    const isCenter = s.align === "center";
+    ctx.textAlign = isCenter ? "center" : "left";
+    const tx = isCenter ? x + bw / 2 : x + padX;
+    for (let i = 0; i < lines.length; i++) {
+      ctx.fillText(lines[i], tx, y + padY + i * lh);
+    }
+    ctx.restore();
+  }
+
+  const tapePatternCache = new Map();
+  let tapeOutlineCanvas = null;
+
+  function getCachedTapePattern(ctx, texture, baseColor) {
+    const key = `${texture}::${baseColor}`;
+    if (tapePatternCache.has(key)) return tapePatternCache.get(key);
+    const pat = makeTapePattern(ctx, texture, baseColor);
+    if (tapePatternCache.size > 32) tapePatternCache.clear();
+    if (pat) tapePatternCache.set(key, pat);
+    return pat;
+  }
+
+  function traceTapePath(c, pts, w, ox = 0, oy = 0) {
+    c.beginPath();
+    c.moveTo(pts[0][0] * w - ox, pts[0][1] * w - oy);
+    for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0] * w - ox, pts[i][1] * w - oy);
+  }
+
+  function drawTapeStrip(ctx, s, w) {
+    const scale = s.refW ? (w / s.refW) : 1;
+    const baseColor = s.color || "#eab308";
+    const border = darkenHex(baseColor, 0.42);
+    const texture = s.texture || "stripes";
+    const th = Math.max(12, (s.height || 24) * scale);
+    ctx.save();
+    if (s.mode === "freeform" && Array.isArray(s.pts) && s.pts.length) {
+      if (s.revealed) {
+        // Crisp outer dashed silhouette via pooled offscreen `destination-out` (0 lag!)
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        for (const [nx, ny] of s.pts) {
+          const px = nx * w, py = ny * w;
+          if (px < minX) minX = px;
+          if (py < minY) minY = py;
+          if (px > maxX) maxX = px;
+          if (py > maxY) maxY = py;
+        }
+        const pad = Math.ceil(th / 2 + 6);
+        const ox = Math.floor(minX - pad);
+        const oy = Math.floor(minY - pad);
+        const bw = Math.max(8, Math.ceil(maxX - minX + pad * 2));
+        const bh = Math.max(8, Math.ceil(maxY - minY + pad * 2));
+        if (!tapeOutlineCanvas) tapeOutlineCanvas = document.createElement("canvas");
+        if (tapeOutlineCanvas.width < bw) tapeOutlineCanvas.width = bw;
+        if (tapeOutlineCanvas.height < bh) tapeOutlineCanvas.height = bh;
+        const oc = tapeOutlineCanvas.getContext("2d");
+        oc.clearRect(0, 0, bw, bh);
+        oc.lineCap = "round";
+        oc.lineJoin = "round";
+        // 1. Faint translucent inner wash
+        oc.globalCompositeOperation = "source-over";
+        oc.globalAlpha = 0.12;
+        oc.strokeStyle = baseColor;
+        oc.lineWidth = th;
+        traceTapePath(oc, s.pts, w, ox, oy);
+        oc.stroke();
+        // 2. Crisp 1.4px outer silhouette ring (solid first so dashes never cut perpendicular!)
+        oc.globalAlpha = 0.9;
+        oc.strokeStyle = border;
+        oc.lineWidth = th + 2.8;
+        oc.setLineDash([]);
+        traceTapePath(oc, s.pts, w, ox, oy);
+        oc.stroke();
+        // 3. Punch out inner centerline so ONLY the exact 1.4px outer perimeter remains
+        oc.globalCompositeOperation = "destination-out";
+        oc.globalAlpha = 1;
+        oc.lineWidth = th;
+        traceTapePath(oc, s.pts, w, ox, oy);
+        oc.stroke();
+        // 4. Mask crisp `[5, 4]` dash texture onto the 1.4px ring -> IDENTICAL to straight mode!
+        oc.globalCompositeOperation = "destination-in";
+        oc.strokeStyle = "#000";
+        oc.lineWidth = 4;
+        oc.setLineDash([5, 4]);
+        // Build repeating diagonal dash mask across the tiny bounding box
+        const dashPat = (() => {
+          const pcv = document.createElement("canvas");
+          pcv.width = 9; pcv.height = 9;
+          const pc = pcv.getContext("2d");
+          pc.fillStyle = "#000";
+          pc.fillRect(0, 0, 5, 9);
+          return oc.createPattern(pcv, "repeat");
+        })();
+        oc.fillStyle = dashPat;
+        oc.fillRect(0, 0, bw, bh);
+        oc.setLineDash([]);
+        // 5. Soft 12% wash underneath so formula stays 100% readable
+        oc.globalCompositeOperation = "destination-over";
+        oc.globalAlpha = 0.12;
+        oc.strokeStyle = baseColor;
+        oc.lineWidth = th;
+        traceTapePath(oc, s.pts, w, ox, oy);
+        oc.stroke();
+        ctx.drawImage(tapeOutlineCanvas, 0, 0, bw, bh, ox, oy, bw, bh);
+      } else {
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        traceTapePath(ctx, s.pts, w);
+        // Subtle solid outer border hugging the masked freeform ribbon
+        ctx.strokeStyle = border;
+        ctx.lineWidth = th + 2.8;
+        ctx.stroke();
+        const pat = getCachedTapePattern(ctx, texture, baseColor);
+        ctx.strokeStyle = pat || baseColor;
+        ctx.lineWidth = th;
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+    // Straight tape strip — rotates cleanly along ANY direction from (x1, y1) -> (x2, y2)!
+    const x1 = s.x1 * w, y1 = s.y1 * w;
+    const x2 = s.x2 * w, y2 = s.y2 * w;
+    const dx = x2 - x1, dy = y2 - y1;
+    const len = Math.max(th, Math.hypot(dx, dy));
+    const angle = Math.atan2(dy, dx);
+    const r = Math.min(6, th * 0.28);
+    ctx.translate(x1, y1);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(-th * 0.25, -th / 2, len + th * 0.5, th, r) : ctx.rect(-th * 0.25, -th / 2, len + th * 0.5, th);
+    if (s.revealed) {
+      ctx.fillStyle = baseColor;
+      ctx.globalAlpha = 0.12;
+      ctx.fill();
+      ctx.globalAlpha = 0.85;
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([5, 4]);
+      ctx.stroke();
+    } else {
+      const pat = getCachedTapePattern(ctx, texture, baseColor);
+      ctx.fillStyle = pat || baseColor;
+      ctx.fill();
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function hitTestTape(s, px, py, w) {
+    if (s.type !== "tape") return false;
+    const scale = s.refW ? (w / s.refW) : 1;
+    const th = Math.max(12, (s.height || 24) * scale);
+    const r = th / 2 + 6;
+    if (s.mode === "freeform" && Array.isArray(s.pts) && s.pts.length) {
+      for (let i = 0; i < s.pts.length; i++) {
+        const ax = s.pts[i][0] * w, ay = s.pts[i][1] * w;
+        if (i === s.pts.length - 1) {
+          if (Math.hypot(px - ax, py - ay) <= r) return true;
+        } else {
+          const bx = s.pts[i + 1][0] * w, by = s.pts[i + 1][1] * w;
+          if (distToSegment(px, py, ax, ay, bx, by) <= r) return true;
+        }
+      }
+      return false;
+    }
+    // Exact rotated segment hit-test for straight tape at any angle
+    return distToSegment(px, py, s.x1 * w, s.y1 * w, s.x2 * w, s.y2 * w) <= r;
+  }
+
+  function hitTestTextNote(s, px, py, w) {
+    if (s.type !== "text") return false;
+    const bw = (s._bw || 0.16) * w;
+    const bh = (s._bh || 0.05) * w;
+    const x = s.x * w, y = s.y * w;
+    return px >= x - 6 && px <= x + bw + 6 && py >= y - 6 && py <= y + bh + 6;
+  }
+
+  function openNoteEditorModal({ title, initialText, showDelete }) {
+    return new Promise((resolve) => {
+      document.getElementById("shNoteModal")?.remove();
+      const overlay = document.createElement("div");
+      overlay.className = "sh-note-modal";
+      overlay.id = "shNoteModal";
+      overlay.innerHTML = `
+        <div class="sh-note-card" role="dialog" aria-modal="true">
+          <div class="sh-note-hd"><span>${title || "Add Note"}</span></div>
+          <textarea class="sh-note-input" id="shNoteText" placeholder="e.g. PV = nRT, Check sign!"></textarea>
+          <div class="sh-note-ft">
+            ${showDelete ? `<button type="button" class="sh-note-btn del" data-n-del>Delete</button>` : ""}
+            <button type="button" class="sh-note-btn" data-n-cancel>Cancel</button>
+            <button type="button" class="sh-note-btn ok" data-n-ok>Save</button>
+          </div>
+        </div>`;
+      const ta = overlay.querySelector("#shNoteText");
+      ta.value = initialText || "";
+      const close = (val) => { overlay.remove(); resolve(val); };
+      overlay.querySelector("[data-n-cancel]").onclick = () => close(null);
+      overlay.querySelector("[data-n-ok]").onclick = () => close({ action: "save", text: ta.value.trim() });
+      overlay.querySelector("[data-n-del]")?.addEventListener("click", () => close({ action: "delete" }));
+      overlay.addEventListener("click", (ev) => { if (ev.target === overlay) close(null); });
+      document.body.appendChild(overlay);
+      setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 30);
+    });
+  }
+
   function strokeBBox(s, w) {
-    if (s.type === "shape") {
+    if (s.type === "text") {
+      const minX = s.x * w, minY = s.y * w;
+      return { minX, minY, maxX: minX + (s._bw || 0.16) * w, maxY: minY + (s._bh || 0.05) * w };
+    }
+    if (s.type === "shape" || (s.type === "tape" && s.mode !== "freeform")) {
       const minX = Math.min(s.x1, s.x2) * w, maxX = Math.max(s.x1, s.x2) * w;
       const minY = Math.min(s.y1, s.y2) * w, maxY = Math.max(s.y1, s.y2) * w;
       return { minX, minY, maxX, maxY };
@@ -822,6 +1152,8 @@
 
     for (const s of rec.strokes) {
       if (s.type === "shape") drawShape(ctx, s, w);
+      else if (s.type === "text") drawTextNote(ctx, s, w);
+      else if (s.type === "tape") drawTapeStrip(ctx, s, w);
       else drawFreehand(ctx, s, w, true);
     }
 
@@ -829,6 +1161,7 @@
     if (activeSession && activeSession.key === key) {
       if (activeSession.mode === "draw" && activeSession.stroke) {
         if (activeSession.stroke.type === "shape") drawShape(ctx, activeSession.stroke, w);
+        else if (activeSession.stroke.type === "tape") drawTapeStrip(ctx, activeSession.stroke, w);
         else drawFreehand(ctx, activeSession.stroke, w, false);
       } else if (activeSession.mode === "lasso" && activeSession.poly?.length > 1) {
         ctx.save();
@@ -1437,6 +1770,94 @@
         return;
       }
 
+      if (tool === "text") {
+        const hit = [...rec.strokes].reverse().find(s => hitTestTextNote(s, pt.x, pt.y, pt.w));
+        openNoteEditorModal({
+          title: hit ? "Edit Note" : "Add Note / Formula",
+          initialText: hit ? hit.text : "",
+          showDelete: Boolean(hit)
+        }).then((res) => {
+          if (!res) return;
+          pushUndo(rec);
+          if (res.action === "delete" && hit) {
+            rec.strokes = rec.strokes.filter(s => s.id !== hit.id);
+          } else if (res.action === "save" && res.text) {
+            if (hit) {
+              hit.text = res.text;
+              hit.style = prefs.text.style || "sticky";
+              hit.color = prefs.text.color || "#1a1612";
+              hit.bg = prefs.text.bg || "#fef3c7";
+              hit.size = prefs.text.size || 13;
+              hit.bold = prefs.text.bold !== false;
+              hit.italic = Boolean(prefs.text.italic);
+              hit.align = prefs.text.align || "left";
+            } else {
+              rec.strokes.push({
+                id: uid(),
+                type: "text",
+                style: prefs.text.style || "sticky",
+                color: prefs.text.color || "#1a1612",
+                bg: prefs.text.bg || "#fef3c7",
+                size: prefs.text.size || 13,
+                bold: prefs.text.bold !== false,
+                italic: Boolean(prefs.text.italic),
+                align: prefs.text.align || "left",
+                refW: pt.w,
+                x: pt.nx,
+                y: pt.ny,
+                text: res.text
+              });
+            }
+          }
+          scheduleFlush(key);
+          renderZone(zone);
+          updateHistoryButtons();
+        });
+        return;
+      }
+
+      if (tool === "tape") {
+        // If tapping an existing tape strip (straight OR freeform), toggle reveal/cover immediately!
+        const existingTape = [...rec.strokes].reverse().find(s => hitTestTape(s, pt.x, pt.y, pt.w));
+        if (existingTape) {
+          existingTape.revealed = !existingTape.revealed;
+          haptic(12);
+          scheduleFlush(key);
+          renderZone(zone);
+          return;
+        }
+        const isFree = prefs.tape.mode === "freeform";
+        const stroke = isFree
+          ? {
+              id: uid(),
+              type: "tape",
+              mode: "freeform",
+              texture: prefs.tape.texture || "stripes",
+              color: prefs.tape.color || "#eab308",
+              height: prefs.tape.height || 24,
+              revealed: false,
+              refW: pt.w,
+              pts: [[pt.nx, pt.ny]]
+            }
+          : {
+              id: uid(),
+              type: "tape",
+              mode: "straight",
+              texture: prefs.tape.texture || "stripes",
+              color: prefs.tape.color || "#eab308",
+              height: prefs.tape.height || 24,
+              revealed: false,
+              refW: pt.w,
+              x1: pt.nx,
+              y1: pt.ny,
+              x2: pt.nx,
+              y2: pt.ny
+            };
+        activeSession = { pointerId: e.pointerId, zone, key, mode: "draw", stroke };
+        renderZone(zone);
+        return;
+      }
+
       if (tool === "laser") {
         laserLastActiveAt = performance.now();
         const trail = {
@@ -1544,9 +1965,11 @@
           activeSession.moved = true;
           for (const s of rec.strokes) {
             if (!lassoSel?.ids.has(s.id)) continue;
-            if (s.type === "shape") {
+            if (s.type === "text") {
+              s.x += dx; s.y += dy;
+            } else if (s.type === "shape" || (s.type === "tape" && s.mode !== "freeform")) {
               s.x1 += dx; s.y1 += dy; s.x2 += dx; s.y2 += dy;
-            } else {
+            } else if (Array.isArray(s.pts)) {
               for (const p of s.pts) { p[0] += dx; p[1] += dy; }
             }
           }
@@ -1561,7 +1984,7 @@
 
       if (activeSession.mode === "draw" && activeSession.stroke) {
         const s = activeSession.stroke;
-        if (s.type === "shape") {
+        if (s.type === "shape" || (s.type === "tape" && s.mode !== "freeform")) {
           const pt = zonePoint(zone, e);
           s.x2 = pt.nx;
           s.y2 = pt.ny;
@@ -1923,6 +2346,11 @@
     barEl.querySelectorAll("[data-ink-tool]").forEach(btn => {
       btn.classList.toggle("on", btn.dataset.inkTool === prefs.tool);
     });
+    const moreBtn = barEl.querySelector('[data-ink-act="more"]');
+    if (moreBtn) {
+      const moreActive = prefs.tool === "text" || prefs.tool === "tape";
+      moreBtn.classList.toggle("on", moreActive);
+    }
     const penDot = barEl.querySelector('[data-ink-dot="pen"]');
     if (penDot) penDot.style.background = prefs.pen.color;
     const hlDot = barEl.querySelector('[data-ink-dot="highlighter"]');
@@ -2136,6 +2564,101 @@
         <div class="sh-ink-pop-sec">
           <label class="sh-ink-toggle-row"><span>Glow &amp; dot tip</span><input type="checkbox" data-lz-glow ${prefs.laser.glow !== false ? "checked" : ""}></label>
         </div>`;
+    } else if (tool === "more") {
+      title = "More Tools";
+      iconName = "moreTools";
+      el.classList.add("sh-ink-info-pop");
+      const curTool = prefs.tool;
+      bodyHtml = `
+        <div class="sh-ink-pop-sec">
+          <div class="sh-ink-more-grid">
+            <button type="button" class="sh-ink-more-btn ${curTool === "text" ? "on" : ""}" data-more-open="text">${ico("textNote", 16)} Text Note</button>
+            <button type="button" class="sh-ink-more-btn ${curTool === "tape" ? "on" : ""}" data-more-open="tape">${ico("tape", 16)} Reveal Tape</button>
+          </div>
+        </div>`;
+    } else if (tool === "text") {
+      title = "Text Note";
+      iconName = "textNote";
+      const curStyle = prefs.text.style || "sticky";
+      const curColor = prefs.text.color || "#1a1612";
+      const curBg = prefs.text.bg || "#fef3c7";
+      bodyHtml = `
+        <div class="sh-ink-pop-sec">
+          <div class="sh-ink-pop-lbl"><span>Style</span></div>
+          <div class="sh-ink-seg">
+            <button type="button" data-tx-style="sticky" class="${curStyle === "sticky" ? "on" : ""}">Sticky</button>
+            <button type="button" data-tx-style="pill" class="${curStyle === "pill" ? "on" : ""}">Pill</button>
+            <button type="button" data-tx-style="plain" class="${curStyle === "plain" ? "on" : ""}">Label</button>
+          </div>
+        </div>
+        <div class="sh-ink-pop-sec">
+          <div class="sh-ink-pop-lbl"><span>Text Color</span><span class="sh-ink-lbl-dot" style="background:${curColor}"></span></div>
+          <div class="sh-ink-swatches">
+            ${["#1a1612", "#1d4ed8", "#b91c1c", "#15803d", "#7e22ce", "#ffffff"].map(c => `<button type="button" class="sh-ink-sw ${curColor === c ? "on" : ""}" data-tx-color="${c}" style="background:${c}"></button>`).join("")}
+            <button type="button" class="sh-ink-cpick-btn" data-cp-open="textColor" title="Custom text color"><span class="sh-ink-cpick-inner" style="background:${curColor}"></span></button>
+          </div>
+        </div>
+        ${curStyle !== "plain" ? `<div class="sh-ink-pop-sec">
+          <div class="sh-ink-pop-lbl"><span>Background</span><span class="sh-ink-lbl-dot" style="background:${curBg}"></span></div>
+          <div class="sh-ink-swatches">
+            ${NOTE_BG_COLORS.map(c => `<button type="button" class="sh-ink-sw ${curBg === c ? "on" : ""}" data-tx-bg="${c}" style="background:${c}"></button>`).join("")}
+            <button type="button" class="sh-ink-cpick-btn" data-cp-open="textBg" title="Custom background color"><span class="sh-ink-cpick-inner" style="background:${curBg}"></span></button>
+          </div>
+        </div>` : ""}
+        <div class="sh-ink-pop-sec">
+          <div class="sh-ink-pop-lbl"><span>Font Size</span><span class="sh-ink-pop-val" id="shTxSzVal">${prefs.text.size || 13}px</span></div>
+          <input class="sh-ink-range" type="range" min="10" max="28" step="1" value="${prefs.text.size || 13}" data-tx-size>
+        </div>
+        <div class="sh-ink-pop-sec">
+          <div class="sh-ink-seg">
+            <button type="button" data-tx-bold class="${prefs.text.bold !== false ? "on" : ""}"><b>B</b></button>
+            <button type="button" data-tx-italic class="${prefs.text.italic ? "on" : ""}"><i>I</i></button>
+            <button type="button" data-tx-align="left" class="${(prefs.text.align || "left") === "left" ? "on" : ""}">Left</button>
+            <button type="button" data-tx-align="center" class="${prefs.text.align === "center" ? "on" : ""}">Center</button>
+          </div>
+        </div>
+        <div class="sh-ink-pop-sec">
+          <button type="button" class="sh-ink-more-btn" style="width:100%" data-more-open="more">← Back to More Tools</button>
+        </div>`;
+    } else if (tool === "tape") {
+      title = "Reveal Tape";
+      iconName = "tape";
+      const curColor = prefs.tape.color || "#eab308";
+      const curTex = prefs.tape.texture || "stripes";
+      bodyHtml = `
+        <div class="sh-ink-pop-sec">
+          <div class="sh-ink-pop-lbl"><span>Mode</span></div>
+          <div class="sh-ink-seg">
+            <button type="button" data-tp-mode="straight" class="${(prefs.tape.mode || "straight") === "straight" ? "on" : ""}">Straight</button>
+            <button type="button" data-tp-mode="freeform" class="${prefs.tape.mode === "freeform" ? "on" : ""}">Freeform</button>
+          </div>
+        </div>
+        <div class="sh-ink-pop-sec">
+          <div class="sh-ink-pop-lbl"><span>Texture</span></div>
+          <div class="sh-ink-seg" style="grid-template-columns:repeat(3,1fr)">
+            ${TAPE_TEXTURES.map(([k, l]) => `<button type="button" data-tp-tex="${k}" class="${curTex === k ? "on" : ""}">${l}</button>`).join("")}
+          </div>
+        </div>
+        <div class="sh-ink-pop-sec">
+          <div class="sh-ink-pop-lbl"><span>Color</span><span class="sh-ink-lbl-dot" style="background:${curColor}"></span></div>
+          <div class="sh-ink-swatches">
+            ${TAPE_COLORS.map(c => `<button type="button" class="sh-ink-sw ${curColor === c ? "on" : ""}" data-tp-color="${c}" style="background:${c}"></button>`).join("")}
+            <button type="button" class="sh-ink-cpick-btn" data-cp-open="tapeColor" title="Custom tape color"><span class="sh-ink-cpick-inner" style="background:${curColor}"></span></button>
+          </div>
+        </div>
+        <div class="sh-ink-pop-sec">
+          <div class="sh-ink-pop-lbl"><span>Thickness</span><span class="sh-ink-pop-val" id="shTpHVal">${prefs.tape.height || 24}px</span></div>
+          <input class="sh-ink-range" type="range" min="12" max="64" step="2" value="${prefs.tape.height || 24}" data-tp-h>
+        </div>
+        <div class="sh-ink-pop-sec">
+          <div class="sh-ink-more-grid">
+            <button type="button" class="sh-ink-more-btn" data-tp-peekall>Peek All</button>
+            <button type="button" class="sh-ink-more-btn" data-tp-coverall>Cover All</button>
+          </div>
+        </div>
+        <div class="sh-ink-pop-sec">
+          <button type="button" class="sh-ink-more-btn" style="width:100%" data-more-open="more">← Back to More Tools</button>
+        </div>`;
     } else if (tool === "info") {
       title = "Quick Gesture Guide";
       iconName = "info";
@@ -2199,14 +2722,43 @@
       else if (b.dataset.sColor) { prefs.shapes.color = b.dataset.sColor; savePrefs(); refreshToolbar(); openPopoverAgain("shapes"); }
       else if (b.dataset.sFill) { prefs.shapes.fill = b.dataset.sFill; savePrefs(); openPopoverAgain("shapes"); }
       else if (b.dataset.lzColor) { prefs.laser.color = b.dataset.lzColor; savePrefs(); refreshToolbar(); openPopoverAgain("laser"); }
+      else if (b.dataset.moreOpen) {
+        const dest = b.dataset.moreOpen;
+        if (dest === "text" || dest === "tape") { prefs.tool = dest; savePrefs(); refreshToolbar(); }
+        openPopoverAgain(dest);
+      }
+      else if (b.dataset.txStyle) { prefs.text.style = b.dataset.txStyle; prefs.tool = "text"; savePrefs(); refreshToolbar(); openPopoverAgain("text"); }
+      else if (b.dataset.txColor) { prefs.text.color = b.dataset.txColor; prefs.tool = "text"; savePrefs(); refreshToolbar(); openPopoverAgain("text"); }
+      else if (b.dataset.txBg) { prefs.text.bg = b.dataset.txBg; prefs.tool = "text"; savePrefs(); refreshToolbar(); openPopoverAgain("text"); }
+      else if (b.hasAttribute("data-tx-bold")) { prefs.text.bold = prefs.text.bold === false; savePrefs(); openPopoverAgain("text"); }
+      else if (b.hasAttribute("data-tx-italic")) { prefs.text.italic = !prefs.text.italic; savePrefs(); openPopoverAgain("text"); }
+      else if (b.dataset.txAlign) { prefs.text.align = b.dataset.txAlign; savePrefs(); openPopoverAgain("text"); }
+      else if (b.dataset.tpMode) { prefs.tape.mode = b.dataset.tpMode; prefs.tool = "tape"; savePrefs(); refreshToolbar(); openPopoverAgain("tape"); }
+      else if (b.dataset.tpTex) { prefs.tape.texture = b.dataset.tpTex; prefs.tool = "tape"; savePrefs(); refreshToolbar(); openPopoverAgain("tape"); }
+      else if (b.dataset.tpColor) { prefs.tape.color = b.dataset.tpColor; prefs.tool = "tape"; savePrefs(); refreshToolbar(); openPopoverAgain("tape"); }
+      else if (b.hasAttribute("data-tp-peekall") || b.hasAttribute("data-tp-coverall")) {
+        const reveal = b.hasAttribute("data-tp-peekall");
+        if (lastActiveKey) {
+          const rec = getRecord(lastActiveKey);
+          let changed = false;
+          for (const s of rec.strokes) { if (s.type === "tape" && s.revealed !== reveal) { s.revealed = reveal; changed = true; } }
+          if (changed) { haptic(14); scheduleFlush(lastActiveKey); renderZoneByKey(lastActiveKey); }
+        }
+      }
       else if (b.dataset.cpOpen && global.StylusColorPicker?.renderInto) {
         const target = b.dataset.cpOpen;
-        const backTool = target === "shapesFill" ? "shapes" : target;
+        const backTool =
+          target === "shapesFill" ? "shapes" :
+          (target === "textColor" || target === "textBg") ? "text" :
+          target === "tapeColor" ? "tape" : target;
         const init =
           target === "pen" ? prefs.pen.color :
           target === "highlighter" ? prefs.highlighter.color :
           target === "shapes" ? prefs.shapes.color :
           target === "laser" ? prefs.laser.color :
+          target === "textColor" ? (prefs.text.color || "#1a1612") :
+          target === "textBg" ? (prefs.text.bg || "#fef3c7") :
+          target === "tapeColor" ? (prefs.tape.color || "#eab308") :
           (prefs.shapes.fill && prefs.shapes.fill !== "none" ? prefs.shapes.fill : "#fde047");
         flipPopoverToColorPicker(backTool, target, init);
       }
@@ -2238,6 +2790,8 @@
       else if (t.matches("[data-s-size]")) { prefs.shapes.size = Number(t.value); savePrefs(); el.querySelector("#shShSzVal").textContent = prefs.shapes.size.toFixed(1) + "px"; }
       else if (t.matches("[data-lz-size]")) { prefs.laser.size = Number(t.value); savePrefs(); el.querySelector("#shLzSzVal").textContent = prefs.laser.size + "px"; }
       else if (t.matches("[data-lz-dur]")) { prefs.laser.duration = Number(t.value); savePrefs(); el.querySelector("#shLzDurVal").textContent = (prefs.laser.duration / 1000).toFixed(1) + "s"; }
+      else if (t.matches("[data-tp-h]")) { prefs.tape.height = Number(t.value); prefs.tool = "tape"; savePrefs(); el.querySelector("#shTpHVal").textContent = prefs.tape.height + "px"; }
+      else if (t.matches("[data-tx-size]")) { prefs.text.size = Number(t.value); prefs.tool = "text"; savePrefs(); el.querySelector("#shTxSzVal").textContent = prefs.text.size + "px"; }
     });
 
     el.addEventListener("change", (ev) => {
@@ -2294,6 +2848,9 @@
           else if (targetKey === "shapes") { prefs.shapes.color = picked; savePrefs(); refreshToolbar(); }
           else if (targetKey === "laser") { prefs.laser.color = picked; savePrefs(); refreshToolbar(); }
           else if (targetKey === "shapesFill") { prefs.shapes.fill = picked; savePrefs(); }
+          else if (targetKey === "textColor") { prefs.text.color = picked; prefs.tool = "text"; savePrefs(); refreshToolbar(); }
+          else if (targetKey === "textBg") { prefs.text.bg = picked; prefs.tool = "text"; savePrefs(); refreshToolbar(); }
+          else if (targetKey === "tapeColor") { prefs.tape.color = picked; prefs.tool = "tape"; savePrefs(); refreshToolbar(); }
           flipBack();
         }
       });
@@ -2324,6 +2881,7 @@
       `<button type="button" class="sh-ink-tbtn" data-ink-act="undo" title="Undo" aria-label="Undo">${ico("undo", 16)}</button>`,
       `<button type="button" class="sh-ink-tbtn" data-ink-act="redo" title="Redo" aria-label="Redo">${ico("redo", 16)}</button>`,
       `<button type="button" class="sh-ink-tbtn" data-ink-act="eye" title="Tap: Hide ink & collapse (stylus acts normal) · Hold: Peek clean question" aria-label="Hide ink or hold to peek">${ico("eye", 17)}</button>`,
+      `<button type="button" class="sh-ink-tbtn" data-ink-act="more" title="More tools (Text Note, Reveal Tape)" aria-label="More tools">${ico("moreTools", 16)}</button>`,
       `<button type="button" class="sh-ink-tbtn" data-ink-act="info" title="Gesture & tips guide" aria-label="Gesture guide">${ico("info", 16)}</button>`
     ].join("");
     document.body.appendChild(bar);
@@ -2595,6 +3153,7 @@
             const idx = PEN_QUICK_CYCLE.indexOf(String(prefs.pen.color || "").toLowerCase());
             prefs.pen.color = PEN_QUICK_CYCLE[(idx + 1) % PEN_QUICK_CYCLE.length];
             prefs.tool = "pen";
+            haptic(18);
             savePrefs();
             refreshToolbar();
             closePopover();
@@ -2672,6 +3231,8 @@
         savePrefs();
         renderAllZones();
         collapseToolbar();
+      } else if (act === "more") {
+        openPopover("more");
       } else if (act === "info") {
         openPopover("info");
       }
@@ -2713,6 +3274,7 @@
     });
     overlay.querySelector("[data-c-cancel]").addEventListener("click", close);
     overlay.querySelector("[data-c-ok]").addEventListener("click", () => {
+      haptic([25, 30, 35]);
       deleteCardInk(activeCardId);
       clearLassoSelection();
       close();
@@ -2763,8 +3325,38 @@
       document.addEventListener("touchend", onDocTouchEnd, { capture: true, passive: false });
       if (global.ResizeObserver) {
         resizeObs = new ResizeObserver((entries) => {
-          for (const entry of entries) renderZone(entry.target);
+          for (const entry of entries) {
+            if (visibleZones.has(entry.target)) renderZone(entry.target);
+          }
         });
+      }
+      if (global.IntersectionObserver) {
+        zoneVisObs = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            const z = entry.target;
+            if (entry.isIntersecting) {
+              visibleZones.add(z);
+              if (!z.querySelector(":scope > .sh-ink-canvas")) {
+                const cv = document.createElement("canvas");
+                cv.className = "sh-ink-canvas";
+                z.appendChild(cv);
+              }
+              resizeObs?.observe(z);
+              renderZone(z);
+            } else {
+              // Skip releasing the zone currently being drawn on
+              if (activeSession && activeSession.zone === z) continue;
+              visibleZones.delete(z);
+              resizeObs?.unobserve(z);
+              const cv = z.querySelector(":scope > .sh-ink-canvas");
+              if (cv) {
+                cv.width = 0;
+                cv.height = 0;
+                cv.remove();
+              }
+            }
+          }
+        }, { rootMargin: "800px 0px" });
       }
     }
     buildToolbar();
@@ -2778,21 +3370,36 @@
     // Cleanup detached zones
     for (const [k, z] of zoneEls.entries()) {
       if (!document.body.contains(z)) {
+        zoneVisObs?.unobserve(z);
         resizeObs?.unobserve(z);
+        visibleZones.delete(z);
         zoneEls.delete(k);
       }
     }
     document.querySelectorAll(".sh-ink-zone[data-sh-qkey]").forEach((zone) => {
       const key = zone.dataset.shQkey;
+      const isNew = !zoneEls.has(key);
       zoneEls.set(key, zone);
-      if (!zone.querySelector(":scope > .sh-ink-canvas")) {
-        const cv = document.createElement("canvas");
-        cv.className = "sh-ink-canvas";
-        zone.appendChild(cv);
-      }
       bindZone(zone);
-      resizeObs?.observe(zone);
-      renderZone(zone);
+      if (zoneVisObs) {
+        if (isNew) zoneVisObs.observe(zone);
+        if (visibleZones.has(zone)) {
+          if (!zone.querySelector(":scope > .sh-ink-canvas")) {
+            const cv = document.createElement("canvas");
+            cv.className = "sh-ink-canvas";
+            zone.appendChild(cv);
+          }
+          renderZone(zone);
+        }
+      } else {
+        if (!zone.querySelector(":scope > .sh-ink-canvas")) {
+          const cv = document.createElement("canvas");
+          cv.className = "sh-ink-canvas";
+          zone.appendChild(cv);
+        }
+        resizeObs?.observe(zone);
+        renderZone(zone);
+      }
     });
     updateHistoryButtons();
   }
@@ -2804,7 +3411,9 @@
     document.getElementById("shInkConfirmModal")?.remove();
     if (barEl) { barEl.remove(); barEl = null; }
     if (fabEl) { fabEl.remove(); fabEl = null; }
+    if (zoneVisObs) { zoneVisObs.disconnect(); zoneVisObs = null; }
     if (resizeObs) { resizeObs.disconnect(); }
+    visibleZones.clear();
     zoneEls.clear();
     activeSession = null;
     if (mounted) {
@@ -2885,6 +3494,8 @@
     ctx.scale(scale, scale);
     for (const s of strokes) {
       if (s.type === "shape") drawShape(ctx, s, w);
+      else if (s.type === "text") drawTextNote(ctx, s, w);
+      else if (s.type === "tape") drawTapeStrip(ctx, s, w);
       else drawFreehand(ctx, s, w, true);
     }
     return cv.toDataURL("image/png");

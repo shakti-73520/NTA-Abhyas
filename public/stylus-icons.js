@@ -40,7 +40,10 @@
     swatches: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
     check: '<polyline points="20 6 9 17 4 12"/>',
     carrow: '<path d="M4 18C6 9 12 6 20 8"/><polyline points="15 4 20 8 16 13"/>',
-    laser: '<circle cx="17" cy="7" r="3" fill="currentColor" stroke="none"/><path d="M14.5 9.5 4 20"/><path d="M17 1v2"/><path d="M23 7h-2"/><path d="m21.2 2.8-1.4 1.4"/><path d="m21.2 11.2-1.4-1.4"/><path d="m12.8 2.8 1.4 1.4"/>'
+    laser: '<circle cx="17" cy="7" r="3" fill="currentColor" stroke="none"/><path d="M14.5 9.5 4 20"/><path d="M17 1v2"/><path d="M23 7h-2"/><path d="m21.2 2.8-1.4 1.4"/><path d="m21.2 11.2-1.4-1.4"/><path d="m12.8 2.8 1.4 1.4"/>',
+    moreTools: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/>',
+    textNote: '<polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/>',
+    tape: '<rect x="2" y="8" width="20" height="8" rx="1.5"/><line x1="6" y1="16" x2="10" y2="8"/><line x1="11" y1="16" x2="15" y2="8"/><line x1="16" y1="16" x2="20" y2="8"/>'
   };
 
   function svg(name, size) {

@@ -306,8 +306,8 @@ window.MathJax = {
     <button id="loginButton">Login</button>
   </div>
   <div class="tabs" id="mainTabs">
-    <button id="tab-dump" class="on">📦 OFFLINE JSON</button>
-    <button id="tab-bank">🎓 LIVE QUESTION BANK</button>
+    <button id="tab-dump">📦 OFFLINE JSON</button>
+    <button id="tab-bank" class="on">🎓 LIVE QUESTION BANK</button>
     <button id="maxScreenBtn" class="tab-max" type="button" title="Maximize screen" aria-label="Maximize screen" aria-pressed="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg>
     </button>
@@ -678,7 +678,7 @@ window.MathJax = {
     localStorage.setItem(STORAGE_KEY, J(obj));
     updateChip(true);
     $('#loginMsg').textContent = msg || 'Saved ✔';
-    switchTab(activeView === 'login' ? 'dump' : activeView);
+    switchTab(activeView === 'login' ? 'bank' : activeView);
     return true;
   };
 
@@ -702,11 +702,11 @@ window.MathJax = {
     updateChip(false);
     $('#loginMsg').textContent = 'Login cleared from this browser.';
   };
-  $('#guestContinueBtn').onclick = () => switchTab('dump');
-  $('#cancelLogin').onclick = () => switchTab('dump');
+  $('#guestContinueBtn').onclick = () => switchTab('bank');
+  $('#cancelLogin').onclick = () => switchTab('bank');
   $('#loginButton').onclick = () => {
     const isLogin = $('#view-login').classList.contains('on');
-    if (isLogin) { switchTab(activeView === 'login' ? 'dump' : activeView); return; }
+    if (isLogin) { switchTab(activeView === 'login' ? 'bank' : activeView); return; }
     $('#headersInput').value = J(getHeaders(), null, 2);
     showView('login');
     syncNpRoute('/neetprep/login');
@@ -3230,7 +3230,7 @@ window.MathJax = {
         else await bankInit();
         return;
       }
-      switchTab('dump', false);
+      switchTab('bank', false);
     } finally {
       restoringRoute = false;
     }
@@ -3260,7 +3260,7 @@ window.MathJax = {
     }
     const pr = getParentNpRoute();
     if (pr) await applyNpRoute(pr.path, pr.search);
-    else switchTab('dump', false);
+    else switchTab('bank', false);
   }
   $('#detail-body').onclick = e => {
     const favBtn = e.target.closest('[data-np-fav]');

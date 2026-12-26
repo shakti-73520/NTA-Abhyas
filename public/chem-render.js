@@ -27,9 +27,13 @@
       .qhub-chem-btns{display:inline-flex;gap:5px}
       .qhub-chem-btn{border:1px solid #b89a64;background:rgba(212,155,53,0.14);color:inherit;font:700 9px "Space Mono",ui-monospace,monospace;padding:3px 7px;border-radius:5px;cursor:pointer}
       .qhub-chem-stage{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;min-height:90px;overflow-x:auto}
+      .qhub-chem-stage.is-rxn{flex-wrap:nowrap;justify-content:center;gap:6px}
+      .qhub-chem-stage.is-rxn svg{flex:1 1 0;min-width:96px;max-width:210px;height:auto}
       .qhub-chem-stage svg{max-width:100%;height:auto;display:block}
-      .qhub-chem-arrow{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9.5px;font-weight:700;padding:0 4px;opacity:.9;text-align:center}
-      .qhub-chem-arrow span{font-size:18px;line-height:1}
+      .qhub-chem-arrow{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;font-weight:700;padding:0 4px;opacity:.92;text-align:center;max-width:115px}
+      .qhub-chem-arrow small{line-height:1.2;word-break:break-word}
+      .qhub-chem-arrow span{font-size:20px;line-height:1}
+      .qhub-chem-btn.on{background:#d49b35;color:#18140f;border-color:#d49b35}
       .qhub-chem-labels{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;padding-top:6px;border-top:1px dashed rgba(138,90,8,0.28)}
       .qhub-chem-tag{font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(212,155,53,0.18);border:1px solid rgba(212,155,53,0.45)}
       .qhub-chem-err{font-size:10px;opacity:.8;word-break:break-all;padding:6px 0}
@@ -84,7 +88,7 @@
     });
   }
 
-  function drawOneSvg(SD, smiles, width, height, themeName) {
+  function drawOneSvg(SD, smiles, width, height, themeName, opts = {}) {
     return new Promise((resolve) => {
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
@@ -100,8 +104,8 @@
           fontSizeLarge: 9,
           fontSizeSmall: 6,
           padding: 18,
-          terminalCarbons: false,
-          explicitHydrogens: false
+          terminalCarbons: Boolean(opts.terminalCarbons),
+          explicitHydrogens: Boolean(opts.explicitHydrogens)
         });
         SD.parse(smiles, (tree) => {
           try {
@@ -136,8 +140,10 @@
     const smilesList = Array.isArray(spec.reaction) ? spec.reaction.filter(Boolean) : [spec.smiles];
     const copyStr = smilesList.join(" >> ");
 
-    const stageW = smilesList.length > 1 ? 185 : 270;
-    const stageH = smilesList.length > 1 ? 145 : 195;
+    const isRxn = smilesList.length > 1;
+    const stageW = isRxn ? 190 : 270;
+    const stageH = isRxn ? 150 : 195;
+    const viewOpts = { explicitHydrogens: false, terminalCarbons: false };
 
     const labelsHtml = Array.isArray(spec.labels) && spec.labels.length
       ? `<div class="qhub-chem-labels">${spec.labels.map(l => `<span class="qhub-chem-tag">${escHtml(l)}</span>`).join("")}</div>`
@@ -147,31 +153,48 @@
       <div class="qhub-chem-hd">
         <span class="qhub-chem-title">⬡ ${escHtml(title)}</span>
         <span class="qhub-chem-btns">
+          <button type="button" class="qhub-chem-btn" data-chem-toggle="h" title="Toggle explicit Hydrogens">H</button>
+          <button type="button" class="qhub-chem-btn" data-chem-toggle="c" title="Toggle terminal Carbons (CH3)">CH₃</button>
           <button type="button" class="qhub-chem-btn" data-chem-copy>Copy SMILES</button>
           <button type="button" class="qhub-chem-btn" data-chem-dl>↓ SVG</button>
         </span>
       </div>
-      <div class="qhub-chem-stage"></div>
+      <div class="qhub-chem-stage${isRxn ? " is-rxn" : ""}"></div>
       ${labelsHtml}`;
 
     const stage = card.querySelector(".qhub-chem-stage");
-    for (let i = 0; i < smilesList.length; i++) {
-      const res = await drawOneSvg(SD, String(smilesList[i]), stageW, stageH, themeName);
-      if (res.ok) {
-        stage.appendChild(res.svg);
-      } else {
-        const err = document.createElement("div");
-        err.className = "qhub-chem-err";
-        err.textContent = `SMILES: ${smilesList[i]}`;
-        stage.appendChild(err);
-      }
-      if (i < smilesList.length - 1) {
-        const arr = document.createElement("div");
-        arr.className = "qhub-chem-arrow";
-        arr.innerHTML = `<small>${escHtml(spec.arrow || "")}</small><span>→</span>`;
-        stage.appendChild(arr);
+    async function renderStage() {
+      stage.innerHTML = "";
+      for (let i = 0; i < smilesList.length; i++) {
+        const res = await drawOneSvg(SD, String(smilesList[i]), stageW, stageH, themeName, viewOpts);
+        if (res.ok) {
+          stage.appendChild(res.svg);
+        } else {
+          const err = document.createElement("div");
+          err.className = "qhub-chem-err";
+          err.textContent = `SMILES: ${smilesList[i]}`;
+          stage.appendChild(err);
+        }
+        if (i < smilesList.length - 1) {
+          const arr = document.createElement("div");
+          arr.className = "qhub-chem-arrow";
+          arr.innerHTML = `<small>${escHtml(spec.arrow || "")}</small><span>→</span>`;
+          stage.appendChild(arr);
+        }
       }
     }
+    await renderStage();
+
+    card.querySelector('[data-chem-toggle="h"]')?.addEventListener("click", (e) => {
+      viewOpts.explicitHydrogens = !viewOpts.explicitHydrogens;
+      e.target.classList.toggle("on", viewOpts.explicitHydrogens);
+      renderStage();
+    });
+    card.querySelector('[data-chem-toggle="c"]')?.addEventListener("click", (e) => {
+      viewOpts.terminalCarbons = !viewOpts.terminalCarbons;
+      e.target.classList.toggle("on", viewOpts.terminalCarbons);
+      renderStage();
+    });
 
     card.querySelector("[data-chem-copy]")?.addEventListener("click", (e) => {
       try { navigator.clipboard.writeText(copyStr); e.target.textContent = "Copied!"; setTimeout(() => { e.target.textContent = "Copy SMILES"; }, 1200); } catch {}

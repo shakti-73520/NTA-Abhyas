@@ -572,6 +572,10 @@
     s = s.replace(/```([\s\S]*?)```/g, (_, c) => `<pre style="background:#f4eddc;padding:6px;overflow-x:auto">${c}</pre>`);
     s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
     s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/(^|\n)###\s+([^\n]+)/g, '$1<h4 style="margin:7px 0 2px;font-size:12.5px">$2</h4>');
+    s = s.replace(/(^|\n)##\s+([^\n]+)/g, '$1<h3 style="margin:8px 0 3px;font-size:13.5px">$2</h3>');
+    s = s.replace(/(^|\n)#\s+([^\n]+)/g, '$1<h3 style="margin:9px 0 3px;font-size:14px">$2</h3>');
+    s = s.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
     s = s.replace(/(?:\r?\n\s*){2,}/g, '</p><p>').replace(/\r?\n/g, '<br>');
     let html = `<p>${s}</p>`;
     if (chem.blocks.length && window.QHubChem) html = window.QHubChem.restoreBlocks(html, chem.blocks);

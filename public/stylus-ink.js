@@ -228,7 +228,7 @@
     const inInkUi = e.target && e.target.closest && e.target.closest(".sh-ink-bar, .sh-ink-fab, .sh-ink-popover, .sh-ink-lasso-bar, .sh-cp-modal, .sh-drop-overlay, .sh-pad-launcher, .sh-pad-collapsed, .sh-pad-actions, .sh-pad-resize-edge");
     if (inInkUi) return;
     if (isStylusTouchEvent(e) || activePenDown) {
-      if (inZone && prefs.visible) {
+      if (inZone && prefs.visible && e.cancelable) {
         e.preventDefault();
       }
       return;
@@ -244,7 +244,7 @@
     if (inInkUi) return;
     const inZone = e.target && e.target.closest && e.target.closest(".sh-ink-zone");
     if (isStylusTouchEvent(e) || activePenDown) {
-      if (inZone || activePenDown) {
+      if ((inZone || activePenDown) && e.cancelable) {
         e.preventDefault();
       }
     }
@@ -254,7 +254,7 @@
     if (!prefs.visible) return;
     if (isStylusTouchEvent(e) || activePenDown) {
       const inZone = e.target && e.target.closest && e.target.closest(".sh-ink-zone");
-      if (inZone) e.preventDefault();
+      if (inZone && e.cancelable) e.preventDefault();
     } else if (isFingerTouchEvent(e)) {
       lastFingerTouchAt = Date.now();
     }
@@ -1648,7 +1648,7 @@
     zone.addEventListener("touchstart", (e) => {
       if (isPadUi(e.target)) return;
       if (isStylusTouchEvent(e) || activePenDown) {
-        if (prefs.visible) e.preventDefault();
+        if (prefs.visible && e.cancelable) e.preventDefault();
       } else if (isFingerTouchEvent(e)) {
         lastFingerTouchAt = Date.now();
       }
@@ -1657,14 +1657,14 @@
     zone.addEventListener("touchmove", (e) => {
       if (isPadUi(e.target)) return;
       if (isStylusTouchEvent(e) || activePenDown) {
-        if (prefs.visible) e.preventDefault();
+        if (prefs.visible && e.cancelable) e.preventDefault();
       }
     }, { passive: false });
 
     zone.addEventListener("touchend", (e) => {
       if (isPadUi(e.target)) return;
       if (isStylusTouchEvent(e) || activePenDown) {
-        if (prefs.visible) e.preventDefault();
+        if (prefs.visible && e.cancelable) e.preventDefault();
       }
     }, { passive: false });
 

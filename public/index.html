@@ -250,7 +250,7 @@ body{font-family:"Space Mono","Courier New",monospace;background-color:var(--bg)
 .sh-card .card-btn.cbt{background:#27201c;color:#e0b24a}
 .sh-empty{padding:36px 16px;text-align:center;border:2px dashed #a99b85;background:#fffaf0;color:#6b6254;font:700 12px "Space Mono",monospace}
 .sh-stylus-view .answer-last-toggle{opacity:.9}
-#shPaletteFab{position:fixed;left:14px;bottom:24px;z-index:1500;width:54px;height:54px;border:3px solid #1e1a17;background:#27201c;color:#e0b24a;box-shadow:4px 4px 0 #1e1a17;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:10px;font:900 20px/1 "Space Mono",monospace}
+#shPaletteFab{position:fixed;left:14px;bottom:24px;z-index:1500;transform:translate3d(0,0,0);-webkit-transform:translate3d(0,0,0);will-change:transform;width:54px;height:54px;border:3px solid #1e1a17;background:#27201c;color:#e0b24a;box-shadow:4px 4px 0 #1e1a17;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:10px;font:900 20px/1 "Space Mono",monospace}
 #shPaletteFab:active{cursor:grabbing}
 #shPaletteFab small{font:800 8px/1 "Space Mono",monospace;letter-spacing:.04em}
 .sh-palette-modal{position:fixed;inset:0;z-index:1600;background:rgba(30,26,23,.58);display:flex;align-items:center;justify-content:center;padding:14px}
@@ -6203,14 +6203,17 @@ function mountStylusHubPalette(){
   fab.innerHTML='<span>▦</span><small>PALETTE</small>';
   let pos=null;
   try{pos=JSON.parse(localStorage.getItem(SH_FAB_POS_KEY)||"null")}catch{}
-  if(pos&&Number.isFinite(pos.x)&&Number.isFinite(pos.y)&&pos.x<window.innerWidth*0.45){
-    fab.style.left=Math.max(4,Math.min(window.innerWidth-58,pos.x))+"px";
-    fab.style.top=Math.max(4,Math.min(window.innerHeight-58,pos.y))+"px";
+  const vw=(window.visualViewport&&window.visualViewport.width)||window.innerWidth;
+  const vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;
+  if(pos&&Number.isFinite(pos.x)&&Number.isFinite(pos.y)&&pos.x<vw*0.45){
+    fab.style.left=Math.max(4,Math.min(vw-58,pos.x))+"px";
+    fab.style.top=Math.max(4,Math.min(vh-58,pos.y))+"px";
+    fab.style.bottom="auto";
   }else{
-    fab.style.left="14px";fab.style.top=Math.max(80,window.innerHeight-96)+"px";
+    fab.style.left="14px";fab.style.top="auto";fab.style.bottom="24px";
     try{localStorage.removeItem(SH_FAB_POS_KEY)}catch{}
   }
-  fab.style.right="auto";fab.style.bottom="auto";
+  fab.style.right="auto";
   document.body.appendChild(fab);
 
   let active=false,dragged=false,sx=0,sy=0,ox=0,oy=0,lastDragAt=0;

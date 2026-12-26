@@ -1718,22 +1718,27 @@
     barEl.classList.toggle("grip-end", putAtEnd);
   }
 
+  function vpW() { return (window.visualViewport && window.visualViewport.width) || window.innerWidth; }
+  function vpH() { return (window.visualViewport && window.visualViewport.height) || window.innerHeight; }
+
   function clampBar() {
     if (!barEl) return;
     const rect = barEl.getBoundingClientRect();
+    const w = vpW(), h = vpH();
     const saved = loadBarPos();
-    let left, top;
     if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
-      left = saved.left;
-      top = saved.top;
+      const left = Math.max(8, Math.min(w - rect.width - 8, saved.left));
+      const top = Math.max(8, Math.min(h - rect.height - 8, saved.top));
+      barEl.style.left = left + "px";
+      barEl.style.top = top + "px";
+      barEl.style.bottom = "auto";
     } else {
-      left = (window.innerWidth - rect.width) / 2;
-      top = window.innerHeight - rect.height - 16;
+      // Anchor default position with `bottom` so Android Chrome's URL bar can never push it off-screen
+      const left = Math.max(8, Math.min(w - rect.width - 8, (w - rect.width) / 2));
+      barEl.style.left = left + "px";
+      barEl.style.top = "auto";
+      barEl.style.bottom = "16px";
     }
-    left = Math.max(8, Math.min(window.innerWidth - rect.width - 8, left));
-    top = Math.max(8, Math.min(window.innerHeight - rect.height - 8, top));
-    barEl.style.left = left + "px";
-    barEl.style.top = top + "px";
     syncGripSide();
   }
 
@@ -2742,6 +2747,7 @@
     if (!mounted) {
       mounted = true;
       window.addEventListener("resize", onWinResize);
+      window.visualViewport?.addEventListener("resize", onWinResize);
       window.addEventListener("scroll", onWinScroll, { passive: true });
       window.addEventListener("pagehide", flushAllDirty);
       window.addEventListener("pageshow", onVisibilityOrFocusChange);

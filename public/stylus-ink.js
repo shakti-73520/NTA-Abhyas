@@ -955,10 +955,125 @@
     });
   }
 
+  const chemImgCache = new Map();
+  let prevToolBeforeChem = "pen";
+
+  function loadChemClipboard() {
+    try {
+      const c = JSON.parse(localStorage.getItem("qhubChemClipboardV1") || "null");
+      return c && Array.isArray(c.svgs) && c.svgs.length ? c : null;
+    } catch { return null; }
+  }
+
+  function getCachedSvgImg(svgStr, cacheKey, onReady) {
+    if (chemImgCache.has(cacheKey)) return chemImgCache.get(cacheKey);
+    const img = new Image();
+    const rec = { img, loaded: false };
+    chemImgCache.set(cacheKey, rec);
+    img.onload = () => {
+      rec.loaded = true;
+      if (typeof onReady === "function") onReady();
+    };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgStr);
+    return rec;
+  }
+
+  function drawChemStamp(ctx, s, w, zoneForRedraw) {
+    const scale = s.refW ? (w / s.refW) : 1;
+    const svgs = Array.isArray(s.svgs) ? s.svgs : [];
+    const isRxn = svgs.length > 1;
+    const cw = Math.min(w - 16, (isRxn ? 360 : 250) * scale);
+    const pad = 10 * scale;
+    const hdH = 22 * scale;
+    const imgW = isRxn ? (cw - pad * 2 - 44 * scale) / svgs.length : (cw - pad * 2);
+    const imgH = (isRxn ? 105 : 140) * scale;
+    const labels = Array.isArray(s.labels) ? s.labels : [];
+    const lblH = labels.length ? (Math.ceil(labels.length / 2) * 18 + 8) * scale : 0;
+    const ch = hdH + imgH + lblH + pad * 1.4;
+    const x = s.x * w;
+    const y = s.y * w;
+    s._bw = cw / w;
+    s._bh = ch / w;
+
+    ctx.save();
+    // Crisp cream/amber card container
+    ctx.shadowColor = "rgba(0,0,0,0.16)";
+    ctx.shadowBlur = 7 * scale;
+    ctx.shadowOffsetY = 2 * scale;
+    ctx.fillStyle = "#fffaf0";
+    ctx.strokeStyle = "#d49b35";
+    ctx.lineWidth = Math.max(1.2, 1.5 * scale);
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(x, y, cw, ch, 8 * scale) : ctx.rect(x, y, cw, ch);
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.stroke();
+
+    // Title
+    ctx.fillStyle = "#8a5a08";
+    ctx.font = `700 ${Math.max(9, 10.5 * scale)}px "Space Mono", ui-monospace, monospace`;
+    ctx.textBaseline = "middle";
+    ctx.fillText(`⬡ ${String(s.title || "Structure").slice(0, 34)}`, x + pad, y + hdH * 0.62);
+
+    // SVG structure(s)
+    let curX = x + pad;
+    const imgY = y + hdH;
+    for (let i = 0; i < svgs.length; i++) {
+      const ck = `${s.id}_${i}`;
+      const entry = getCachedSvgImg(svgs[i], ck, () => {
+        if (zoneForRedraw) renderZone(zoneForRedraw);
+      });
+      if (entry.loaded) {
+        try { ctx.drawImage(entry.img, curX, imgY, imgW, imgH); } catch {}
+      }
+      curX += imgW;
+      if (i < svgs.length - 1) {
+        ctx.fillStyle = "#4b3d28";
+        ctx.font = `700 ${Math.max(10, 14 * scale)}px system-ui, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.fillText("→", curX + 22 * scale, imgY + imgH * 0.5);
+        if (s.arrow) {
+          ctx.font = `700 ${Math.max(6.5, 7.5 * scale)}px "Space Mono", monospace`;
+          ctx.fillText(String(s.arrow).slice(0, 18), curX + 22 * scale, imgY + imgH * 0.34);
+        }
+        ctx.textAlign = "left";
+        curX += 44 * scale;
+      }
+    }
+
+    // Label pills
+    if (labels.length) {
+      let lx = x + pad;
+      let ly = imgY + imgH + 5 * scale;
+      const fs = Math.max(7.5, 8.5 * scale);
+      ctx.font = `700 ${fs}px "Space Mono", ui-monospace, monospace`;
+      ctx.textBaseline = "middle";
+      for (const lbl of labels) {
+        const clean = String(lbl || "").replace(/\$/g, "").slice(0, 26);
+        const tw = ctx.measureText(clean).width + 10 * scale;
+        if (lx + tw > x + cw - pad && lx > x + pad) {
+          lx = x + pad;
+          ly += 17 * scale;
+        }
+        ctx.fillStyle = "rgba(212,155,53,0.2)";
+        ctx.strokeStyle = "rgba(212,155,53,0.6)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(lx, ly, tw, 13 * scale, 6 * scale) : ctx.rect(lx, ly, tw, 13 * scale);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#5b3b06";
+        ctx.fillText(clean, lx + 5 * scale, ly + 6.8 * scale);
+        lx += tw + 4 * scale;
+      }
+    }
+    ctx.restore();
+  }
+
   function strokeBBox(s, w) {
-    if (s.type === "text") {
+    if (s.type === "text" || s.type === "chem") {
       const minX = s.x * w, minY = s.y * w;
-      return { minX, minY, maxX: minX + (s._bw || 0.16) * w, maxY: minY + (s._bh || 0.05) * w };
+      return { minX, minY, maxX: minX + (s._bw || 0.25) * w, maxY: minY + (s._bh || 0.12) * w };
     }
     if (s.type === "shape" || (s.type === "tape" && s.mode !== "freeform")) {
       const minX = Math.min(s.x1, s.x2) * w, maxX = Math.max(s.x1, s.x2) * w;
@@ -1280,6 +1395,7 @@
       if (s.type === "shape") drawShape(ctx, s, w);
       else if (s.type === "text") drawTextNote(ctx, s, w);
       else if (s.type === "tape") drawTapeStrip(ctx, s, w);
+      else if (s.type === "chem") drawChemStamp(ctx, s, w, zone);
       else drawFreehand(ctx, s, w, true);
     }
 
@@ -1896,6 +2012,37 @@
         return;
       }
 
+      if (tool === "chem") {
+        const clip = loadChemClipboard();
+        if (!clip) {
+          prefs.tool = prevToolBeforeChem || "pen";
+          savePrefs();
+          refreshToolbar();
+          return;
+        }
+        pushUndo(rec);
+        rec.strokes.push({
+          id: uid(),
+          type: "chem",
+          x: Math.max(0.01, Math.min(0.65, pt.nx)),
+          y: pt.ny,
+          refW: pt.w,
+          title: clip.title || "Structure",
+          labels: Array.isArray(clip.labels) ? clip.labels : [],
+          arrow: clip.arrow || "",
+          svgs: clip.svgs
+        });
+        haptic(16);
+        scheduleFlush(key);
+        renderZone(zone);
+        updateHistoryButtons();
+        // Auto-switch right back to previous tool so user can annotate over it immediately!
+        prefs.tool = prevToolBeforeChem || "pen";
+        savePrefs();
+        refreshToolbar();
+        return;
+      }
+
       if (tool === "text") {
         const hit = [...rec.strokes].reverse().find(s => hitTestTextNote(s, pt.x, pt.y, pt.w));
         openNoteEditorModal({
@@ -2091,7 +2238,7 @@
           activeSession.moved = true;
           for (const s of rec.strokes) {
             if (!lassoSel?.ids.has(s.id)) continue;
-            if (s.type === "text") {
+            if (s.type === "text" || s.type === "chem") {
               s.x += dx; s.y += dy;
             } else if (s.type === "shape" || (s.type === "tape" && s.mode !== "freeform")) {
               s.x1 += dx; s.y1 += dy; s.x2 += dx; s.y2 += dy;
@@ -2474,7 +2621,7 @@
     });
     const moreBtn = barEl.querySelector('[data-ink-act="more"]');
     if (moreBtn) {
-      const moreActive = prefs.tool === "text" || prefs.tool === "tape";
+      const moreActive = prefs.tool === "text" || prefs.tool === "tape" || prefs.tool === "chem";
       moreBtn.classList.toggle("on", moreActive);
     }
     const penDot = barEl.querySelector('[data-ink-dot="pen"]');
@@ -2695,11 +2842,13 @@
       iconName = "moreTools";
       el.classList.add("sh-ink-info-pop");
       const curTool = prefs.tool;
+      const chemClip = loadChemClipboard();
       bodyHtml = `
         <div class="sh-ink-pop-sec">
           <div class="sh-ink-more-grid">
             <button type="button" class="sh-ink-more-btn ${curTool === "text" ? "on" : ""}" data-more-open="text">${ico("textNote", 16)} Text Note</button>
             <button type="button" class="sh-ink-more-btn ${curTool === "tape" ? "on" : ""}" data-more-open="tape">${ico("tape", 16)} Reveal Tape</button>
+            <button type="button" class="sh-ink-more-btn ${curTool === "chem" ? "on" : ""}" style="grid-column:1 / -1" data-more-chem ${chemClip ? "" : "disabled"}>${ico("chem", 16)} ${chemClip ? `Paste: ${String(chemClip.title || "Structure").slice(0, 22)}` : "Paste Structure (empty)"}</button>
           </div>
         </div>`;
     } else if (tool === "text") {
@@ -2848,6 +2997,15 @@
       else if (b.dataset.sColor) { prefs.shapes.color = b.dataset.sColor; savePrefs(); refreshToolbar(); openPopoverAgain("shapes"); }
       else if (b.dataset.sFill) { prefs.shapes.fill = b.dataset.sFill; savePrefs(); openPopoverAgain("shapes"); }
       else if (b.dataset.lzColor) { prefs.laser.color = b.dataset.lzColor; savePrefs(); refreshToolbar(); openPopoverAgain("laser"); }
+      else if (b.hasAttribute("data-more-chem")) {
+        if (loadChemClipboard()) {
+          if (prefs.tool !== "chem") prevToolBeforeChem = prefs.tool || "pen";
+          prefs.tool = "chem";
+          savePrefs();
+          refreshToolbar();
+          closePopover();
+        }
+      }
       else if (b.dataset.moreOpen) {
         const dest = b.dataset.moreOpen;
         if (dest === "text" || dest === "tape") { prefs.tool = dest; savePrefs(); refreshToolbar(); }
@@ -3622,6 +3780,7 @@
       if (s.type === "shape") drawShape(ctx, s, w);
       else if (s.type === "text") drawTextNote(ctx, s, w);
       else if (s.type === "tape") drawTapeStrip(ctx, s, w);
+      else if (s.type === "chem") drawChemStamp(ctx, s, w, null);
       else drawFreehand(ctx, s, w, true);
     }
     return cv.toDataURL("image/png");

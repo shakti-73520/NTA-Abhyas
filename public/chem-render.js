@@ -153,6 +153,7 @@
       <div class="qhub-chem-hd">
         <span class="qhub-chem-title">⬡ ${escHtml(title)}</span>
         <span class="qhub-chem-btns">
+          <button type="button" class="qhub-chem-btn" data-chem-stylus title="Copy structure + title + labels for StylusHub">↗ StylusHub</button>
           <button type="button" class="qhub-chem-btn" data-chem-copy>Copy SMILES</button>
           <button type="button" class="qhub-chem-btn" data-chem-dl>↓ SVG</button>
         </span>
@@ -183,6 +184,30 @@
     }
     await renderStage();
 
+    card.querySelector("[data-chem-stylus]")?.addEventListener("click", (e) => {
+      const svgs = [...stage.querySelectorAll("svg")].map(el => new XMLSerializer().serializeToString(el));
+      const payload = {
+        title,
+        smiles: Array.isArray(spec.reaction) ? "" : String(spec.smiles || ""),
+        reaction: Array.isArray(spec.reaction) ? spec.reaction.filter(Boolean) : null,
+        arrow: String(spec.arrow || ""),
+        labels: Array.isArray(spec.labels) ? spec.labels.map(String) : [],
+        svgs,
+        copiedAt: Date.now()
+      };
+      try {
+        localStorage.setItem("qhubChemClipboardV1", JSON.stringify(payload));
+        e.target.textContent = "✓ Ready!";
+        e.target.classList.add("on");
+        setTimeout(() => {
+          e.target.textContent = "↗ StylusHub";
+          e.target.classList.remove("on");
+        }, 1600);
+      } catch {
+        e.target.textContent = "Too large";
+        setTimeout(() => { e.target.textContent = "↗ StylusHub"; }, 1400);
+      }
+    });
     card.querySelector("[data-chem-copy]")?.addEventListener("click", (e) => {
       try { navigator.clipboard.writeText(copyStr); e.target.textContent = "Copied!"; setTimeout(() => { e.target.textContent = "Copy SMILES"; }, 1200); } catch {}
     });

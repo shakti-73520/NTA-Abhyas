@@ -172,15 +172,74 @@
   }
 
   html[data-qhub-theme="dim-night"] .exp,
+  html[data-qhub-theme="dim-night"] .exp-content,
+  html[data-qhub-theme="dim-night"] .exp-content *,
   html[data-qhub-theme="dim-night"] .exam-directive,
-  html[data-qhub-theme="dim-night"] .exam-review-explanation {
-    background: #201c17 !important;
+  html[data-qhub-theme="dim-night"] .exam-review-explanation,
+  html[data-qhub-theme="dim-night"] .exam-review-explanation *,
+  html[data-qhub-theme="dim-night"] .qbody,
+  html[data-qhub-theme="dim-night"] .solution-box,
+  html[data-qhub-theme="dim-night"] .np-sol {
+    background-color: #201c17 !important;
     color: #e6dcc9 !important;
     border-color: #574939 !important;
   }
 
+  /* Override stubborn light inline backgrounds from upstream HTML (e.g., NeetPrep NCERT / Video boxes) */
+  html[data-qhub-theme="dim-night"] .exp-content [style*="background"],
+  html[data-qhub-theme="dim-night"] .qbody [style*="background"],
+  html[data-qhub-theme="dim-night"] .opt [style*="background"],
+  html[data-qhub-theme="dim-night"] blockquote,
+  html[data-qhub-theme="dim-night"] pre,
+  html[data-qhub-theme="dim-night"] code,
+  html[data-qhub-theme="dim-night"] table,
+  html[data-qhub-theme="dim-night"] th,
+  html[data-qhub-theme="dim-night"] td {
+    background: #28221c !important;
+    background-color: #28221c !important;
+    color: #ebe2d2 !important;
+    border-color: #574939 !important;
+  }
+
+  /* Filter bars, toolbars & secondary buttons in all modules */
+  html[data-qhub-theme="dim-night"] .filters,
+  html[data-qhub-theme="dim-night"] .toolbar,
+  html[data-qhub-theme="dim-night"] .bank-bar,
+  html[data-qhub-theme="dim-night"] .bank-filters,
+  html[data-qhub-theme="dim-night"] .controls,
+  html[data-qhub-theme="dim-night"] .filter-bar,
+  html[data-qhub-theme="dim-night"] .chip-bar,
+  html[data-qhub-theme="dim-night"] .np-toolbar,
+  html[data-qhub-theme="dim-night"] .head-actions,
+  html[data-qhub-theme="dim-night"] .panel-body {
+    background: #1b1713 !important;
+    color: #e8decb !important;
+    border-color: #4f4334 !important;
+  }
+
+  html[data-qhub-theme="dim-night"] .btn.ghost,
+  html[data-qhub-theme="dim-night"] .chip,
+  html[data-qhub-theme="dim-night"] .exp-content button,
+  html[data-qhub-theme="dim-night"] .exam-review-explanation button,
+  html[data-qhub-theme="dim-night"] .qbody button,
+  html[data-qhub-theme="dim-night"] label {
+    background: #2c251e !important;
+    color: #efe6d5 !important;
+    border-color: #6b5a44 !important;
+  }
+
+  html[data-qhub-theme="dim-night"] .chip.active,
+  html[data-qhub-theme="dim-night"] .chip.on,
+  html[data-qhub-theme="dim-night"] .btn.primary,
+  html[data-qhub-theme="dim-night"] .btn.gold {
+    background: #d49b35 !important;
+    color: #18140f !important;
+    border-color: #f4c563 !important;
+  }
+
   html[data-qhub-theme="dim-night"] .exp h4 {
     color: #f4c563 !important;
+    background: #27211c !important;
   }
 
   html[data-qhub-theme="dim-night"] input,
@@ -192,7 +251,8 @@
   }
 
   html[data-qhub-theme="dim-night"] a {
-    color: #f4c563 !important;
+    color: #f5c35e !important;
+    text-decoration-color: rgba(245, 195, 94, 0.55) !important;
   }
 
   html[data-qhub-theme="dim-night"] .sh-pad-launcher {

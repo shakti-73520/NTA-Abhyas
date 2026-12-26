@@ -84,6 +84,18 @@
       .qhub-quiz-exp.show{display:block}
       .qhub-testme-btn{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;font:700 9.5px "Space Mono",ui-monospace,monospace;background:rgba(212,155,53,0.16);color:inherit;border:1px solid #d49b35;border-radius:4px;cursor:pointer;box-shadow:none;text-transform:none}
       .qhub-testme-btn:hover{background:#d49b35;color:#18140f}
+      .md-tbl-wrap{overflow-x:auto;margin:8px 0}
+      .md-tbl-wrap table{border-collapse:collapse;width:100%;font-size:12px;line-height:1.4;border:1.5px solid rgba(138,90,8,.45)}
+      .md-tbl-wrap th,.md-tbl-wrap td{border:1px solid rgba(138,90,8,.3);padding:6px 8px;text-align:left;vertical-align:top}
+      .md-tbl-wrap th{background:rgba(212,155,53,.22);font-weight:700}
+      .md-tbl-wrap tr:nth-child(even) td{background:rgba(212,155,53,.06)}
+      .md-bq{margin:7px 0;padding:6px 10px;border-left:3px solid #d49b35;background:rgba(212,155,53,.10);border-radius:0 5px 5px 0}
+      .md-list{margin:5px 0 7px 18px;padding:0}
+      .md-list li{margin:2px 0}
+      .md-h{margin:8px 0 3px;line-height:1.3}
+      .md-hr{border:0;border-top:1px dashed rgba(138,90,8,.38);margin:8px 0}
+      .md-link{color:#2563eb;text-decoration:underline;word-break:break-word}
+      html[data-qhub-theme="dim-night"] .md-link{color:#7cc4ff}
     `;
     document.head.appendChild(st);
   }
@@ -680,10 +692,162 @@
     }
   }
 
+  // ===== Safe Shared Markdown + Math + Table Renderer =====
+  function renderMdTables(text) {
+    const lines = String(text || "").split("\n");
+    const out = [];
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i].trim();
+      const next = (lines[i + 1] || "").trim();
+      if (/^\|.+\|$/.test(l) && /^\|[\s:|-]+\|$/.test(next)) {
+        const parseRow = row => row.replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+        const headers = parseRow(l);
+        const rows = [];
+        i += 2;
+        while (i < lines.length && /^\|.+\|$/.test(lines[i].trim())) {
+          rows.push(parseRow(lines[i].trim()));
+          i++;
+        }
+        i--;
+        const thead = `<thead><tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr></thead>`;
+        const tbody = `<tbody>${rows.map(r => `<tr>${headers.map((_, ci) => `<td>${r[ci] || ""}</td>`).join("")}</tr>`).join("")}</tbody>`;
+        out.push(`<div class="md-tbl-wrap"><table>${thead}${tbody}</table></div>`);
+      } else {
+        out.push(lines[i]);
+      }
+    }
+    return out.join("\n");
+  }
+
+  function renderMdBlocks(text) {
+    const lines = String(text || "").split("\n");
+    const out = [];
+    let i = 0;
+    while (i < lines.length) {
+      const l = lines[i];
+      // Blockquotes
+      if (/^\s*&gt;\s?/.test(l)) {
+        const bq = [];
+        while (i < lines.length && /^\s*&gt;\s?/.test(lines[i])) {
+          bq.push(lines[i].replace(/^\s*&gt;\s?/, ""));
+          i++;
+        }
+        out.push(`<blockquote class="md-bq">${bq.join("<br>")}</blockquote>`);
+        continue;
+      }
+      // Unordered lists (- / * / •)
+      if (/^\s*(?:[-*]|•)\s+/.test(l)) {
+        const items = [];
+        while (i < lines.length && /^\s*(?:[-*]|•)\s+/.test(lines[i])) {
+          items.push(`<li>${lines[i].replace(/^\s*(?:[-*]|•)\s+/, "")}</li>`);
+          i++;
+        }
+        out.push(`<ul class="md-list">${items.join("")}</ul>`);
+        continue;
+      }
+      // Ordered lists (1. / 2. )
+      if (/^\s*\d+[.)]\s+/.test(l)) {
+        const items = [];
+        while (i < lines.length && /^\s*\d+[.)]\s+/.test(lines[i])) {
+          items.push(`<li>${lines[i].replace(/^\s*\d+[.)]\s+/, "")}</li>`);
+          i++;
+        }
+        out.push(`<ol class="md-list">${items.join("")}</ol>`);
+        continue;
+      }
+      out.push(l);
+      i++;
+    }
+    return out.join("\n");
+  }
+
+  const SAFE_ENTITIES_RE = /&amp;(rarr|larr|harr|uarr|darr|rightleftharpoons|times|divide|deg|plusmn|minus|middot|alpha|beta|gamma|delta|epsilon|theta|lambda|mu|pi|sigma|omega|Delta|Sigma|Omega|le|ge|ne|approx|equiv|infin|radic|propto|sum|int|part|nbsp|sub|sup|isin|notin|cup|cap);/g;
+
+  function renderMarkdown(raw) {
+    ensureStyles();
+    // Normalize CRLF/CR line endings
+    let src = String(raw || "").replace(/\r\n?/g, "\n").trim();
+
+    // 1. Protect fenced code blocks & inline code
+    const codeTokens = [];
+    src = src.replace(/```[^\n]*\n?([\s\S]*?)```/g, (_, body) => {
+      const idx = codeTokens.length;
+      codeTokens.push(`<pre>${escHtml(body.replace(/\n$/, ""))}</pre>`);
+      return `@@QHUBCODE_${idx}@@`;
+    });
+    src = src.replace(/`([^`\n]+)`/g, (_, body) => {
+      const idx = codeTokens.length;
+      codeTokens.push(`<code>${escHtml(body)}</code>`);
+      return `@@QHUBCODE_${idx}@@`;
+    });
+
+    // 2. Protect LaTeX math ($$...$$, \[...\], \(...\), $...$) so * / ** never corrupt formulas
+    const mathTokens = [];
+    src = src.replace(/\$\$[\s\S]+?\$\$/g, (m) => {
+      const idx = mathTokens.length;
+      mathTokens.push(escHtml(m));
+      return `@@QHUBMATH_${idx}@@`;
+    });
+    src = src.replace(/\\\[[\s\S]+?\\\]/g, (m) => {
+      const idx = mathTokens.length;
+      mathTokens.push(escHtml(m));
+      return `@@QHUBMATH_${idx}@@`;
+    });
+    src = src.replace(/\\\([\s\S]+?\\\)/g, (m) => {
+      const idx = mathTokens.length;
+      mathTokens.push(escHtml(m));
+      return `@@QHUBMATH_${idx}@@`;
+    });
+    src = src.replace(/\$(?!\s)([^$\n]+?)(?<!\s)\$/g, (m) => {
+      const idx = mathTokens.length;
+      mathTokens.push(escHtml(m));
+      return `@@QHUBMATH_${idx}@@`;
+    });
+
+    // 3. Escape remaining text, then unescape safe entities & safe inline tags
+    let s = escHtml(src);
+    s = s.replace(SAFE_ENTITIES_RE, "&$1;");
+    s = s.replace(/&amp;#(\d{2,5}|x[0-9a-fA-F]{2,5});/g, "&#$1;");
+    s = s.replace(/&lt;(\/?(?:strong|em|b|i|u|code|sup|sub|ul|ol|li|h3|h4|h5|br))&gt;/gi, "<$1>");
+
+    // 4. Block structures: tables, headings, hr, blockquotes, lists
+    s = renderMdTables(s);
+    s = s.replace(/(^|\n)#{4,6}\s+([^\n]+)/g, '$1<h5 class="md-h" style="font-size:12.5px">$2</h5>');
+    s = s.replace(/(^|\n)###\s+([^\n]+)/g, '$1<h4 class="md-h" style="font-size:13px">$2</h4>');
+    s = s.replace(/(^|\n)##\s+([^\n]+)/g, '$1<h3 class="md-h" style="font-size:14px">$2</h3>');
+    s = s.replace(/(^|\n)#\s+([^\n]+)/g, '$1<h3 class="md-h" style="font-size:15px">$2</h3>');
+    s = s.replace(/(^|\n)---+\s*(?=\n|$)/g, '$1<hr class="md-hr">');
+    s = renderMdBlocks(s);
+
+    // 5. Inline formatting (links, bold, italic) — safe now that code & math are protected
+    s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a class="md-link" href="$2" target="_blank" rel="noopener">$1</a>');
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+
+    // 6. Paragraphs & clean line breaks without extra <br> around block elements
+    const BLOCK_OPEN = /^<(?:h[1-6]|hr|blockquote|ul|ol|div class="md-tbl-wrap"|pre)/i;
+    const blocks = s.split(/\n{2,}/).map(chunk => {
+      const t = chunk.trim();
+      if (!t) return "";
+      if (BLOCK_OPEN.test(t) && !t.includes("\n")) return t;
+      let inner = t.replace(/\n/g, "<br>");
+      inner = inner.replace(/(<\/(?:h[1-6]|blockquote|ul|ol|div|pre)>|<hr[^>]*>)<br>/gi, "$1");
+      inner = inner.replace(/<br>(<(?:h[1-6]|hr|blockquote|ul|ol|div class="md-tbl-wrap"|pre)[^>]*>)/gi, "$1");
+      return BLOCK_OPEN.test(inner) ? inner : `<p>${inner}</p>`;
+    }).filter(Boolean);
+    let html = blocks.join("");
+
+    // 7. Restore math & code tokens
+    html = html.replace(/@@QHUBMATH_(\d+)@@/g, (_, idx) => mathTokens[Number(idx)] || "");
+    html = html.replace(/@@QHUBCODE_(\d+)@@/g, (_, idx) => codeTokens[Number(idx)] || "");
+    return html;
+  }
+
   global.QHubRich = {
     extractBlocks,
     restoreBlocks,
     hydrate,
+    renderMarkdown,
     RICH_LIB_KEY,
     loadLibrary,
     addToLibrary,

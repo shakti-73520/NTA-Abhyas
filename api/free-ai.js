@@ -25,47 +25,71 @@ async function resolveImageData(imageInput) {
   return null;
 }
 
+// Ordered priority model chains per provider (best quality/stability first)
+const GEMINI_MODELS = [
+  "gemini-2.5-flash",
+  "gemini-2.5-flash-lite",
+  "gemini-2.0-flash",
+  "gemini-1.5-flash"
+];
+
 const OPENAI_COMPAT = {
   groq: {
     name: "Groq",
     url: "https://api.groq.com/openai/v1/chat/completions",
-    defaultModel: "llama-3.3-70b-versatile",
-    visionModel: "qwen/qwen3.8-27b"
+    models: ["llama-3.3-70b-versatile", "qwen/qwen3-32b", "llama-3.1-8b-instant"],
+    visionModels: ["meta-llama/llama-4-scout-17b-16e-instruct", "qwen/qwen3.8-27b", "llama-3.2-11b-vision-preview"]
   },
   github: {
     name: "GitHub Models",
     url: "https://models.inference.ai.azure.com/chat/completions",
-    defaultModel: "gpt-4o",
-    visionModel: "gpt-4o"
+    models: ["gpt-4o", "gpt-4o-mini", "Meta-Llama-3.3-70B-Instruct", "Phi-4", "Mistral-Large-2411", "DeepSeek-R1"],
+    visionModels: ["gpt-4o", "gpt-4o-mini"]
   },
   openrouter: {
     name: "OpenRouter",
     url: "https://openrouter.ai/api/v1/chat/completions",
-    defaultModel: "deepseek/deepseek-r1:free",
+    models: [
+      "deepseek/deepseek-chat-v3-0324:free",
+      "meta-llama/llama-3.3-70b-instruct:free",
+      "deepseek/deepseek-r1:free",
+      "google/gemma-3-27b-it:free",
+      "qwen/qwen3-235b-a22b:free",
+      "mistralai/mistral-small-3.1-24b-instruct:free"
+    ],
     extraHeaders: { "HTTP-Referer": "https://localhost:3006", "X-Title": "Q-Hub AI Guru" }
   },
   cerebras: {
     name: "Cerebras",
     url: "https://api.cerebras.ai/v1/chat/completions",
-    defaultModel: "llama-3.3-70b"
+    models: ["llama-3.3-70b", "qwen-3-32b", "llama3.1-8b"]
   },
   mistral: {
     name: "Mistral AI",
     url: "https://api.mistral.ai/v1/chat/completions",
-    defaultModel: "mistral-small-latest",
-    visionModel: "pixtral-12b-2409"
+    models: ["mistral-small-latest", "open-mistral-nemo", "mistral-medium-latest"],
+    visionModels: ["pixtral-12b-2409", "pixtral-large-latest"]
   },
   sambanova: {
     name: "SambaNova",
     url: "https://api.sambanova.ai/v1/chat/completions",
-    defaultModel: "Meta-Llama-3.3-70B-Instruct"
+    models: ["Meta-Llama-3.3-70B-Instruct", "Qwen2.5-72B-Instruct", "DeepSeek-R1-Distill-Llama-70B"]
   },
   nvidia: {
     name: "NVIDIA NIM",
     url: "https://integrate.api.nvidia.com/v1/chat/completions",
-    defaultModel: "meta/llama-3.3-70b-instruct"
+    models: ["meta/llama-3.3-70b-instruct", "nvidia/llama-3.1-nemotron-70b-instruct", "deepseek-ai/deepseek-r1"]
   }
 };
+
+function isRetryableModelError(status, msg) {
+  if ([404, 408, 429, 500, 502, 503, 504].includes(Number(status))) return true;
+  return /no longer available|not found|does not exist|deprecated|rate limit|overloaded|capacity|temporarily|quota|model/i.test(String(msg || ""));
+}
+
+function uniqueList(arr) {
+  return [...new Set(arr.filter(Boolean).map(x => String(x).trim()).filter(Boolean))];
+}
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
@@ -91,7 +115,7 @@ export default async function handler(req, res) {
   try {
     const imgData = await resolveImageData(body.image);
     const sysPrompt = [
-      "You are a concise, accurate NEET (Physics, Chemistry, Biology) tutor. Use clear steps and LaTeX ($...$ / $$...$$) for equations.",
+      "You are a concise, accurate NEET (Physics, Chemistry, Biology) tutor. Use clear steps, consistent formatting, and LaTeX ($...$ / $$...$$) for equations.",
       "1) CHEMICAL STRUCTURES: Whenever the student asks for a chemical structure, ring, isomer, functional group, or organic reaction — OR whenever showing a skeletal structure helps — include a fenced ```chem JSON block with accurate canonical SMILES:",
       'Single molecule: ```chem\n{"title":"Aspirin","smiles":"CC(=O)Oc1ccccc1C(=O)O","labels":["-COOH (Carboxylic acid)","-OCOCH3 (Ester)","Benzene ring"]}\n```',
       'Reaction: ```chem\n{"title":"Nitration of Benzene","reaction":["c1ccccc1","O=[N+]([O-])c1ccccc1"],"arrow":"HNO3 / H2SO4, 60°C","labels":["Electrophilic substitution"]}\n```',
@@ -102,7 +126,7 @@ export default async function handler(req, res) {
       "Use valid math expressions in `expr` with variable `x` (`+ - * / ^`, `sin cos tan exp ln log sqrt abs pi e`)."
     ].join("\n");
 
-    // ===== 1. Native Google Gemini =====
+    // ===== 1. Native Google Gemini (with automatic model cascade + live discovery) =====
     if (provider === "gemini") {
       const contents = [];
       for (const h of history) {
@@ -114,48 +138,81 @@ export default async function handler(req, res) {
       if (text) userParts.push({ text });
       contents.push({ role: "user", parts: userParts });
 
-      const callGemini = model => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: sysPrompt }] },
-          contents
-        }),
-        signal: AbortSignal.timeout(30000)
-      });
+      const callGemini = async model => {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            system_instruction: { parts: [{ text: sysPrompt }] },
+            contents,
+            generationConfig: { temperature: 0.3, maxOutputTokens: 2048 }
+          }),
+          signal: AbortSignal.timeout(25000)
+        });
+        const data = await r.json().catch(() => null);
+        return { ok: r.ok, status: r.status, data, err: data?.error?.message || `Gemini HTTP ${r.status}` };
+      };
 
-      let r = await callGemini(requestedModel || "gemini-2.5-flash");
-      let data = await r.json().catch(() => null);
-      if (!r.ok && (r.status === 404 || /no longer available|not found/i.test(data?.error?.message || ""))) {
-        const mr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, { signal: AbortSignal.timeout(10000) });
-        const mj = await mr.json().catch(() => null);
-        const list = (mj?.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent"));
-        const pick = list.find(m => /flash/i.test(m.name)) || list[0];
-        if (pick?.name) {
-          r = await callGemini(pick.name.replace(/^models\//, ""));
-          data = await r.json().catch(() => null);
+      const candidates = uniqueList([requestedModel, ...GEMINI_MODELS]);
+      let lastRes = null;
+      for (let i = 0; i < candidates.length; i++) {
+        const model = candidates[i];
+        try {
+          lastRes = await callGemini(model);
+          if (lastRes.ok) {
+            const reply = (lastRes.data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim();
+            if (reply) {
+              return res.status(200).json({ text: reply, provider: "gemini", model, fallbackUsed: i > 0 });
+            }
+          }
+          if (!isRetryableModelError(lastRes.status, lastRes.err)) break;
+        } catch (err) {
+          lastRes = { ok: false, status: 502, err: err?.message || "Gemini timeout" };
         }
       }
-      if (!r.ok) return res.status(r.status).json({ error: data?.error?.message || `Gemini HTTP ${r.status}` });
-      const reply = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("") || "No response.";
-      return res.status(200).json({ text: reply, provider: "gemini" });
+
+      // Live model discovery fallback if all static models failed
+      try {
+        const mr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, { signal: AbortSignal.timeout(10000) });
+        const mj = await mr.json().catch(() => null);
+        const live = (mj?.models || [])
+          .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+          .map(m => String(m.name || "").replace(/^models\//, ""))
+          .filter(name => !candidates.includes(name));
+        const bestLive = live.find(n => /2\.5.*flash/i.test(n)) || live.find(n => /flash/i.test(n)) || live[0];
+        if (bestLive) {
+          const liveRes = await callGemini(bestLive);
+          if (liveRes.ok) {
+            const reply = (liveRes.data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim();
+            if (reply) return res.status(200).json({ text: reply, provider: "gemini", model: bestLive, fallbackUsed: true });
+          }
+          lastRes = liveRes;
+        }
+      } catch {}
+
+      return res.status(lastRes?.status || 502).json({ error: lastRes?.err || "All Gemini models failed." });
     }
 
-    // ===== 2. OpenAI-Compatible Providers (Groq, GitHub Models, OpenRouter, Cerebras, Mistral, SambaNova, NVIDIA, Cloudflare) =====
+    // ===== 2. OpenAI-Compatible Providers (auto model cascade + temperature consistency) =====
     const cfg = provider === "cloudflare"
       ? {
           name: "Cloudflare AI",
           url: `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/v1/chat/completions`,
-          defaultModel: "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+          models: [
+            "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+            "@cf/meta/llama-3.1-8b-instruct",
+            "@cf/mistral/mistral-7b-instruct-v0.1"
+          ]
         }
       : OPENAI_COMPAT[provider];
 
+    const hasVision = Boolean(cfg.visionModels && cfg.visionModels.length);
     const messages = [{ role: "system", content: sysPrompt }];
     for (const h of history) {
       if (!h?.text) continue;
       messages.push({ role: h.role === "bot" ? "assistant" : "user", content: String(h.text) });
     }
-    if (imgData && cfg.visionModel) {
+    if (imgData && hasVision) {
       messages.push({
         role: "user",
         content: [
@@ -167,45 +224,66 @@ export default async function handler(req, res) {
       messages.push({ role: "user", content: text || "Please explain." });
     }
 
-    const chosenModel = (imgData && cfg.visionModel && !requestedModel)
-      ? cfg.visionModel
-      : (requestedModel || cfg.defaultModel);
+    const candidates = (imgData && hasVision)
+      ? uniqueList([...(requestedModel && cfg.visionModels.includes(requestedModel) ? [requestedModel] : []), ...cfg.visionModels])
+      : uniqueList([requestedModel, ...cfg.models]);
 
-    const callOpenAi = model => fetch(cfg.url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-        ...(cfg.extraHeaders || {})
-      },
-      body: JSON.stringify({ model, messages, max_tokens: 2048 }),
-      signal: AbortSignal.timeout(35000)
-    });
-
-    let r = await callOpenAi(chosenModel);
-    let data = await r.json().catch(() => null);
-
-    // Graceful model fallback for Groq if model was deprecated
-    if (!r.ok && provider === "groq" && (r.status === 404 || /does not exist|not found/i.test(data?.error?.message || ""))) {
-      const mr = await fetch("https://api.groq.com/openai/v1/models", {
-        headers: { Authorization: `Bearer ${apiKey}` },
-        signal: AbortSignal.timeout(10000)
+    const callOpenAi = async model => {
+      const r = await fetch(cfg.url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+          ...(cfg.extraHeaders || {})
+        },
+        body: JSON.stringify({ model, messages, max_tokens: 2048, temperature: 0.3 }),
+        signal: AbortSignal.timeout(25000)
       });
-      const mj = await mr.json().catch(() => null);
-      const ids = (mj?.data || []).map(m => m.id).filter(Boolean);
-      const pick = ids.find(id => /llama-3\.3-70b|llama-3\.1|qwen/i.test(id)) || ids[0];
-      if (pick) {
-        r = await callOpenAi(pick);
-        data = await r.json().catch(() => null);
+      const data = await r.json().catch(() => null);
+      const errMsg = data?.error?.message || data?.errors?.[0]?.message || data?.message || `${cfg.name} HTTP ${r.status}`;
+      return { ok: r.ok, status: r.status, data, err: errMsg };
+    };
+
+    let lastRes = null;
+    for (let i = 0; i < candidates.length; i++) {
+      const model = candidates[i];
+      try {
+        lastRes = await callOpenAi(model);
+        if (lastRes.ok) {
+          const rawContent = lastRes.data?.choices?.[0]?.message?.content || lastRes.data?.result?.response || "";
+          const reply = String(rawContent).trim();
+          if (reply) {
+            return res.status(200).json({ text: reply, provider, model, fallbackUsed: i > 0 });
+          }
+        }
+        if (!isRetryableModelError(lastRes.status, lastRes.err)) break;
+      } catch (err) {
+        lastRes = { ok: false, status: 502, err: err?.message || `${cfg.name} timeout` };
       }
     }
 
-    if (!r.ok) {
-      const errMsg = data?.error?.message || data?.errors?.[0]?.message || data?.message || `${cfg.name} HTTP ${r.status}`;
-      return res.status(r.status).json({ error: errMsg });
+    // Live model discovery fallback for Groq
+    if (provider === "groq") {
+      try {
+        const mr = await fetch("https://api.groq.com/openai/v1/models", {
+          headers: { Authorization: `Bearer ${apiKey}` },
+          signal: AbortSignal.timeout(10000)
+        });
+        const mj = await mr.json().catch(() => null);
+        const ids = (mj?.data || []).map(m => m.id).filter(id => id && !candidates.includes(id));
+        const pick = ids.find(id => /llama-3\.3-70b|qwen|llama-3\.1/i.test(id)) || ids[0];
+        if (pick) {
+          const liveRes = await callOpenAi(pick);
+          if (liveRes.ok) {
+            const reply = String(liveRes.data?.choices?.[0]?.message?.content || "").trim();
+            if (reply) return res.status(200).json({ text: reply, provider, model: pick, fallbackUsed: true });
+          }
+          lastRes = liveRes;
+        }
+      } catch {}
     }
-    const reply = data?.choices?.[0]?.message?.content || data?.result?.response || "No response.";
-    return res.status(200).json({ text: String(reply), provider });
+
+    return res.status(lastRes?.status || 502).json({ error: lastRes?.err || `All ${cfg.name} models failed.` });
   } catch (err) {
     return res.status(502).json({ error: err?.message || "AI request failed" });
   }

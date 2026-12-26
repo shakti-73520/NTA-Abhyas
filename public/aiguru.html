@@ -37,16 +37,16 @@ header.hd,header.hd *,#newChatBtn,.ag-hist-backdrop,.ag-hist-backdrop *{user-sel
 .ag-print-sheet-hd{border-bottom:2px solid #1e1a17;padding-bottom:6px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex:none}
 .ag-print-sheet-hd b{font-size:14px;color:#111827}
 .ag-print-sheet-hd small{font-size:10px;color:#64748b}
-.ag-pdf-page-content{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
-.ag-pdf-row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch;width:100%}
-.ag-pdf-single{display:flex;flex-direction:column;width:100%;height:100%;min-height:0}
-.ag-print-item{border:1px solid #cbd5e1;border-radius:8px;padding:12px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
+.ag-pdf-page-content{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:stretch;overflow:hidden}
+.ag-pdf-col2{display:flex;flex-direction:column;gap:14px;flex:1;min-height:0;width:100%}
+.ag-pdf-col2 .ag-print-item{flex:1;min-height:0}
+.ag-pdf-single{display:flex;flex-direction:column;width:100%;flex:1;min-height:0}
+.ag-print-item{border:1px solid #cbd5e1;border-radius:8px;padding:12px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;min-height:0;overflow:hidden}
 .ag-pdf-single .ag-print-item{flex:1;height:100%}
 .ag-print-item-t{font-size:12px;font-weight:800;color:#1e1a17;margin-bottom:8px;border-bottom:1px solid #e2e8f0;padding-bottom:5px;flex:none}
-.ag-print-item-s{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;overflow:hidden}
-.ag-print-item-s svg{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
-.ag-pdf-single .ag-print-item-s svg{max-height:820px;width:auto}
-.ag-pdf-row2 .ag-print-item-s svg{max-height:360px}
+.ag-print-item-s{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap;overflow:hidden}
+.ag-print-item-s svg{display:block;max-width:100%;max-height:100%;width:auto;height:auto}
+.ag-pdf-single .ag-print-item-s svg{width:auto;height:100%;max-width:100%;max-height:100%}
 .ag-print-item-labels{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;padding-top:6px;border-top:1px dashed #e2e8f0;font-size:9px;flex:none}
 .ag-print-item-labels span{padding:2px 7px;border:1px solid #cbd5e1;border-radius:999px;background:#f8fafc;color:#334155}
 .ag-pdf-ft{border-top:1px solid #e2e8f0;padding-top:6px;margin-top:10px;display:flex;justify-content:space-between;font-size:9.5px;color:#64748b;flex:none}
@@ -828,7 +828,29 @@ button.violet{background:var(--violet);color:#fff}
       const titleEl = card.querySelector('.qhub-chem-title, .qhub-rich-title');
       const title = titleEl ? titleEl.textContent.trim() : `Visual #${num}`;
       const stageEl = card.querySelector('.qhub-chem-stage, .qhub-mermaid-stage, .qhub-plot-stage');
-      const stageHtml = stageEl ? stageEl.innerHTML : '<div style="font-size:10px;color:#64748b">Not rendered yet</div>';
+      let stageHtml = '<div style="font-size:10px;color:#64748b">Not rendered yet</div>';
+      if (stageEl) {
+        const clone = stageEl.cloneNode(true);
+        clone.querySelectorAll('svg').forEach(svg => {
+          // Ensure SVG scales cleanly by aspect ratio inside its box without ever clipping
+          const vb = svg.getAttribute('viewBox');
+          if (vb) {
+            const parts = vb.trim().split(/[\s,]+/).map(Number);
+            if (parts.length === 4 && parts[2] > 0 && parts[3] > 0) {
+              svg.style.aspectRatio = `${parts[2]} / ${parts[3]}`;
+            }
+          }
+          svg.removeAttribute('width');
+          svg.removeAttribute('height');
+          svg.style.maxWidth = '100%';
+          svg.style.maxHeight = '100%';
+          svg.style.width = 'auto';
+          svg.style.height = 'auto';
+          svg.style.display = 'block';
+          svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        });
+        stageHtml = clone.innerHTML;
+      }
       const tags = [...card.querySelectorAll('.qhub-chem-tag, .qhub-plot-leg-item')].map(el => `<span>${esc(el.textContent.trim())}</span>`).join('');
       return `<div class="ag-print-item">
         <div class="ag-print-item-t">${num}. ${esc(title)}</div>
@@ -838,8 +860,8 @@ button.violet{background:var(--violet);color:#fff}
     };
 
     // Build exact A4 pages:
-    // - Each Mermaid flowchart gets its own full single A4 page
-    // - Chemical structures & graphs are placed 2 side-by-side (horizontal) per A4 page
+    // - Chemical structures & graphs: 2 per page stacked VERTICALLY (one below another)
+    // - Each Mermaid flowchart: 1 full vertical A4 page scaled proportionally (no cutoff)
     const flowcharts = cards.filter(c => c.classList.contains('qhub-mermaid-card'));
     const visuals = cards.filter(c => !c.classList.contains('qhub-mermaid-card'));
     const pageSpecs = [];
@@ -856,7 +878,7 @@ button.violet{background:var(--violet);color:#fff}
     const pagesHtml = pageSpecs.map((pg, pi) => {
       const contentHtml = pg.kind === 'single'
         ? `<div class="ag-pdf-single">${renderItemCard(pg.items[0], ++numCounter)}</div>`
-        : `<div class="ag-pdf-row2">${pg.items.map(it => renderItemCard(it, ++numCounter)).join('')}</div>`;
+        : `<div class="ag-pdf-col2">${pg.items.map(it => renderItemCard(it, ++numCounter)).join('')}</div>`;
       return `<div class="ag-pdf-page">
         <div class="ag-print-sheet-hd">
           <b>Q-Hub · ${pg.kind === 'single' ? 'Pathway / Flowchart' : 'Structures & Graphs'}</b>
@@ -909,14 +931,15 @@ button.violet{background:var(--violet);color:#fff}
           .ag-pdf-page:last-child{page-break-after:auto;break-after:auto}
           .ag-print-sheet-hd{border-bottom:2px solid #1e1a17;padding-bottom:6px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline}
           .ag-print-sheet-hd b{font-size:15px}.ag-print-sheet-hd small{font-size:10px;color:#64748b}
-          .ag-pdf-page-content{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
-          .ag-pdf-row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%}
-          .ag-pdf-single{display:flex;flex-direction:column;width:100%;height:100%;min-height:0}
-          .ag-print-item{border:1px solid #cbd5e1;border-radius:8px;padding:12px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
+          .ag-pdf-page-content{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:stretch;overflow:hidden}
+          .ag-pdf-col2{display:flex;flex-direction:column;gap:14px;flex:1;min-height:0;width:100%}
+          .ag-pdf-col2 .ag-print-item{flex:1;min-height:0}
+          .ag-pdf-single{display:flex;flex-direction:column;width:100%;flex:1;min-height:0}
+          .ag-print-item{border:1px solid #cbd5e1;border-radius:8px;padding:12px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;min-height:0;overflow:hidden}
           .ag-pdf-single .ag-print-item{flex:1;height:100%}
-          .ag-print-item-t{font-size:12px;font-weight:800;margin-bottom:8px;border-bottom:1px solid #e2e8f0;padding-bottom:5px}
-          .ag-print-item-s{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;overflow:hidden}
-          .ag-print-item-s svg{max-width:100%;max-height:100%;width:auto;height:auto;display:block}
+          .ag-print-item-t{font-size:12px;font-weight:800;margin-bottom:8px;border-bottom:1px solid #e2e8f0;padding-bottom:5px;flex:none}
+          .ag-print-item-s{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap;overflow:hidden}
+          .ag-print-item-s svg{display:block;max-width:100%;max-height:100%;width:auto;height:auto}
           .ag-print-item-labels{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;padding-top:6px;border-top:1px dashed #e2e8f0;font-size:9px}
           .ag-print-item-labels span{padding:2px 7px;border:1px solid #cbd5e1;border-radius:999px;background:#f8fafc;color:#334155}
           .ag-pdf-ft{border-top:1px solid #e2e8f0;padding-top:6px;margin-top:10px;display:flex;justify-content:space-between;font-size:9.5px;color:#64748b}

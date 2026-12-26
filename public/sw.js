@@ -1,4 +1,4 @@
-const CACHE_NAME = 'qhub-shell-v9';
+const CACHE_NAME = 'qhub-shell-v11';
 const SHELL_ASSETS = [
   '/favicon.svg',
   '/icon-192.png',
@@ -6,9 +6,11 @@ const SHELL_ASSETS = [
   '/manifest.webmanifest',
   '/nta-direct-store.js',
   '/video-player.js',
-  '/ai-float.js'
+  '/ai-float.js',
+  '/chem-render.js'
 ];
 const MATHJAX_CDN_PREFIX = 'https://cdn.jsdelivr.net/npm/mathjax@3/';
+const SMILES_CDN_PREFIX = 'https://cdn.jsdelivr.net/npm/smiles-drawer@';
 const MATHJAX_PRECACHE = [
   'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js',
   'https://cdn.jsdelivr.net/npm/mathjax@3/es5/input/tex/extensions/mhchem.js'
@@ -36,8 +38,8 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const reqUrl = e.request.url;
-  // Cache MathJax (including mhchem.js) so chemistry formulas load instantly offline
-  if (reqUrl.startsWith(MATHJAX_CDN_PREFIX)) {
+  // Cache MathJax (including mhchem.js) & smiles-drawer for instant offline rendering
+  if (reqUrl.startsWith(MATHJAX_CDN_PREFIX) || reqUrl.startsWith(SMILES_CDN_PREFIX)) {
     e.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
         const cached = await cache.match(e.request);

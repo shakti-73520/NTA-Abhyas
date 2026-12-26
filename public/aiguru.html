@@ -9,6 +9,7 @@
 <script>MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},svg:{fontCache:'global'}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <script src="/nta-direct-store.js"></script>
+<script src="/chem-render.js"></script>
 <style>
 :root{
   --ink:#1e1a17;--ink2:#27201c;--gold:#e0b24a;--cream:#f5ebd7;--card:#fffaf0;--tan:#f4eddc;--shade:#dcc58f;
@@ -307,13 +308,16 @@ button.violet{background:var(--violet);color:#fff}
 
   // ---------- Markdown / LaTeX Helper ----------
   function formatBotHtml(raw) {
-    let s = esc(String(raw || '').trim());
+    const chem = window.QHubChem ? window.QHubChem.extractBlocks(raw) : { text: raw, blocks: [] };
+    let s = esc(String(chem.text || '').trim());
     s = s.replace(/&lt;(\/?(?:strong|em|b|i|u|code|sup|sub|ul|ol|li|h3|h4|br))&gt;/gi, '<$1>');
     s = s.replace(/```([\s\S]*?)```/g, (_, c) => `<pre>${c}</pre>`);
     s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
     s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
-    return `<p>${s}</p>`;
+    let html = `<p>${s}</p>`;
+    if (chem.blocks.length && window.QHubChem) html = window.QHubChem.restoreBlocks(html, chem.blocks);
+    return html;
   }
 
   function renderMessages() {
@@ -345,6 +349,7 @@ button.violet{background:var(--violet);color:#fff}
         : '');
     thread.scrollTop = thread.scrollHeight;
     if (window.MathJax?.typesetPromise) MathJax.typesetPromise([thread]).catch(() => {});
+    if (window.QHubChem?.hydrate) window.QHubChem.hydrate(thread);
   }
 
   async function loadConversation() {

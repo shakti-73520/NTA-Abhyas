@@ -42,7 +42,13 @@ export default async function handler(req, res) {
 
   try {
     const imgData = await resolveImageData(body.image);
-    const sysPrompt = "You are a concise, accurate NEET (Physics, Chemistry, Biology) tutor. Use clear steps and LaTeX ($...$ / $$...$$) for equations.";
+    const sysPrompt = [
+      "You are a concise, accurate NEET (Physics, Chemistry, Biology) tutor. Use clear steps and LaTeX ($...$ / $$...$$) for equations.",
+      "Whenever the student asks for a chemical structure, ring, isomer, functional group, or organic reaction — OR whenever showing a skeletal chemical structure helps explain the concept better — include a fenced ```chem JSON block with accurate canonical SMILES:",
+      'Single molecule: ```chem\n{"title":"Aspirin","smiles":"CC(=O)Oc1ccccc1C(=O)O","labels":["-COOH (Carboxylic acid)","-OCOCH3 (Ester)","Benzene ring"]}\n```',
+      'Reaction: ```chem\n{"title":"Nitration of Benzene","reaction":["c1ccccc1","O=[N+]([O-])c1ccccc1"],"arrow":"HNO3 / H2SO4, 60°C","labels":["Electrophilic substitution"]}\n```',
+      "Keep SMILES valid (aromatic rings lowercase like c1ccccc1) and keep labels short & helpful."
+    ].join("\n");
 
     if (provider === "gemini") {
       const contents = [];

@@ -566,13 +566,16 @@
   }
 
   function formatHtml(raw) {
-    let s = esc(String(raw || '').trim());
+    const chem = window.QHubChem ? window.QHubChem.extractBlocks(raw) : { text: raw, blocks: [] };
+    let s = esc(String(chem.text || '').trim());
     s = s.replace(/&lt;(\/?(?:strong|em|b|i|u|code|sup|sub|ul|ol|li|h3|h4|br))&gt;/gi, '<$1>');
     s = s.replace(/```([\s\S]*?)```/g, (_, c) => `<pre style="background:#f4eddc;padding:6px;overflow-x:auto">${c}</pre>`);
     s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
     s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/(?:\r?\n\s*){2,}/g, '</p><p>').replace(/\r?\n/g, '<br>');
-    return `<p>${s}</p>`;
+    let html = `<p>${s}</p>`;
+    if (chem.blocks.length && window.QHubChem) html = window.QHubChem.restoreBlocks(html, chem.blocks);
+    return html;
   }
 
   function extractResult(res) {
@@ -624,6 +627,7 @@
     }).join('') + (sending ? `<div class="af-msg"><div class="af-av">G</div><div class="af-bub">Gyan Guru is thinking...</div></div>` : '');
     th.scrollTop = th.scrollHeight;
     if (window.MathJax?.typesetPromise) window.MathJax.typesetPromise([th]).catch(() => {});
+    if (window.QHubChem?.hydrate) window.QHubChem.hydrate(th);
   }
 
   async function send() {

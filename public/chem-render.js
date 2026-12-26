@@ -153,8 +153,6 @@
       <div class="qhub-chem-hd">
         <span class="qhub-chem-title">⬡ ${escHtml(title)}</span>
         <span class="qhub-chem-btns">
-          <button type="button" class="qhub-chem-btn" data-chem-toggle="h" title="Toggle explicit Hydrogens">H</button>
-          <button type="button" class="qhub-chem-btn" data-chem-toggle="c" title="Toggle terminal Carbons (CH3)">CH₃</button>
           <button type="button" class="qhub-chem-btn" data-chem-copy>Copy SMILES</button>
           <button type="button" class="qhub-chem-btn" data-chem-dl>↓ SVG</button>
         </span>
@@ -184,17 +182,6 @@
       }
     }
     await renderStage();
-
-    card.querySelector('[data-chem-toggle="h"]')?.addEventListener("click", (e) => {
-      viewOpts.explicitHydrogens = !viewOpts.explicitHydrogens;
-      e.target.classList.toggle("on", viewOpts.explicitHydrogens);
-      renderStage();
-    });
-    card.querySelector('[data-chem-toggle="c"]')?.addEventListener("click", (e) => {
-      viewOpts.terminalCarbons = !viewOpts.terminalCarbons;
-      e.target.classList.toggle("on", viewOpts.terminalCarbons);
-      renderStage();
-    });
 
     card.querySelector("[data-chem-copy]")?.addEventListener("click", (e) => {
       try { navigator.clipboard.writeText(copyStr); e.target.textContent = "Copied!"; setTimeout(() => { e.target.textContent = "Copy SMILES"; }, 1200); } catch {}

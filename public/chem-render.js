@@ -221,6 +221,10 @@
     try {
       const SD = await loadSmilesDrawer();
       for (const c of cards) await renderCard(c, SD);
+      const labelNodes = cards.map(c => c.querySelector(".qhub-chem-labels")).filter(Boolean);
+      if (labelNodes.length && global.MathJax?.typesetPromise) {
+        global.MathJax.typesetPromise(labelNodes).catch(() => {});
+      }
     } catch {
       for (const c of cards) {
         c.innerHTML = `<div class="qhub-chem-err">Offline — could not load structure renderer. SMILES: ${escHtml(c.getAttribute("data-chem") || "")}</div>`;

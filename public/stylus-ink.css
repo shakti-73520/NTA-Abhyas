@@ -288,6 +288,15 @@
   margin: 3px 0;
 }
 
+/* Auto-flip grip handle toward screen center for easy reach */
+.sh-ink-bar.grip-end {
+  flex-direction: row-reverse;
+}
+
+.sh-ink-bar.vertical.grip-end {
+  flex-direction: column-reverse;
+}
+
 .sh-ink-bar.dragging {
   cursor: grabbing;
   box-shadow: 0 16px 38px rgba(0, 0, 0, 0.48), 0 0 0 2px rgba(244, 197, 99, 0.55);

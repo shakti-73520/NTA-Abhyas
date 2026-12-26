@@ -38,7 +38,9 @@
     filter: '<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
     pipette: '<path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/>',
     swatches: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
-    check: '<polyline points="20 6 9 17 4 12"/>'
+    check: '<polyline points="20 6 9 17 4 12"/>',
+    carrow: '<path d="M4 18C6 9 12 6 20 8"/><polyline points="15 4 20 8 16 13"/>',
+    laser: '<circle cx="17" cy="7" r="3" fill="currentColor" stroke="none"/><path d="M14.5 9.5 4 20"/><path d="M17 1v2"/><path d="M23 7h-2"/><path d="m21.2 2.8-1.4 1.4"/><path d="m21.2 11.2-1.4-1.4"/><path d="m12.8 2.8 1.4 1.4"/>'
   };
 
   function svg(name, size) {

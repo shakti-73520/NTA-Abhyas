@@ -17,6 +17,7 @@
   const PEN_COLORS = ["#1a1612", "#1d4ed8", "#b91c1c", "#15803d", "#7e22ce", "#c2410c", "#0f766e"];
   const PEN_QUICK_CYCLE = ["#1a1612", "#1d4ed8", "#b91c1c"];
   const HL_COLORS = ["#fde047", "#86efac", "#93c5fd", "#f9a8d4", "#fdba74", "#d8b4fe"];
+  const LASER_COLORS = ["#ef4444", "#22c55e", "#06b6d4", "#f59e0b", "#ec4899"];
   const CLOSED_SHAPES = new Set(["rect", "circle", "triangle", "diamond", "star"]);
 
   const DEFAULT_PREFS = {
@@ -25,6 +26,7 @@
     highlighter: { color: "#fde047", size: 18, opacity: 0.36, straight: false },
     eraser: { mode: "stroke", size: 18 },
     shapes: { kind: "line", color: "#b91c1c", size: 2.6, fill: "none", fillOpacity: 0.22 },
+    laser: { color: "#ef4444", size: 6, duration: 900, glow: true },
     visible: true,
     orientation: "horizontal",
     collapsed: false
@@ -40,7 +42,8 @@
         pen: { ...DEFAULT_PREFS.pen, ...(raw.pen || {}) },
         highlighter: { ...DEFAULT_PREFS.highlighter, ...(raw.highlighter || {}) },
         eraser: { ...DEFAULT_PREFS.eraser, ...(raw.eraser || {}) },
-        shapes: { ...DEFAULT_PREFS.shapes, ...(raw.shapes || {}) }
+        shapes: { ...DEFAULT_PREFS.shapes, ...(raw.shapes || {}) },
+        laser: { ...DEFAULT_PREFS.laser, ...(raw.laser || {}) }
       };
     } catch {
       return structuredClone(DEFAULT_PREFS);
@@ -71,6 +74,10 @@
   const zoneEls = new Map();
   // Active drawing session
   let activeSession = null;
+  // Ephemeral idle-clear laser pointer trails (in-memory only, zero persistence)
+  let laserTrails = [];
+  let laserRafId = null;
+  let laserLastActiveAt = 0;
   let snapTimer = null;
   let snapAnchor = null;
   // Current lasso selection: { key, ids: Set<string>, poly: [[nx,ny]...] | null }
@@ -111,6 +118,8 @@
     activePenDown = false;
     activePenPointerId = null;
     isPeeking = false;
+    if (laserRafId) { cancelAnimationFrame(laserRafId); laserRafId = null; }
+    laserTrails = [];
     if (activeSession) {
       try { activeSession.zone?.classList.remove("sh-ink-active"); } catch {}
       const k = activeSession.key;
@@ -432,6 +441,26 @@
       ctx.lineTo(x2, y2);
       ctx.stroke();
       drawArrowHead(ctx, x2, y2, x1, y1, Math.max(8, lw * 4.2));
+    } else if (s.kind === "carrow") {
+      const pa = global.PerfectArrows;
+      if (pa) {
+        const [sx, sy, cx, cy, ex, ey, ae] = pa.getArrow(x1, y1, x2, y2, { bow: 0.14, stretch: 0.45, stretchMin: 40, stretchMax: 420, straights: false });
+        ctx.moveTo(sx, sy);
+        ctx.quadraticCurveTo(cx, cy, ex, ey);
+        ctx.stroke();
+        const head = Math.max(8, lw * 4.2);
+        ctx.beginPath();
+        ctx.moveTo(ex, ey);
+        ctx.lineTo(ex - head * Math.cos(ae - Math.PI / 6), ey - head * Math.sin(ae - Math.PI / 6));
+        ctx.lineTo(ex - head * Math.cos(ae + Math.PI / 6), ey - head * Math.sin(ae + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        drawArrowHead(ctx, x2, y2, x1, y1, Math.max(8, lw * 4.2));
+      }
     } else if (s.kind === "darrow") {
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
@@ -690,6 +719,20 @@
     if (s.type === "shape") {
       const x1 = s.x1 * w, y1 = s.y1 * w, x2 = s.x2 * w, y2 = s.y2 * w;
       if (s.kind === "line" || s.kind === "arrow" || s.kind === "darrow") return distToSegment(px, py, x1, y1, x2, y2) <= hitR;
+      if (s.kind === "carrow") {
+        const pa = global.PerfectArrows;
+        if (!pa) return distToSegment(px, py, x1, y1, x2, y2) <= hitR;
+        const [sx, sy, cx, cy, ex, ey] = pa.getArrow(x1, y1, x2, y2, { bow: 0.14, stretch: 0.45, stretchMin: 40, stretchMax: 420, straights: false });
+        let prevX = sx, prevY = sy;
+        for (let i = 1; i <= 16; i++) {
+          const t = i / 16, mt = 1 - t;
+          const qx = mt * mt * sx + 2 * mt * t * cx + t * t * ex;
+          const qy = mt * mt * sy + 2 * mt * t * cy + t * t * ey;
+          if (distToSegment(px, py, prevX, prevY, qx, qy) <= hitR) return true;
+          prevX = qx; prevY = qy;
+        }
+        return false;
+      }
       const hasFill = CLOSED_SHAPES.has(s.kind) && s.fill && s.fill !== "none";
     const fillAlpha = s.fillOpacity !== undefined ? s.fillOpacity : 0.22;
       if (s.kind === "rect") {
@@ -833,7 +876,97 @@
       }
     }
 
+    // Ephemeral laser pointer trails: stay solid while active; fade out & clear together after idle duration
+    const nowMs = performance.now();
+    const idleElapsed = Math.max(0, nowMs - laserLastActiveAt);
+    const fadeDur = prefs.laser.duration || 900;
+    const isLaserActive = activeSession && activeSession.mode === "laser";
+    // Stay 100% visible until idle reaches fadeDur (gentle 220ms fade-out at the very end)
+    let groupAlpha = 1;
+    if (!isLaserActive && idleElapsed > fadeDur) {
+      groupAlpha = Math.max(0, 1 - (idleElapsed - fadeDur) / 220);
+    }
+    if (groupAlpha > 0) {
+      for (const trail of laserTrails) {
+        if (trail.key !== key) continue;
+        const alive = trail.pts;
+        if (!alive.length) continue;
+        const pf = global.PerfectFreehand;
+        const last = alive[alive.length - 1];
+        ctx.save();
+        if (trail.glow) {
+          ctx.shadowColor = trail.color;
+          ctx.shadowBlur = Math.max(8, trail.size * 2.1);
+        }
+        ctx.globalAlpha = groupAlpha;
+        ctx.fillStyle = trail.color;
+        if (pf && alive.length >= 2) {
+          const scaled = alive.map(([nx, ny]) => [nx * w, ny * w, 0.5]);
+          const outline = pf.getStroke(scaled, {
+            size: trail.size,
+            thinning: 0.72,
+            smoothing: 0.55,
+            streamline: 0.55,
+            simulatePressure: false,
+            start: { taper: true, cap: false },
+            end: { taper: false, cap: true },
+            last: trail.closed
+          });
+          if (outline.length) {
+            ctx.beginPath();
+            ctx.moveTo(outline[0][0], outline[0][1]);
+            for (let i = 0; i < outline.length; i++) {
+              const p0 = outline[i], p1 = outline[(i + 1) % outline.length];
+              ctx.quadraticCurveTo(p0[0], p0[1], (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2);
+            }
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+        if (trail.glow) {
+          const tx = last[0] * w, ty = last[1] * w;
+          const dotR = Math.max(2.5, trail.size * 0.62);
+          ctx.beginPath();
+          ctx.arc(tx, ty, dotR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.globalAlpha = groupAlpha * 0.9;
+          ctx.beginPath();
+          ctx.arc(tx, ty, dotR * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+
     ctx.restore();
+  }
+
+  function startLaserLoop() {
+    if (laserRafId) return;
+    const tick = () => {
+      if (!laserTrails.length) {
+        laserRafId = null;
+        return;
+      }
+      const nowMs = performance.now();
+      const idleElapsed = nowMs - laserLastActiveAt;
+      const fadeDur = prefs.laser.duration || 900;
+      const isLaserActive = activeSession && activeSession.mode === "laser";
+      const touched = new Set(laserTrails.map(t => t.key));
+
+      if (!isLaserActive && idleElapsed >= fadeDur + 220) {
+        laserTrails = [];
+        laserRafId = null;
+        for (const k of touched) renderZoneByKey(k);
+        return;
+      }
+      if (!isLaserActive && idleElapsed > fadeDur) {
+        for (const k of touched) renderZoneByKey(k);
+      }
+      laserRafId = requestAnimationFrame(tick);
+    };
+    laserRafId = requestAnimationFrame(tick);
   }
 
   function renderZoneByKey(key) {
@@ -1298,6 +1431,24 @@
         return;
       }
 
+      if (tool === "laser") {
+        laserLastActiveAt = performance.now();
+        const trail = {
+          key,
+          color: prefs.laser.color || "#ef4444",
+          size: prefs.laser.size || 6,
+          duration: prefs.laser.duration || 900,
+          glow: prefs.laser.glow !== false,
+          closed: false,
+          pts: [[pt.nx, pt.ny, laserLastActiveAt]]
+        };
+        laserTrails.push(trail);
+        activeSession = { pointerId: e.pointerId, zone, key, mode: "laser", trail };
+        startLaserLoop();
+        renderZone(zone);
+        return;
+      }
+
       if (tool === "shapes") {
         const stroke = {
           id: uid(),
@@ -1348,6 +1499,17 @@
 
       const events = typeof e.getCoalescedEvents === "function" ? e.getCoalescedEvents() : [e];
       const rec = getRecord(key);
+
+      if (activeSession.mode === "laser" && activeSession.trail) {
+        laserLastActiveAt = performance.now();
+        for (const ev of events) {
+          const pt = zonePoint(zone, ev);
+          activeSession.trail.pts.push([pt.nx, pt.ny, laserLastActiveAt]);
+        }
+        startLaserLoop();
+        renderZone(zone);
+        return;
+      }
 
       if (activeSession.mode === "eraser") {
         for (const ev of events) {
@@ -1445,6 +1607,13 @@
       lastPenDrawEnd = Date.now();
 
       const rec = getRecord(key);
+      if (sess.mode === "laser" && sess.trail) {
+        sess.trail.closed = true;
+        laserLastActiveAt = performance.now();
+        startLaserLoop();
+        renderZone(zone);
+        return;
+      }
       if (sess.mode === "draw" && sess.stroke) {
         pushUndo(rec);
         rec.strokes.push(sess.stroke);
@@ -1527,6 +1696,22 @@
     try { localStorage.setItem(BAR_POS_KEY, JSON.stringify({ left, top })); } catch {}
   }
 
+  function syncGripSide() {
+    if (!barEl) return;
+    const r = barEl.getBoundingClientRect();
+    let putAtEnd = false;
+    if (prefs.orientation === "vertical") {
+      // Near top edge -> grip at lower end; near bottom edge -> grip at top end
+      const cy = r.top + r.height / 2;
+      putAtEnd = cy < window.innerHeight / 2;
+    } else {
+      // Near left edge -> grip at right end; near right edge -> grip at left end
+      const cx = r.left + r.width / 2;
+      putAtEnd = cx < window.innerWidth / 2;
+    }
+    barEl.classList.toggle("grip-end", putAtEnd);
+  }
+
   function clampBar() {
     if (!barEl) return;
     const rect = barEl.getBoundingClientRect();
@@ -1543,6 +1728,7 @@
     top = Math.max(8, Math.min(window.innerHeight - rect.height - 8, top));
     barEl.style.left = left + "px";
     barEl.style.top = top + "px";
+    syncGripSide();
   }
 
   function applyOrientation(ori, anchorLeft, anchorTop) {
@@ -1558,6 +1744,7 @@
     barEl.style.left = left + "px";
     barEl.style.top = top + "px";
     saveBarPos(left, top);
+    syncGripSide();
     if (popEl) positionPopover();
   }
 
@@ -1610,6 +1797,7 @@
   function activeToolDotColor() {
     if (prefs.tool === "highlighter") return prefs.highlighter.color;
     if (prefs.tool === "shapes") return prefs.shapes.color;
+    if (prefs.tool === "laser") return prefs.laser.color;
     if (prefs.tool === "pen") return prefs.pen.color;
     return "";
   }
@@ -1623,7 +1811,7 @@
       fabEl.setAttribute("aria-label", "Show annotations and resume stylus");
       return;
     }
-    const iconName = prefs.tool === "eraser" ? "eraser" : prefs.tool === "highlighter" ? "highlighter" : prefs.tool === "shapes" ? "shapes" : prefs.tool === "lasso" ? "lasso" : "pen";
+    const iconName = prefs.tool === "eraser" ? "eraser" : prefs.tool === "highlighter" ? "highlighter" : prefs.tool === "shapes" ? "shapes" : prefs.tool === "lasso" ? "lasso" : prefs.tool === "laser" ? "laser" : "pen";
     const dotColor = activeToolDotColor();
     fabEl.innerHTML = `${ico(iconName, 20)}${dotColor ? `<span class="sh-ink-dot" style="background:${dotColor}"></span>` : ""}`;
     fabEl.title = "Tap to expand stylus toolbar · Drag to move";
@@ -1730,6 +1918,8 @@
     if (hlDot) hlDot.style.background = prefs.highlighter.color;
     const shDot = barEl.querySelector('[data-ink-dot="shapes"]');
     if (shDot) shDot.style.background = prefs.shapes.color;
+    const lzDot = barEl.querySelector('[data-ink-dot="laser"]');
+    if (lzDot) lzDot.style.background = prefs.laser.color;
     const eyeBtn = barEl.querySelector('[data-ink-act="eye"]');
     if (eyeBtn) {
       const showHidden = !prefs.visible || isPeeking;
@@ -1884,7 +2074,7 @@
         <div class="sh-ink-pop-sec">
           <div class="sh-ink-pop-lbl"><span>Shape</span></div>
           <div class="sh-ink-shapes-grid">
-            ${[["line", "line"], ["arrow", "arrow"], ["darrow", "darrow"], ["rect", "rect"], ["circle", "circle"], ["triangle", "triangle"], ["diamond", "diamond"], ["star", "star"]].map(([k, ic]) => `<button type="button" data-s-kind="${k}" class="${prefs.shapes.kind === k ? "on" : ""}" title="${k}">${ico(ic, 16)}</button>`).join("")}
+            ${[["line", "line"], ["arrow", "arrow"], ["carrow", "carrow"], ["darrow", "darrow"], ["rect", "rect"], ["circle", "circle"], ["triangle", "triangle"], ["diamond", "diamond"], ["star", "star"]].map(([k, ic]) => `<button type="button" data-s-kind="${k}" class="${prefs.shapes.kind === k ? "on" : ""}" title="${k === "carrow" ? "curved arrow" : k}">${ico(ic, 16)}</button>`).join("")}
           </div>
         </div>
         <div class="sh-ink-pop-sec">
@@ -1909,6 +2099,28 @@
         <div class="sh-ink-pop-sec">
           <div class="sh-ink-pop-lbl"><span>Thickness</span><span class="sh-ink-pop-val" id="shShSzVal">${prefs.shapes.size.toFixed(1)}px</span></div>
           <input class="sh-ink-range" type="range" min="1" max="10" step="0.2" value="${prefs.shapes.size}" data-s-size>
+        </div>`;
+    } else if (tool === "laser") {
+      title = "Laser Pointer";
+      iconName = "laser";
+      bodyHtml = `
+        <div class="sh-ink-pop-sec">
+          <div class="sh-ink-pop-lbl"><span>Color</span><span class="sh-ink-lbl-dot" style="background:${prefs.laser.color}" title="${prefs.laser.color}"></span></div>
+          <div class="sh-ink-swatches">
+            ${LASER_COLORS.map(c => `<button type="button" class="sh-ink-sw ${prefs.laser.color === c ? "on" : ""}" data-lz-color="${c}" style="background:${c}"></button>`).join("")}
+            <button type="button" class="sh-ink-cpick-btn" data-cp-open="laser" title="Custom color picker" aria-label="Custom color picker"><span class="sh-ink-cpick-inner" style="background:${prefs.laser.color}"></span></button>
+          </div>
+        </div>
+        <div class="sh-ink-pop-sec">
+          <div class="sh-ink-pop-lbl"><span>Size</span><span class="sh-ink-pop-val" id="shLzSzVal">${prefs.laser.size}px</span></div>
+          <input class="sh-ink-range" type="range" min="3" max="14" step="1" value="${prefs.laser.size}" data-lz-size>
+        </div>
+        <div class="sh-ink-pop-sec">
+          <div class="sh-ink-pop-lbl"><span>Fade Duration</span><span class="sh-ink-pop-val" id="shLzDurVal">${(prefs.laser.duration / 1000).toFixed(1)}s</span></div>
+          <input class="sh-ink-range" type="range" min="400" max="2000" step="100" value="${prefs.laser.duration}" data-lz-dur>
+        </div>
+        <div class="sh-ink-pop-sec">
+          <label class="sh-ink-toggle-row"><span>Glow &amp; dot tip</span><input type="checkbox" data-lz-glow ${prefs.laser.glow !== false ? "checked" : ""}></label>
         </div>`;
     } else if (tool === "info") {
       title = "Quick Gesture Guide";
@@ -1972,6 +2184,7 @@
       else if (b.dataset.sKind) { prefs.shapes.kind = b.dataset.sKind; savePrefs(); openPopoverAgain("shapes"); }
       else if (b.dataset.sColor) { prefs.shapes.color = b.dataset.sColor; savePrefs(); refreshToolbar(); openPopoverAgain("shapes"); }
       else if (b.dataset.sFill) { prefs.shapes.fill = b.dataset.sFill; savePrefs(); openPopoverAgain("shapes"); }
+      else if (b.dataset.lzColor) { prefs.laser.color = b.dataset.lzColor; savePrefs(); refreshToolbar(); openPopoverAgain("laser"); }
       else if (b.dataset.cpOpen && global.StylusColorPicker?.renderInto) {
         const target = b.dataset.cpOpen;
         const backTool = target === "shapesFill" ? "shapes" : target;
@@ -1979,6 +2192,7 @@
           target === "pen" ? prefs.pen.color :
           target === "highlighter" ? prefs.highlighter.color :
           target === "shapes" ? prefs.shapes.color :
+          target === "laser" ? prefs.laser.color :
           (prefs.shapes.fill && prefs.shapes.fill !== "none" ? prefs.shapes.fill : "#fde047");
         flipPopoverToColorPicker(backTool, target, init);
       }
@@ -2008,11 +2222,14 @@
       else if (t.matches("[data-s-fpick]")) { prefs.shapes.fill = t.value; savePrefs(); if (!el.querySelector("[data-s-fop]")) openPopoverAgain("shapes"); }
       else if (t.matches("[data-s-fop]")) { prefs.shapes.fillOpacity = Number(t.value); savePrefs(); el.querySelector("#shShFOpVal").textContent = Math.round(prefs.shapes.fillOpacity * 100) + "%"; }
       else if (t.matches("[data-s-size]")) { prefs.shapes.size = Number(t.value); savePrefs(); el.querySelector("#shShSzVal").textContent = prefs.shapes.size.toFixed(1) + "px"; }
+      else if (t.matches("[data-lz-size]")) { prefs.laser.size = Number(t.value); savePrefs(); el.querySelector("#shLzSzVal").textContent = prefs.laser.size + "px"; }
+      else if (t.matches("[data-lz-dur]")) { prefs.laser.duration = Number(t.value); savePrefs(); el.querySelector("#shLzDurVal").textContent = (prefs.laser.duration / 1000).toFixed(1) + "s"; }
     });
 
     el.addEventListener("change", (ev) => {
       const t = ev.target;
       if (t.matches("[data-h-straight]")) { prefs.highlighter.straight = t.checked; savePrefs(); }
+      else if (t.matches("[data-lz-glow]")) { prefs.laser.glow = t.checked; savePrefs(); }
     });
   }
 
@@ -2060,6 +2277,7 @@
           if (targetKey === "pen") { prefs.pen.color = picked; savePrefs(); refreshToolbar(); }
           else if (targetKey === "highlighter") { prefs.highlighter.color = picked; savePrefs(); refreshToolbar(); }
           else if (targetKey === "shapes") { prefs.shapes.color = picked; savePrefs(); refreshToolbar(); }
+          else if (targetKey === "laser") { prefs.laser.color = picked; savePrefs(); refreshToolbar(); }
           else if (targetKey === "shapesFill") { prefs.shapes.fill = picked; savePrefs(); }
           flipBack();
         }
@@ -2086,6 +2304,7 @@
       `<button type="button" class="sh-ink-tbtn" data-ink-tool="eraser" title="Eraser (tap again for settings)" aria-label="Eraser">${ico("eraser", 17)}</button>`,
       `<button type="button" class="sh-ink-tbtn" data-ink-tool="shapes" title="Shapes (tap again for settings)" aria-label="Shapes">${ico("shapes", 17)}<span class="sh-ink-dot" data-ink-dot="shapes"></span></button>`,
       `<button type="button" class="sh-ink-tbtn" data-ink-tool="lasso" title="Lasso Select" aria-label="Lasso Select">${ico("lasso", 17)}</button>`,
+      `<button type="button" class="sh-ink-tbtn" data-ink-tool="laser" title="Laser Pointer (tap again for settings)" aria-label="Laser Pointer">${ico("laser", 17)}<span class="sh-ink-dot" data-ink-dot="laser"></span></button>`,
       `<span class="sh-ink-sep" aria-hidden="true"></span>`,
       `<button type="button" class="sh-ink-tbtn" data-ink-act="undo" title="Undo" aria-label="Undo">${ico("undo", 16)}</button>`,
       `<button type="button" class="sh-ink-tbtn" data-ink-act="redo" title="Redo" aria-label="Redo">${ico("redo", 16)}</button>`,
@@ -2250,6 +2469,7 @@
       bar.style.left = left + "px";
       bar.style.top = top + "px";
       saveBarPos(left, top);
+      syncGripSide();
       if (popEl) positionPopover();
     }
     grip.addEventListener("pointerup", endDrag);

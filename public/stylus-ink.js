@@ -272,16 +272,22 @@
       const now = Date.now();
       for (const key of keys) {
         const rec = qMap.get(key);
-        if (!rec || (!rec.strokes.length && !(rec.padH > 0))) store.delete(key);
-        else store.put({
-          key,
-          cardId: activeCardId || key.split("::")[0],
-          strokes: rec.strokes,
-          padH: rec.padH || 0,
-          padPattern: rec.padPattern || "ruled",
-          padCollapsed: Boolean(rec.padCollapsed),
-          updatedAt: now
-        });
+        if (!rec || (!rec.strokes.length && !(rec.padH > 0))) {
+          store.delete(key);
+          global.CloudSync?.markInkDirty?.(key, null, true);
+        } else {
+          const row = {
+            key,
+            cardId: activeCardId || key.split("::")[0],
+            strokes: rec.strokes,
+            padH: rec.padH || 0,
+            padPattern: rec.padPattern || "ruled",
+            padCollapsed: Boolean(rec.padCollapsed),
+            updatedAt: now
+          };
+          store.put(row);
+          global.CloudSync?.markInkDirty?.(key, row, false);
+        }
       }
     } catch {}
   }
@@ -2855,7 +2861,7 @@
       }
       const h = Math.min(2400, Math.max(120, maxY));
       const dataUrl = strokes.length ? renderStrokesToDataUrl(strokes, w, h) : "";
-      map[row.key] = { dataUrl, padH, padPattern: row.padPattern || "ruled", h };
+      map[row.key] = { dataUrl, padH, padPattern: row.padPattern || "ruled", w, h };
     }
     return map;
   }
@@ -2906,6 +2912,76 @@
     return Boolean(rec && (rec.strokes?.length || rec.padH > 0));
   }
 
+  async function getAllLocalRows() {
+    await flushAllDirty();
+    const out = [];
+    const db = await openDb();
+    if (db) {
+      await new Promise((resolve) => {
+        try {
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => {
+            for (const row of req.result || []) out.push(row);
+            resolve();
+          };
+          req.onerror = () => resolve();
+        } catch { resolve(); }
+      });
+    }
+    return out;
+  }
+
+  async function applyRemoteInk(row) {
+    if (!row || !row.key) return;
+    const rec = getRecord(row.key);
+    rec.loaded = true;
+    rec.strokes = row.deleted ? [] : (Array.isArray(row.strokes) ? row.strokes : []);
+    rec.padH = row.deleted ? 0 : Math.max(0, row.padH || 0);
+    rec.padPattern = row.padPattern === "unruled" ? "unruled" : "ruled";
+    rec.padCollapsed = Boolean(row.padCollapsed);
+    const db = await openDb();
+    if (db) {
+      try {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const store = tx.objectStore(STORE_NAME);
+        if (row.deleted || (!rec.strokes.length && !(rec.padH > 0))) store.delete(row.key);
+        else store.put({
+          key: row.key,
+          cardId: row.cardId || String(row.key).split("::")[0],
+          strokes: rec.strokes,
+          padH: rec.padH,
+          padPattern: rec.padPattern,
+          padCollapsed: rec.padCollapsed,
+          updatedAt: Date.now()
+        });
+      } catch {}
+    }
+    const z = zoneEls.get(row.key);
+    if (z) {
+      applyScratchPadUi(z, rec);
+      renderZone(z);
+    }
+  }
+
+  async function clearAllLocalInk() {
+    qMap.clear();
+    dirtyKeys.clear();
+    if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
+    const db = await openDb();
+    if (db) {
+      await new Promise((resolve) => {
+        try {
+          const tx = db.transaction(STORE_NAME, "readwrite");
+          const req = tx.objectStore(STORE_NAME).clear();
+          req.onsuccess = () => resolve();
+          req.onerror = () => resolve();
+        } catch { resolve(); }
+      });
+    }
+    renderAllZones();
+  }
+
   global.StylusInk = {
     mount,
     syncZones,
@@ -2913,6 +2989,9 @@
     clearCardInk: deleteCardInk,
     renderInkOverlayMap,
     getWorkKeys,
-    hasWork
+    hasWork,
+    getAllLocalRows,
+    applyRemoteInk,
+    clearAllLocalInk
   };
 })(window);

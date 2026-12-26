@@ -305,6 +305,12 @@
     } catch {}
   }
 
+  function getCloudSync() {
+    try {
+      return window.CloudSync || (window.parent && window.parent !== window ? window.parent.CloudSync : null);
+    } catch { return window.CloudSync || null; }
+  }
+
   function toggleFavorite(id) {
     const set = getFavoritesSet();
     const key = String(id);
@@ -319,6 +325,7 @@
         tx.oncomplete = res;
         tx.onerror = rej;
       })).catch(() => {});
+      getCloudSync()?.markKvDirty?.(`__idb_fav__:${key}`, null, true);
     }
     notifyFavoritesChanged(key, active);
     return active;
@@ -395,8 +402,12 @@
       const os = tx.objectStore(STORE_FAVS);
       if (nextActive) {
         os.put(rec);
+        getCloudSync()?.markKvDirty?.(`__idb_fav__:${rec.key}`, JSON.stringify(rec), false);
       } else {
-        aliases.forEach(k => os.delete(k));
+        aliases.forEach(k => {
+          os.delete(k);
+          getCloudSync()?.markKvDirty?.(`__idb_fav__:${k}`, null, true);
+        });
       }
       tx.oncomplete = res;
       tx.onerror = rej;
@@ -406,7 +417,57 @@
     return { active: nextActive, record: rec };
   }
 
+  async function getAllFavoriteRecordsForSync() {
+    try {
+      const db = await openDb();
+      return await new Promise((resolve) => {
+        const tx = db.transaction(STORE_FAVS, 'readonly');
+        const req = tx.objectStore(STORE_FAVS).getAll();
+        req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+        req.onerror = () => resolve([]);
+      });
+    } catch { return []; }
+  }
+
+  async function putFavoriteRecordLocal(rec) {
+    if (!rec || !rec.key) return;
+    try {
+      const db = await openDb();
+      await new Promise((resolve) => {
+        const tx = db.transaction(STORE_FAVS, 'readwrite');
+        tx.objectStore(STORE_FAVS).put(rec);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    } catch {}
+  }
+
+  async function deleteFavoriteRecordLocal(key) {
+    try {
+      const db = await openDb();
+      await new Promise((resolve) => {
+        const tx = db.transaction(STORE_FAVS, 'readwrite');
+        tx.objectStore(STORE_FAVS).delete(String(key));
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    } catch {}
+  }
+
+  async function clearAllFavoritesLocalOnly() {
+    try {
+      const db = await openDb();
+      await new Promise((resolve) => {
+        const tx = db.transaction(STORE_FAVS, 'readwrite');
+        tx.objectStore(STORE_FAVS).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    } catch {}
+  }
+
   async function clearAllFavorites() {
+    const prev = await getAllFavoriteRecordsForSync();
     localStorage.setItem(FAV_KEY, '[]');
     const db = await openDb();
     await new Promise((resolve, reject) => {
@@ -416,6 +477,9 @@
       tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error || new Error('Could not clear saved questions'));
     });
+    for (const r of prev) {
+      if (r?.key) getCloudSync()?.markKvDirty?.(`__idb_fav__:${r.key}`, null, true);
+    }
     notifyFavoritesChanged('*', false);
   }
 
@@ -943,6 +1007,10 @@
     toggleFavorite,
     toggleFavoriteRecord,
     clearAllFavorites,
+    getAllFavoriteRecordsForSync,
+    putFavoriteRecordLocal,
+    deleteFavoriteRecordLocal,
+    clearAllFavoritesLocalOnly,
     getAllFavorites,
     recordFavoriteAttempt,
     getFavoritesProgressMap,

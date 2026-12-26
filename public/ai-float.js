@@ -567,7 +567,8 @@
 
   function formatHtml(raw) {
     const chem = window.QHubChem ? window.QHubChem.extractBlocks(raw) : { text: raw, blocks: [] };
-    let s = esc(String(chem.text || '').trim());
+    const rich = window.QHubRich ? window.QHubRich.extractBlocks(chem.text) : { text: chem.text, blocks: [] };
+    let s = esc(String(rich.text || '').trim());
     s = s.replace(/&lt;(\/?(?:strong|em|b|i|u|code|sup|sub|ul|ol|li|h3|h4|br))&gt;/gi, '<$1>');
     s = s.replace(/```([\s\S]*?)```/g, (_, c) => `<pre style="background:#f4eddc;padding:6px;overflow-x:auto">${c}</pre>`);
     s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
@@ -580,6 +581,7 @@
     s = s.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
     s = s.replace(/(?:\r?\n\s*){2,}/g, '</p><p>').replace(/\r?\n/g, '<br>');
     let html = `<p>${s}</p>`;
+    if (rich.blocks.length && window.QHubRich) html = window.QHubRich.restoreBlocks(html, rich.blocks);
     if (chem.blocks.length && window.QHubChem) html = window.QHubChem.restoreBlocks(html, chem.blocks);
     return html;
   }
@@ -634,6 +636,7 @@
     th.scrollTop = th.scrollHeight;
     if (window.MathJax?.typesetPromise) window.MathJax.typesetPromise([th]).catch(() => {});
     if (window.QHubChem?.hydrate) window.QHubChem.hydrate(th);
+    if (window.QHubRich?.hydrate) window.QHubRich.hydrate(th);
   }
 
   async function send() {

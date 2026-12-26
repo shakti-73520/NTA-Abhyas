@@ -10,6 +10,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <script src="/nta-direct-store.js"></script>
 <script src="/chem-render.js"></script>
+<script src="/ai-rich.js"></script>
 <style>
 :root{
   --ink:#1e1a17;--ink2:#27201c;--gold:#e0b24a;--cream:#f5ebd7;--card:#fffaf0;--tan:#f4eddc;--shade:#dcc58f;
@@ -329,7 +330,8 @@ button.violet{background:var(--violet);color:#fff}
   // ---------- Markdown / LaTeX Helper ----------
   function formatBotHtml(raw) {
     const chem = window.QHubChem ? window.QHubChem.extractBlocks(raw) : { text: raw, blocks: [] };
-    let s = esc(String(chem.text || '').trim());
+    const rich = window.QHubRich ? window.QHubRich.extractBlocks(chem.text) : { text: chem.text, blocks: [] };
+    let s = esc(String(rich.text || '').trim());
     s = s.replace(/&lt;(\/?(?:strong|em|b|i|u|code|sup|sub|ul|ol|li|h3|h4|br))&gt;/gi, '<$1>');
     s = s.replace(/```([\s\S]*?)```/g, (_, c) => `<pre>${c}</pre>`);
     s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
@@ -342,6 +344,7 @@ button.violet{background:var(--violet);color:#fff}
     s = s.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
     s = s.replace(/\n{2,}/g, '</p><p>').replace(/\n/g, '<br>');
     let html = `<p>${s}</p>`;
+    if (rich.blocks.length && window.QHubRich) html = window.QHubRich.restoreBlocks(html, rich.blocks);
     if (chem.blocks.length && window.QHubChem) html = window.QHubChem.restoreBlocks(html, chem.blocks);
     return html;
   }
@@ -362,12 +365,16 @@ button.violet{background:var(--violet);color:#fff}
         const fbHtml = !isUser && m.id
           ? `<span class="fb-btns">Was this helpful? <button type="button" class="fb-btn${m.feedback === 'up' ? ' on' : ''}" data-fb="up" data-idx="${idx}">👍</button><button type="button" class="fb-btn down${m.feedback === 'down' ? ' on' : ''}" data-fb="down" data-idx="${idx}">👎</button></span>`
           : '';
+        const isQuizMsg = !isUser && /```quiz/i.test(m.text || '');
+        const testMeHtml = (!isUser && !isQuizMsg && (m.text || '').length > 40)
+          ? `<button type="button" class="qhub-testme-btn" data-testme-idx="${idx}" title="Generate 3 quick NEET MCQs on this topic">⚡ Test Me</button>`
+          : '';
         return `<div class="msg ${isUser ? 'user' : 'bot'}">
           <div class="msg-av">${isUser ? 'U' : 'G'}</div>
           <div class="msg-bubble">
             ${!isUser ? `<button type="button" class="copy-msg-btn" data-copy-idx="${idx}" title="Copy response">📋</button>` : ''}
             <div class="msg-body">${isUser ? `<p>${esc(m.text)}</p>` : formatBotHtml(m.text)}${m.img ? `<img src="${esc(m.img)}" alt="">` : ''}${vids}</div>
-            <div class="msg-meta"><span>${esc(m.time || '')}</span>${fbHtml}</div>
+            <div class="msg-meta"><span>${esc(m.time || '')}</span>${testMeHtml}${fbHtml}</div>
           </div>
         </div>`;
       }).join('') + (state.sending
@@ -376,6 +383,7 @@ button.violet{background:var(--violet);color:#fff}
     thread.scrollTop = thread.scrollHeight;
     if (window.MathJax?.typesetPromise) MathJax.typesetPromise([thread]).catch(() => {});
     if (window.QHubChem?.hydrate) window.QHubChem.hydrate(thread);
+    if (window.QHubRich?.hydrate) window.QHubRich.hydrate(thread);
   }
 
   async function loadConversation() {
@@ -937,6 +945,16 @@ button.violet{background:var(--violet);color:#fff}
   };
 
   $('chatThread').addEventListener('click', async e => {
+    const testBtn = e.target.closest('[data-testme-idx]');
+    if (testBtn) {
+      if (state.sending) return;
+      const m = state.messages[Number(testBtn.dataset.testmeIdx)];
+      if (m?.text && window.QHubRich?.buildQuizPrompt) {
+        $('msgInput').value = window.QHubRich.buildQuizPrompt(m.text);
+        sendMessage();
+      }
+      return;
+    }
     const copyBtn = e.target.closest('[data-copy-idx]');
     if (copyBtn) {
       const m = state.messages[Number(copyBtn.dataset.copyIdx)];

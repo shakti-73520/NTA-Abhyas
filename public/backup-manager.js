@@ -478,7 +478,7 @@
           const rows = JSON.parse(await f.async("text"));
           for (const row of rows || []) {
             await global.StylusInk.applyRemoteInk({
-              qKey: row.key || row.qKey,
+              key: row.key || row.qKey,
               cardId: row.cardId,
               strokes: row.strokes || [],
               padH: row.padH || 0,

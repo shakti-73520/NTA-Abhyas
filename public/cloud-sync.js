@@ -1345,23 +1345,26 @@
   }
 
   // ===== Hook localStorage for instant zero-boilerplate live tracking =====
+  // NOTE: StylusHub snapshots (qhubStylusHubSnapV1:*) now live in IndexedDB `shStylusSnapsV1`
+  // and sync EXCLUSIVELY via `CloudSync.markSnapshotDirty("stylus_snap", ...)`.
+  // Do NOT hook `isStylusSnapKey(k)` here — otherwise legacy localStorage cleanup sends `deleted: true`!
   Storage.prototype.setItem = function (k, v) {
     rawSetItem.call(this, k, v);
-    if (this === localStorage && !isApplyingRemote && (isSyncedKvKey(k) || isStylusSnapKey(k))) {
+    if (this === localStorage && !isApplyingRemote && isSyncedKvKey(k)) {
       markKvDirty(k, v, false);
       try { global.BackupManager?.markDirty?.(); } catch {}
     }
   };
   Storage.prototype.removeItem = function (k) {
     rawRemoveItem.call(this, k);
-    if (this === localStorage && !isApplyingRemote && (isSyncedKvKey(k) || isStylusSnapKey(k))) {
+    if (this === localStorage && !isApplyingRemote && isSyncedKvKey(k)) {
       markKvDirty(k, null, true);
     }
   };
   // Catch writes made inside same-origin child iframes (NeetPrep, PWX, Bank, PDF Bank, etc.)
   window.addEventListener("storage", (e) => {
     if (!e || e.storageArea !== localStorage || isApplyingRemote || !session || !e.key) return;
-    if (isSyncedKvKey(e.key) || isStylusSnapKey(e.key)) {
+    if (isSyncedKvKey(e.key)) {
       markKvDirty(e.key, e.newValue, e.newValue === null);
     }
   });
@@ -1660,6 +1663,7 @@
     getSyncedKvMapForBackup,
     isSyncedKvKey,
     getSessionUsername: () => session?.username || "",
+    rawRemoveLocalItem: (k) => { try { rawRemoveItem.call(localStorage, k); } catch {} },
     isLoggedIn: () => Boolean(session)
   };
 })(window);

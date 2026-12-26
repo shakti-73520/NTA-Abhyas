@@ -1951,9 +1951,53 @@ function renderTestScreen(test,merged,xpath,initialFilter="all",opts={}){
     if(!Number.isInteger(questionIndex)||state.test.answersByQuestion[questionIndex]!==undefined)return;
     const optionIndex=Number(choice.dataset.optionIndex);
     state.test.answersByQuestion[questionIndex]=optionIndex;
-    recordTestViewAnswer(state.test.merged[questionIndex],optionIndex,questionIndex);
+    const q=state.test.merged[questionIndex];
+    recordTestViewAnswer(q,optionIndex,questionIndex);
     if(state.test?.isStylusView){persistStylusHubAnswers(state.test.answersByQuestion);if(document.getElementById("shPaletteModal"))openStylusHubPaletteDialog();}
-    if(state.test?.isFavoritesBook){const q=state.test.merged[questionIndex];const fk=q?.favoriteKey||q?.id;if(fk)window.NtaDirectStore?.recordFavoriteAttempt?.(fk,Boolean(q?.answers?.[optionIndex]?.correct),q?.question_code||"");}
+    if(state.test?.isFavoritesBook){const fk=q?.favoriteKey||q?.id;if(fk)window.NtaDirectStore?.recordFavoriteAttempt?.(fk,Boolean(q?.answers?.[optionIndex]?.correct),q?.question_code||"");}
+    // Fast single-card in-place reveal (never rebuilds all 180 cards / ink canvases / MathJax!)
+    const activeStatusFilter=state.test?.isStylusView?(state.test.statusFilter||"all"):"all";
+    const cardEl=choice.closest("article.q");
+    if(cardEl&&q&&activeStatusFilter==="all"){
+      const answers=q.answers||[];
+      const correct=answers.find(a=>a.correct);
+      cardEl.querySelectorAll("[data-question-index][data-option-index]").forEach(optEl=>{
+        const oi=Number(optEl.dataset.optionIndex);
+        const ans=answers[oi];
+        const isSel=oi===optionIndex;
+        const isCor=Boolean(ans?.correct);
+        optEl.setAttribute("tabindex","-1");
+        optEl.setAttribute("aria-pressed",String(isSel));
+        optEl.setAttribute("aria-disabled","true");
+        if(isCor)optEl.classList.add("correct");
+        if(isSel&&!isCor)optEl.classList.add("incorrect");
+        if(!optEl.querySelector(".opt-mark")&&(isCor||isSel)){
+          const mk=document.createElement("span");
+          mk.className="opt-mark";
+          if(isCor){mk.setAttribute("aria-label","Correct answer");mk.textContent="✓";}
+          else{mk.style.color="#b3261e";mk.setAttribute("aria-label","Your answer is incorrect");mk.textContent="✕";}
+          optEl.appendChild(mk);
+        }
+        if(q.mistakeSelected===oi&&!isCor&&!optEl.querySelector(".mb-opt-mark-wrong")){
+          optEl.querySelector(".option-content")?.insertAdjacentHTML("beforeend",'<span class="mb-opt-mark-wrong">✕ YOUR WRONG ANSWER</span>');
+        }
+      });
+      if(!cardEl.querySelector(".exp")){
+        const idx=questionIndex+1;
+        const vidTarget=q.pwWatchUrl||q.videoUrl;
+        const solution=correct?.explanation||q.aakashSolution||"";
+        const expHtml=(solution||vidTarget||q.mediaHtml)?`<div class="exp"><h4>DETAILED SOLUTION</h4><div class="exp-content">${solution?inlineImgs(solution):""}${q.mediaHtml?inlineImgs(q.mediaHtml):""}${vidTarget?`<div style="margin-top:8px"><button type="button" class="btn" data-abhyas-vid="${esc(vidTarget)}" data-abhyas-vidx="${idx}" data-vtitle="${esc(q.videoTitle||"Video Solution")}">▶ ${esc(q.videoTitle?"Watch "+q.videoTitle:"Watch Video Solution")}</button></div>`:""}<div class="np-inline-mount" id="abhyasVidMount_${idx}"></div></div></div>`:"";
+        const hintsHtml=q.aakashHints?`<div class="exp aakash-hints"><h4>AAKASH HINTS</h4><div class="exp-content">${inlineImgs(q.aakashHints)}</div></div>`:"";
+        const metaEl=cardEl.querySelector(".question-meta");
+        if(expHtml||hintsHtml){
+          if(metaEl)metaEl.insertAdjacentHTML("beforebegin",expHtml+hintsHtml);
+          else cardEl.insertAdjacentHTML("beforeend",expHtml+hintsHtml);
+          const newExps=[...cardEl.querySelectorAll(".exp")];
+          if(newExps.length)setTimeout(()=>{try{MathJax.typesetPromise(newExps)?.catch(()=>{});}catch(e){}},0);
+        }
+      }
+      return;
+    }
     renderQuestions();
   });
   $("#qlist").addEventListener("keydown",event=>{
@@ -5890,6 +5934,7 @@ function upsertStylusHubCard(test,merged,xpath){
   stylusHubState.cards=next;
   return meta;
 }
+let shAnsPersistTimer=null;
 function persistStylusHubAnswers(answersByQuestion){
   const id=stylusHubState.activeCardId;
   if(!id)return;
@@ -5897,11 +5942,18 @@ function persistStylusHubAnswers(answersByQuestion){
   if(!snap)return;
   snap.answersByQuestion={...answersByQuestion};
   snap.updatedAt=Date.now();
-  saveStylusHubSnapshot(snap);
+  // Instant in-memory + card-count update (0ms); debounce heavy IDB + cloud snapshot write
+  setStylusSnapMem(id,snap);
   const counts=stylusHubCounts(snap.merged,snap.answersByQuestion);
   const cards=getStylusHubCards().map(c=>c.id===id?{...c,...counts,updatedAt:snap.updatedAt}:c);
   try{localStorage.setItem(SH_CARDS_KEY,JSON.stringify(cards))}catch{}
   stylusHubState.cards=cards;
+  if(shAnsPersistTimer)clearTimeout(shAnsPersistTimer);
+  shAnsPersistTimer=setTimeout(()=>{
+    shAnsPersistTimer=null;
+    const latest=getStylusHubSnapshot(id);
+    if(latest)saveStylusHubSnapshot(latest);
+  },1200);
 }
 function resetStylusHubAnswers(){
   const id=stylusHubState.activeCardId;

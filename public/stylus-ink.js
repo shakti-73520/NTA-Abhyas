@@ -2937,8 +2937,9 @@
   }
 
   async function applyRemoteInk(row) {
-    if (!row || !row.key) return;
-    const rec = getRecord(row.key);
+    const rowKey = row && (row.key || row.qKey);
+    if (!row || !rowKey) return;
+    const rec = getRecord(rowKey);
     rec.loaded = true;
     rec.strokes = row.deleted ? [] : (Array.isArray(row.strokes) ? row.strokes : []);
     rec.padH = row.deleted ? 0 : Math.max(0, row.padH || 0);
@@ -2949,10 +2950,10 @@
       try {
         const tx = db.transaction(STORE_NAME, "readwrite");
         const store = tx.objectStore(STORE_NAME);
-        if (row.deleted || (!rec.strokes.length && !(rec.padH > 0))) store.delete(row.key);
+        if (row.deleted || (!rec.strokes.length && !(rec.padH > 0))) store.delete(rowKey);
         else store.put({
-          key: row.key,
-          cardId: row.cardId || String(row.key).split("::")[0],
+          key: rowKey,
+          cardId: row.cardId || String(rowKey).split("::")[0],
           strokes: rec.strokes,
           padH: rec.padH,
           padPattern: rec.padPattern,
@@ -2961,7 +2962,7 @@
         });
       } catch {}
     }
-    const z = zoneEls.get(row.key);
+    const z = zoneEls.get(rowKey);
     if (z) {
       applyScratchPadUi(z, rec);
       renderZone(z);

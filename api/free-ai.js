@@ -84,8 +84,10 @@ const OPENAI_COMPAT = {
 
 function isRetryableModelError(status, msg) {
   if ([404, 408, 429, 500, 502, 503, 504].includes(Number(status))) return true;
-  return /no longer available|not found|does not exist|deprecated|rate limit|overloaded|capacity|temporarily|quota|model/i.test(String(msg || ""));
+  return /no longer available|not found|does not exist|deprecated|rate limit|overloaded|capacity|temporarily|quota|model|multiturn|not enabled|not supported|unsupported|invalid model|permission/i.test(String(msg || ""));
 }
+
+const NON_CHAT_MODEL_RE = /tts|audio|speech|image|imagen|veo|embed|whisper|guard|moderation|aqa|robotics|computer-use|transcrib|rerank/i;
 
 function uniqueList(arr) {
   return [...new Set(arr.filter(Boolean).map(x => String(x).trim()).filter(Boolean))];
@@ -171,22 +173,26 @@ export default async function handler(req, res) {
         }
       }
 
-      // Live model discovery fallback if all static models failed
+      // Live model discovery fallback if all static models failed (strictly exclude TTS/audio/image/embed models)
       try {
         const mr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, { signal: AbortSignal.timeout(10000) });
         const mj = await mr.json().catch(() => null);
         const live = (mj?.models || [])
           .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
           .map(m => String(m.name || "").replace(/^models\//, ""))
-          .filter(name => !candidates.includes(name));
-        const bestLive = live.find(n => /2\.5.*flash/i.test(n)) || live.find(n => /flash/i.test(n)) || live[0];
-        if (bestLive) {
+          .filter(name => name && !candidates.includes(name) && !NON_CHAT_MODEL_RE.test(name));
+        live.sort((a, b) => {
+          const score = n => (/2\.5.*flash/i.test(n) ? 4 : /2\.0.*flash/i.test(n) ? 3 : /flash/i.test(n) ? 2 : /pro/i.test(n) ? 1 : 0);
+          return score(b) - score(a);
+        });
+        for (const bestLive of live.slice(0, 3)) {
           const liveRes = await callGemini(bestLive);
           if (liveRes.ok) {
             const reply = (liveRes.data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim();
             if (reply) return res.status(200).json({ text: reply, provider: "gemini", model: bestLive, fallbackUsed: true });
           }
           lastRes = liveRes;
+          if (!isRetryableModelError(liveRes.status, liveRes.err)) break;
         }
       } catch {}
 
@@ -262,7 +268,7 @@ export default async function handler(req, res) {
       }
     }
 
-    // Live model discovery fallback for Groq
+    // Live model discovery fallback for Groq (strictly exclude non-chat models)
     if (provider === "groq") {
       try {
         const mr = await fetch("https://api.groq.com/openai/v1/models", {
@@ -270,15 +276,19 @@ export default async function handler(req, res) {
           signal: AbortSignal.timeout(10000)
         });
         const mj = await mr.json().catch(() => null);
-        const ids = (mj?.data || []).map(m => m.id).filter(id => id && !candidates.includes(id));
-        const pick = ids.find(id => /llama-3\.3-70b|qwen|llama-3\.1/i.test(id)) || ids[0];
-        if (pick) {
+        const ids = (mj?.data || []).map(m => m.id).filter(id => id && !candidates.includes(id) && !NON_CHAT_MODEL_RE.test(id));
+        ids.sort((a, b) => {
+          const score = n => (/llama-3\.3-70b/i.test(n) ? 4 : /qwen/i.test(n) ? 3 : /llama-3\.1/i.test(n) ? 2 : 0);
+          return score(b) - score(a);
+        });
+        for (const pick of ids.slice(0, 3)) {
           const liveRes = await callOpenAi(pick);
           if (liveRes.ok) {
             const reply = String(liveRes.data?.choices?.[0]?.message?.content || "").trim();
             if (reply) return res.status(200).json({ text: reply, provider, model: pick, fallbackUsed: true });
           }
           lastRes = liveRes;
+          if (!isRetryableModelError(liveRes.status, liveRes.err)) break;
         }
       } catch {}
     }

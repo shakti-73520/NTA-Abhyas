@@ -546,7 +546,7 @@ button.violet{background:var(--violet);color:#fff}
           if (imgToSend) others.sort((a, b) => (b.vision ? 1 : 0) - (a.vision ? 1 : 0));
           for (const o of others) orderedProvs.push(o.id);
         }
-        let succeeded = null, lastErr = '';
+        let succeeded = null, errors = [];
         for (let pi = 0; pi < orderedProvs.length; pi++) {
           const pid = orderedProvs[pi];
           const piObj = P?.byId?.(pid) || pInfo;
@@ -562,18 +562,17 @@ button.violet{background:var(--violet);color:#fff}
             });
             const data = await r.json().catch(() => null);
             if (!r.ok || !data?.text) {
-              lastErr = data?.error || `${piObj.name || pid} HTTP ${r.status}`;
-              // Do not cross-provider retry on malformed client request (400)
+              errors.push(`${piObj.name || pid}: ${data?.error || `HTTP ${r.status}`}`);
               if (r.status === 400) break;
               continue;
             }
             succeeded = { data, usedProv: pid, usedProvInfo: piObj, switchedProvider: pi > 0 };
             break;
           } catch (fetchErr) {
-            lastErr = fetchErr?.message || `${piObj.name || pid} network error`;
+            errors.push(`${piObj.name || pid}: ${fetchErr?.message || 'network error'}`);
           }
         }
-        if (!succeeded) throw new Error(lastErr || 'All configured AI providers failed.');
+        if (!succeeded) throw new Error(errors.join(' | ') || 'All configured AI providers failed.');
         let replyText = succeeded.data.text || 'No response.';
         if (succeeded.switchedProvider) {
           replyText = `> ↻ Auto-switched to **${succeeded.usedProvInfo.name || succeeded.usedProv}** (${succeeded.data.model || 'auto'}) because primary failed\n\n${replyText}`;
@@ -1290,7 +1289,7 @@ button.violet{background:var(--violet);color:#fff}
         state.engine = 'api';
         pop.classList.remove('on');
         syncAgApiUi();
-        loadActiveFreeChat(state.apiProvider);
+        startNewFreeChat();
       };
     });
   }

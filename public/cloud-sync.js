@@ -1461,15 +1461,45 @@
       }
     } catch {}
 
-    // 3. Approximate bytes (localStorage synced keys + IndexedDB usage estimate)
+    // 3. Detailed byte breakdown (localStorage synced keys + IndexedDB usage estimate)
     let lsBytes = 0;
+    const catBytes = { snaps: 0, ink: 0, cbt: 0, favs: 0, visuals: 0, settings: 0, idbOther: 0 };
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (!k) continue;
-        if (isSyncedKvKey(k) || isStylusSnapKey(k)) {
-          const v = rawGetItem.call(localStorage, k) || "";
-          lsBytes += (k.length + v.length) * 2;
+        const v = rawGetItem.call(localStorage, k) || "";
+        const b = (k.length + v.length) * 2;
+        if (isStylusSnapKey(k)) {
+          lsBytes += b;
+          catBytes.snaps += b;
+        } else if (isSyncedKvKey(k)) {
+          lsBytes += b;
+          if (/Cbt|CustomTest|History/i.test(k)) catBytes.cbt += b;
+          else if (/favorite|mistake/i.test(k)) catBytes.favs += b;
+          else if (/ChemLibrary|RichLibrary/i.test(k)) catBytes.visuals += b;
+          else catBytes.settings += b;
+        }
+      }
+    } catch {}
+
+    // Measure actual Ink annotation bytes from IndexedDB rows
+    try {
+      if (global.StylusInk?.getAllLocalRows) {
+        const rows = await global.StylusInk.getAllLocalRows();
+        if (Array.isArray(rows)) {
+          inkQs = rows.length;
+          catBytes.ink = rows.reduce((sum, r) => sum + ((JSON.stringify(r) || "").length * 2), 0);
+        }
+      }
+    } catch {}
+
+    // Measure actual StylusHub snapshot bytes from IndexedDB if available
+    try {
+      if (global.ShSnapStore?.getAll) {
+        const sn = await global.ShSnapStore.getAll();
+        if (Array.isArray(sn)) {
+          catBytes.snaps += sn.reduce((sum, r) => sum + ((JSON.stringify(r) || "").length * 2), 0);
         }
       }
     } catch {}
@@ -1482,14 +1512,70 @@
       }
     } catch {}
 
-    const totalMB = (lsBytes + idbBytes) / (1024 * 1024);
+    const measuredSum = catBytes.snaps + catBytes.ink + catBytes.cbt + catBytes.favs + catBytes.visuals + catBytes.settings;
+    const totalBytes = Math.max(lsBytes + idbBytes, measuredSum);
+    catBytes.idbOther = Math.max(0, totalBytes - measuredSum);
+    const totalMB = totalBytes / (1024 * 1024);
     const pct = Math.min(100, Math.max(0.5, (totalMB / SUPABASE_FREE_LIMIT_MB) * 100));
     const lastSyncTs = Math.max(
       Number(rawGetItem.call(localStorage, LAST_BACKUP_KEY) || "0"),
       Number(rawGetItem.call(localStorage, LAST_PULL_KEY) || "0")
     );
     const idleDays = lastSyncTs ? Math.floor((Date.now() - lastSyncTs) / 86400000) : 99;
-    return { tests, cloudSnaps, inkQs, totalMB, pct, lastSyncTs, idleDays, shCards, cbtHist, cbtInc };
+    return { tests, cloudSnaps, inkQs, totalMB, totalBytes, catBytes, pct, lastSyncTs, idleDays, shCards, cbtHist, cbtInc };
+  }
+
+  function formatSize(bytes) {
+    const b = Math.max(0, Number(bytes) || 0);
+    if (b >= 1024 * 1024) return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+    if (b >= 1024) return `${(b / 1024).toFixed(1)} KB`;
+    return `${b} B`;
+  }
+
+  function openStorageBreakdownModal(stats) {
+    document.getElementById("csStorageBreakdownModal")?.remove();
+    const rows = [
+      { label: "StylusHub Cards / Snapshots", meta: `${stats.shCards} cards (${stats.cloudSnaps} synced)`, bytes: stats.catBytes.snaps, color: "#e0b24a" },
+      { label: "Ink Annotations", meta: `${stats.inkQs} annotated Qs`, bytes: stats.catBytes.ink, color: "#38bdf8" },
+      { label: "CBT History & Incomplete", meta: `${stats.cbtHist} done · ${stats.cbtInc} active`, bytes: stats.catBytes.cbt, color: "#a78bfa" },
+      { label: "Favorites & Mistakes", meta: "Saved question lists", bytes: stats.catBytes.favs, color: "#fb7185" },
+      { label: "AI Visuals Library", meta: "Structures, flowcharts, graphs", bytes: stats.catBytes.visuals, color: "#34d399" },
+      { label: "Settings, Themes & API Keys", meta: "Synced preferences", bytes: stats.catBytes.settings, color: "#fbbf24" },
+      { label: "IndexedDB / Browser Overhead", meta: "Caches, indexes & offline assets", bytes: stats.catBytes.idbOther, color: "#94a3b8" }
+    ].sort((a, b) => b.bytes - a.bytes);
+    const total = Math.max(1, stats.totalBytes);
+    const overlay = document.createElement("div");
+    overlay.id = "csStorageBreakdownModal";
+    overlay.style.cssText = "position:fixed;inset:0;z-index:4500;display:grid;place-items:center;padding:14px;background:rgba(12,10,8,.76);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-family:'Space Mono',ui-monospace,monospace";
+    overlay.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Storage Usage Breakdown" style="width:100%;max-width:460px;background:#18140f;border:2px solid #d49b35;box-shadow:0 24px 60px rgba(0,0,0,.8);color:#f6efe2;overflow:hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid rgba(212,155,53,.35);color:#f5c35e">
+        <b style="font-size:12px">📊 STORAGE BREAKDOWN · ${stats.totalMB.toFixed(2)} MB</b>
+        <small style="color:rgba(246,239,226,.6);font-size:9.5px">Tap outside to close</small>
+      </div>
+      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:9px">
+        ${rows.map(r => {
+          const share = Math.max(0, Math.min(100, (r.bytes / total) * 100));
+          return `<div>
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:10.5px">
+              <span><b style="color:${r.color}">●</b> <b>${escapeAttr(r.label)}</b><br><small style="color:rgba(246,239,226,.58);font-size:9px">${escapeAttr(r.meta)}</small></span>
+              <span style="text-align:right;white-space:nowrap"><b>${formatSize(r.bytes)}</b><br><small style="color:rgba(246,239,226,.6);font-size:9px">${share.toFixed(1)}%</small></span>
+            </div>
+            <div style="height:5px;background:#2a231c;margin-top:4px;overflow:hidden">
+              <div style="height:100%;width:${share.toFixed(1)}%;background:${r.color}"></div>
+            </div>
+          </div>`;
+        }).join("")}
+        <div style="margin-top:4px;padding-top:8px;border-top:1px dashed rgba(212,155,53,.35);display:flex;justify-content:space-between;font-size:11px;color:#f5c35e">
+          <b>Total Estimated Usage</b>
+          <b>${stats.totalMB.toFixed(2)} MB / ${SUPABASE_FREE_LIMIT_MB} MB (${stats.pct.toFixed(1)}%)</b>
+        </div>
+      </div>
+    </div>`;
+    const close = () => { document.removeEventListener("keydown", onEsc); overlay.remove(); };
+    const onEsc = (e) => { if (e.key === "Escape") close(); };
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
+    document.addEventListener("keydown", onEsc);
+    document.body.appendChild(overlay);
   }
 
   async function refreshStorageMeter(mount) {
@@ -1508,7 +1594,7 @@
       : `<b>${stats.tests}</b> tests`;
     curHost.innerHTML = `
       <div class="cs-meter-hd">
-        <span>${testsLabel} · <b>${stats.inkQs}</b> ink Qs · <b>${stats.totalMB.toFixed(1)} MB</b></span>
+        <span>${testsLabel} · <b>${stats.inkQs}</b> ink Qs · <b>${stats.totalMB.toFixed(1)} MB</b> <button type="button" data-cs-meter-info title="View storage breakdown" style="border:1px solid #8a6418;background:rgba(212,155,53,.16);color:#6d480a;width:16px;height:16px;padding:0;border-radius:999px;font:700 10px/1 'Space Mono',monospace;cursor:pointer;vertical-align:middle;display:inline-grid;place-items:center">i</button></span>
         <button type="button" class="cs-meter-ref" data-cs-meter-ref title="Recalculate storage">↻</button>
       </div>
       <div class="cs-meter-bar" title="Estimated usage vs Supabase 500 MB free limit">
@@ -1518,6 +1604,7 @@
         <span class="${idleCls}">Last sync/backup: <b>${formatAgo(stats.lastSyncTs)}</b>${pauseNote}</span>
         <span>${stats.pct.toFixed(1)}% of 500 MB</span>
       </div>`;
+    curHost.querySelector("[data-cs-meter-info]")?.addEventListener("click", () => openStorageBreakdownModal(stats));
     curHost.querySelector("[data-cs-meter-ref]")?.addEventListener("click", () => {
       curHost.innerHTML = `<div class="cs-meter-hd"><span>Calculating usage…</span></div>`;
       refreshStorageMeter(mount);
